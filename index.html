@@ -353,8 +353,8 @@
       <button class="btn active" data-cam="iso">🌐 全景视角</button>
       <button class="btn" data-cam="aisle">🚶 内部通道</button>
       <button class="btn" data-cam="plant">🍅 植株生长特写</button>
-      <button class="btn" data-cam="roof">🪟 屋顶齿条天窗</button>
-      <button class="btn" data-cam="screen">🎞️ 双层百褶帘幕</button>
+      <button class="btn" data-cam="roof"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><path d="M4.5 6.8l3.5-3.3 3.5 3.3"/><line x1="2" y1="13" x2="14" y2="13"/></svg>屋顶齿条天窗</button>
+      <button class="btn" data-cam="screen"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8"/><rect x="2" y="9" width="12" height="3.5" rx="0.8"/></svg>双层百褶帘幕</button>
     </div>
 
     <div class="hud">
@@ -401,6 +401,7 @@
         <div class="bar-row"><span class="bar-lbl">上层保温幕</span><div class="bar-bg"><div class="bar-fg" id="bfES" style="background:#64748b"></div></div><span class="bar-num" id="bvES">0%</span></div>
         <div class="bar-row"><span class="bar-lbl">下层遮光幕</span><div class="bar-bg"><div class="bar-fg" id="bfBS" style="background:#1e293b"></div></div><span class="bar-num" id="bvBS">0%</span></div>
         <div class="bar-row"><span class="bar-lbl">LED 补光</span><div class="bar-bg"><div class="bar-fg" id="bfLED" style="background:var(--purple)"></div></div><span class="bar-num" id="bvLED">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">CO₂ 施肥</span><div class="bar-bg"><div class="bar-fg" id="bfCO2" style="background:var(--amber)"></div></div><span class="bar-num" id="bvCO2">0%</span></div>
       </div>
 
       <div class="chart-box">
@@ -842,6 +843,7 @@ function refreshUI() {
   bar("bfES", "bvES", st.es);
   bar("bfBS", "bvBS", st.bs);
   bar("bfLED", "bvLED", st.led);
+  bar("bfCO2", "bvCO2", Math.min(100, ((st.co2DoseRate || 0) / 2.08e-6) * 100));
 
   // 4 Core Curves (Indoor colored solid vs Outdoor BLACK #111111, with mouse hover tooltip)
   drawPlot("svgT", [
