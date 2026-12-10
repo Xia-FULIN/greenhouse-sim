@@ -141,16 +141,16 @@
   .cam-col .btn { background: rgba(255,255,255,0.88); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: left; }
   .cam-col .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .hud {
-    position: absolute; top: 12px; right: 12px; width: 222px;
-    background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(8px);
+    position: absolute; top: 12px; right: 12px; width: 268px;
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
     border: 1px solid rgba(20,128,90,0.22); border-radius: 11px; padding: 10px 12px;
     box-shadow: 0 4px 16px rgba(15,35,25,0.10); pointer-events: none;
   }
-  .hud-title { font-size: 11.5px; font-weight: 800; color: var(--accent); margin-bottom: 5px; display: flex; justify-content: space-between; }
-  .hud-row { display: flex; justify-content: space-between; padding: 2.5px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 11.5px; }
+  .hud-title { font-size: 11.5px; font-weight: 800; color: var(--accent); margin-bottom: 5px; display: flex; justify-content: space-between; white-space: nowrap; gap: 8px; }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 11.5px; white-space: nowrap; }
   .hud-row:last-child { border-bottom: none; }
-  .hud-row span { color: var(--muted); }
-  .hud-row b { font-family: monospace; color: var(--ink); }
+  .hud-row span { color: var(--muted); flex-shrink: 0; }
+  .hud-row b { font-family: monospace; color: var(--ink); text-align: right; }
   .hud-bottom {
     position: absolute; bottom: 10px; left: 12px; right: 12px;
     display: flex; justify-content: space-between; pointer-events: none;
@@ -275,10 +275,14 @@
       <div class="field">
         <label>室外天气场景</label>
         <select id="selWeatherMode">
-          <option value="auto" selected>🌍 按地区与日期自动演变（晴/多云/阴/雨）</option>
-          <option value="sunny">☀️ 晴朗天气</option>
-          <option value="overcast">☁️ 阴天多云</option>
-          <option value="rainy">🌧️ 阴雨天气（含 3D 雨滴）</option>
+          <option value="auto" selected>🌍 自动演变</option>
+          <option value="sunny">☀️ 晴天</option>
+          <option value="partly_cloudy">⛅ 多云</option>
+          <option value="overcast">☁️ 阴天</option>
+          <option value="rainy">🌧️ 雨天</option>
+          <option value="snowy">❄️ 下雪</option>
+          <option value="windy">💨 大风</option>
+          <option value="foggy">🌫️ 雾天</option>
         </select>
       </div>
       <div class="field">
@@ -366,9 +370,9 @@
       <div class="hud-row"><span>室内湿度 RH</span><b id="hudRhin" style="color:var(--blue)">76.0 %</b></div>
       <div class="hud-row"><span>室内光照 PAR</span><b id="hudPar" style="color:var(--purple)">0 μmol</b></div>
       <div class="hud-row"><span>室内 CO₂</span><b id="hudCo2" style="color:var(--amber)">520 ppm</b></div>
-      <div class="hud-row"><span>室外天气 / 温湿</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
-      <div class="hud-row"><span>太阳高度角 / 辐射</span><b id="hudSun">0° / 0W</b></div>
-      <div class="hud-row"><span>挂果 / 已采收产量</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
+      <div class="hud-row"><span>室外天气/温湿</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
+      <div class="hud-row"><span>太阳高度/辐射</span><b id="hudSun">0° / 0W</b></div>
+      <div class="hud-row"><span>挂果/已采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
     </div>
 
     <div class="hud-bottom">
@@ -466,8 +470,8 @@ import {
   stepGreenhouse,
   runFullSimulation,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=3";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=3";
+} from "./js/climate_crop_engine.js?v=4";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=4";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -553,13 +557,31 @@ function currentHwOpts() {
 
 function applyWeatherOverride(wth) {
   if (app.weatherMode === "sunny") {
-    return { ...wth, cloud: 0.08, rainIntensity: 0.0, weatherType: "sunny", weatherLabel: "☀️ 晴天", rad: Math.max(wth.rad, wth.sun.elevation > 0 ? 850 * Math.sin(wth.sun.elevation) : 0) };
+    const rad = Math.max(wth.rad, wth.sun.elevation > 0 ? 860 * Math.sin(wth.sun.elevation) : 0);
+    return { ...wth, cloud: 0.08, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "sunny", weatherLabel: "☀️ 晴天", rad, parOut: rad * 2.05 };
+  }
+  if (app.weatherMode === "partly_cloudy") {
+    const rad = wth.rad * 0.78;
+    return { ...wth, cloud: 0.42, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "partly_cloudy", weatherLabel: "⛅ 多云", rad, parOut: rad * 2.05 };
   }
   if (app.weatherMode === "overcast") {
-    return { ...wth, cloud: 0.72, rainIntensity: 0.0, weatherType: "overcast", weatherLabel: "☁️ 阴天", rad: wth.rad * 0.45, rhOut: Math.max(wth.rhOut, 80) };
+    const rad = wth.rad * 0.45;
+    return { ...wth, cloud: 0.74, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "overcast", weatherLabel: "☁️ 阴天", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 80) };
   }
   if (app.weatherMode === "rainy") {
-    return { ...wth, cloud: 0.90, rainIntensity: 0.85, weatherType: "rainy", weatherLabel: "🌧️ 雨天", rad: wth.rad * 0.25, rhOut: Math.max(wth.rhOut, 90) };
+    const rad = wth.rad * 0.25;
+    return { ...wth, cloud: 0.90, rainIntensity: 0.85, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "rainy", weatherLabel: "🌧️ 雨天", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 90) };
+  }
+  if (app.weatherMode === "snowy") {
+    const rad = wth.rad * 0.30;
+    return { ...wth, tOut: Math.min(wth.tOut, -2.5), cloud: 0.85, rainIntensity: 0.0, snowIntensity: 0.92, fogDensity: 0.011, weatherType: "snowy", weatherLabel: "❄️ 下雪", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 88) };
+  }
+  if (app.weatherMode === "windy") {
+    return { ...wth, wind: Math.max(wth.wind, 11.5), cloud: Math.max(0.35, wth.cloud), rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "windy", weatherLabel: "💨 大风" };
+  }
+  if (app.weatherMode === "foggy") {
+    const rad = wth.rad * 0.32;
+    return { ...wth, cloud: 0.80, wind: 0.6, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.022, weatherType: "foggy", weatherLabel: "🌫️ 雾天", rad, parOut: rad * 2.05, rhOut: 96 };
   }
   return wth;
 }

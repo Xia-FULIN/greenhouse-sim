@@ -744,6 +744,19 @@ export class Greenhouse3DScene {
     this.rainGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
     this.rainMat = new THREE.PointsMaterial({ color: 0xcbe8ff, size: 0.16, transparent: true, opacity: 0.0 });
     this.scene.add(new THREE.Points(this.rainGeo, this.rainMat));
+
+    // Falling 3D Snowflakes outside the greenhouse
+    const SN = 520;
+    const sPos = new Float32Array(SN * 3);
+    for (let i = 0; i < SN; i++) {
+      sPos[i * 3] = (Math.random() - 0.5) * 42;
+      sPos[i * 3 + 1] = Math.random() * 22;
+      sPos[i * 3 + 2] = (Math.random() - 0.5) * 42;
+    }
+    this.snowGeo = new THREE.BufferGeometry();
+    this.snowGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+    this.snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.24, transparent: true, opacity: 0.0 });
+    this.scene.add(new THREE.Points(this.snowGeo, this.snowMat));
   }
 
   loadBlenderGLB(file, onLoaded) {
@@ -856,12 +869,17 @@ export class Greenhouse3DScene {
     const sunUp = Math.max(0, Math.min(1, (elev + 0.05) / 0.45));
     const cloud = weather.cloud || 0.3;
     const rain = weather.rainIntensity || 0.0;
+    const snow = weather.snowIntensity || 0.0;
+    const fogBoost = weather.fogDensity || 0.0;
     const nightCol = new THREE.Color(0x0c1626);
     const dawnCol = new THREE.Color(0xe69f6b);
     const dayClear = new THREE.Color(0x7ac0eb);
     const dayOvercast = new THREE.Color(0x7b8d9c);
     const dayRain = new THREE.Color(0x536270);
-    const dayCol = rain > 0.1
+    const daySnow = new THREE.Color(0xcbd7e2);
+    const dayCol = snow > 0.1
+      ? dayOvercast.clone().lerp(daySnow, snow)
+      : rain > 0.1
       ? dayOvercast.clone().lerp(dayRain, rain)
       : dayClear.clone().lerp(dayOvercast, Math.min(1, cloud * 1.15));
 
@@ -870,6 +888,7 @@ export class Greenhouse3DScene {
       : dawnCol.clone().lerp(dayCol, (sunUp - 0.25) / 0.75);
     this.scene.background.lerp(skyTarget, 0.08);
     this.scene.fog.color.copy(this.scene.background);
+    this.scene.fog.density = fogBoost > 0 ? fogBoost : (snow > 0.1 ? 0.011 : 0.0058);
 
     this.sunLight.intensity = 0.15 + Math.min(1.0, weather.rad / 650.0) * 2.3;
     this.hemiLight.intensity = 0.28 + sunUp * 0.72;
@@ -901,6 +920,25 @@ export class Greenhouse3DScene {
         }
       }
       this.rainGeo.attributes.position.needsUpdate = true;
+    }
+
+    // Falling 3D Snowflakes outside the greenhouse
+    if (this.snowMat) {
+      this.snowMat.opacity = snow * 0.88;
+      if (snow > 0.05) {
+        const sArr = this.snowGeo.attributes.position.array;
+        const fall = 2.6 * dtFrame;
+        const drift = (0.8 + weather.wind * 0.25) * dtFrame;
+        for (let i = 0; i < sArr.length; i += 3) {
+          sArr[i] += drift + Math.sin(nowMs * 0.0015 + i) * 0.025;
+          sArr[i + 1] -= fall;
+          if (sArr[i + 1] < 0.1 || Math.abs(sArr[i]) > 24) {
+            sArr[i + 1] = 19 + Math.random() * 4;
+            sArr[i] = (Math.random() - 0.5) * 40;
+          }
+        }
+        this.snowGeo.attributes.position.needsUpdate = true;
+      }
     }
 
     // Rotate distant Dutch windmills gently with wind speed

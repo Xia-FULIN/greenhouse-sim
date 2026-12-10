@@ -140,7 +140,7 @@
 
   <div class="summary-card">
     <h3>
-      <span>六温室全周期（纯开环零重置）实测 vs 模拟汇总</span>
+      <span>六温室全周期实测 vs 模拟汇总</span>
       <span class="legend-note">图例：<b style="color:var(--accent);">实线 = 实测</b> · <b style="color:#e11d48;">玫红虚线 = 模型模拟</b> · <span style="background:rgba(225,29,72,0.18);padding:1px 5px;border-radius:4px;color:#be123c;">浅红阴影 = 误差带</span> · <b style="color:#111;">黑线 = 室外</b></span>
     </h3>
     <div style="overflow-x:auto;">
@@ -276,7 +276,7 @@ function drawGreenhouseAnim(svgEl, row, progress, color) {
     <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
     ${potsHtml}
     <!-- Mini Status Overlay -->
-    <text x="8" y="15" font-size="10" font-weight="700" fill="#fff">密度${row.dens}盆/m² · 窗${row.vent}% · 保温${row.se}% · 遮光${row.sb}% · LED${row.led}%</text>
+    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">密${row.dens} · 窗${row.vent}% · 保${row.se}% · 遮${row.sb}% · 灯${row.led}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}</text>
   `;
 }
 
