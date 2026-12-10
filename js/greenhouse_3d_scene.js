@@ -104,15 +104,34 @@ export class Greenhouse3DScene {
     this.scene.fog = new THREE.FogExp2(0x8ec5e8, 0.0065);
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 240);
-    this.camera.position.set(16.5, 9.6, 19.0);
+    this.camera.position.set(12.2, 7.6, 13.8);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.target.set(0, 1.8, 0);
+    this.controls.target.set(0, 1.5, 0);
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 0.65;
-    this.controls.maxDistance = 46;
+    this.controls.maxDistance = 64;
+
+    // Parametric Greenhouse Geometry (Defaults = Official AGC #4 Bleiswijk Compartment)
+    this.geomConfig = {
+      widthM: 9.6,
+      lengthM: 10.0,
+      gutterHeightM: 4.5,
+      spans: 2,
+      benchCount: 3,
+      benchWidthM: 1.62,
+      benchLengthM: 6.12,
+      ledCount: 8,
+    };
+    this.layoutMeta = {
+      benchXs: [-2.79, -0.36, 2.07],
+      benchW: 1.62,
+      benchL: 6.12,
+      benchZ: -0.74,
+      benchY: 0.80,
+    };
 
     this.ghRoot = new THREE.Group();
     this.scene.add(this.ghRoot);
@@ -124,6 +143,7 @@ export class Greenhouse3DScene {
     this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.soilTex = createPeatSoilTexture();
     this.currentDensity = -1;
+    this.lastDensity = 42;
 
     this.refs = {
       leeVents: [],
@@ -134,6 +154,7 @@ export class Greenhouse3DScene {
       energyDriveBar: null,
       blackoutScreenGroup: null,
       blackoutDriveBar: null,
+      sideScreens: [],
       pipeMat: null,
       pipes: [],
       ledStripMat: null,
@@ -362,8 +383,43 @@ export class Greenhouse3DScene {
     }
   }
 
+  setGeometryConfig(cfg) {
+    const next = { ...this.geomConfig, ...cfg };
+    next.widthM = Math.max(6.0, Math.min(24.0, Number(next.widthM) || 9.6));
+    next.lengthM = Math.max(8.0, Math.min(30.0, Number(next.lengthM) || 10.0));
+    next.gutterHeightM = Math.max(3.2, Math.min(6.5, Number(next.gutterHeightM) || 4.5));
+    next.spans = Math.max(1, Math.min(5, Math.round(Number(next.spans) || 2)));
+    next.benchCount = Math.max(1, Math.min(6, Math.round(Number(next.benchCount) || 3)));
+    next.benchWidthM = Math.max(1.0, Math.min(2.4, Number(next.benchWidthM) || 1.62));
+    next.benchLengthM = Math.max(3.5, Math.min(next.lengthM - 1.4, Number(next.benchLengthM) || 6.12));
+    next.ledCount = Math.max(2, Math.min(24, Math.round(Number(next.ledCount) || 8)));
+    this.geomConfig = next;
+
+    // Clear existing greenhouse meshes while preserving plantsGroup container
+    while (this.ghRoot.children.length) this.ghRoot.remove(this.ghRoot.children[0]);
+    this.ghRoot.add(this.plantsGroup);
+    this.refs.leeVents = [];
+    this.refs.windVents = [];
+    this.refs.leeArms = [];
+    this.refs.windArms = [];
+    this.refs.pipes = [];
+    this.refs.ledLights = [];
+    this.refs.sideScreens = [];
+
+    this._buildVenloGreenhouse();
+    this.currentDensity = -1;
+    this._rebuildDwarfTomatoPots(this.lastDensity || 42);
+  }
+
   _buildVenloGreenhouse() {
-    const W = 12.0, L = 18.0, H = 4.6, ridgeH = 5.65;
+    const cfg = this.geomConfig;
+    const W = cfg.widthM;
+    const L = cfg.lengthM;
+    const H = cfg.gutterHeightM;
+    const spans = cfg.spans;
+    const spanW = W / spans;
+    const roofRise = Math.min(1.15, spanW * 0.21); // ~22 deg standard Venlo pitch
+    const ridgeH = H + roofRise;
     const halfW = W / 2, halfL = L / 2;
 
     const matWhiteFloor = new THREE.MeshStandardMaterial({ color: 0xeef3f0, roughness: 0.85 });
@@ -377,37 +433,44 @@ export class Greenhouse3DScene {
       color: 0x1e567a, transparent: true, opacity: 0.48, roughness: 0.08, side: THREE.DoubleSide,
     });
 
-    const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.1, L - 0.1), matWhiteFloor);
+    const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
     floorSheet.rotation.x = -Math.PI / 2;
     floorSheet.position.y = 0.01;
     floorSheet.receiveShadow = true;
     this.ghRoot.add(floorSheet);
 
-    const centralPath = new THREE.Mesh(new THREE.PlaneGeometry(1.4, L - 0.1), matAisle);
-    centralPath.rotation.x = -Math.PI / 2;
-    centralPath.position.set(0, 0.015, 0);
-    this.ghRoot.add(centralPath);
+    // Front corridor walkway strip (Bleiswijk CAD: front corridor at +Z side)
+    const frontWalkW = Math.max(1.2, Math.min(2.4, L - cfg.benchLengthM - 1.2));
+    const frontPath = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, frontWalkW), matAisle);
+    frontPath.rotation.x = -Math.PI / 2;
+    frontPath.position.set(0, 0.014, halfL - frontWalkW / 2 - 0.06);
+    this.ghRoot.add(frontPath);
 
     // Columns, gutters & Venlo trusses
-    const colGeo = new THREE.BoxGeometry(0.11, H, 0.11);
-    const trussZ = [-9, -4.5, 0, 4.5, 9];
-    for (const bx of [-6, -2, 2, 6]) {
+    const colGeo = new THREE.BoxGeometry(0.10, H, 0.10);
+    const nBaysZ = Math.max(2, Math.round(L / 4.2));
+    const trussZ = [];
+    for (let i = 0; i <= nBaysZ; i++) trussZ.push(-halfL + (i / nBaysZ) * L);
+
+    for (let s = 0; s <= spans; s++) {
+      const bx = -halfW + s * spanW;
       for (const bz of trussZ) {
         const col = new THREE.Mesh(colGeo, matSteel);
         col.position.set(bx, H / 2, bz);
         col.castShadow = true;
         this.ghRoot.add(col);
       }
-      const gutter = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, L + 0.12), matAlum);
+      const gutter = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, L + 0.12), matAlum);
       gutter.position.set(bx, H, 0);
       this.ghRoot.add(gutter);
     }
     for (const bz of trussZ) {
       const tie = new THREE.Mesh(new THREE.BoxGeometry(W, 0.07, 0.07), matSteel);
-      tie.position.set(0, H - 0.08, bz);
+      tie.position.set(0, H - 0.10, bz);
       this.ghRoot.add(tie);
-      for (const cx of [-4, 0, 4]) {
-        const king = new THREE.Mesh(new THREE.BoxGeometry(0.05, ridgeH - H, 0.05), matSteel);
+      for (let s = 0; s < spans; s++) {
+        const cx = -halfW + (s + 0.5) * spanW;
+        const king = new THREE.Mesh(new THREE.BoxGeometry(0.05, roofRise, 0.05), matSteel);
         king.position.set(cx, (H + ridgeH) / 2, bz);
         this.ghRoot.add(king);
       }
@@ -421,105 +484,134 @@ export class Greenhouse3DScene {
     const wF = new THREE.Mesh(endGlassGeo, matGlass); wF.position.set(0, H / 2, halfL); this.ghRoot.add(wF);
     const wB = new THREE.Mesh(endGlassGeo, matGlass); wB.position.set(0, H / 2, -halfL); this.ghRoot.add(wB);
 
-    const mullionV = new THREE.BoxGeometry(0.035, H, 0.035);
-    for (let z = -halfL; z <= halfL + 0.01; z += 2.25) {
+    const mullionV = new THREE.BoxGeometry(0.032, H, 0.032);
+    const stepZ = L / Math.max(4, Math.round(L / 2.0));
+    for (let z = -halfL; z <= halfL + 0.01; z += stepZ) {
       const mL = new THREE.Mesh(mullionV, matAlum); mL.position.set(-halfW, H / 2, z);
       const mR = new THREE.Mesh(mullionV, matAlum); mR.position.set(halfW, H / 2, z);
       this.ghRoot.add(mL, mR);
     }
-    for (let x = -halfW; x <= halfW + 0.01; x += 2.0) {
+    const stepX = W / Math.max(4, Math.round(W / 1.6));
+    for (let x = -halfW; x <= halfW + 0.01; x += stepX) {
       const mF = new THREE.Mesh(mullionV, matAlum); mF.position.set(x, H / 2, halfL);
       const mB = new THREE.Mesh(mullionV, matAlum); mB.position.set(x, H / 2, -halfL);
       this.ghRoot.add(mF, mB);
     }
 
-    // 3 Venlo Roof Bays (exact Z-tilted roof glass + triangular gable glass) + 12 Framed Roof Vents
-    const slope = Math.atan2(ridgeH - H, 2.0);
-    const roofW = Math.hypot(2.0, ridgeH - H);
+    // Venlo Roof Bays (exact Z-tilted roof glass + triangular gable glass) + Framed Roof Vents
+    const halfSpan = spanW / 2;
+    const slope = Math.atan2(roofRise, halfSpan);
+    const roofW = Math.hypot(halfSpan, roofRise);
     const armMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.25 });
 
-    // Pre-orient roof glass geometry flat in XZ plane so rotation.z tilts accurately along each bay slope!
     const roofPaneGeo = new THREE.PlaneGeometry(roofW, L);
     roofPaneGeo.rotateX(-Math.PI / 2);
 
-    // Triangular gable glass shape for front & back roof gables (zero gap!)
     const gableShape = new THREE.Shape();
-    gableShape.moveTo(-2.0, 0);
-    gableShape.lineTo(2.0, 0);
-    gableShape.lineTo(0, ridgeH - H);
+    gableShape.moveTo(-halfSpan, 0);
+    gableShape.lineTo(halfSpan, 0);
+    gableShape.lineTo(0, roofRise);
     gableShape.closePath();
     const gableGeo = new THREE.ShapeGeometry(gableShape);
 
-    for (const cx of [-4, 0, 4]) {
-      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, L + 0.1), matAlum);
+    const ventsPerSpan = L >= 15 ? 2 : 1;
+    const sashLen = Math.min(4.8, (L / ventsPerSpan) * 0.56);
+    const sashW = Math.min(1.42, roofW * 0.56);
+
+    for (let s = 0; s < spans; s++) {
+      const cx = -halfW + (s + 0.5) * spanW;
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, L + 0.1), matAlum);
       ridge.position.set(cx, ridgeH, 0);
       this.ghRoot.add(ridge);
 
       const pL = new THREE.Mesh(roofPaneGeo, matGlass);
-      pL.position.set(cx - 1.0, (H + ridgeH) / 2, 0);
+      pL.position.set(cx - halfSpan / 2, (H + ridgeH) / 2, 0);
       pL.rotation.z = slope;
       const pR = new THREE.Mesh(roofPaneGeo, matGlass);
-      pR.position.set(cx + 1.0, (H + ridgeH) / 2, 0);
+      pR.position.set(cx + halfSpan / 2, (H + ridgeH) / 2, 0);
       pR.rotation.z = -slope;
       this.ghRoot.add(pL, pR);
 
-      // Front & back gable triangles + aluminum rafter bars
       const gF = new THREE.Mesh(gableGeo, matGlass); gF.position.set(cx, H, halfL);
       const gB = new THREE.Mesh(gableGeo, matGlass); gB.position.set(cx, H, -halfL);
       this.ghRoot.add(gF, gB);
       for (const rz of [-halfL, halfL]) {
-        const rafL = new THREE.Mesh(new THREE.BoxGeometry(roofW, 0.06, 0.06), matAlum);
-        rafL.position.set(cx - 1.0, (H + ridgeH) / 2, rz); rafL.rotation.z = slope;
-        const rafR = new THREE.Mesh(new THREE.BoxGeometry(roofW, 0.06, 0.06), matAlum);
-        rafR.position.set(cx + 1.0, (H + ridgeH) / 2, rz); rafR.rotation.z = -slope;
+        const rafL = new THREE.Mesh(new THREE.BoxGeometry(roofW, 0.055, 0.055), matAlum);
+        rafL.position.set(cx - halfSpan / 2, (H + ridgeH) / 2, rz); rafL.rotation.z = slope;
+        const rafR = new THREE.Mesh(new THREE.BoxGeometry(roofW, 0.055, 0.055), matAlum);
+        rafR.position.set(cx + halfSpan / 2, (H + ridgeH) / 2, rz); rafR.rotation.z = -slope;
         this.ghRoot.add(rafL, rafR);
       }
 
-      for (const vz of [-4.5, 4.5]) {
-        const sashLen = 5.4;
+      for (let vi = 0; vi < ventsPerSpan; vi++) {
+        const vz = ventsPerSpan === 1 ? 0 : (-L * 0.25 + vi * L * 0.5);
+        const dx = (sashW / 2) * Math.cos(slope);
+        const dy = (sashW / 2) * Math.sin(slope);
+
         const leePivot = new THREE.Group();
         leePivot.position.set(cx, ridgeH, vz);
-        const leePane = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.04, sashLen), matVentGlass);
-        leePane.position.set(-0.69, -0.36, 0); leePane.rotation.z = slope;
-        const leeRimTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.06), matAlum);
-        leeRimTop.position.set(-0.69, -0.36, sashLen / 2); leeRimTop.rotation.z = slope;
+        const leePane = new THREE.Mesh(new THREE.BoxGeometry(sashW, 0.04, sashLen), matVentGlass);
+        leePane.position.set(-dx, -dy, 0); leePane.rotation.z = slope;
+        const leeRimTop = new THREE.Mesh(new THREE.BoxGeometry(sashW + 0.04, 0.065, 0.055), matAlum);
+        leeRimTop.position.set(-dx, -dy, sashLen / 2); leeRimTop.rotation.z = slope;
         const leeRimBot = leeRimTop.clone(); leeRimBot.position.z = -sashLen / 2;
-        const leeEdge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, sashLen + 0.04), matAlum);
-        leeEdge.position.set(-1.32, -0.69, 0); leeEdge.rotation.z = slope;
+        const leeEdge = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, sashLen + 0.04), matAlum);
+        leeEdge.position.set(-dx * 1.92, -dy * 1.92, 0); leeEdge.rotation.z = slope;
         leePivot.add(leePane, leeRimTop, leeRimBot, leeEdge);
         this.ghRoot.add(leePivot);
         this.refs.leeVents.push(leePivot);
 
-        const leeArm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.0, 8), armMat);
-        leeArm.position.set(cx - 1.15, H + 0.15, vz); leeArm.rotation.z = -0.35;
+        const leeArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 8), armMat);
+        leeArm.position.set(cx - dx * 1.65, H + 0.12, vz); leeArm.rotation.z = -0.35;
         this.ghRoot.add(leeArm);
         this.refs.leeArms.push(leeArm);
 
         const windPivot = new THREE.Group();
         windPivot.position.set(cx, ridgeH, vz);
-        const windPane = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.04, sashLen), matVentGlass);
-        windPane.position.set(0.69, -0.36, 0); windPane.rotation.z = -slope;
-        const windRimTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.06), matAlum);
-        windRimTop.position.set(0.69, -0.36, sashLen / 2); windRimTop.rotation.z = -slope;
+        const windPane = new THREE.Mesh(new THREE.BoxGeometry(sashW, 0.04, sashLen), matVentGlass);
+        windPane.position.set(dx, -dy, 0); windPane.rotation.z = -slope;
+        const windRimTop = new THREE.Mesh(new THREE.BoxGeometry(sashW + 0.04, 0.065, 0.055), matAlum);
+        windRimTop.position.set(dx, -dy, sashLen / 2); windRimTop.rotation.z = -slope;
         const windRimBot = windRimTop.clone(); windRimBot.position.z = -sashLen / 2;
-        const windEdge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, sashLen + 0.04), matAlum);
-        windEdge.position.set(1.32, -0.69, 0); windEdge.rotation.z = -slope;
+        const windEdge = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, sashLen + 0.04), matAlum);
+        windEdge.position.set(dx * 1.92, -dy * 1.92, 0); windEdge.rotation.z = -slope;
         windPivot.add(windPane, windRimTop, windRimBot, windEdge);
         this.ghRoot.add(windPivot);
         this.refs.windVents.push(windPivot);
 
-        const windArm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.0, 8), armMat);
-        windArm.position.set(cx + 1.15, H + 0.15, vz); windArm.rotation.z = 0.35;
+        const windArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 8), armMat);
+        windArm.position.set(cx + dx * 1.65, H + 0.12, vz); windArm.rotation.z = 0.35;
         this.ghRoot.add(windArm);
         this.refs.windArms.push(windArm);
       }
     }
 
-    // Dual-layer pleated screens (high-contrast darker energy & blackout curtains)
-    this._buildPleatedScreen("energy", 4.38, W - 0.3, L - 0.3, 0x5c768a, 0.78, 0.45);
-    this._buildPleatedScreen("blackout", 4.18, W - 0.3, L - 0.3, 0x0b0f14, 0.96, 0.08);
+    // Dual-layer pleated overhead screens + Perimeter Blackout Side Screens (AGC light-pollution compliance)
+    this._buildPleatedScreen("energy", H - 0.24, W - 0.28, L - 0.28, 0x5c768a, 0.78, 0.45);
+    this._buildPleatedScreen("blackout", H - 0.44, W - 0.28, L - 0.28, 0x0b0f14, 0.96, 0.08);
+    const sideCurtainMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a, roughness: 0.85, transparent: true, opacity: 0.82, side: THREE.DoubleSide,
+    });
+    const sideScrH = H - 0.48;
+    const makeSideCurtain = (w, x, z, rotY) => {
+      const g = new THREE.Group();
+      g.position.set(x, H - 0.45, z);
+      const geo = new THREE.PlaneGeometry(w, sideScrH);
+      geo.translate(0, -sideScrH / 2, 0);
+      const m = new THREE.Mesh(geo, sideCurtainMat);
+      m.rotation.y = rotY;
+      g.add(m);
+      g.scale.y = 0.001;
+      g.visible = false;
+      this.ghRoot.add(g);
+      this.refs.sideScreens.push(g);
+    };
+    makeSideCurtain(L - 0.2, -halfW + 0.08, 0, Math.PI / 2);
+    makeSideCurtain(L - 0.2, halfW - 0.08, 0, Math.PI / 2);
+    makeSideCurtain(W - 0.2, 0, -halfL + 0.08, 0);
+    makeSideCurtain(W - 0.2, 0, halfL - 0.08, 0);
 
-    // 4 Ebb-and-Flow Rolling Benches + Prominent Heating Pipes + Prominent Fluence LED Fixtures
+    // Materials for Tables, Under-Table Heating Pipes & Fluence VYPR 4i LED Fixtures
     this.refs.pipeMat = new THREE.MeshStandardMaterial({
       color: 0xd6d3d1, metalness: 0.55, roughness: 0.28, emissive: 0xff3b00, emissiveIntensity: 0.0,
     });
@@ -533,55 +625,109 @@ export class Greenhouse3DScene {
     const matBenchTray = new THREE.MeshStandardMaterial({ color: 0x33414a, roughness: 0.8 });
     const matBenchRim = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.3 });
 
-    const benchXs = [-4.4, -2.0, 2.0, 4.4];
-    const benchW = 2.05, benchL = 15.2, benchY = 0.78;
-    const pipeGeo = new THREE.CylinderGeometry(0.062, 0.062, L - 1.2, 12);
-    pipeGeo.rotateX(Math.PI / 2);
-    const hangerGeo = new THREE.CylinderGeometry(0.014, 0.014, 1.35, 6);
+    // Compute exact bench layout (exact Bleiswijk CAD when using default 9.6x10m & 3 tables)
+    const nBenches = cfg.benchCount;
+    const maxAllowedBenchW = (W - 0.8 - Math.max(0, nBenches - 1) * 0.45) / nBenches;
+    const benchW = Math.min(cfg.benchWidthM, Math.max(0.85, maxAllowedBenchW));
+    const benchL = Math.min(cfg.benchLengthM, L - 1.4);
+    const benchY = 0.80;
+    const isExactAGC = Math.abs(W - 9.6) < 0.05 && Math.abs(L - 10.0) < 0.05 && nBenches === 3 && Math.abs(benchW - 1.62) < 0.05;
+    const benchXs = [];
+    if (isExactAGC) {
+      // Exact Bleiswijk CAD (Fig 3): left 1.20m -> 1.62m table -> 0.81m aisle -> 1.62m -> 0.81m -> 1.62m -> 1.92m rest
+      benchXs.push(-2.79, -0.36, 2.07);
+    } else {
+      const totalBenchesW = nBenches * benchW;
+      const gap = Math.min(0.85, Math.max(0.42, (W - totalBenchesW - 1.2) / Math.max(1, nBenches - 1)));
+      const spanTotal = totalBenchesW + gap * (nBenches - 1);
+      const startX = -spanTotal / 2 + benchW / 2;
+      for (let i = 0; i < nBenches; i++) benchXs.push(startX + i * (benchW + gap));
+    }
+    const benchZ = isExactAGC ? -0.74 : -(L - benchL) * 0.18;
+    this.layoutMeta = { benchXs, benchW, benchL, benchZ, benchY };
 
+    // Build Ebb-and-Flow Tables (0.80m high)
     benchXs.forEach((bx) => {
-      // Dark ebb-and-flow tray + aluminum rim + legs
-      const tray = new THREE.Mesh(new THREE.BoxGeometry(benchW, 0.06, benchL), matBenchTray);
-      tray.position.set(bx, benchY, 0);
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(benchW, 0.055, benchL), matBenchTray);
+      tray.position.set(bx, benchY, benchZ);
       tray.receiveShadow = true;
-      const rim = new THREE.Mesh(new THREE.BoxGeometry(benchW + 0.08, 0.09, benchL + 0.08), matBenchRim);
-      rim.position.set(bx, benchY - 0.02, 0);
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(benchW + 0.07, 0.085, benchL + 0.07), matBenchRim);
+      rim.position.set(bx, benchY - 0.02, benchZ);
       this.ghRoot.add(rim, tray);
 
-      for (const lz of [-6.8, -2.2, 2.2, 6.8]) {
-        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, benchY, 0.06), matAlum); l1.position.set(bx - 0.85, benchY / 2, lz);
-        const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, benchY, 0.06), matAlum); l2.position.set(bx + 0.85, benchY / 2, lz);
+      const legCols = Math.max(2, Math.round(benchL / 2.2) + 1);
+      for (let li = 0; li < legCols; li++) {
+        const lz = benchZ - benchL * 0.44 + (li / (legCols - 1)) * (benchL * 0.88);
+        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.055, benchY, 0.055), matAlum);
+        l1.position.set(bx - benchW * 0.42, benchY / 2, lz);
+        const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, benchY, 0.055), matAlum);
+        l2.position.set(bx + benchW * 0.42, benchY / 2, lz);
         this.ghRoot.add(l1, l2);
       }
-
-      // Prominent rail heating pipes along bench sides + central aisle rails
-      const pL = new THREE.Mesh(pipeGeo, this.refs.pipeMat); pL.position.set(bx - 0.88, 0.28, 0); pL.castShadow = true;
-      const pR = new THREE.Mesh(pipeGeo, this.refs.pipeMat); pR.position.set(bx + 0.88, 0.28, 0); pR.castShadow = true;
-      this.ghRoot.add(pL, pR);
-      this.refs.pipes.push(pL, pR);
-
-      // Prominent suspended Fluence-style LED fixture + suspension rods + translucent light beam
-      const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.09, benchL - 0.5), matLedBody);
-      ledHousing.position.set(bx, 3.25, 0);
-      ledHousing.castShadow = true;
-      const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, benchL - 0.6), this.refs.ledStripMat);
-      ledStrip.position.set(bx, 3.19, 0);
-      this.ghRoot.add(ledHousing, ledStrip);
-      for (const hz of [-6.0, 0, 6.0]) {
-        const rod = new THREE.Mesh(hangerGeo, matAlum);
-        rod.position.set(bx, 3.92, hz);
-        this.ghRoot.add(rod);
-      }
-      // Subtle downward grow-light glow plane
-      const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.9, benchL - 1.0), this.refs.ledBeamMat);
-      beam.rotation.x = -Math.PI / 2;
-      beam.position.set(bx, 1.38, 0);
-      this.ghRoot.add(beam);
     });
 
-    for (const lz of [-5.5, 0, 5.5]) {
-      const pl = new THREE.PointLight(0xf270f7, 0.0, 14, 1.5);
-      pl.position.set(0, 3.1, lz);
+    // Under-Table Heating Pipes (Bleiswijk CAD Fig 3: 6 pairs = 12 pipes beneath tables at y = 0.18m)
+    const pipeLen = Math.min(L - 1.2, benchL + 1.4);
+    const pipeGeo = new THREE.CylinderGeometry(0.038, 0.038, pipeLen, 10);
+    pipeGeo.rotateX(Math.PI / 2);
+    const nPipePairs = Math.max(3, Math.round(W / 1.55));
+    const pairSpan = (W - 0.9) / nPipePairs;
+    for (let i = 0; i < nPipePairs; i++) {
+      const cx = -halfW + 0.45 + (i + 0.5) * pairSpan;
+      const p1 = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
+      p1.position.set(cx - 0.30, 0.18, benchZ);
+      p1.castShadow = true;
+      const p2 = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
+      p2.position.set(cx + 0.30, 0.18, benchZ);
+      p2.castShadow = true;
+      this.ghRoot.add(p1, p2);
+      this.refs.pipes.push(p1, p2);
+    }
+
+    // Suspended Fluence VYPR 4i LED Fixtures (Bleiswijk CAD Fig 4: 8 fixtures in 2 rows x 4 at y = 3.31m)
+    const ledY = Math.min(H - 1.05, 3.31);
+    const rodLen = Math.max(0.4, (H - 0.46) - ledY);
+    const hangerGeo = new THREE.CylinderGeometry(0.012, 0.012, rodLen, 6);
+    const ledRows = cfg.ledCount <= 4 ? 1 : (W >= 14 ? 3 : 2);
+    const ledsPerRow = Math.max(1, Math.ceil(cfg.ledCount / ledRows));
+    const ledRowXs = (isExactAGC && ledRows === 2)
+      ? [-2.48, 1.77] // Exact Bleiswijk CAD Fig 4 (2.32m from left wall, 4.25m apart)
+      : Array.from({ length: ledRows }, (_, ri) => {
+          const minX = benchXs[0], maxX = benchXs[benchXs.length - 1];
+          return ledRows === 1 ? (minX + maxX) / 2 : minX + (ri / (ledRows - 1)) * (maxX - minX);
+        });
+    let placedLeds = 0;
+    for (let ri = 0; ri < ledRows; ri++) {
+      const lx = ledRowXs[ri];
+      for (let fi = 0; fi < ledsPerRow && placedLeds < cfg.ledCount; fi++) {
+        placedLeds++;
+        const lz = ledsPerRow === 1
+          ? benchZ
+          : (benchZ - benchL * 0.45) + (fi / (ledsPerRow - 1)) * (benchL * 0.90);
+        const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 1.12), matLedBody);
+        ledHousing.position.set(lx, ledY, lz);
+        ledHousing.castShadow = true;
+        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 1.06), this.refs.ledStripMat);
+        ledStrip.position.set(lx, ledY - 0.045, lz);
+        this.ghRoot.add(ledHousing, ledStrip);
+        for (const hz of [-0.42, 0.42]) {
+          const rod = new THREE.Mesh(hangerGeo, matAlum);
+          rod.position.set(lx, ledY + rodLen / 2, lz + hz);
+          this.ghRoot.add(rod);
+        }
+      }
+      // Subtle grow-light wash plane over tables under each LED row
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4, W / ledRows), benchL), this.refs.ledBeamMat);
+      beam.rotation.x = -Math.PI / 2;
+      beam.position.set(lx, benchY + 0.52, benchZ);
+      this.ghRoot.add(beam);
+    }
+
+    const nLights = Math.max(2, Math.min(4, Math.round(L / 4.5)));
+    for (let i = 0; i < nLights; i++) {
+      const lz = -benchL * 0.35 + (i / Math.max(1, nLights - 1)) * (benchL * 0.70) + benchZ;
+      const pl = new THREE.PointLight(0xf270f7, 0.0, Math.max(12, W * 1.3), 1.5);
+      pl.position.set(0, ledY - 0.15, lz);
       this.ghRoot.add(pl);
       this.refs.ledLights.push(pl);
     }
@@ -592,6 +738,7 @@ export class Greenhouse3DScene {
    * whenever planting density (10..45 plants/m2) changes!
    */
   _rebuildDwarfTomatoPots(densityPlantsM2) {
+    this.lastDensity = densityPlantsM2;
     const bucket = Math.round(densityPlantsM2 / 4) * 4;
     if (bucket === this.currentDensity) return;
     this.currentDensity = bucket;
@@ -635,17 +782,18 @@ export class Greenhouse3DScene {
     const fruitGeo = new THREE.SphereGeometry(0.024, 9, 8);
     const calyxGeo = createStarFlowerGeo(0.014, 0.005);
 
-    // Map official AGC density (20 / 30 / 42 / 56 pots/m2) to columns x rows per bench
-    const cols = densityPlantsM2 >= 50 ? 4 : densityPlantsM2 >= 36 ? 4 : densityPlantsM2 >= 26 ? 3 : 2;
-    const rows = densityPlantsM2 >= 50 ? 12 : densityPlantsM2 >= 36 ? 10 : densityPlantsM2 >= 26 ? 8 : 6;
-    const benchXs = [-4.4, -2.0, 2.0, 4.4];
-    const benchY = 0.81;
+    // Map official AGC density (20 / 30 / 42 / 56 pots/m2) proportionally onto current parametric benches
+    const { benchXs, benchW, benchL, benchZ, benchY: baseBenchY } = this.layoutMeta;
+    const densityFactor = Math.sqrt(Math.max(10, Math.min(60, densityPlantsM2)) / 36.0);
+    const cols = Math.max(2, Math.min(5, Math.round((benchW / 0.52) * densityFactor)));
+    const rows = Math.max(4, Math.min(18, Math.round((benchL / 0.72) * densityFactor)));
+    const benchY = baseBenchY + 0.025;
 
     benchXs.forEach((bx, bIdx) => {
       for (let c = 0; c < cols; c++) {
-        const px = bx + ((c + 0.5) / cols - 0.5) * 1.78;
+        const px = bx + ((c + 0.5) / cols - 0.5) * (benchW - 0.22);
         for (let r = 0; r < rows; r++) {
-          const pz = ((r + 0.5) / rows - 0.5) * 14.2;
+          const pz = benchZ + ((r + 0.5) / rows - 0.5) * (benchL - 0.28);
           const unit = new THREE.Group();
           unit.position.set(px, benchY, pz);
           const baseRot = (bIdx * 1.73 + c * 2.19 + r * 0.94);
@@ -765,9 +913,9 @@ export class Greenhouse3DScene {
 
   _buildPleatedScreen(kind, yPos, spanW, lenL, colorHex, opacity, metalness) {
     const wireMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
-    for (const wz of [-6.5, -2.2, 2.2, 6.5]) {
+    for (const frac of [-0.42, -0.14, 0.14, 0.42]) {
       const wire = new THREE.Mesh(new THREE.BoxGeometry(spanW, 0.012, 0.012), wireMat);
-      wire.position.set(0, yPos + 0.02, wz);
+      wire.position.set(0, yPos + 0.02, frac * lenL);
       this.ghRoot.add(wire);
     }
     const pivot = new THREE.Group();
@@ -854,16 +1002,21 @@ export class Greenhouse3DScene {
   }
 
   setCameraPreset(name) {
+    const { widthM: W, lengthM: L, gutterHeightM: H } = this.geomConfig;
+    const { benchXs, benchZ, benchY } = this.layoutMeta;
+    const midX = benchXs[Math.floor(benchXs.length / 2)] || 0;
+    const spanScale = Math.max(W, L);
     const presets = {
-      iso: { pos: [16.5, 9.6, 19.0], target: [0, 1.8, 0] },
-      aisle: { pos: [0.0, 1.9, 8.8], target: [0, 1.2, -3.5] },
-      plant: { pos: [0.95, 1.48, 2.25], target: [1.95, 1.06, 1.25] },
-      roof: { pos: [10.2, 8.6, 10.5], target: [0, 5.0, 0] },
-      screen: { pos: [4.2, 3.7, 7.6], target: [-1.0, 4.3, -1.0] },
+      iso: { pos: [W * 1.26, H * 1.68, L * 1.38], target: [0, H * 0.34, 0] },
+      aisle: { pos: [midX, 1.85, L * 0.46], target: [midX, 1.15, benchZ - 1.5] },
+      plant: { pos: [midX - 0.95, benchY + 0.68, benchZ + 1.15], target: [midX, benchY + 0.25, benchZ + 0.15] },
+      roof: { pos: [W * 0.85, H + 3.4, L * 0.85], target: [0, H + 0.35, 0] },
+      screen: { pos: [W * 0.36, H - 0.85, L * 0.44], target: [-W * 0.08, H - 0.25, -L * 0.08] },
     };
     const p = presets[name] || presets.iso;
     this.camera.position.set(...p.pos);
     this.controls.target.set(...p.target);
+    this.controls.maxDistance = Math.max(46, spanScale * 3.2);
     this.controls.update();
   }
 
@@ -902,6 +1055,11 @@ export class Greenhouse3DScene {
       this.refs.blackoutScreenGroup.scale.x += (frac - this.refs.blackoutScreenGroup.scale.x) * 0.15;
       this.refs.blackoutScreenGroup.visible = this.refs.blackoutScreenGroup.scale.x > 0.01;
       this.refs.blackoutDriveBar.position.x = -this.refs.blackoutSpanW / 2 + this.refs.blackoutScreenGroup.scale.x * this.refs.blackoutSpanW;
+      // Perimeter blackout side curtains roll down synchronously with top blackout screen
+      for (const sc of this.refs.sideScreens) {
+        sc.scale.y += (frac - sc.scale.y) * 0.15;
+        sc.visible = sc.scale.y > 0.02;
+      }
     }
 
     // 3. Heating pipes & LED grow lights

@@ -122,6 +122,14 @@
     margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; color: var(--accent);
     display: flex; justify-content: space-between; align-items: center;
   }
+  details.geom-details summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.9rem; font-weight: 700; color: var(--accent); user-select: none;
+  }
+  details.geom-details summary::-webkit-details-marker { display: none; }
+  details.geom-details summary .chev { font-size: 0.78rem; color: var(--muted); font-family: monospace; transition: transform 0.15s; }
+  details.geom-details[open] summary { margin-bottom: 0.55rem; }
+  .geom-meta { font-size: 0.76rem; color: var(--muted); background: #eef4f0; border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.32rem 0.5rem; margin-bottom: 0.55rem; }
   .field { margin-bottom: 0.52rem; }
   .field:last-child { margin-bottom: 0; }
   .field label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
@@ -350,6 +358,31 @@
         <input type="checkbox" id="chkBlackout" checked style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;" />
       </div>
     </div>
+
+    <details class="card geom-details" id="geomDetails">
+      <summary>
+        <span>4. 温室尺寸与布局参数</span>
+        <span class="chev" id="lblGeomTag">9.6×10m ▸</span>
+      </summary>
+      <div class="geom-meta" id="lblGeomSummary">AGC #4 标准隔间：96 m² · 2 跨 · 3 苗床 · 8 盏 LED</div>
+      <div class="field"><label>温室宽度 <b id="vGw">9.6 m</b></label><input type="range" id="sGw" min="6" max="24" step="0.4" value="9.6"></div>
+      <div class="field"><label>温室进深（长） <b id="vGl">10.0 m</b></label><input type="range" id="sGl" min="8" max="30" step="0.5" value="10.0"></div>
+      <div class="field"><label>天沟高度 <b id="vGh">4.5 m</b></label><input type="range" id="sGh" min="3.2" max="6.5" step="0.1" value="4.5"></div>
+      <div class="field"><label>屋顶跨数 / 苗床数 <b id="vSpansBenches">2 跨 · 3 张</b></label>
+        <div class="grid-2">
+          <input type="range" id="sSpans" min="1" max="5" step="1" value="2" title="屋顶跨数">
+          <input type="range" id="sBenches" min="1" max="6" step="1" value="3" title="苗床数量">
+        </div>
+      </div>
+      <div class="field"><label>单张苗床宽 × 长 <b id="vBenchDim">1.62 × 6.12 m</b></label>
+        <div class="grid-2">
+          <input type="range" id="sBw" min="1.0" max="2.4" step="0.02" value="1.62" title="苗床宽度 m">
+          <input type="range" id="sBl" min="3.5" max="24.0" step="0.04" value="6.12" title="苗床长度 m">
+        </div>
+      </div>
+      <div class="field"><label>顶部 Fluence LED 盏数 <b id="vLedCnt">8 盏</b></label><input type="range" id="sLedCnt" min="2" max="24" step="2" value="8"></div>
+      <button type="button" class="btn" id="btnResetGeom" style="width:100%; margin-top:4px; font-size:11.5px;">↺ 恢复 AGC #4 比赛默认尺寸</button>
+    </details>
   </div>
 
   <!-- CENTER 3D VENLO GLASSHOUSE VIEWPORT -->
@@ -379,7 +412,7 @@
     </div>
 
     <div class="hud-bottom" style="justify-content:flex-end;">
-      <div class="hud-chip" id="lblModelSrc">Venlo 三跨玻璃温室</div>
+      <div class="hud-chip" id="lblModelSrc">AGC #4 温室 · 9.6×10.0m (96m²) · 3苗床</div>
     </div>
   </div>
 
@@ -461,7 +494,7 @@ import {
   runFullSimulation,
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=5";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=6";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=7";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -1067,9 +1100,59 @@ document.getElementById("fileGlb").addEventListener("change", (ev) => {
   }
 });
 
+// Collapsible Greenhouse Geometry Parameter Controls (Default = Official AGC #4 Bleiswijk 9.6x10m)
+const AGC4_GEOM_DEFAULT = {
+  widthM: 9.6, lengthM: 10.0, gutterHeightM: 4.5,
+  spans: 2, benchCount: 3, benchWidthM: 1.62, benchLengthM: 6.12, ledCount: 8,
+};
+
+function applyGeometryFromUI(resetCam = false) {
+  const widthM = parseFloat(document.getElementById("sGw").value);
+  const lengthM = parseFloat(document.getElementById("sGl").value);
+  const gutterHeightM = parseFloat(document.getElementById("sGh").value);
+  const spans = parseInt(document.getElementById("sSpans").value, 10);
+  const benchCount = parseInt(document.getElementById("sBenches").value, 10);
+  const benchWidthM = parseFloat(document.getElementById("sBw").value);
+  const rawBl = parseFloat(document.getElementById("sBl").value);
+  const benchLengthM = Math.min(rawBl, Math.max(3.5, lengthM - 1.4));
+  if (benchLengthM !== rawBl) document.getElementById("sBl").value = benchLengthM.toFixed(2);
+  const ledCount = parseInt(document.getElementById("sLedCnt").value, 10);
+
+  scene3D.setGeometryConfig({ widthM, lengthM, gutterHeightM, spans, benchCount, benchWidthM, benchLengthM, ledCount });
+  const area = (widthM * lengthM).toFixed(0);
+  const benchArea = (benchCount * scene3D.layoutMeta.benchW * scene3D.layoutMeta.benchL).toFixed(1);
+  document.getElementById("vGw").textContent = `${widthM.toFixed(1)} m`;
+  document.getElementById("vGl").textContent = `${lengthM.toFixed(1)} m`;
+  document.getElementById("vGh").textContent = `${gutterHeightM.toFixed(1)} m`;
+  document.getElementById("vSpansBenches").textContent = `${spans} 跨 · ${benchCount} 张`;
+  document.getElementById("vBenchDim").textContent = `${scene3D.layoutMeta.benchW.toFixed(2)} × ${scene3D.layoutMeta.benchL.toFixed(2)} m`;
+  document.getElementById("vLedCnt").textContent = `${ledCount} 盏`;
+  document.getElementById("lblGeomTag").textContent = `${widthM.toFixed(1)}×${lengthM.toFixed(0)}m ▸`;
+  document.getElementById("lblGeomSummary").textContent = `总面积 ${area} m²（有效苗床 ${benchArea} m²）· ${spans} 跨 · ${benchCount} 苗床 · ${ledCount} 盏 LED`;
+  document.getElementById("lblModelSrc").textContent = `AGC #4 温室 · ${widthM.toFixed(1)}×${lengthM.toFixed(1)}m (${area}m²) · ${benchCount}苗床`;
+  if (resetCam) scene3D.setCameraPreset("iso");
+}
+
+["sGw", "sGl", "sGh", "sSpans", "sBenches", "sBw", "sBl", "sLedCnt"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", () => applyGeometryFromUI(false));
+});
+
+document.getElementById("btnResetGeom").addEventListener("click", () => {
+  document.getElementById("sGw").value = AGC4_GEOM_DEFAULT.widthM;
+  document.getElementById("sGl").value = AGC4_GEOM_DEFAULT.lengthM;
+  document.getElementById("sGh").value = AGC4_GEOM_DEFAULT.gutterHeightM;
+  document.getElementById("sSpans").value = AGC4_GEOM_DEFAULT.spans;
+  document.getElementById("sBenches").value = AGC4_GEOM_DEFAULT.benchCount;
+  document.getElementById("sBw").value = AGC4_GEOM_DEFAULT.benchWidthM;
+  document.getElementById("sBl").value = AGC4_GEOM_DEFAULT.benchLengthM;
+  document.getElementById("sLedCnt").value = AGC4_GEOM_DEFAULT.ledCount;
+  applyGeometryFromUI(true);
+});
+
 applyStrategySliders("balanced");
 renderCalendar();
 resetSimulation();
+applyGeometryFromUI(true);
 requestAnimationFrame(loop);
 </script>
 </body>
