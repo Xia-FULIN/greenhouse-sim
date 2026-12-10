@@ -11,81 +11,83 @@
     --blue: #0284c7; --orange: #ea580c; --purple: #9333ea; --amber: #ca8a04;
   }
   * { box-sizing: border-box; }
+  html {
+    font-size: clamp(13px, 0.72vw + 4px, 18px);
+  }
   html, body {
     margin: 0; padding: 0; background: var(--bg); color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 13px;
+    font-size: 0.92rem;
   }
   .topbar {
     position: sticky; top: 0; z-index: 20;
-    min-height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; gap: 10px; flex-wrap: wrap;
+    min-height: 3.6rem; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 1.2rem; gap: 0.8rem; flex-wrap: wrap;
     box-shadow: 0 1px 6px rgba(16,40,28,0.05);
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--accent); }
-  .brand-icon { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #14805a, #22b57f); color: #fff; display: flex; align-items: center; justify-content: center; }
-  .nav-tabs { display: flex; gap: 6px; margin-left: 8px; }
+  .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+  .brand-icon { width: 2rem; height: 2rem; border-radius: 0.55rem; background: linear-gradient(135deg, #14805a, #22b57f); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+  .nav-tabs { display: flex; gap: 0.45rem; margin-left: 0.5rem; }
   .nav-link {
-    text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
+    text-decoration: none; font-size: 0.86rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 0.55rem;
     color: var(--muted); background: var(--soft); border: 1px solid var(--border);
   }
   .nav-link.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
   .btn {
     background: var(--soft); color: var(--ink); border: 1px solid var(--border);
-    padding: 5px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
+    padding: 0.36rem 0.72rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 700;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
   .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   select, input[type="date"] {
-    background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px; font-size: 12px; color: var(--ink);
+    background: #fff; border: 1px solid var(--border); border-radius: 0.48rem; padding: 0.32rem 0.55rem; font-size: 0.85rem; color: var(--ink);
   }
-  .clock { font-family: monospace; font-weight: 800; color: var(--accent); background: var(--soft); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; }
+  .clock { font-family: monospace; font-weight: 800; font-size: 0.9rem; color: var(--accent); background: var(--soft); border: 1px solid var(--border); padding: 0.3rem 0.65rem; border-radius: 0.5rem; }
 
-  .wrap { max-width: 1580px; margin: 12px auto 28px; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+  .wrap { max-width: min(98vw, 2200px); margin: 0.85rem auto 2rem; padding: 0 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
   .toolbar {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.7rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
   }
-  .metric-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .metric-pills { display: flex; gap: 0.42rem; flex-wrap: wrap; }
+  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
   @media (max-width: 1120px) { .grid6 { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 720px) { .grid6 { grid-template-columns: 1fr; } }
 
   .tcard {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
-    box-shadow: 0 2px 10px rgba(16,40,28,0.04); display: flex; flex-direction: column; gap: 7px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.75rem 0.85rem;
+    box-shadow: 0 2px 10px rgba(16,40,28,0.04); display: flex; flex-direction: column; gap: 0.5rem;
   }
-  .thdr { display: flex; justify-content: space-between; align-items: center; }
-  .tname { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .badges { display: flex; gap: 5px; font-size: 10.5px; font-family: monospace; flex-wrap: wrap; }
-  .badge { padding: 2px 6px; border-radius: 6px; background: var(--soft); border: 1px solid var(--border); color: var(--ink); font-weight: 700; }
+  .thdr { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+  .tname { font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+  .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block; }
+  .badges { display: flex; gap: 0.35rem; font-size: 0.78rem; font-family: monospace; flex-wrap: wrap; }
+  .badge { padding: 0.14rem 0.45rem; border-radius: 0.4rem; background: var(--soft); border: 1px solid var(--border); color: var(--ink); font-weight: 700; }
   .badge.dens { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
 
-  .anim-svg { width: 100%; height: 142px; border-radius: 9px; border: 1px solid var(--border); display: block; }
-  .chart-svg { width: 100%; height: 106px; display: block; background: #fbfdfc; border-radius: 8px; border: 1px solid var(--border); cursor: crosshair; }
+  .anim-svg { width: 100%; height: clamp(136px, 15vh, 198px); border-radius: 0.6rem; border: 1px solid var(--border); display: block; }
+  .chart-svg { width: 100%; height: clamp(104px, 12vh, 162px); display: block; background: #fbfdfc; border-radius: 0.55rem; border: 1px solid var(--border); cursor: crosshair; }
   .chart-tip {
     display: none; position: fixed; z-index: 99; pointer-events: none;
     background: rgba(18, 28, 24, 0.94); color: #f1f5f9; border: 1px solid #334155;
-    border-radius: 7px; padding: 6px 9px; font-size: 11px; line-height: 1.5;
+    border-radius: 0.5rem; padding: 0.45rem 0.65rem; font-size: 0.82rem; line-height: 1.5;
     font-family: monospace; box-shadow: 0 6px 18px rgba(0,0,0,0.28); white-space: nowrap;
   }
-  .dens-strip { font-size: 10.5px; color: var(--muted); font-family: monospace; margin-top: -3px; }
 
-  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 10.5px; }
-  .kbox { background: var(--soft); border: 1px solid var(--border); border-radius: 7px; padding: 4px 4px; text-align: center; }
-  .kbox span { display: block; font-size: 9.5px; color: var(--muted); }
-  .kbox b { font-family: monospace; font-size: 11px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.38rem; }
+  .kbox { background: var(--soft); border: 1px solid var(--border); border-radius: 0.48rem; padding: 0.3rem 0.35rem; text-align: center; }
+  .kbox span { display: block; font-size: 0.72rem; color: var(--muted); }
+  .kbox b { font-family: monospace; font-size: 0.84rem; }
 
-  .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-  .summary-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.85rem 1rem; }
+  .summary-card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
   th:first-child, td:first-child, td.left, th.left { text-align: left; }
   th { background: var(--soft); color: var(--muted); font-weight: 700; }
-  .legend-note { font-size: 11.5px; color: var(--muted); }
+  .legend-note { font-size: 0.82rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -96,7 +98,7 @@
     <span>温室模拟平台</span>
     <div class="nav-tabs">
       <a class="nav-link" href="./greenhouse_platform.html">单温室交互模拟</a>
-      <a class="nav-link active" href="./six_compartments.html">🏢 六温室同期对比</a>
+      <a class="nav-link active" href="./six_compartments.html">六温室同期对比</a>
     </div>
   </div>
   <div class="controls">
@@ -108,7 +110,7 @@
       <option value="72">36× 极速</option>
     </select>
     <span class="clock" id="lblTime">加载中...</span>
-    <input type="range" id="sliderTime" min="0" max="100" value="0" style="width:200px; accent-color:var(--accent);" title="拖动查看全周期任意时刻" />
+    <input type="range" id="sliderTime" min="0" max="100" value="0" style="width:clamp(160px, 14vw, 280px); accent-color:var(--accent);" title="拖动查看全周期任意时刻" />
   </div>
 </div>
 
@@ -118,7 +120,7 @@
       <span style="font-weight:700; color:var(--accent);">📅 时间窗口：</span>
       <input type="date" id="inpStart" value="2024-09-03" min="2024-09-03" max="2024-11-18" />
       <select id="selWin">
-        <option value="all" selected>全生育周期（约 70~79 天）</option>
+        <option value="all" selected>全生育周期（70~79 天）</option>
         <option value="48">48 小时精细对比</option>
         <option value="168">7 天（一周）</option>
         <option value="336">14 天（两周）</option>
@@ -126,13 +128,15 @@
       </select>
     </div>
     <div class="metric-pills" id="metricBtns">
-      <button class="btn active" data-m="t">🌡️ 温度 (°C)</button>
-      <button class="btn" data-m="rh">💧 湿度 RH (%)</button>
-      <button class="btn" data-m="par">☀️ 光照 PAR</button>
-      <button class="btn" data-m="co2"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="9.5" r="3.2"/><circle cx="11" cy="6" r="2.6"/><circle cx="10.8" cy="11.8" r="1.6"/></svg>CO₂ (ppm)</button>
-      <button class="btn" data-m="energy">⚡ 累计能耗 (kWh/m²)</button>
-      <button class="btn" data-m="yield">🍅 产量与密度</button>
-      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">📉 误差模式 (模−实)</button>
+      <button class="btn active" data-m="t">🌡️ 温度</button>
+      <button class="btn" data-m="rh">💧 湿度</button>
+      <button class="btn" data-m="par">☀️ 光照</button>
+      <button class="btn" data-m="co2"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="9.5" r="3.2"/><circle cx="11" cy="6" r="2.6"/><circle cx="10.8" cy="11.8" r="1.6"/></svg>CO₂</button>
+      <button class="btn" data-m="vent"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><line x1="2" y1="13" x2="14" y2="13"/></svg>天窗开度</button>
+      <button class="btn" data-m="pipe">🔥 加热管温</button>
+      <button class="btn" data-m="energy">⚡ 累计能耗</button>
+      <button class="btn" data-m="yield">🍅 产量密度</button>
+      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">📉 误差模式</button>
     </div>
   </div>
 
@@ -140,7 +144,7 @@
 
   <div class="summary-card">
     <h3>
-      <span>六温室全周期实测 vs 模拟汇总（环境因子、能耗与产量）</span>
+      <span>六温室全周期实测 vs 模拟汇总</span>
       <span class="legend-note">图例：<b style="color:var(--accent);">实线 = 实测</b> · <b style="color:#e11d48;">玫红虚线 = 模型模拟</b> · <span style="background:rgba(225,29,72,0.18);padding:1px 5px;border-radius:4px;color:#be123c;">浅红阴影 = 误差带</span> · <b style="color:#111;">黑线 = 室外</b></span>
     </h3>
     <div style="overflow-x:auto;">
@@ -149,10 +153,6 @@
           <tr>
             <th>温室 / 队伍</th>
             <th class="left">生育期与扩距密度轨迹 (盆/m²)</th>
-            <th>当前窗口 T RMSE</th>
-            <th>全周期 5min T RMSE</th>
-            <th>全周期 RH RMSE</th>
-            <th>全周期 PAR RMSE</th>
             <th>供热能耗 实/模 (kWh/m²)</th>
             <th>LED电耗 实/模 (kWh/m²)</th>
             <th>单盆红果 模/实 (g/盆)</th>
@@ -160,28 +160,6 @@
           </tr>
         </thead>
         <tbody id="summaryBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="summary-card">
-    <h3>
-      <span>六温室环控设备动作模拟误差（设定点 → 执行器，全周期 5 分钟分辨率）</span>
-      <span class="legend-note">对比 Hoogendoorn IISI 环控模型输出与真实温室执行器记录</span>
-    </h3>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>温室 / 队伍</th>
-            <th>背风天窗 RMSE (%)</th>
-            <th>迎风天窗 RMSE (%)</th>
-            <th>加热管温 RMSE (°C)</th>
-            <th>保温幕跟随 MAE (%)</th>
-            <th>LED 调光 MAE (%)</th>
-          </tr>
-        </thead>
-        <tbody id="actuatorBody"></tbody>
       </table>
     </div>
   </div>
@@ -195,7 +173,7 @@ let metric = "t";
 let errMode = false;
 let winStartDate = "2024-09-03";
 let winHours = "all";
-let curIdx = 0; // relative index within selected window
+let curIdx = 0;
 let maxWindowLen = 1;
 let teamSlices = {};
 
@@ -226,21 +204,7 @@ function rebuildWindow() {
   renderFrame();
 }
 
-function calcWindowRmse(slice) {
-  let st = 0, srh = 0, spar = 0, n = slice.length;
-  for (const r of slice) {
-    st += (r.t_sim - r.t_act) ** 2;
-    srh += (r.rh_sim - r.rh_act) ** 2;
-    spar += (r.par_sim - r.par_act) ** 2;
-  }
-  return {
-    t: Math.sqrt(st / Math.max(1, n)),
-    rh: Math.sqrt(srh / Math.max(1, n)),
-    par: Math.sqrt(spar / Math.max(1, n)),
-  };
-}
-
-function drawGreenhouseAnim(svgEl, row, progress, color) {
+function drawGreenhouseAnim(svgEl, row, progress) {
   const isDay = row.par_out > 25;
   const sky = row.rain ? "#6b7f92" : isDay ? "#89c4ea" : "#182436";
   const ventAng = (row.vent / 100) * 32;
@@ -250,7 +214,6 @@ function drawGreenhouseAnim(svgEl, row, progress, color) {
   const pipeGlow = row.pipe > 26 ? Math.min(1, (row.pipe - 24) / 35) : 0;
   const pipeColor = pipeGlow > 0.1 ? `rgb(${Math.round(140 + 115*pipeGlow)},${Math.round(70 - 20*pipeGlow)},50)` : "#64748b";
 
-  // Number of visible pots reflects exact real plant density (56 -> 10, 42 -> 7, 30 -> 5, 20 -> 3)
   const pots = row.dens >= 50 ? 10 : row.dens >= 38 ? 7 : row.dens >= 26 ? 5 : 3;
   const bushR = 5 + progress * 9.5;
   const showRed = progress > 0.58;
@@ -260,15 +223,12 @@ function drawGreenhouseAnim(svgEl, row, progress, color) {
     const px = 42 + ((i + 0.5) / pots) * 196;
     potsHtml += `<rect x="${(px - 6).toFixed(1)}" y="114" width="12" height="10" rx="1.5" fill="#3a4248"/>`;
     potsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(112 - bushR * 0.55).toFixed(1)}" rx="${(bushR * 1.15).toFixed(1)}" ry="${(bushR * 0.85).toFixed(1)}" fill="#2e7d32" opacity="0.92"/>`;
-    if (showGreen) {
-      potsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(111 - bushR * 0.4).toFixed(1)}" r="2.2" fill="#84cc16"/>`;
-    }
+    if (showGreen) potsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(111 - bushR * 0.4).toFixed(1)}" r="2.2" fill="#84cc16"/>`;
     if (showRed) {
       potsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(110 - bushR * 0.5).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
       potsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(112 - bushR * 0.3).toFixed(1)}" r="2.3" fill="#ef4444"/>`;
     }
   }
-
   let rainHtml = "";
   if (row.rain) {
     for (let i = 0; i < 12; i++) {
@@ -281,36 +241,27 @@ function drawGreenhouseAnim(svgEl, row, progress, color) {
     <rect width="280" height="142" fill="${sky}"/>
     ${isDay && !row.rain ? `<circle cx="248" cy="22" r="11" fill="#fde047" opacity="0.9"/>` : ""}
     ${rainHtml}
-    <!-- Darker Outer Glass Shell -->
     <polygon points="32,54 88,24 140,54 192,24 248,54 248,132 32,132" fill="#2f6f96" fill-opacity="0.30" stroke="#334155" stroke-width="2"/>
-    <!-- Animated Roof Vents -->
     <line x1="88" y1="24" x2="${(88 - 22*Math.cos(ventAng*Math.PI/180)).toFixed(1)}" y2="${(24 + 10 - 22*Math.sin(ventAng*Math.PI/180)).toFixed(1)}" stroke="#1e567a" stroke-width="3.5" stroke-linecap="round"/>
     <line x1="192" y1="24" x2="${(192 + 22*Math.cos(ventAng*Math.PI/180)).toFixed(1)}" y2="${(24 + 10 - 22*Math.sin(ventAng*Math.PI/180)).toFixed(1)}" stroke="#1e567a" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- LED Glow -->
     ${ledAlpha > 0.02 ? `<polygon points="44,72 236,72 246,126 34,126" fill="#d946ef" opacity="${ledAlpha.toFixed(2)}"/>` : ""}
-    <!-- Darker Dual Retractable Screens -->
     <rect x="34" y="56" width="${esW.toFixed(1)}" height="5" fill="#475569" opacity="0.88"/>
     <rect x="34" y="63" width="${bsW.toFixed(1)}" height="5" fill="#0b0f14" opacity="0.96"/>
-    <!-- LED Fixture Bar -->
     <rect x="48" y="72" width="184" height="4" rx="2" fill="${row.led > 5 ? '#e879f9' : '#334155'}"/>
-    <!-- Rolling Bench & Under-bench Heating Pipes -->
     <rect x="38" y="123" width="204" height="4" fill="#cbd5e1"/>
     <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
     ${potsHtml}
-    <!-- Mini Status Overlay -->
     <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">密${row.dens} · 窗${row.vent}% · 保${row.se}% · 遮${row.sb}% · 灯${row.led}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}</text>
   `;
 }
 
 function aggregatePlotSeries(slice) {
-  // For long windows (> 14 days = 336h), aggregate by 24h daily mean (like Sensors 2025 Fig. 5)
-  // to eliminate 10-hour diurnal aliasing zigzags! For <= 14 days, plot exact hourly data.
   if (slice.length <= 360) return { data: slice, isDaily: false };
   const out = [];
   for (let i = 0; i < slice.length; i += 24) {
     const chunk = slice.slice(i, Math.min(slice.length, i + 24));
     const n = chunk.length;
-    const avg = (k) => chunk.reduce((a, r) => a + r[k], 0) / n;
+    const avg = (k) => chunk.reduce((a, r) => a + (r[k] ?? 0), 0) / n;
     const last = chunk[n - 1];
     out.push({
       ts: chunk[0].ts.slice(0, 10) + " (日均)",
@@ -318,6 +269,8 @@ function aggregatePlotSeries(slice) {
       rh_act: avg("rh_act"), rh_sim: avg("rh_sim"), rh_out: avg("rh_out"),
       par_act: avg("par_act"), par_sim: avg("par_sim"), par_out: avg("par_out"),
       co2_act: avg("co2_act"), co2_sim: avg("co2_sim"),
+      vl_act: avg("vl_act"), vl_sim: avg("vl_sim"),
+      pipe: avg("pipe"), tp_sim: avg("tp_sim"),
       dens: last.dens,
       heat_act: last.heat_act, heat_sim: last.heat_sim,
       led_act: last.led_act, led_sim: last.led_sim,
@@ -335,15 +288,17 @@ function drawMetricChart(svgEl, slice, curI, color) {
   const curPlotI = agg.isDaily ? Math.floor(curI / 24) : curI;
 
   let lines = [];
-  let gapPair = null; // [actFn, simFn] for shaded error band
+  let gapPair = null;
   let yMin = 0, yMax = 35;
 
-  if (errMode && (metric === "t" || metric === "rh" || metric === "par" || metric === "co2")) {
+  if (errMode && ["t", "rh", "par", "co2", "vent", "pipe"].includes(metric)) {
     const diffFn = metric === "t" ? (r => r.t_sim - r.t_act)
       : metric === "rh" ? (r => r.rh_sim - r.rh_act)
       : metric === "par" ? (r => r.par_sim - r.par_act)
-      : (r => r.co2_sim - r.co2_act);
-    const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : 400;
+      : metric === "co2" ? (r => r.co2_sim - r.co2_act)
+      : metric === "vent" ? (r => (r.vl_sim ?? 0) - (r.vl_act ?? 0))
+      : (r => (r.tp_sim ?? 0) - (r.pipe ?? 0));
+    const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : metric === "co2" ? 400 : metric === "vent" ? 60 : 35;
     yMin = -maxAbs; yMax = maxAbs;
     lines = [
       { fn: () => 0, color: "#64748b", w: 1.1, dash: true },
@@ -382,6 +337,20 @@ function drawMetricChart(svgEl, slice, curI, color) {
       { fn: r => r.co2_sim, color: "#e11d48", w: 1.8, dash: true },
     ];
     gapPair = [r => r.co2_act, r => r.co2_sim];
+  } else if (metric === "vent") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.vl_act ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => r.vl_sim ?? 0, color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.vl_act ?? 0, r => r.vl_sim ?? 0];
+  } else if (metric === "pipe") {
+    yMin = 0; yMax = agg.isDaily ? 45 : 70;
+    lines = [
+      { fn: r => r.pipe ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => r.tp_sim ?? 0, color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.pipe ?? 0, r => r.tp_sim ?? 0];
   } else if (metric === "energy") {
     const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, r.heat_sim + r.led_sim)));
     yMin = 0; yMax = Math.ceil(maxE / 10) * 10;
@@ -418,7 +387,6 @@ function drawMetricChart(svgEl, slice, curI, color) {
     const poly = arr.map((r, i) => `${xMap(i).toFixed(1)},${yMap(ln.fn(r)).toFixed(1)}`).join(" ");
     out += `<polyline fill="none" stroke="${ln.color}" stroke-width="${ln.w}" ${ln.dash ? 'stroke-dasharray="5 3"' : ""} points="${poly}"/>`;
   }
-  // Vertical cursor for current time + hover crosshair
   const cx = xMap(Math.min(curPlotI, n - 1));
   out += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#dc2626" stroke-width="1.3" opacity="0.8"/>`;
   out += `<line class="hover-line" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2 2" opacity="0"/>`;
@@ -445,16 +413,18 @@ function bindChartHover(tid) {
     if (hl) { hl.setAttribute("x1", cx.toFixed(1)); hl.setAttribute("x2", cx.toFixed(1)); hl.setAttribute("opacity", "0.9"); }
     const r = arr[idx];
     const tName = DATA.teams[tid].name;
-    let body = `<b>${tName}</b> · ${r.ts}<br>密度: ${r.dens} 盆/m²<br>`;
+    let body = `<b>${tName}</b> · ${r.ts}<br>`;
     if (metric === "t") body += `实测: ${r.t_act.toFixed(1)}°C · 模拟: ${r.t_sim.toFixed(1)}°C<br>室外: ${r.t_out.toFixed(1)}°C (差 ${(r.t_sim - r.t_act >= 0 ? "+" : "")}${(r.t_sim - r.t_act).toFixed(1)}°C)`;
     else if (metric === "rh") body += `实测: ${r.rh_act.toFixed(1)}% · 模拟: ${r.rh_sim.toFixed(1)}%<br>室外: ${r.rh_out.toFixed(1)}%`;
     else if (metric === "par") body += `实测: ${r.par_act.toFixed(0)} · 模拟: ${r.par_sim.toFixed(0)} μmol<br>室外PAR: ${r.par_out.toFixed(0)} μmol`;
     else if (metric === "co2") body += `实测: ${r.co2_act.toFixed(0)} · 模拟: ${r.co2_sim.toFixed(0)} ppm`;
+    else if (metric === "vent") body += `背风天窗 实测: ${(r.vl_act ?? 0).toFixed(1)}% · 模拟: ${(r.vl_sim ?? 0).toFixed(1)}%`;
+    else if (metric === "pipe") body += `加热管温 实测: ${(r.pipe ?? 0).toFixed(1)}°C · 模拟: ${(r.tp_sim ?? 0).toFixed(1)}°C`;
     else if (metric === "energy") body += `供热 实/模: ${r.heat_act.toFixed(1)} / ${r.heat_sim.toFixed(1)} kWh/m²<br>LED 实/模: ${r.led_act.toFixed(1)} / ${r.led_sim.toFixed(1)} kWh/m²`;
-    else body += `预估产量: ${r.yield_m2.toFixed(2)} kg/m² (${r.fw_pot.toFixed(0)} g/盆)`;
+    else body += `密度: ${r.dens} 盆/m² · 预估产量: ${r.yield_m2.toFixed(2)} kg/m²`;
     tipEl.innerHTML = body;
     tipEl.style.display = "block";
-    tipEl.style.left = `${Math.min(window.innerWidth - 230, ev.clientX + 12)}px`;
+    tipEl.style.left = `${Math.min(window.innerWidth - 260, ev.clientX + 12)}px`;
     tipEl.style.top = `${Math.max(10, ev.clientY - 64)}px`;
   });
   svg.addEventListener("mouseleave", () => {
@@ -462,6 +432,18 @@ function bindChartHover(tid) {
     if (hl) hl.setAttribute("opacity", "0");
     tipEl.style.display = "none";
   });
+}
+
+function metricBadgeText(t) {
+  const r = t.rmse_full || {};
+  const e = t.iisi_err || {};
+  if (metric === "t") return `RMSE ${r.t}°C`;
+  if (metric === "rh") return `RMSE ${r.rh}pp`;
+  if (metric === "par") return `RMSE ${r.par}`;
+  if (metric === "co2") return `RMSE ${r.co2}ppm`;
+  if (metric === "vent") return `天窗RMSE ${e.lee_vent_rmse ?? "—"}%`;
+  if (metric === "pipe") return `管温RMSE ${e.pipe_temp_rmse ?? "—"}°C`;
+  return `${t.days}天`;
 }
 
 function buildCards() {
@@ -474,17 +456,15 @@ function buildCards() {
           <div class="tname"><span class="dot" style="background:${t.color}"></span>${t.name}</div>
           <div class="badges">
             <span class="badge dens" id="bd_${tid}">56 盆/m²</span>
-            <span class="badge" id="br_${tid}">全周期 T:${t.rmse_full.t}°C</span>
+            <span class="badge" id="br_${tid}">${metricBadgeText(t)}</span>
           </div>
         </div>
-        <div class="dens-strip">扩距日程: ${fmtDensSched(t.density_schedule)}</div>
         <svg class="anim-svg" id="anim_${tid}" viewBox="0 0 280 142"></svg>
         <svg class="chart-svg" id="chart_${tid}" viewBox="0 0 400 106"></svg>
         <div class="kpi-row">
           <div class="kbox"><span>温度 实/模</span><b id="kt_${tid}">—</b></div>
           <div class="kbox"><span>湿度 实/模</span><b id="krh_${tid}">—</b></div>
           <div class="kbox"><span>光照 实/模</span><b id="kpar_${tid}">—</b></div>
-          <div class="kbox"><span>供热/LED</span><b id="ke_${tid}">—</b></div>
           <div class="kbox"><span>预估产量</span><b id="ky_${tid}">—</b></div>
         </div>
       </div>
@@ -496,37 +476,16 @@ function buildCards() {
 function renderSummaryTable() {
   document.getElementById("summaryBody").innerHTML = TEAM_ORDER.map(tid => {
     const t = DATA.teams[tid];
-    const slice = teamSlices[tid];
-    const wr = calcWindowRmse(slice);
     const last = t.series[t.series.length - 1];
     const off = t.official_harvest || {};
     return `
       <tr>
         <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
-        <td class="left" style="font-size:11px; color:var(--muted);">${t.start.slice(5)}~${t.end.slice(5)} · ${fmtDensSched(t.density_schedule)}</td>
-        <td><b>${wr.t.toFixed(2)} °C</b></td>
-        <td>${t.rmse_full.t.toFixed(2)} °C</td>
-        <td>${t.rmse_full.rh.toFixed(2)} pp</td>
-        <td>${t.rmse_full.par.toFixed(1)}</td>
+        <td class="left" style="font-size:0.8rem; color:var(--muted);">${t.start.slice(5)}~${t.end.slice(5)} · ${fmtDensSched(t.density_schedule)}</td>
         <td>${last.heat_act.toFixed(1)} / ${last.heat_sim.toFixed(1)}</td>
         <td>${last.led_act.toFixed(1)} / ${last.led_sim.toFixed(1)}</td>
         <td>${last.fw_pot.toFixed(0)} / <b>${off.red_fw_pot ?? "—"}</b></td>
         <td style="color:var(--accent); font-weight:700;">€${(off.profit_m2_day ?? 0).toFixed(2)}</td>
-      </tr>
-    `;
-  }).join("");
-
-  document.getElementById("actuatorBody").innerHTML = TEAM_ORDER.map(tid => {
-    const t = DATA.teams[tid];
-    const e = t.iisi_err || {};
-    return `
-      <tr>
-        <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
-        <td>${e.lee_vent_rmse != null ? e.lee_vent_rmse.toFixed(1) + "%" : "—"}</td>
-        <td>${e.wind_vent_rmse != null ? e.wind_vent_rmse.toFixed(1) + "%" : "—"}</td>
-        <td>${e.pipe_temp_rmse != null ? e.pipe_temp_rmse.toFixed(1) + " °C" : "—"}</td>
-        <td>${e.screen_mae != null ? e.screen_mae.toFixed(1) + "%" : "—"}</td>
-        <td>${e.led_mae != null ? e.led_mae.toFixed(1) + "%" : "—"}</td>
       </tr>
     `;
   }).join("");
@@ -548,13 +507,13 @@ function renderFrame() {
     const progress = Math.max(0.02, Math.min(1.0, (totalIdx >= 0 ? totalIdx : i) / Math.max(1, t.series.length - 1)));
 
     document.getElementById(`bd_${tid}`).textContent = `${r.dens} 盆/m²`;
+    document.getElementById(`br_${tid}`).textContent = metricBadgeText(t);
     document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${r.t_sim.toFixed(1)}°`;
     document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${r.rh_sim.toFixed(0)}%`;
     document.getElementById(`kpar_${tid}`).textContent = `${r.par_act.toFixed(0)}/${r.par_sim.toFixed(0)}`;
-    document.getElementById(`ke_${tid}`).textContent = `${r.heat_act.toFixed(1)}/${r.led_act.toFixed(1)}`;
     document.getElementById(`ky_${tid}`).textContent = `${r.yield_m2.toFixed(2)}kg`;
 
-    drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress, t.color);
+    drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress);
     drawMetricChart(document.getElementById(`chart_${tid}`), slice, i, t.color);
   }
 }
@@ -611,7 +570,7 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=5")
+fetch("./vendor/six_teams_full_cycle.json?v=6")
   .then(r => r.json())
   .then(json => {
     DATA = json;

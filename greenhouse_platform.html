@@ -28,23 +28,26 @@
     --danger: #dc2626;
   }
   * { box-sizing: border-box; }
+  html {
+    font-size: clamp(13px, 0.72vw + 4px, 18px);
+  }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 13px;
+    font-size: 0.9rem;
   }
 
   /* Top Platform Bar */
   .topbar {
-    height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px;
+    height: 3.6rem; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 1.1rem; gap: 0.8rem;
     box-shadow: 0 1px 6px rgba(16, 40, 28, 0.05);
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--accent); white-space: nowrap; }
-  .nav-tabs { display: flex; gap: 6px; margin-left: 8px; }
+  .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.12rem; color: var(--accent); white-space: nowrap; }
+  .nav-tabs { display: flex; gap: 0.4rem; margin-left: 0.5rem; }
   .nav-link {
-    text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
+    text-decoration: none; font-size: 0.84rem; font-weight: 700; padding: 0.34rem 0.72rem; border-radius: 0.5rem;
     color: var(--muted); background: var(--panel-soft); border: 1px solid var(--border); transition: 0.15s;
   }
   .nav-link:hover { color: var(--accent); border-color: var(--accent); }
@@ -84,7 +87,7 @@
   .transport { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
   .btn {
     background: var(--panel-soft); color: var(--ink); border: 1px solid var(--border);
-    padding: 5px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 0.34rem 0.72rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;
     transition: all 0.15s; white-space: nowrap;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
@@ -92,40 +95,40 @@
   .btn.primary:hover { filter: brightness(1.07); color: #fff; }
   .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   .clock-pill {
-    display: flex; align-items: center; gap: 10px; background: var(--panel-soft);
-    border: 1px solid var(--border); padding: 4px 12px; border-radius: 9px;
+    display: flex; align-items: center; gap: 0.65rem; background: var(--panel-soft);
+    border: 1px solid var(--border); padding: 0.28rem 0.75rem; border-radius: 0.55rem;
   }
-  .clock-text { font-family: monospace; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .clock-text { font-family: monospace; font-size: 0.88rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
   .prog-track { width: 100px; height: 6px; background: #dce6e0; border-radius: 999px; overflow: hidden; }
   .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
 
-  /* 3-Column Platform Layout */
+  /* 3-Column Fluid Responsive Platform Layout */
   .workspace {
     display: grid;
-    grid-template-columns: 290px 1fr 370px;
-    height: calc(100vh - 54px);
+    grid-template-columns: clamp(275px, 18.5vw, 380px) 1fr clamp(340px, 23vw, 480px);
+    height: calc(100vh - 3.6rem);
   }
   .left-col, .right-col {
-    background: var(--panel); overflow-y: auto; padding: 12px;
-    display: flex; flex-direction: column; gap: 11px;
+    background: var(--panel); overflow-y: auto; padding: 0.8rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
   }
   .left-col { border-right: 1px solid var(--border); }
   .right-col { border-left: 1px solid var(--border); }
 
   .card {
-    background: var(--panel-soft); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    background: var(--panel-soft); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.72rem 0.8rem;
   }
   .card h3 {
-    margin: 0 0 9px; font-size: 12.5px; font-weight: 700; color: var(--accent);
+    margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; color: var(--accent);
     display: flex; justify-content: space-between; align-items: center;
   }
-  .field { margin-bottom: 8px; }
+  .field { margin-bottom: 0.52rem; }
   .field:last-child { margin-bottom: 0; }
-  .field label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .field label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
   .field label b { color: var(--ink); font-family: monospace; }
   select, input[type="date"] {
     width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--border);
-    border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none; font-family: inherit;
+    border-radius: 0.45rem; padding: 0.38rem 0.55rem; font-size: 0.84rem; outline: none; font-family: inherit;
   }
   select:focus, input[type="date"]:focus { border-color: var(--accent); }
   input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
@@ -141,13 +144,13 @@
   .cam-col .btn { background: rgba(255,255,255,0.88); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: left; }
   .cam-col .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .hud {
-    position: absolute; top: 12px; right: 12px; width: 268px;
+    position: absolute; top: 0.85rem; right: 0.85rem; width: clamp(260px, 16.5vw, 340px);
     background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
-    border: 1px solid rgba(20,128,90,0.22); border-radius: 11px; padding: 10px 12px;
+    border: 1px solid rgba(20,128,90,0.22); border-radius: 0.72rem; padding: 0.65rem 0.8rem;
     box-shadow: 0 4px 16px rgba(15,35,25,0.10); pointer-events: none;
   }
-  .hud-title { font-size: 11.5px; font-weight: 800; color: var(--accent); margin-bottom: 5px; display: flex; justify-content: space-between; white-space: nowrap; gap: 8px; }
-  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 11.5px; white-space: nowrap; }
+  .hud-title { font-size: 0.85rem; font-weight: 800; color: var(--accent); margin-bottom: 0.35rem; display: flex; justify-content: space-between; white-space: nowrap; gap: 0.5rem; }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; padding: 0.22rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.82rem; white-space: nowrap; }
   .hud-row:last-child { border-bottom: none; }
   .hud-row span { color: var(--muted); flex-shrink: 0; }
   .hud-row b { font-family: monospace; color: var(--ink); text-align: right; }
@@ -167,12 +170,12 @@
   .kpi {
     background: var(--panel-soft); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
   }
-  .kpi .k { font-size: 11px; color: var(--muted); }
-  .kpi .v { font-size: 17px; font-weight: 800; font-family: monospace; color: var(--accent); margin-top: 2px; }
-  .kpi .s { font-size: 10.5px; color: var(--muted); }
-  .chart-box { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
-  .chart-hdr { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
-  svg.plot { width: 100%; height: 96px; display: block; cursor: crosshair; }
+  .kpi .k { font-size: 0.78rem; color: var(--muted); }
+  .kpi .v { font-size: 1.18rem; font-weight: 800; font-family: monospace; color: var(--accent); margin-top: 0.14rem; }
+  .kpi .s { font-size: 0.74rem; color: var(--muted); }
+  .chart-box { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.55rem 0.68rem; }
+  .chart-hdr { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.25rem; }
+  svg.plot { width: 100%; height: clamp(92px, 11vh, 142px); display: block; cursor: crosshair; }
   .chart-tip {
     display: none; position: fixed; z-index: 99; pointer-events: none;
     background: rgba(18, 28, 24, 0.94); color: #f1f5f9; border: 1px solid #334155;
@@ -375,8 +378,7 @@
       <div class="hud-row"><span>挂果/已采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
     </div>
 
-    <div class="hud-bottom">
-      <div class="hud-chip">🖱️ 左键旋转 · 滚轮缩放 · 右键平移 | 植株随模拟天数从幼苗长高、开花、结红果</div>
+    <div class="hud-bottom" style="justify-content:flex-end;">
       <div class="hud-chip" id="lblModelSrc">Venlo 三跨玻璃温室</div>
     </div>
   </div>
@@ -443,18 +445,6 @@
             <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">点击上方按钮运行多策略对比</td></tr>
           </tbody>
         </table>
-      </div>
-
-      <div class="card">
-        <h3>本次运行综合指标明细</h3>
-        <div class="hud-row"><span>模拟地区与日期</span><b id="sumMeta">—</b></div>
-        <div class="hud-row"><span>当前生长阶段 / 株高</span><b id="sumStage">—</b></div>
-        <div class="hud-row"><span>预计新鲜番茄产量</span><b id="sumYield" style="color:var(--accent)">—</b></div>
-        <div class="hud-row"><span>供热总能耗 / 折天然气</span><b id="sumHeat">—</b></div>
-        <div class="hud-row"><span>补光总电耗</span><b id="sumLed">—</b></div>
-        <div class="hud-row"><span>CO₂ 累计施用量</span><b id="sumCo2">—</b></div>
-        <div class="hud-row"><span>温湿舒适达标率</span><b id="sumComfort">—</b></div>
-        <div class="hud-row"><span>估算产值减去能耗净收益</span><b id="sumNet" style="color:var(--accent)">—</b></div>
       </div>
     </div>
   </div>
@@ -843,16 +833,6 @@ function refreshUI() {
   document.getElementById("kCo2Use").textContent = `CO₂ 施用 ${st.co2KgM2.toFixed(2)} kg/m²`;
   document.getElementById("kComfort").textContent = `${comfort.toFixed(1)}%`;
   document.getElementById("kVpd").textContent = `当前 VPD ${vpdKpa(st.t, st.w).toFixed(2)} kPa`;
-
-  // Summary tab detail
-  document.getElementById("sumMeta").textContent = `${REGIONS[app.region].name} · ${app.startDateStr} (${app.durationDays}天)`;
-  document.getElementById("sumStage").textContent = `${st.stage} · ${st.plantHeightM.toFixed(2)} m`;
-  document.getElementById("sumYield").textContent = `${st.yieldFreshKgM2.toFixed(2)} kg/m²`;
-  document.getElementById("sumHeat").textContent = `${st.heatMjM2.toFixed(1)} MJ/m² (${gasM3.toFixed(2)} m³)`;
-  document.getElementById("sumLed").textContent = `${st.ledKwhM2.toFixed(1)} kWh/m²`;
-  document.getElementById("sumCo2").textContent = `${st.co2KgM2.toFixed(2)} kg/m²`;
-  document.getElementById("sumComfort").textContent = `${comfort.toFixed(1)}%`;
-  document.getElementById("sumNet").textContent = `${netEur >= 0 ? "+" : ""}${netEur.toFixed(2)} €/m²`;
 
   // Actuator bars
   const bar = (f, v, pct) => {
