@@ -17,68 +17,76 @@ import * as THREE from "three";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
 
-function createTomatoLeafTexture() {
+function createPeatSoilTexture() {
   const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
+  c.width = 128;
+  c.height = 128;
   const ctx = c.getContext("2d");
-  ctx.clearRect(0, 0, 256, 256);
-
-  // Draw a realistic compound pinnate tomato leaf sprig with serrated leaflets & veins
-  ctx.strokeStyle = "#2d6a27";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(128, 245);
-  ctx.quadraticCurveTo(126, 140, 128, 26);
-  ctx.stroke();
-
-  const drawLeaflet = (cx, cy, rx, ry, rot, shade) => {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rot);
-    const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
-    grad.addColorStop(0, shade === 0 ? "#1f6124" : "#28752d");
-    grad.addColorStop(0.5, shade === 0 ? "#2f8533" : "#3a9c3e");
-    grad.addColorStop(1, "#1c5420");
-    ctx.fillStyle = grad;
+  ctx.fillStyle = "#362417";
+  ctx.fillRect(0, 0, 128, 128);
+  // Organic dark peat humus grain + light perlite flecks (matching Vreugdenhil potting substrate)
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 53) % 128;
+    const y = (i * 97 + ((i * 17) % 29)) % 128;
+    const r = 1 + (i % 3);
+    ctx.fillStyle = i % 11 === 0 ? "#d9d4c7" : (i % 3 === 0 ? "#24160c" : "#4a3322");
     ctx.beginPath();
-    ctx.moveTo(0, -ry);
-    const steps = 10;
-    for (let i = 1; i <= steps; i++) {
-      const a = (i / steps) * Math.PI;
-      const jag = (i % 2 === 0 ? 1.12 : 0.88);
-      ctx.lineTo(Math.sin(a) * rx * jag, -Math.cos(a) * ry);
-    }
-    for (let i = steps - 1; i >= 0; i--) {
-      const a = (i / steps) * Math.PI;
-      const jag = (i % 2 === 0 ? 1.12 : 0.88);
-      ctx.lineTo(-Math.sin(a) * rx * jag, -Math.cos(a) * ry);
-    }
-    ctx.closePath();
+    ctx.arc(x, y, i % 11 === 0 ? 1.5 : r, 0, Math.PI * 2);
     ctx.fill();
-    // Central vein
-    ctx.strokeStyle = "rgba(150, 215, 130, 0.45)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(0, -ry * 0.85);
-    ctx.lineTo(0, ry * 0.85);
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  // Terminal leaflet + 3 pairs of side leaflets
-  drawLeaflet(128, 48, 28, 42, 0, 1);
-  drawLeaflet(82, 95, 24, 38, -0.82, 0);
-  drawLeaflet(174, 95, 24, 38, 0.82, 1);
-  drawLeaflet(72, 148, 28, 44, -1.05, 1);
-  drawLeaflet(184, 148, 28, 44, 1.05, 0);
-  drawLeaflet(84, 202, 22, 34, -1.18, 0);
-  drawLeaflet(172, 202, 22, 34, 1.18, 1);
-
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+function createArchedLeafGeo(width = 0.30, length = 0.33) {
+  const geo = new THREE.PlaneGeometry(width, length, 4, 6);
+  // Anchor stem base at y = 0, extending along +y
+  geo.translate(0, length / 2, 0);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const t = Math.max(0, Math.min(1, y / length));
+    // Natural compound leaf arch + gentle tip droop + slight V-cup
+    const archZ = 0.11 * Math.sin(t * Math.PI * 0.85) - 0.055 * t * t;
+    const cupZ = Math.abs(x) * 0.22 * (0.25 + 0.75 * t);
+    pos.setZ(i, archZ + cupZ);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createStarFlowerGeo(outerR = 0.024, innerR = 0.008) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const geo = new THREE.ShapeGeometry(shape);
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+function createGrowerPotGeo() {
+  // Authentic Pöppelmann 14 cm tapered grower pot with rolled top rim
+  const pts = [
+    new THREE.Vector2(0.001, 0.0),
+    new THREE.Vector2(0.072, 0.0),
+    new THREE.Vector2(0.077, 0.014),
+    new THREE.Vector2(0.097, 0.124),
+    new THREE.Vector2(0.105, 0.130),
+    new THREE.Vector2(0.111, 0.145),
+    new THREE.Vector2(0.105, 0.150),
+    new THREE.Vector2(0.097, 0.146),
+    new THREE.Vector2(0.094, 0.132),
+  ];
+  return new THREE.LatheGeometry(pts, 16);
 }
 
 export class Greenhouse3DScene {
@@ -103,7 +111,7 @@ export class Greenhouse3DScene {
     this.controls.dampingFactor = 0.06;
     this.controls.target.set(0, 1.8, 0);
     this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.minDistance = 2.0;
+    this.controls.minDistance = 0.65;
     this.controls.maxDistance = 46;
 
     this.ghRoot = new THREE.Group();
@@ -111,7 +119,10 @@ export class Greenhouse3DScene {
     this.plantsGroup = new THREE.Group();
     this.ghRoot.add(this.plantsGroup);
 
-    this.leafTex = createTomatoLeafTexture();
+    this.leafTex = new THREE.TextureLoader().load("vendor/tomato_leaf_alpha.png");
+    this.leafTex.colorSpace = THREE.SRGBColorSpace;
+    this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    this.soilTex = createPeatSoilTexture();
     this.currentDensity = -1;
 
     this.refs = {
@@ -129,7 +140,7 @@ export class Greenhouse3DScene {
       ledBeamMat: null,
       ledLights: [],
       plants: [],
-      fruitMat: null,
+      fruitMats: [],
       flowerMat: null,
       clouds: [],
       cloudMat: null,
@@ -588,26 +599,41 @@ export class Greenhouse3DScene {
     while (this.plantsGroup.children.length) this.plantsGroup.remove(this.plantsGroup.children[0]);
     this.refs.plants = [];
 
-    const matPot = new THREE.MeshStandardMaterial({ color: 0x3a4248, roughness: 0.72 });
-    const matSoil = new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.95 });
-    const matStake = new THREE.MeshStandardMaterial({ color: 0xd4b483, roughness: 0.85 });
-    const matStem = new THREE.MeshStandardMaterial({ color: 0x3b7d31, roughness: 0.75 });
-    const matLeafSprite = new THREE.MeshStandardMaterial({
-      map: this.leafTex, alphaTest: 0.35, transparent: true, side: THREE.DoubleSide, roughness: 0.65,
+    // Authentic Vreugdenhil F1 1284 materials
+    const matPot = new THREE.MeshStandardMaterial({ color: 0x6f6258, roughness: 0.64, metalness: 0.04 });
+    const matSoil = new THREE.MeshStandardMaterial({ map: this.soilTex, roughness: 0.96 });
+    const matStake = new THREE.MeshStandardMaterial({ color: 0xd9be8a, roughness: 0.84 });
+    const matTieRing = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.58, metalness: 0.2 });
+    const matStem = new THREE.MeshStandardMaterial({ color: 0x3b7a2c, roughness: 0.72 });
+    const matLeafMature = new THREE.MeshStandardMaterial({
+      map: this.leafTex, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.58, metalness: 0.02,
     });
-    this.refs.flowerMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xca8a04, emissiveIntensity: 0.25 });
-    this.refs.fruitMat = new THREE.MeshStandardMaterial({ color: 0x4ca638, roughness: 0.25, metalness: 0.05 });
+    const matLeafYoung = new THREE.MeshStandardMaterial({
+      map: this.leafTex, color: 0xdff5cc, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.52, metalness: 0.02,
+    });
+    const matCalyx = new THREE.MeshStandardMaterial({ color: 0x265c20, roughness: 0.65, side: THREE.DoubleSide });
+    this.refs.flowerMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.22, side: THREE.DoubleSide, roughness: 0.45,
+    });
+    // 4 staggered ripeness cohorts per plant (glossy cherry tomatoes: deep red, orange-red, amber, green)
+    this.refs.fruitMats = [0, 1, 2, 3].map(() => new THREE.MeshStandardMaterial({
+      color: 0x4ca638, roughness: 0.16, metalness: 0.06,
+    }));
 
-    const potGeo = new THREE.CylinderGeometry(0.11, 0.085, 0.15, 10);
-    const soilGeo = new THREE.CircleGeometry(0.105, 10);
+    const potGeo = createGrowerPotGeo();
+    const soilGeo = new THREE.CircleGeometry(0.095, 14);
     soilGeo.rotateX(-Math.PI / 2);
-    const stakeGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.34, 5);
-    const stemGeo = new THREE.CylinderGeometry(0.014, 0.022, 0.38, 6);
-    stemGeo.translate(0, 0.19, 0);
-    const leafCardGeo = new THREE.PlaneGeometry(0.32, 0.34);
-    leafCardGeo.translate(0, 0.15, 0);
-    const flowerGeo = new THREE.SphereGeometry(0.026, 6, 6);
-    const fruitGeo = new THREE.SphereGeometry(0.036, 8, 8);
+    const stakeGeo = new THREE.CylinderGeometry(0.0040, 0.0052, 0.36, 6);
+    const ringGeo = new THREE.TorusGeometry(0.098, 0.0036, 5, 16);
+    ringGeo.rotateX(Math.PI / 2);
+    const stemGeo = new THREE.CylinderGeometry(0.0045, 0.0085, 0.27, 7);
+    stemGeo.translate(0, 0.135, 0);
+    const leafGeoLower = createArchedLeafGeo(0.32, 0.35);
+    const leafGeoMid = createArchedLeafGeo(0.28, 0.31);
+    const leafGeoTop = createArchedLeafGeo(0.21, 0.24);
+    const flowerGeo = createStarFlowerGeo(0.025, 0.008);
+    const fruitGeo = new THREE.SphereGeometry(0.024, 9, 8);
+    const calyxGeo = createStarFlowerGeo(0.014, 0.005);
 
     // Map official AGC density (20 / 30 / 42 / 56 pots/m2) to columns x rows per bench
     const cols = densityPlantsM2 >= 50 ? 4 : densityPlantsM2 >= 36 ? 4 : densityPlantsM2 >= 26 ? 3 : 2;
@@ -622,69 +648,116 @@ export class Greenhouse3DScene {
           const pz = ((r + 0.5) / rows - 0.5) * 14.2;
           const unit = new THREE.Group();
           unit.position.set(px, benchY, pz);
+          const baseRot = (bIdx * 1.73 + c * 2.19 + r * 0.94);
 
-          // Grey nursery pot + soil + 2 wooden bamboo stakes (matching IDEAS overhead photos!)
+          // 1. Pöppelmann 14cm taupe grower pot + peat/perlite substrate
           const pot = new THREE.Mesh(potGeo, matPot);
-          pot.position.y = 0.075;
           pot.castShadow = true;
+          pot.receiveShadow = true;
           const soil = new THREE.Mesh(soilGeo, matSoil);
-          soil.position.y = 0.151;
-          const stk1 = new THREE.Mesh(stakeGeo, matStake);
-          stk1.position.set(0.06, 0.30, 0.04); stk1.rotation.z = -0.10;
-          const stk2 = new THREE.Mesh(stakeGeo, matStake);
-          stk2.position.set(-0.06, 0.30, -0.04); stk2.rotation.z = 0.10;
-          unit.add(pot, soil, stk1, stk2);
+          soil.position.y = 0.136;
+          unit.add(pot, soil);
 
-          // Dwarf tomato bushy plant rooted in pot (y = 0.15)
+          // 2. 3-Stick Bamboo Support Cage + Top Support Ring (inserted at spacing/pollination stage)
+          const stakes = new THREE.Group();
+          for (let s = 0; s < 3; s++) {
+            const sa = baseRot + s * ((Math.PI * 2) / 3);
+            const stk = new THREE.Mesh(stakeGeo, matStake);
+            // Anchor inside pot soil and splay gently outward to support canopy
+            stk.position.set(Math.cos(sa) * 0.078, 0.30, Math.sin(sa) * 0.078);
+            stk.rotation.z = -Math.cos(sa) * 0.11;
+            stk.rotation.x = Math.sin(sa) * 0.11;
+            stakes.add(stk);
+          }
+          const tieRing = new THREE.Mesh(ringGeo, matTieRing);
+          tieRing.position.y = 0.34;
+          stakes.add(tieRing);
+          unit.add(stakes);
+
+          // 3. Dwarf Tomato F1 1284 Bushy Plant rooted in substrate (y = 0.136)
           const plant = new THREE.Group();
-          plant.position.y = 0.15;
+          plant.position.y = 0.136;
           const stem = new THREE.Mesh(stemGeo, matStem);
           plant.add(stem);
 
-          // 5 radial arched botanical leaf-sprig cards forming a lush dwarf bush!
+          // 3-tier phyllotactic spiral of arched compound tomato leaves (10 branches)
           const foliage = new THREE.Group();
-          const baseRot = (bIdx * 1.7 + c * 2.1 + r * 0.9);
-          for (let k = 0; k < 5; k++) {
-            const ang = baseRot + (k * Math.PI * 2) / 5;
-            const card = new THREE.Mesh(leafCardGeo, matLeafSprite);
+          // Lower spreading tier (4 mature compound leaves)
+          for (let k = 0; k < 4; k++) {
+            const ang = baseRot + k * (Math.PI / 2) + ((k % 2) * 0.12);
+            const card = new THREE.Mesh(leafGeoLower, matLeafMature);
+            card.rotation.order = "YXZ";
             card.rotation.y = ang;
-            card.rotation.x = 0.42 + (k % 2) * 0.22;
-            card.position.y = 0.04 + (k % 2) * 0.06;
+            card.rotation.x = 0.78 + (k % 2) * 0.10;
+            card.position.y = 0.055 + (k % 2) * 0.025;
             card.castShadow = true;
             foliage.add(card);
           }
-          // Top crown sprig
-          const crown = new THREE.Mesh(leafCardGeo, matLeafSprite);
-          crown.scale.set(0.75, 0.75, 0.75);
-          crown.position.y = 0.16;
-          crown.rotation.y = baseRot + 0.6;
-          crown.rotation.x = 0.15;
-          foliage.add(crown);
+          // Middle canopy tier (4 dense compound leaves, rotated 45 deg)
+          for (let k = 0; k < 4; k++) {
+            const ang = baseRot + Math.PI / 4 + k * (Math.PI / 2);
+            const card = new THREE.Mesh(leafGeoMid, matLeafMature);
+            card.rotation.order = "YXZ";
+            card.rotation.y = ang;
+            card.rotation.x = 0.50 + (k % 2) * 0.10;
+            card.position.y = 0.135 + (k % 2) * 0.028;
+            card.castShadow = true;
+            foliage.add(card);
+          }
+          // Upper young shoot crown (2 fresher green upright compound leaves)
+          for (let k = 0; k < 2; k++) {
+            const ang = baseRot + 0.65 + k * Math.PI;
+            const card = new THREE.Mesh(leafGeoTop, matLeafYoung);
+            card.rotation.order = "YXZ";
+            card.rotation.y = ang;
+            card.rotation.x = 0.24 + k * 0.08;
+            card.position.y = 0.215 + k * 0.02;
+            foliage.add(card);
+          }
           plant.add(foliage);
 
-          // Yellow star blossoms
+          // 4. 5-Petal Yellow Star Blossoms
           const flowers = new THREE.Group();
-          for (let f = 0; f < 3; f++) {
+          for (let f = 0; f < 4; f++) {
             const fl = new THREE.Mesh(flowerGeo, this.refs.flowerMat);
-            const a = baseRot + f * 2.1;
-            fl.position.set(Math.cos(a) * 0.11, 0.24 + (f % 2) * 0.06, Math.sin(a) * 0.11);
+            const a = baseRot + f * 1.57 + 0.3;
+            fl.position.set(Math.cos(a) * 0.105, 0.22 + (f % 2) * 0.05, Math.sin(a) * 0.105);
+            fl.rotation.x = 0.4;
+            fl.rotation.y = a;
             flowers.add(fl);
           }
           plant.add(flowers);
 
-          // Dwarf cherry tomato clusters nestled around the bush
+          // 5. Multi-stage Glossy Cherry Tomato Trusses (10 berries with star calyxes in 3 drooping clusters)
           const fruits = new THREE.Group();
-          for (let fr = 0; fr < 5; fr++) {
-            const a = baseRot + fr * 1.25;
-            const tom = new THREE.Mesh(fruitGeo, this.refs.fruitMat);
-            tom.position.set(Math.cos(a) * 0.135, 0.14 + (fr % 3) * 0.065, Math.sin(a) * 0.135);
-            fruits.add(tom);
+          for (let tr = 0; tr < 3; tr++) {
+            const ta = baseRot + tr * ((Math.PI * 2) / 3) + 0.5;
+            const cx = Math.cos(ta) * 0.118;
+            const cz = Math.sin(ta) * 0.118;
+            const cy = 0.155 + (tr % 2) * 0.045;
+            const berriesInTruss = tr === 0 ? 4 : 3;
+            for (let b = 0; b < berriesInTruss; b++) {
+              const ba = ta + (b - 1) * 0.65;
+              const rad = 0.026 + (b % 2) * 0.014;
+              const bxOff = cx + Math.cos(ba) * rad;
+              const bzOff = cz + Math.sin(ba) * rad;
+              const byOff = cy + ((b % 3) - 1) * 0.026;
+              const cohortIdx = (tr + b) % 4;
+              const tom = new THREE.Mesh(fruitGeo, this.refs.fruitMats[cohortIdx]);
+              tom.position.set(bxOff, byOff, bzOff);
+              // Slight tomato oblate proportion
+              tom.scale.set(1.0, 0.92, 1.0);
+              const cal = new THREE.Mesh(calyxGeo, matCalyx);
+              cal.position.set(bxOff, byOff + 0.022, bzOff);
+              cal.rotation.y = ba;
+              fruits.add(tom, cal);
+            }
           }
           plant.add(fruits);
 
           unit.add(plant);
           this.plantsGroup.add(unit);
-          this.refs.plants.push({ plant, foliage, flowers, fruits });
+          this.refs.plants.push({ plant, foliage, flowers, fruits, stakes });
         }
       }
     });
@@ -784,7 +857,7 @@ export class Greenhouse3DScene {
     const presets = {
       iso: { pos: [16.5, 9.6, 19.0], target: [0, 1.8, 0] },
       aisle: { pos: [0.0, 1.9, 8.8], target: [0, 1.2, -3.5] },
-      plant: { pos: [0.4, 1.65, 3.2], target: [2.0, 1.08, 1.2] },
+      plant: { pos: [0.95, 1.48, 2.25], target: [1.95, 1.06, 1.25] },
       roof: { pos: [10.2, 8.6, 10.5], target: [0, 5.0, 0] },
       screen: { pos: [4.2, 3.7, 7.6], target: [-1.0, 4.3, -1.0] },
     };
@@ -838,20 +911,33 @@ export class Greenhouse3DScene {
     if (this.refs.ledBeamMat) this.refs.ledBeamMat.opacity = ledFrac * 0.22;
     for (const pl of this.refs.ledLights) pl.intensity = ledFrac * 24.0;
 
-    // 4. Dwarf Tomato Bush Growth & Harvest Visual
+    // 4. Dwarf Tomato Bush Growth, Support Stakes & Multi-Stage Ripening Visual
     const p = simState.growthProgress;
-    const scaleH = 0.25 + 0.95 * p;
-    const scaleW = 0.28 + 0.95 * Math.pow(p, 0.72);
+    const scaleH = 0.24 + 0.96 * p;
+    const scaleW = 0.28 + 0.92 * Math.pow(p, 0.72);
     const hasFruitsOnPlant = (simState.onPlantFruitKgM2 ?? 0) > 0.02;
-    const fruitScale = hasFruitsOnPlant ? Math.min(1.15, Math.max(0.25, (simState.onPlantFruitKgM2 / 1.8))) : 0.0;
-    if (this.refs.fruitMat) {
-      const ripe = Math.max(0, Math.min(1, (p - 0.42) / 0.36));
-      this.refs.fruitMat.color.setHex(0x52b035).lerp(new THREE.Color(0xd92626), ripe);
+    const fruitScale = hasFruitsOnPlant ? Math.min(1.18, Math.max(0.35, (simState.onPlantFruitKgM2 / 1.6))) : 0.0;
+    if (this.refs.fruitMats && this.refs.fruitMats.length === 4) {
+      // Staggered ripening across 4 berry cohorts (green -> amber -> orange-red -> deep crimson)
+      const cGreen = new THREE.Color(0x52a832);
+      const cAmber = new THREE.Color(0xf09c1a);
+      const cRed = new THREE.Color(0xc91e1e);
+      const offsets = [0.38, 0.48, 0.58, 0.68];
+      for (let i = 0; i < 4; i++) {
+        const ripe = Math.max(0, Math.min(1, (p - offsets[i]) / 0.28));
+        if (ripe < 0.45) {
+          this.refs.fruitMats[i].color.copy(cGreen).lerp(cAmber, ripe / 0.45);
+        } else {
+          this.refs.fruitMats[i].color.copy(cAmber).lerp(cRed, (ripe - 0.45) / 0.55);
+        }
+      }
     }
+    const showStakes = p > 0.18;
     for (const pl of this.refs.plants) {
       pl.plant.scale.set(scaleW, scaleH, scaleW);
-      pl.flowers.visible = p > 0.24 && p < 0.78;
-      pl.fruits.visible = p > 0.34 && hasFruitsOnPlant;
+      if (pl.stakes) pl.stakes.visible = showStakes;
+      pl.flowers.visible = p > 0.20 && p < 0.78;
+      pl.fruits.visible = p > 0.32 && hasFruitsOnPlant;
       if (pl.fruits.visible) pl.fruits.scale.setScalar(fruitScale);
     }
 
