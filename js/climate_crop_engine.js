@@ -289,72 +289,82 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24) {
 }
 
 /**
- * Compute climate-computer control action for a given strategy & current state.
+ * Calibrated Hoogendoorn IISI climate-computer controller (Setpoints -> Actuators).
+ * Incorporates:
+ * - Outdoor temperature & wind P-band compensation for roof vents
+ * - Humidity Deficit (HD) dehumidification venting + official 2.5 g/m3 fogging deadzone
+ * - Rain protection vent cap
+ * - Minimum pipe temperature direct pump override & boiler hysteresis
  */
 export function computeStrategyAction(st, wth, localHour, strat) {
   const isDay = wth.rad > 25.0 || (localHour >= 7 && localHour <= 19);
   const heatTarget = isDay ? strat.dayHeatC : strat.nightHeatC;
 
-  // Heating
-  let heat = 0.0;
-  if (st.t < heatTarget) {
-    heat = Math.min(1.0, (heatTarget - st.t) / 4.0);
-  }
-  // Dehumidification minimum pipe heat if very humid & cold
-  if (st.rh > strat.maxRh + 2 && st.t < heatTarget + 1.5) {
-    heat = Math.max(heat, 0.35);
-  }
+  // Humidity Deficit (g/m3)
+  const ahSat = (satPa(st.t) * 2.16679) / (st.t + 273.15);
+  const hd = Math.max(0, ahSat * (1.0 - st.rh / 100.0));
+  const hdSp = strat.hdSetpoint ?? 4.0;
 
-  // Ventilation (Leeward opens first, Windward opens at higher demand — true Venlo logic!)
-  let ventDemand = 0.0;
-  if (st.t > strat.ventC) {
-    ventDemand = Math.min(100.0, (st.t - strat.ventC) * 26.0);
-  }
-  if (st.rh > strat.maxRh) {
-    ventDemand = Math.max(ventDemand, Math.min(60.0, (st.rh - strat.maxRh) * 7.5 + 12.0));
-  }
-  // Minimum pipe temperature floor (official AGC Net pipe minimum)
+  // Outdoor temperature & wind P-band compensation (calibrated on AGC #4 IISI data)
+  const dTOut = Math.max(1.0, st.t - wth.tOut);
+  const compT = 1.0 / (1.0 + 0.0938 * Math.max(0.0, dTOut - 6.0) + 0.065 * Math.max(0.0, wth.wind));
+  const compHd = 1.0 / (1.0 + 0.15 * Math.max(0.0, wth.wind));
+
+  // 1. Heating pipe (calibrated PI-like response + minPipe override + pump threshold)
+  const errP = heatTarget - st.t;
   const minPipe = strat.minPipeTempC || 0;
-  if (minPipe > st.t + 1.0) {
-    const minHeatReq = Math.min(0.8, (minPipe - st.t) / 48.0);
-    heat = Math.max(heat, minHeatReq);
+  const tpPi = st.t + 5.75 + 24.0 * Math.max(-0.25, errP);
+  const minActive = minPipe >= 18.0;
+  const pumpOn = minActive || (tpPi >= 30.5 && errP > -0.15) || (st.hReq > 0.05 && tpPi >= 21.5 && errP > -0.8);
+  let heat = 0.0;
+  if (pumpOn) {
+    const tpTarget = Math.min(75.0, Math.max(minActive ? minPipe : 22.0, tpPi));
+    heat = Math.max(0.0, Math.min(1.0, (tpTarget - st.t) / 48.0));
   }
-  // Protect against strong wind on windward side
-  const minLee = strat.minVentLeePct || 0;
-  const ventLee = Math.max(minLee, Math.min(100.0, ventDemand * 1.15));
-  const windLimit = wth.wind > 8.0 ? 0.35 : 0.85;
-  const ventWind = ventDemand > 30.0 ? Math.min(100.0, (ventDemand - 25.0) * 1.2 * windLimit) : 0.0;
 
-  // Energy screen (closes at night / low radiation when cold to save heat; cracks slightly if RH too high)
+  // 2. Lee-side & wind-side roof vents (temp + HD dehumidification + minLee + wind/rain cap)
+  const uTemp = Math.max(0.0, 14.0 * Math.max(0.0, st.t - strat.ventC)) * compT;
+  const uHd = Math.max(0.0, 20.0 * Math.max(0.0, hdSp - hd)) * compHd;
+  const uRh = st.rh > strat.maxRh ? Math.min(55.0, (st.rh - strat.maxRh) * 6.0) * compHd : 0.0;
+  const minLee = strat.minVentLeePct || 0;
+  let ventLee = Math.max(minLee, uTemp, uHd, uRh);
+  let ventWind = Math.max(0.0, 22.0 * Math.max(0.0, st.t - (strat.ventC + 1.5))) * compT;
+  if (wth.wind > 1.0) {
+    ventWind = Math.min(ventWind, Math.max(0.0, 100.0 - 6.0 * wth.wind));
+  }
+  if ((wth.rainIntensity || 0) > 0.2 || (wth.snowIntensity || 0) > 0.2) {
+    ventLee = Math.min(ventLee, Math.max(minLee * 0.5, 2.5));
+    ventWind = Math.min(ventWind, 2.0);
+  }
+  ventLee = Math.max(0.0, Math.min(100.0, ventLee));
+  ventWind = Math.max(0.0, Math.min(100.0, ventWind));
+
+  // 3. Energy screen (closes at night / cold to save heat; cracks if very humid)
   let es = 0.0;
   if (wth.rad < 35.0 && wth.tOut < heatTarget - 2.0) {
     es = strat.nightEnergyScreen;
-    if (st.rh > strat.maxRh) es = Math.max(0.0, es - 25.0);
+    if (st.rh > strat.maxRh) es = Math.max(0.0, es - 20.0);
   } else if (wth.rad > 620.0 && st.t > strat.ventC + 2.0) {
     es = Math.min(strat.nightEnergyScreen, 55.0);
   }
 
-  // Blackout screen (mandatory closed when LEDs are on between sunset & sunrise in AGC)
+  // 4. LEDs (0 or 10-100%) & Blackout screen (closed at night when LEDs are on)
   const isNightDark = wth.rad < 5.0;
   let led = 0.0;
   if (localHour >= 5.0 && localHour <= 21.0 && wth.rad < strat.ledMinRad) {
-    led = strat.ledMaxPct;
+    led = strat.ledMaxPct >= 10.0 ? strat.ledMaxPct : 0.0;
   }
   const blackoutMax = strat.blackoutMaxPct ?? 98.0;
   const bs = strat.useBlackout && isNightDark && led >= 10.0 ? blackoutMax : 0.0;
 
-  // Fogging (driven by Humidity Deficit setpoint, g/m3)
-  const ahSat = satPa(st.t) * 2.16679 / (st.t + 273.15);
-  const ahCur = ahSat * (st.rh / 100.0);
-  const hd = Math.max(0, ahSat - ahCur);
-  const hdSp = strat.hdSetpoint ?? 4.5;
-  const fogRate = hd > hdSp + 0.25 ? Math.min(0.000061, (hd - hdSp) * 0.000012) : 0.0;
+  // 5. Fogging with official 2.5 g/m3 deadzone above HD setpoint
+  const fogRate = hd > hdSp + 2.5 ? Math.min(0.000061, (hd - (hdSp + 2.5)) * 0.000011) : 0.0;
 
-  // CO2 dosing (max 7.5 g/m2/h = 2.08e-6 kg/m2/s per AGC spec)
+  // 6. CO2 dosing (max 7.5 g/m2/h = 2.08e-6 kg/m2/s when lit & vents not wide open)
   let co2DoseRate = 0.0;
-  const lightingActive = wth.rad > 40.0 || led >= 10.0;
-  if (lightingActive && st.co2 < strat.co2Target && ventDemand < 55.0) {
-    const gap = Math.min(1.0, (strat.co2Target - st.co2) / 220.0);
+  const lightingActive = wth.rad > 35.0 || led >= 10.0;
+  if (lightingActive && st.co2 < strat.co2Target && ventLee < 60.0) {
+    const gap = Math.min(1.0, (strat.co2Target - st.co2) / 180.0);
     co2DoseRate = 2.08e-6 * gap;
   }
 
