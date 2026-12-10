@@ -140,7 +140,7 @@
 
   <div class="summary-card">
     <h3>
-      <span>六温室全周期实测 vs 模拟汇总</span>
+      <span>六温室全周期实测 vs 模拟汇总（环境因子、能耗与产量）</span>
       <span class="legend-note">图例：<b style="color:var(--accent);">实线 = 实测</b> · <b style="color:#e11d48;">玫红虚线 = 模型模拟</b> · <span style="background:rgba(225,29,72,0.18);padding:1px 5px;border-radius:4px;color:#be123c;">浅红阴影 = 误差带</span> · <b style="color:#111;">黑线 = 室外</b></span>
     </h3>
     <div style="overflow-x:auto;">
@@ -150,7 +150,7 @@
             <th>温室 / 队伍</th>
             <th class="left">生育期与扩距密度轨迹 (盆/m²)</th>
             <th>当前窗口 T RMSE</th>
-            <th>全周期 T RMSE</th>
+            <th>全周期 5min T RMSE</th>
             <th>全周期 RH RMSE</th>
             <th>全周期 PAR RMSE</th>
             <th>供热能耗 实/模 (kWh/m²)</th>
@@ -160,6 +160,28 @@
           </tr>
         </thead>
         <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <h3>
+      <span>六温室环控设备动作模拟误差（设定点 → 执行器，全周期 5 分钟分辨率）</span>
+      <span class="legend-note">对比 Hoogendoorn IISI 环控模型输出与真实温室执行器记录</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>温室 / 队伍</th>
+            <th>背风天窗 RMSE (%)</th>
+            <th>迎风天窗 RMSE (%)</th>
+            <th>加热管温 RMSE (°C)</th>
+            <th>保温幕跟随 MAE (%)</th>
+            <th>LED 调光 MAE (%)</th>
+          </tr>
+        </thead>
+        <tbody id="actuatorBody"></tbody>
       </table>
     </div>
   </div>
@@ -493,6 +515,21 @@ function renderSummaryTable() {
       </tr>
     `;
   }).join("");
+
+  document.getElementById("actuatorBody").innerHTML = TEAM_ORDER.map(tid => {
+    const t = DATA.teams[tid];
+    const e = t.iisi_err || {};
+    return `
+      <tr>
+        <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
+        <td>${e.lee_vent_rmse != null ? e.lee_vent_rmse.toFixed(1) + "%" : "—"}</td>
+        <td>${e.wind_vent_rmse != null ? e.wind_vent_rmse.toFixed(1) + "%" : "—"}</td>
+        <td>${e.pipe_temp_rmse != null ? e.pipe_temp_rmse.toFixed(1) + " °C" : "—"}</td>
+        <td>${e.screen_mae != null ? e.screen_mae.toFixed(1) + "%" : "—"}</td>
+        <td>${e.led_mae != null ? e.led_mae.toFixed(1) + "%" : "—"}</td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function renderFrame() {
@@ -574,7 +611,7 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=4")
+fetch("./vendor/six_teams_full_cycle.json?v=5")
   .then(r => r.json())
   .then(json => {
     DATA = json;
