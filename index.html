@@ -492,7 +492,6 @@
       <button class="btn" data-cam="plant">植株特写</button>
       <button class="btn" data-cam="roof">屋顶天窗</button>
       <button class="btn" data-cam="screen">双层帘幕</button>
-      <button class="btn active" id="btnQuality" style="margin-top:6px;" title="切换高质感 HDR 后期与流畅标准渲染">高质感</button>
     </div>
 
     <div class="hud">
@@ -587,7 +586,7 @@ import {
   runFullSimulation,
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=6";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=17";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=18";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -1179,14 +1178,6 @@ document.querySelectorAll("[data-cam]").forEach(btn => {
     btn.classList.add("active");
     scene3D.setCameraPreset(btn.dataset.cam);
   });
-});
-
-let isHighQuality = true;
-document.getElementById("btnQuality").addEventListener("click", (e) => {
-  isHighQuality = !isHighQuality;
-  scene3D.setQualityMode(isHighQuality);
-  e.target.textContent = isHighQuality ? "高质感" : "标准画质";
-  e.target.classList.toggle("active", isHighQuality);
 });
 
 document.getElementById("tabCurves").addEventListener("click", () => {

@@ -484,7 +484,7 @@ export class Greenhouse3DScene {
     this.currentDensity = -1;
     this.lastDensity = 42;
     this.post = null;
-    this.highQuality = true;
+    this.highQuality = false;
 
     this.refs = {
       leeVents: [],
@@ -516,7 +516,6 @@ export class Greenhouse3DScene {
     this._initLightsAndSky();
     this._initEnvironment();
     this._initHDRIBL();
-    this._initPostProcessing();
     this._buildVenloGreenhouse();
     this._initWeatherParticles();
     this._rebuildDwarfTomatoPots(42);
@@ -855,17 +854,17 @@ export class Greenhouse3DScene {
     });
     // Dark EPDM rubber glazing gasket trim
     const matGasket = new THREE.MeshStandardMaterial({ color: 0x1b2228, roughness: 0.88, metalness: 0.04 });
-    // True Physical Fresnel Venlo Architectural Glass: crystal clear straight-on, mirror-like HDR sky reflection at grazing angles
+    // True Physical Fresnel Venlo Architectural Glass: unmistakable blue-green real glass panels straight-on, stronger sky reflection at grazing angles
     const matGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
-      color: 0x1e3c40, transparent: true, opacity: 0.24, roughness: 0.03, metalness: 0.04,
-      clearcoat: 1.0, clearcoatRoughness: 0.025, reflectivity: 1.0, ior: 1.52,
-      envMapIntensity: 2.5, side: THREE.DoubleSide, depthWrite: false,
-    }), 0.08, 0.66, [0.03, 0.11, 0.10]);
-    const matVentGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
-      color: 0x1a3842, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.04,
+      color: 0x62a2b4, transparent: true, opacity: 0.28, roughness: 0.04, metalness: 0.06,
       clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 1.0, ior: 1.52,
-      envMapIntensity: 2.35, side: THREE.DoubleSide,
-    }), 0.16, 0.72, [0.04, 0.12, 0.12]);
+      envMapIntensity: 2.1, side: THREE.DoubleSide, depthWrite: false,
+    }), 0.23, 0.64, [0.06, 0.16, 0.17]);
+    const matVentGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
+      color: 0x4f92a8, transparent: true, opacity: 0.36, roughness: 0.05, metalness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 1.0, ior: 1.52,
+      envMapIntensity: 2.0, side: THREE.DoubleSide,
+    }), 0.30, 0.70, [0.06, 0.15, 0.17]);
 
     const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
     floorSheet.rotation.x = -Math.PI / 2;
