@@ -240,23 +240,88 @@ function createNaturalTurfTextures() {
   return { map: mkTex(c, true), bumpMap: mkTex(cb, false), roughnessMap: mkTex(cr, false) };
 }
 
-function createBrushedMetalTexture() {
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#808080";
-  ctx.fillRect(0, 0, 128, 128);
-  for (let y = 0; y < 128; y++) {
-    const v = 108 + ((y * 37 + (y % 5) * 19) % 44);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(0, y, 128, 1);
+function createBrushedMetalTextures() {
+  // Industrial anodized aluminum & galvanized steel PBR pair: directional extrusion streaks + subtle weathering
+  const cb = document.createElement("canvas");
+  const cr = document.createElement("canvas");
+  cb.width = cr.width = 256;
+  cb.height = cr.height = 256;
+  const btx = cb.getContext("2d");
+  const rtx = cr.getContext("2d");
+
+  btx.fillStyle = "#808080";
+  btx.fillRect(0, 0, 256, 256);
+  rtx.fillStyle = "#525252"; // base ~0.32 roughness
+  rtx.fillRect(0, 0, 256, 256);
+
+  // Fine directional extrusion lines
+  for (let y = 0; y < 256; y++) {
+    const v = 104 + ((y * 37 + (y % 5) * 19) % 48);
+    btx.fillStyle = `rgb(${v},${v},${v})`;
+    btx.fillRect(0, y, 256, 1);
+    const rv = 64 + ((y * 29 + (y % 7) * 13) % 44);
+    rtx.fillStyle = `rgba(${rv},${rv},${rv},0.55)`;
+    rtx.fillRect(0, y, 256, 1);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 6);
-  return tex;
+  // Subtle industrial oxidation / water-spot roughness variation (breaks uniform "plastic" look!)
+  for (let i = 0; i < 140; i++) {
+    const x = (i * 97 + ((i * 19) % 53)) % 256;
+    const y = (i * 151 + ((i * 23) % 67)) % 256;
+    const rad = 6 + (i % 18);
+    const rv = i % 3 === 0 ? 118 : 42;
+    rtx.fillStyle = `rgba(${rv},${rv},${rv},0.22)`;
+    rtx.beginPath();
+    rtx.arc(x, y, rad, 0, Math.PI * 2);
+    rtx.fill();
+  }
+
+  const mkTex = (canvas) => {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 6);
+    return tex;
+  };
+  return { bumpMap: mkTex(cb), roughnessMap: mkTex(cr) };
+}
+
+function createBeveledBeamGeo(w, h, len, bevel = 0.012) {
+  // Architectural chamfered rectangular extrusion (catches razor-sharp specular edge highlights like CAD/Blender!)
+  const b = Math.min(bevel, w * 0.28, h * 0.28);
+  const hw = w / 2, hh = h / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + b, -hh);
+  shape.lineTo(hw - b, -hh);
+  shape.lineTo(hw, -hh + b);
+  shape.lineTo(hw, hh - b);
+  shape.lineTo(hw - b, hh);
+  shape.lineTo(-hw + b, hh);
+  shape.lineTo(-hw, hh - b);
+  shape.lineTo(-hw, -hh + b);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false, steps: 1 });
+  geo.translate(0, 0, -len / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function applyFresnelGlassShader(mat, minAlpha = 0.08, maxAlpha = 0.66, edgeTint = [0.03, 0.11, 0.10]) {
+  // Real tempered architectural glass: crystal clear straight-on, mirror-like sky reflection + subtle green edge at grazing angles
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <dithering_fragment>",
+      `
+      vec3 fViewDir = normalize(vViewPosition);
+      float fNdotV = abs(dot(normalize(normal), fViewDir));
+      float fTerm = pow(1.0 - clamp(fNdotV, 0.0, 1.0), 3.1);
+      gl_FragColor.rgb += vec3(${edgeTint[0].toFixed(3)}, ${edgeTint[1].toFixed(3)}, ${edgeTint[2].toFixed(3)}) * fTerm;
+      gl_FragColor.a = clamp(mix(${minAlpha.toFixed(3)}, ${maxAlpha.toFixed(3)}, fTerm), ${minAlpha.toFixed(3)}, ${maxAlpha.toFixed(3)});
+      #include <dithering_fragment>
+      `
+    );
+  };
+  mat.customProgramCacheKey = () => `fresnel_glass_${minAlpha}_${maxAlpha}`;
+  return mat;
 }
 
 function createContactAOTexture() {
@@ -409,7 +474,7 @@ export class Greenhouse3DScene {
     this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.soilTex = createPeatSoilTexture();
     this.concreteMaps = createConcreteApronTextures();
-    this.brushedMetalTex = createBrushedMetalTexture();
+    this.metalMaps = createBrushedMetalTextures();
     this.contactAOTex = createContactAOTexture();
     this.envTextures = {};
     this.envPMREMs = {};
@@ -419,6 +484,7 @@ export class Greenhouse3DScene {
     this.currentDensity = -1;
     this.lastDensity = 42;
     this.post = null;
+    this.highQuality = true;
 
     this.refs = {
       leeVents: [],
@@ -455,6 +521,12 @@ export class Greenhouse3DScene {
     this._initWeatherParticles();
     this._rebuildDwarfTomatoPots(42);
     this.setRegion("wageningen");
+    this.resize();
+  }
+
+  setQualityMode(high) {
+    this.highQuality = !!high;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.highQuality ? 2 : 1.25));
     this.resize();
   }
 
@@ -554,6 +626,8 @@ export class Greenhouse3DScene {
             float dist = length((vUv - 0.5) * vec2(1.45, 1.15));
             hdr *= (1.0 - 0.09 * smoothstep(0.55, 1.35, dist));
             vec3 mapped = acesFilmic(hdr);
+            // Subtle architectural contrast boost so darks feel grounded and speculars snap
+            mapped = clamp((mapped - 0.5) * 1.07 + 0.5, 0.0, 1.0);
             // Linear -> sRGB encoding
             vec3 srgb = pow(mapped, vec3(1.0 / 2.2));
             gl_FragColor = vec4(srgb, 1.0);
@@ -591,13 +665,14 @@ export class Greenhouse3DScene {
     this.hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x4b634b, 0.85);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff6e0, 2.2);
+    this.sunLight = new THREE.DirectionalLight(0xfff6e0, 2.5);
     this.sunLight.position.set(16, 20, 12);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.camera.left = -18; this.sunLight.shadow.camera.right = 18;
-    this.sunLight.shadow.camera.top = 18; this.sunLight.shadow.camera.bottom = -18;
-    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.camera.left = -12; this.sunLight.shadow.camera.right = 12;
+    this.sunLight.shadow.camera.top = 12; this.sunLight.shadow.camera.bottom = -12;
+    this.sunLight.shadow.bias = -0.0003;
+    this.sunLight.shadow.normalBias = 0.02;
     this.scene.add(this.sunLight);
 
     // Astronomical Sun Orb (HDR emissive > 1.0 triggers subtle physical bloom halo)
@@ -763,27 +838,34 @@ export class Greenhouse3DScene {
     const halfW = W / 2, halfL = L / 2;
 
     const matWhiteFloor = new THREE.MeshStandardMaterial({
-      color: 0xeef3f0, roughness: 0.78, metalness: 0.02, envMapIntensity: 0.85,
+      color: 0xe6ece8, roughness: 0.76, metalness: 0.02, envMapIntensity: 0.85,
     });
     const matAisle = new THREE.MeshStandardMaterial({
-      color: 0xc4ccc7, bumpMap: this.concreteMaps.bumpMap, bumpScale: 0.012, roughness: 0.88,
+      color: 0xbec7c2, bumpMap: this.concreteMaps.bumpMap, bumpScale: 0.014, roughness: 0.88,
     });
-    const matSteel = new THREE.MeshStandardMaterial({
-      color: 0xf4f7fa, metalness: 0.42, roughness: 0.28, bumpMap: this.brushedMetalTex, bumpScale: 0.003, envMapIntensity: 1.35,
+    // Satin powder-coated structural steel (columns & Warren trusses)
+    const matSteel = new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8ec, metalness: 0.24, roughness: 0.36, roughnessMap: this.metalMaps.roughnessMap,
+      bumpMap: this.metalMaps.bumpMap, bumpScale: 0.003, clearcoat: 0.35, clearcoatRoughness: 0.28, envMapIntensity: 1.35,
     });
+    // Industrial anodized aluminum (gutters, mullions, roof glazing bars, bench rims)
     const matAlum = new THREE.MeshStandardMaterial({
-      color: 0xc0ccd4, metalness: 0.84, roughness: 0.22, bumpMap: this.brushedMetalTex, bumpScale: 0.004, envMapIntensity: 1.55,
+      color: 0x9aa8b2, metalness: 0.90, roughness: 0.36, roughnessMap: this.metalMaps.roughnessMap,
+      bumpMap: this.metalMaps.bumpMap, bumpScale: 0.005, envMapIntensity: 2.0,
     });
-    const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0xdaf0ff, transparent: true, opacity: 0.27, roughness: 0.05, metalness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 0.95, ior: 1.52,
-      envMapIntensity: 1.9, side: THREE.DoubleSide, depthWrite: false,
-    });
-    const matVentGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x9bd2f0, transparent: true, opacity: 0.40, roughness: 0.06, metalness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.05, reflectivity: 0.92, ior: 1.52,
-      envMapIntensity: 1.75, side: THREE.DoubleSide,
-    });
+    // Dark EPDM rubber glazing gasket trim
+    const matGasket = new THREE.MeshStandardMaterial({ color: 0x1b2228, roughness: 0.88, metalness: 0.04 });
+    // True Physical Fresnel Venlo Architectural Glass: crystal clear straight-on, mirror-like HDR sky reflection at grazing angles
+    const matGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
+      color: 0x1e3c40, transparent: true, opacity: 0.24, roughness: 0.03, metalness: 0.04,
+      clearcoat: 1.0, clearcoatRoughness: 0.025, reflectivity: 1.0, ior: 1.52,
+      envMapIntensity: 2.5, side: THREE.DoubleSide, depthWrite: false,
+    }), 0.08, 0.66, [0.03, 0.11, 0.10]);
+    const matVentGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
+      color: 0x1a3842, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.04,
+      clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 1.0, ior: 1.52,
+      envMapIntensity: 2.35, side: THREE.DoubleSide,
+    }), 0.16, 0.72, [0.04, 0.12, 0.12]);
 
     const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
     floorSheet.rotation.x = -Math.PI / 2;
@@ -827,8 +909,10 @@ export class Greenhouse3DScene {
     frontPath.position.set(0, 0.014, halfL - frontWalkW / 2 - 0.06);
     this.ghRoot.add(frontPath);
 
-    // Columns, gutters & Venlo trusses
-    const colGeo = new THREE.BoxGeometry(0.10, H, 0.10);
+    // Columns, gutters & Venlo trusses (chamfered beveled extruded beams for crisp metallic edge highlights)
+    const colGeo = createBeveledBeamGeo(0.105, 0.105, H, 0.016);
+    colGeo.rotateX(Math.PI / 2);
+    const gutterGeo = createBeveledBeamGeo(0.16, 0.125, L + 0.12, 0.018);
     const nBaysZ = Math.max(2, Math.round(L / 4.2));
     const trussZ = [];
     for (let i = 0; i <= nBaysZ; i++) trussZ.push(-halfL + (i / nBaysZ) * L);
@@ -841,8 +925,9 @@ export class Greenhouse3DScene {
         col.castShadow = true;
         this.ghRoot.add(col);
       }
-      const gutter = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, L + 0.12), matAlum);
+      const gutter = new THREE.Mesh(gutterGeo, matAlum);
       gutter.position.set(bx, H, 0);
+      gutter.castShadow = true;
       this.ghRoot.add(gutter);
     }
     // Architectural 470mm Venlo Warren Lattice Trusses (upper chord, lower chord & diagonal web struts)
@@ -888,17 +973,23 @@ export class Greenhouse3DScene {
     const wB = new THREE.Mesh(endGlassGeo, matGlass); wB.position.set(0, H / 2, -halfL); this.ghRoot.add(wB);
 
     const mullionV = new THREE.BoxGeometry(0.032, H, 0.032);
+    const gasketV = new THREE.BoxGeometry(0.038, H, 0.012);
     const stepZ = L / Math.max(4, Math.round(L / 2.0));
     for (let z = -halfL; z <= halfL + 0.01; z += stepZ) {
       const mL = new THREE.Mesh(mullionV, matAlum); mL.position.set(-halfW, H / 2, z);
+      const gL = new THREE.Mesh(gasketV, matGasket); gL.position.set(-halfW, H / 2, z);
       const mR = new THREE.Mesh(mullionV, matAlum); mR.position.set(halfW, H / 2, z);
-      this.ghRoot.add(mL, mR);
+      const gR = new THREE.Mesh(gasketV, matGasket); gR.position.set(halfW, H / 2, z);
+      this.ghRoot.add(mL, gL, mR, gR);
     }
+    const gasketEndV = new THREE.BoxGeometry(0.012, H, 0.038);
     const stepX = W / Math.max(4, Math.round(W / 1.6));
     for (let x = -halfW; x <= halfW + 0.01; x += stepX) {
       const mF = new THREE.Mesh(mullionV, matAlum); mF.position.set(x, H / 2, halfL);
+      const gF = new THREE.Mesh(gasketEndV, matGasket); gF.position.set(x, H / 2, halfL);
       const mB = new THREE.Mesh(mullionV, matAlum); mB.position.set(x, H / 2, -halfL);
-      this.ghRoot.add(mF, mB);
+      const gB = new THREE.Mesh(gasketEndV, matGasket); gB.position.set(x, H / 2, -halfL);
+      this.ghRoot.add(mF, gF, mB, gB);
     }
     // Horizontal aluminum transom rails on all 4 facades
     const transomSideGeo = new THREE.BoxGeometry(0.030, 0.036, L);
@@ -933,9 +1024,13 @@ export class Greenhouse3DScene {
     const sashLen = Math.min(L * 0.78 / ventsPerSpan, Math.min(4.8, (L / ventsPerSpan) * 0.56) * ventScaleLin);
     const sashW = Math.min(roofW * 0.82, Math.min(1.42, roofW * 0.56) * ventScaleLin);
 
+    const ridgeGeo = createBeveledBeamGeo(0.11, 0.095, L + 0.1, 0.014);
+    const roofAstragalGeo = new THREE.BoxGeometry(roofW, 0.030, 0.026);
+    const roofBarStepZ = L / Math.max(4, Math.round(L / 1.25));
+
     for (let s = 0; s < spans; s++) {
       const cx = -halfW + (s + 0.5) * spanW;
-      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, L + 0.1), matAlum);
+      const ridge = new THREE.Mesh(ridgeGeo, matAlum);
       ridge.position.set(cx, ridgeH, 0);
       this.ghRoot.add(ridge);
 
@@ -946,6 +1041,15 @@ export class Greenhouse3DScene {
       pR.position.set(cx + halfSpan / 2, (H + ridgeH) / 2, 0);
       pR.rotation.z = -slope;
       this.ghRoot.add(pL, pR);
+
+      // Authentic Venlo roof glazing bars (astragals every ~1.25m along the roof slope)
+      for (let rz = -halfL + roofBarStepZ; rz < halfL - 0.1; rz += roofBarStepZ) {
+        const barL = new THREE.Mesh(roofAstragalGeo, matAlum);
+        barL.position.set(cx - halfSpan / 2, (H + ridgeH) / 2, rz); barL.rotation.z = slope;
+        const barR = new THREE.Mesh(roofAstragalGeo, matAlum);
+        barR.position.set(cx + halfSpan / 2, (H + ridgeH) / 2, rz); barR.rotation.z = -slope;
+        this.ghRoot.add(barL, barR);
+      }
 
       const gF = new THREE.Mesh(gableGeo, matGlass); gF.position.set(cx, H, halfL);
       const gB = new THREE.Mesh(gableGeo, matGlass); gB.position.set(cx, H, -halfL);
@@ -1009,7 +1113,8 @@ export class Greenhouse3DScene {
 
     // Materials for Tables, Under-Table Heating Pipes & Fluence VYPR 4i LED Fixtures
     this.refs.pipeMat = new THREE.MeshStandardMaterial({
-      color: 0xd6d3d1, metalness: 0.55, roughness: 0.28, emissive: 0xff3b00, emissiveIntensity: 0.0,
+      color: 0xd0d4d6, metalness: 0.68, roughness: 0.28, roughnessMap: this.metalMaps.roughnessMap,
+      envMapIntensity: 1.6, emissive: 0xff3b00, emissiveIntensity: 0.0,
     });
     this.refs.ledStripMat = new THREE.MeshStandardMaterial({
       color: 0x6b21a8, roughness: 0.15, emissive: 0xff47e8, emissiveIntensity: 0.0,
@@ -1017,9 +1122,14 @@ export class Greenhouse3DScene {
     this.refs.ledBeamMat = new THREE.MeshBasicMaterial({
       color: 0xf052f7, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false,
     });
-    const matLedBody = new THREE.MeshStandardMaterial({ color: 0x1e252b, metalness: 0.78, roughness: 0.28 });
-    const matBenchTray = new THREE.MeshStandardMaterial({ color: 0x33414a, roughness: 0.8 });
-    const matBenchRim = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.3 });
+    const matLedBody = new THREE.MeshStandardMaterial({
+      color: 0x161b20, metalness: 0.88, roughness: 0.28, roughnessMap: this.metalMaps.roughnessMap, envMapIntensity: 1.75,
+    });
+    const matBenchTray = new THREE.MeshStandardMaterial({ color: 0x2f3c44, roughness: 0.78, metalness: 0.06 });
+    const matBenchRim = new THREE.MeshStandardMaterial({
+      color: 0xaab6c0, metalness: 0.88, roughness: 0.30, roughnessMap: this.metalMaps.roughnessMap,
+      bumpMap: this.metalMaps.bumpMap, bumpScale: 0.004, envMapIntensity: 1.85,
+    });
 
     // Compute exact bench layout (exact Bleiswijk CAD when using default 9.6x10m & 3 tables)
     const nBenches = cfg.benchCount;
@@ -1615,8 +1725,8 @@ export class Greenhouse3DScene {
     this.scene.fog.color.copy(this.scene.background);
     this.scene.fog.density = fogBoost > 0 ? fogBoost : (snow > 0.1 ? 0.0085 : 0.0026);
 
-    this.sunLight.intensity = 0.15 + Math.min(1.0, weather.rad / 650.0) * 2.3;
-    this.hemiLight.intensity = 0.28 + sunUp * 0.72;
+    this.sunLight.intensity = 0.16 + Math.min(1.0, weather.rad / 650.0) * 2.75;
+    this.hemiLight.intensity = 0.22 + sunUp * 0.50;
     this.starMat.opacity = Math.max(0, (0.15 - sunUp) * 5.0 * (1.0 - cloud));
     if (this.starPoints) this.starPoints.visible = this.starMat.opacity > 0.02;
 
@@ -1701,7 +1811,7 @@ export class Greenhouse3DScene {
     }
 
     this.controls.update();
-    if (this.post && this.post.rtScene) {
+    if (this.highQuality && this.post && this.post.rtScene) {
       const p = this.post;
       // Pass 1: Render linear HDR scene into MSAA HalfFloat target (ACES applied once in Pass 4)
       this.renderer.toneMapping = THREE.NoToneMapping;
