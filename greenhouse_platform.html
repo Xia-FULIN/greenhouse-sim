@@ -418,16 +418,16 @@
         <span>温室尺寸与布局</span>
         <span class="chev" id="lblGeomTag">9.6×10m ▸</span>
       </summary>
-      <div class="geom-meta" id="lblGeomSummary" style="display:none;"></div>
+      <div class="geom-meta" id="lblGeomSummary" style="margin-bottom:6px; font-size:11px; color:var(--muted); line-height:1.45;"></div>
       <div class="num-grid">
         <div class="num-field"><label>宽度</label><div class="num-input-wrap"><input type="number" id="inGw" min="6" max="24" step="0.2" value="9.6"><span>m</span></div></div>
         <div class="num-field"><label>进深</label><div class="num-input-wrap"><input type="number" id="inGl" min="8" max="30" step="0.5" value="10.0"><span>m</span></div></div>
         <div class="num-field"><label>天沟高</label><div class="num-input-wrap"><input type="number" id="inGh" min="3.2" max="6.5" step="0.1" value="4.5"><span>m</span></div></div>
-        <div class="num-field"><label>屋顶跨数</label><div class="num-input-wrap"><input type="number" id="inSpans" min="1" max="5" step="1" value="2"><span>跨</span></div></div>
-        <div class="num-field"><label>苗床数</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="6" step="1" value="3"><span>张</span></div></div>
+        <div class="num-field"><label>屋顶跨数</label><div class="num-input-wrap"><input type="number" id="inSpans" min="1" max="6" step="1" value="2"><span>跨</span></div></div>
+        <div class="num-field"><label>苗床数</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="14" step="1" value="3"><span>张</span></div></div>
         <div class="num-field"><label>单床宽</label><div class="num-input-wrap"><input type="number" id="inBw" min="1.0" max="2.4" step="0.02" value="1.62"><span>m</span></div></div>
-        <div class="num-field"><label>单床长</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="24.0" step="0.04" value="6.12"><span>m</span></div></div>
-        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="2" max="24" step="1" value="8"><span>盏</span></div></div>
+        <div class="num-field"><label>单床长</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="28.4" step="0.04" value="6.12"><span>m</span></div></div>
+        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="2" max="32" step="1" value="8"><span>盏</span></div></div>
       </div>
     </details>
 
@@ -584,9 +584,10 @@ import {
   computeStrategyAction,
   stepGreenhouse,
   runFullSimulation,
+  resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=6";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=18";
+} from "./js/climate_crop_engine.js?v=7";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=19";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -667,8 +668,12 @@ function currentCropOpts() {
 }
 
 function currentHwOpts() {
+  const lay = app.layout || resolveGreenhouseLayout({});
   return {
-    gutterHeightM: parseFloat(document.getElementById("inGh")?.value) || 4.5,
+    gutterHeightM: lay.gutterHeightM,
+    coverRatioScale: lay.coverRatioScale,
+    benchRatioScale: lay.benchRatioScale,
+    pipeDensityScale: lay.pipeDensityScale,
     pipeDiameterMm: parseInt(document.getElementById("selPipeSpec")?.value, 10) || 51,
     maxPipeTempC: parseFloat(document.getElementById("inMaxPipe")?.value) || 75,
     ledMaxPar: parseFloat(document.getElementById("inLedPar")?.value) || 200,
@@ -1211,51 +1216,83 @@ const AGC4_GEOM_DEFAULT = {
   esTransmittancePct: 68, bsOpacityPct: 98, co2MaxRate: 7.5, fogMaxRate: 220,
 };
 
-function applyGeometryFromUI(resetCam = false) {
-  const widthM = Math.max(6, Math.min(24, parseFloat(document.getElementById("inGw").value) || 9.6));
-  const lengthM = Math.max(8, Math.min(30, parseFloat(document.getElementById("inGl").value) || 10.0));
-  const gutterHeightM = Math.max(3.2, Math.min(6.5, parseFloat(document.getElementById("inGh").value) || 4.5));
-  const spans = Math.max(1, Math.min(5, parseInt(document.getElementById("inSpans").value, 10) || 2));
-  const benchCount = Math.max(1, Math.min(6, parseInt(document.getElementById("inBenches").value, 10) || 3));
-  const benchWidthM = Math.max(1.0, Math.min(2.4, parseFloat(document.getElementById("inBw").value) || 1.62));
-  const rawBl = parseFloat(document.getElementById("inBl").value) || 6.12;
-  const benchLengthM = Math.max(3.5, Math.min(rawBl, Math.max(3.5, lengthM - 1.4)));
-  const ledCount = Math.max(2, Math.min(24, parseInt(document.getElementById("inLedCnt").value, 10) || 8));
-  const hw = currentHwOpts();
+const PER_LAMP_PPF = { agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
 
+function applyGeometryFromUI(resetCam = false, changedField = "") {
+  const raw = {
+    widthM: parseFloat(document.getElementById("inGw").value) || 9.6,
+    lengthM: parseFloat(document.getElementById("inGl").value) || 10.0,
+    gutterHeightM: parseFloat(document.getElementById("inGh").value) || 4.5,
+    spans: parseInt(document.getElementById("inSpans").value, 10) || 2,
+    benchCount: parseInt(document.getElementById("inBenches").value, 10) || 3,
+    benchWidthM: parseFloat(document.getElementById("inBw").value) || 1.62,
+    benchLengthM: parseFloat(document.getElementById("inBl").value) || 6.12,
+    ledCount: parseInt(document.getElementById("inLedCnt").value, 10) || 8,
+  };
+  const lay = resolveGreenhouseLayout(raw, changedField);
+  app.layout = lay;
+
+  // Sync constrained values & dynamic min/max bounds back to UI inputs
+  document.getElementById("inGw").value = lay.widthM;
+  document.getElementById("inGl").value = lay.lengthM;
+  document.getElementById("inGh").value = lay.gutterHeightM;
+  const elSpans = document.getElementById("inSpans");
+  elSpans.min = lay.minSpans; elSpans.max = lay.maxSpans; elSpans.value = lay.spans;
+  const elBenches = document.getElementById("inBenches");
+  elBenches.max = Math.max(lay.benchCount, lay.maxBenchesPossible); elBenches.value = lay.benchCount;
+  const elBw = document.getElementById("inBw");
+  elBw.max = lay.maxBwPossible; elBw.value = lay.benchWidthM;
+  const elBl = document.getElementById("inBl");
+  elBl.max = lay.maxBl; elBl.value = lay.benchLengthM;
+  const elLed = document.getElementById("inLedCnt");
+  elLed.max = lay.maxLedCount; elLed.value = lay.ledCount;
+
+  // Couple installed LED PPFD physically with fixture count & greenhouse area (unless user typed custom PPFD)
+  const preset = document.getElementById("selLedPreset").value;
+  if (changedField !== "inLedPar" && preset !== "custom") {
+    const ppfPerLamp = PER_LAMP_PPF[preset] || 2400;
+    const calcPar = Math.max(30, Math.min(500, Math.round((ppfPerLamp * lay.ledCount) / lay.floorAreaM2)));
+    document.getElementById("inLedPar").value = String(calcPar);
+  }
+
+  const hw = currentHwOpts();
   scene3D.setGeometryConfig({
-    widthM, lengthM, gutterHeightM, spans, benchCount, benchWidthM, benchLengthM, ledCount,
+    widthM: lay.widthM, lengthM: lay.lengthM, gutterHeightM: lay.gutterHeightM,
+    spans: lay.spans, benchCount: lay.benchCount, benchWidthM: lay.benchWidthM,
+    benchLengthM: lay.benchLengthM, ledCount: lay.ledCount, ledRows: lay.ledRows,
     ventAreaScale: hw.ventAreaScale, pipeDiameterMm: hw.pipeDiameterMm,
     esTransmittancePct: hw.esTransmittancePct, bsOpacityPct: hw.bsOpacityPct,
   });
-  const area = (widthM * lengthM).toFixed(0);
-  const benchArea = (benchCount * scene3D.layoutMeta.benchW * scene3D.layoutMeta.benchL).toFixed(1);
-  document.getElementById("lblGeomTag").textContent = `${widthM.toFixed(1)}×${lengthM.toFixed(0)}m ▸`;
-  document.getElementById("lblGeomSummary").textContent = `总面积 ${area} m²（有效苗床 ${benchArea} m²）· ${spans} 跨 · ${benchCount} 苗床 · ${ledCount} 盏 LED`;
-  const elModel = document.getElementById("lblModelSrc");
-  if (elModel) elModel.textContent = `AGC #4 · ${widthM.toFixed(1)}×${lengthM.toFixed(1)}m (${area}m²) · ${benchCount}苗床`;
 
-  const isStd = hw.ledMaxPar === 200 && hw.pipeDiameterMm === 51 && hw.ventAreaScale === 1.0 && hw.esTransmittancePct === 68 && hw.co2MaxRate === 7.5 && hw.fogMaxRate === 220;
+  const ratioPct = Math.round(lay.benchAreaRatio * 100);
+  document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
+  const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
+  document.getElementById("lblGeomSummary").innerHTML =
+    `面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledRows}排(${lay.ledCount}盏) · ${lay.pipeCount}根管${noteHtml}`;
+
+  const isStd = Math.abs(lay.widthM - 9.6) < 0.05 && Math.abs(lay.lengthM - 10.0) < 0.05 && lay.benchCount === 3
+    && lay.ledCount === 8 && hw.ledMaxPar === 200 && hw.pipeDiameterMm === 51 && hw.ventAreaScale === 1.0
+    && hw.esTransmittancePct === 68 && hw.co2MaxRate === 7.5 && hw.fogMaxRate === 220;
   document.getElementById("lblHwTag").textContent = isStd ? "出厂标准 ▸" : "已改造 ▸";
   if (resetCam) scene3D.setCameraPreset("iso");
 }
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
  "selPipeSpec", "inMaxPipe", "selVentSpec", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false));
+  document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false, id));
 });
 
 document.getElementById("selLedPreset").addEventListener("change", (e) => {
   const v = e.target.value;
-  if (v === "agc") { document.getElementById("inLedPar").value = "200"; document.getElementById("inLedEff").value = "3.2"; }
-  else if (v === "high") { document.getElementById("inLedPar").value = "300"; document.getElementById("inLedEff").value = "3.4"; }
-  else if (v === "eco") { document.getElementById("inLedPar").value = "120"; document.getElementById("inLedEff").value = "2.8"; }
-  applyGeometryFromUI(false);
+  if (v === "agc") { document.getElementById("inLedEff").value = "3.2"; }
+  else if (v === "high") { document.getElementById("inLedEff").value = "3.4"; }
+  else if (v === "eco") { document.getElementById("inLedEff").value = "2.8"; }
+  applyGeometryFromUI(false, "selLedPreset");
 });
 ["inLedPar", "inLedEff"].forEach((id) => {
   document.getElementById(id).addEventListener("change", () => {
     document.getElementById("selLedPreset").value = "custom";
-    applyGeometryFromUI(false);
+    applyGeometryFromUI(false, id);
   });
 });
 

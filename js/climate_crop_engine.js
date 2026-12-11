@@ -389,13 +389,172 @@ export function resolveDensityAtDay(dayNum, cropOpts = {}) {
   return Math.max(10, Math.min(60, cropOpts.densityPlantsM2 ?? 42));
 }
 
+/**
+ * Unified physical layout & hardware constraint solver shared by UI, 3D scene, and climate/crop physics.
+ * Enforces real Dutch Venlo greenhouse constraints:
+ * - Minimum side clearance (0.55 m each side), minimum inter-bench aisle (0.50 m), minimum corridor (1.60 m)
+ * - Roof span width in [3.0 m, 6.4 m]
+ * - LED rows automatically adapt to 1 / 2 / 3 / 4 rows based on fixture count & greenhouse width/length
+ * - Calculates physical cover-to-floor heat loss ratio & effective bench cultivation area ratio
+ */
+export function resolveGreenhouseLayout(raw = {}, changedField = "") {
+  const MIN_SIDE = 0.55;
+  const MIN_AISLE = 0.50;
+  const MIN_CORRIDOR = 1.60;
+  const MIN_BW = 1.00;
+  const MAX_BW = 2.40;
+  const BASE_BENCH_RATIO = (3 * 1.62 * 6.12) / (9.6 * 10.0); // 0.309825 (AGC #4 Bleiswijk)
+  const BASE_COVER_RATIO = 1.0 + (2 * (9.6 + 10.0) * 4.5) / (9.6 * 10.0); // 2.8375
+
+  let W = Math.max(6.0, Math.min(24.0, Number(raw.widthM) || 9.6));
+  let L = Math.max(8.0, Math.min(30.0, Number(raw.lengthM) || 10.0));
+  let H = Math.max(3.2, Math.min(6.5, Number(raw.gutterHeightM) || 4.5));
+  let nBenches = Math.max(1, Math.min(14, Math.round(Number(raw.benchCount) || 3)));
+  let bw = Math.max(MIN_BW, Math.min(MAX_BW, Number(raw.benchWidthM) || 1.62));
+  let bl = Math.max(3.5, Number(raw.benchLengthM) || 6.12);
+
+  // 1. Bench length <-> Greenhouse length constraint
+  if (changedField === "inBl" && bl > L - MIN_CORRIDOR) {
+    L = Math.min(30.0, +(bl + MIN_CORRIDOR).toFixed(1));
+  }
+  const maxBl = Math.max(3.5, +(L - MIN_CORRIDOR).toFixed(2));
+  bl = Math.min(bl, maxBl);
+
+  // 2. Bench count & width <-> Greenhouse width bidirectional constraint
+  const reqW = (n, w) => n * w + Math.max(0, n - 1) * MIN_AISLE + 2 * MIN_SIDE;
+  const maxNAt = (width, bWidth) => Math.max(1, Math.floor((width - 2 * MIN_SIDE + MIN_AISLE + 1e-6) / (bWidth + MIN_AISLE)));
+  const maxBwFor = (width, n) => +Math.max(MIN_BW, Math.min(MAX_BW, (width - 2 * MIN_SIDE - Math.max(0, n - 1) * MIN_AISLE) / n)).toFixed(2);
+
+  let constraintNote = "";
+  if (reqW(nBenches, bw) > W + 1e-4) {
+    if (changedField === "inBenches") {
+      const absMaxHere = maxNAt(W, MIN_BW);
+      if (nBenches <= absMaxHere) {
+        // Fit inside current greenhouse width by narrowing benches
+        bw = maxBwFor(W, nBenches);
+        constraintNote = `已按 ${W.toFixed(1)}m 宽自动收窄单床至 ${bw.toFixed(2)}m`;
+      } else {
+        // Need wider greenhouse; expand width up to 24m
+        const neededW = reqW(nBenches, MIN_BW);
+        if (neededW <= 24.0) {
+          W = +neededW.toFixed(1);
+          bw = maxBwFor(W, nBenches);
+          constraintNote = `已自动扩宽温室至 ${W.toFixed(1)}m 以容纳 ${nBenches} 张苗床`;
+        } else {
+          W = 24.0;
+          nBenches = maxNAt(W, MIN_BW);
+          bw = maxBwFor(W, nBenches);
+          constraintNote = `24m 宽最多容纳 ${nBenches} 张苗床`;
+        }
+      }
+    } else if (changedField === "inBw") {
+      const maxFit = maxNAt(W, bw);
+      if (nBenches > maxFit) {
+        nBenches = maxFit;
+        constraintNote = `单床 ${bw.toFixed(2)}m 下最多容纳 ${nBenches} 张苗床`;
+      }
+      if (reqW(nBenches, bw) > W + 1e-4) {
+        bw = maxBwFor(W, nBenches);
+      }
+    } else {
+      // Greenhouse width shrunk: first narrow bench down to 1.20m, then reduce count if still tight
+      const fitBw = (W - 2 * MIN_SIDE - Math.max(0, nBenches - 1) * MIN_AISLE) / nBenches;
+      if (fitBw >= 1.20) {
+        bw = +Math.min(MAX_BW, fitBw).toFixed(2);
+        constraintNote = `已随温室宽度调整单床宽至 ${bw.toFixed(2)}m`;
+      } else {
+        nBenches = maxNAt(W, Math.max(1.20, Math.min(bw, MAX_BW)));
+        bw = Math.min(bw, maxBwFor(W, nBenches));
+        constraintNote = `已随温室宽度调整为 ${nBenches} 张苗床`;
+      }
+    }
+  }
+
+  const maxBenchesPossible = maxNAt(W, MIN_BW);
+  const maxBwPossible = maxBwFor(W, nBenches);
+  const isExactAGC = Math.abs(W - 9.6) < 0.05 && Math.abs(L - 10.0) < 0.05 && nBenches === 3 && Math.abs(bw - 1.62) < 0.03;
+  const aisleM = isExactAGC
+    ? 0.81
+    : (nBenches > 1 ? Math.max(MIN_AISLE, (W - 2 * MIN_SIDE - nBenches * bw) / (nBenches - 1)) : (W - bw) / 2);
+
+  // 3. Venlo roof spans constraint (span width 3.0m .. 6.4m)
+  const minSpans = Math.max(1, Math.ceil(W / 6.4));
+  const maxSpans = Math.max(minSpans, Math.min(6, Math.floor(W / 3.0)));
+  let spans = Math.round(Number(raw.spans) || 2);
+  if (changedField === "inGw" && (W / Math.max(1, spans) > 6.4 || W / Math.max(1, spans) < 3.0)) {
+    spans = Math.round(W / 4.8);
+  }
+  spans = Math.max(minSpans, Math.min(maxSpans, spans));
+
+  // 4. LED fixture count -> 1 / 2 / 3 / 4 rows coordination (no longitudinal overlap!)
+  const maxLedRows = Math.max(1, Math.min(4, Math.floor(W / 2.8)));
+  const maxLedsPerRow = Math.max(1, Math.floor((bl + 0.55) / 1.32));
+  const maxLedCount = Math.min(32, maxLedRows * maxLedsPerRow);
+  let ledCount = Math.max(2, Math.min(maxLedCount, Math.round(Number(raw.ledCount) || 8)));
+
+  let ledRows = 1;
+  if (ledCount <= 4 && W < 8.0) ledRows = 1;
+  else if (ledCount <= 10) ledRows = Math.min(maxLedRows, 2);
+  else if (ledCount <= 18) ledRows = Math.min(maxLedRows, 3);
+  else ledRows = Math.min(maxLedRows, 4);
+
+  // Respect wide greenhouse symmetry & prevent crowding along bench length
+  if (W >= 14.0 && ledCount >= 9) ledRows = Math.max(ledRows, Math.min(maxLedRows, 3));
+  if (W >= 18.5 && ledCount >= 12) ledRows = Math.max(ledRows, Math.min(maxLedRows, 4));
+  while (ledRows < maxLedRows && Math.ceil(ledCount / ledRows) > maxLedsPerRow) {
+    ledRows++;
+  }
+  const ledsPerRow = Math.ceil(ledCount / ledRows);
+
+  // 5. Physical area & thermal ratios for real climate/crop simulation
+  const floorAreaM2 = W * L;
+  const benchAreaM2 = nBenches * bw * bl;
+  const benchAreaRatio = benchAreaM2 / floorAreaM2;
+  const benchRatioScale = benchAreaRatio / BASE_BENCH_RATIO;
+  const coverRatio = 1.0 + (2 * (W + L) * H) / floorAreaM2;
+  const coverRatioScale = coverRatio / BASE_COVER_RATIO;
+  const pipePairs = isExactAGC ? 6 : Math.max(3, Math.round(W / 1.55));
+  const pipeCount = pipePairs * 2;
+  const pipeDensityScale = (pipeCount / W) / (12 / 9.6);
+
+  return {
+    widthM: +W.toFixed(1),
+    lengthM: +L.toFixed(1),
+    gutterHeightM: +H.toFixed(1),
+    spans,
+    minSpans,
+    maxSpans,
+    benchCount: nBenches,
+    maxBenchesPossible,
+    benchWidthM: +bw.toFixed(2),
+    maxBwPossible,
+    benchLengthM: +bl.toFixed(2),
+    maxBl,
+    aisleM: +aisleM.toFixed(2),
+    ledCount,
+    maxLedCount,
+    ledRows,
+    ledsPerRow,
+    pipeCount,
+    floorAreaM2: +floorAreaM2.toFixed(1),
+    benchAreaM2: +benchAreaM2.toFixed(1),
+    benchAreaRatio,
+    benchRatioScale,
+    coverRatioScale,
+    pipeDensityScale,
+    constraintNote,
+  };
+}
+
 export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts = {}) {
   const curDayEst = st.elapsedHours / 24.0;
   const density = Math.max(10, Math.min(60, resolveDensityAtDay(curDayEst, cropOpts)));
   const harvestMode = cropOpts.harvestMode || "once";
   const harvestDay = cropOpts.harvestDay || 60;
-  const pipeScale = hwOpts.pipeDiameterMm === 38 ? 0.76 : hwOpts.pipeDiameterMm === 63 ? 1.26 : 1.0;
-  const ledMaxPar = Math.max(20, Math.min(400, hwOpts.ledMaxPar ?? 200));
+  const pipeDiaScale = hwOpts.pipeDiameterMm === 38 ? 0.76 : hwOpts.pipeDiameterMm === 63 ? 1.26 : 1.0;
+  const pipeDensityScale = Math.max(0.6, Math.min(1.5, hwOpts.pipeDensityScale ?? 1.0));
+  const pipeScale = pipeDiaScale * pipeDensityScale;
+  const ledMaxPar = Math.max(20, Math.min(500, hwOpts.ledMaxPar ?? 200));
   const ledEfficacy = Math.max(1.8, Math.min(4.2, hwOpts.ledEfficacy ?? 3.2));
   const ledElecMaxW = ledMaxPar / ledEfficacy; // official 3.2 umol/J -> 62.5 W/m2 at 200 umol/m2/s
   const esTransPct = Math.max(25, Math.min(92, hwOpts.esTransmittancePct ?? 68));
@@ -403,15 +562,17 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const bsOpacity = Math.max(0.70, Math.min(1.0, (hwOpts.bsOpacityPct ?? 98) / 100.0));
   const ventAreaMult = Math.max(0.5, Math.min(1.8, hwOpts.ventAreaScale ?? 1.0));
   const gutterH = Math.max(3.2, Math.min(6.5, hwOpts.gutterHeightM ?? 4.5));
+  const coverRatioScale = Math.max(0.55, Math.min(1.65, hwOpts.coverRatioScale ?? 1.0));
+  const benchRatioScale = Math.max(0.35, Math.min(2.2, hwOpts.benchRatioScale ?? 1.0));
 
   const cap = 450000.0 * (gutterH / 4.5);
   const vEff = gutterH * 0.93;
   const mAir = AIR_RHO * vEff;
   const invM = 1.0 / mAir, invC = 1.0 / cap;
   const ventScale = 0.010 * ventAreaMult;
-  const uEnv = 4.6;
+  const uEnv = 4.6 * coverRatioScale;
   const solF = 0.34;
-  const trCoeff = 2.6e-9 * Math.max(0.35, Math.min(2.2, st.lai / 1.4));
+  const trCoeff = 2.6e-9 * Math.max(0.35, Math.min(2.2, st.lai / 1.4)) * (0.4 + 0.6 * benchRatioScale);
 
   const es = Math.max(0, Math.min(100, act.es));
   const bs = Math.max(0, Math.min(100, act.bs));
@@ -478,9 +639,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     t = nt;
     oldEs = es;
 
-    // CO2 balance (shared airflow exchange + dosing - crop photosynthesis)
+    // CO2 balance (shared airflow exchange + dosing - crop photosynthesis scaled by effective bench area)
     const absorbedPar = par * (1.0 - Math.exp(-0.7 * st.lai));
-    const photoPpmS = 0.00055 * absorbedPar * (co2 / (co2 + 300.0));
+    const photoPpmS = 0.00055 * absorbedPar * (co2 / (co2 + 300.0)) * benchRatioScale;
     const injPpmS = (act.co2DoseRate * 0.55) / CO2_CAP_KG_M2_PPM;
     const srcCo2 = injPpmS - photoPpmS;
     if (vf > 1e-12) {
@@ -506,7 +667,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const fCo2 = (co2 / (co2 + 320.0)) / (600.0 / 920.0);
   const fVpd = (vpd >= 0.4 && vpd <= 1.5) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.4), Math.abs(vpd - 1.5)));
   const absorbedPar = par * (1.0 - Math.exp(-0.72 * st.lai));
-  const dDry = 2.45e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * dt_s;
+  const dDry = 2.45e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * benchRatioScale * dt_s;
   const maint = 0.012 * st.dryBiomassKgM2 * dtDays;
   const newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - maint));
 

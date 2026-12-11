@@ -799,11 +799,12 @@ export class Greenhouse3DScene {
     next.widthM = Math.max(6.0, Math.min(24.0, Number(next.widthM) || 9.6));
     next.lengthM = Math.max(8.0, Math.min(30.0, Number(next.lengthM) || 10.0));
     next.gutterHeightM = Math.max(3.2, Math.min(6.5, Number(next.gutterHeightM) || 4.5));
-    next.spans = Math.max(1, Math.min(5, Math.round(Number(next.spans) || 2)));
-    next.benchCount = Math.max(1, Math.min(6, Math.round(Number(next.benchCount) || 3)));
+    next.spans = Math.max(1, Math.min(6, Math.round(Number(next.spans) || 2)));
+    next.benchCount = Math.max(1, Math.min(14, Math.round(Number(next.benchCount) || 3)));
     next.benchWidthM = Math.max(1.0, Math.min(2.4, Number(next.benchWidthM) || 1.62));
     next.benchLengthM = Math.max(3.5, Math.min(next.lengthM - 1.4, Number(next.benchLengthM) || 6.12));
-    next.ledCount = Math.max(2, Math.min(24, Math.round(Number(next.ledCount) || 8)));
+    next.ledCount = Math.max(2, Math.min(32, Math.round(Number(next.ledCount) || 8)));
+    next.ledRows = Math.max(1, Math.min(4, Math.round(Number(next.ledRows) || (next.ledCount <= 4 ? 1 : next.ledCount <= 10 ? 2 : next.ledCount <= 18 ? 3 : 4))));
     next.ventAreaScale = Math.max(0.5, Math.min(1.8, Number(next.ventAreaScale) || 1.0));
     next.pipeDiameterMm = Math.max(28, Math.min(80, Number(next.pipeDiameterMm) || 51));
     next.esTransmittancePct = Math.max(25, Math.min(92, Number(next.esTransmittancePct) || 68));
@@ -1243,17 +1244,18 @@ export class Greenhouse3DScene {
       }
     });
 
-    // Suspended Fluence VYPR 4i LED Fixtures (Bleiswijk CAD Fig 4: 8 fixtures in 2 rows x 4 at y = 3.31m)
+    // Suspended Fluence VYPR 4i LED Fixtures (Bleiswijk CAD Fig 4: 8 fixtures in 2 rows x 4 at y = 3.31m; auto 1/2/3/4 rows)
     const ledY = Math.min(H - 1.05, 3.31);
     const rodLen = Math.max(0.4, (H - 0.46) - ledY);
     const hangerGeo = new THREE.CylinderGeometry(0.012, 0.012, rodLen, 6);
-    const ledRows = cfg.ledCount <= 4 ? 1 : (W >= 14 ? 3 : 2);
+    const ledRows = Math.max(1, Math.min(4, cfg.ledRows || (cfg.ledCount <= 4 ? 1 : cfg.ledCount <= 10 ? 2 : cfg.ledCount <= 18 ? 3 : 4)));
     const ledsPerRow = Math.max(1, Math.ceil(cfg.ledCount / ledRows));
     const ledRowXs = (isExactAGC && ledRows === 2)
       ? [-2.48, 1.77] // Exact Bleiswijk CAD Fig 4 (2.32m from left wall, 4.25m apart)
       : Array.from({ length: ledRows }, (_, ri) => {
-          const minX = benchXs[0], maxX = benchXs[benchXs.length - 1];
-          return ledRows === 1 ? (minX + maxX) / 2 : minX + (ri / (ledRows - 1)) * (maxX - minX);
+          const spanMinX = Math.max(-halfW + 1.0, benchXs[0] - benchW * 0.25);
+          const spanMaxX = Math.min(halfW - 1.0, benchXs[benchXs.length - 1] + benchW * 0.25);
+          return ledRows === 1 ? (spanMinX + spanMaxX) / 2 : spanMinX + (ri / (ledRows - 1)) * (spanMaxX - spanMinX);
         });
     let placedLeds = 0;
     for (let ri = 0; ri < ledRows; ri++) {
@@ -1314,6 +1316,9 @@ export class Greenhouse3DScene {
     const matLeafMature = new THREE.MeshStandardMaterial({
       map: this.leafTex, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.58, metalness: 0.02,
     });
+    const matLeafDeep = new THREE.MeshStandardMaterial({
+      map: this.leafTex, color: 0xc8ddb8, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.02,
+    });
     const matLeafYoung = new THREE.MeshStandardMaterial({
       map: this.leafTex, color: 0xdff5cc, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.52, metalness: 0.02,
     });
@@ -1348,14 +1353,33 @@ export class Greenhouse3DScene {
     const rows = Math.max(4, Math.min(18, Math.round((benchL / 0.72) * densityFactor)));
     const benchY = baseBenchY + 0.025;
 
+    // Deterministic per-plant PRNG for natural biological & horticultural variation (no two plants identical!)
+    const seededRand = (seed) => {
+      let s = (seed >>> 0) || 1;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    };
+
     benchXs.forEach((bx, bIdx) => {
       for (let c = 0; c < cols; c++) {
-        const px = bx + ((c + 0.5) / cols - 0.5) * (benchW - 0.22);
+        const pxBase = bx + ((c + 0.5) / cols - 0.5) * (benchW - 0.22);
         for (let r = 0; r < rows; r++) {
-          const pz = benchZ + ((r + 0.5) / rows - 0.5) * (benchL - 0.28);
+          const pzBase = benchZ + ((r + 0.5) / rows - 0.5) * (benchL - 0.28);
+          const rng = seededRand(bIdx * 7919 + c * 104729 + r * 3571 + 42);
+          const jitterX = (rng() - 0.5) * 0.028;
+          const jitterZ = (rng() - 0.5) * 0.028;
+          const hVar = 0.85 + rng() * 0.31; // 0.85 .. 1.16 natural height vigor
+          const wVar = 0.87 + rng() * 0.28; // 0.87 .. 1.15 canopy spread
+          const leanX = (rng() - 0.5) * 0.11;
+          const leanZ = (rng() - 0.5) * 0.11;
+          const ripenessShift = Math.floor(rng() * 4);
+          const lowerLeafMat = rng() < 0.42 ? matLeafDeep : matLeafMature;
+
           const unit = new THREE.Group();
-          unit.position.set(px, benchY, pz);
-          const baseRot = (bIdx * 1.73 + c * 2.19 + r * 0.94);
+          unit.position.set(pxBase + jitterX, benchY, pzBase + jitterZ);
+          const baseRot = rng() * Math.PI * 2;
 
           // 1. Pöppelmann 14cm taupe grower pot + peat/perlite substrate
           const pot = new THREE.Mesh(potGeo, matPot);
@@ -1363,100 +1387,112 @@ export class Greenhouse3DScene {
           pot.receiveShadow = true;
           const soil = new THREE.Mesh(soilGeo, matSoil);
           soil.position.y = 0.136;
+          soil.rotation.y = rng() * Math.PI * 2;
           unit.add(pot, soil);
 
-          // 2. 3-Stick Bamboo Support Cage + Top Support Ring (inserted at spacing/pollination stage)
+          // 2. 3-Stick Bamboo Support Cage + Top Support Ring (hand-inserted subtle splay jitter)
           const stakes = new THREE.Group();
+          const stakeHScale = 0.94 + rng() * 0.12;
           for (let s = 0; s < 3; s++) {
-            const sa = baseRot + s * ((Math.PI * 2) / 3);
+            const sa = baseRot + s * ((Math.PI * 2) / 3) + (rng() - 0.5) * 0.22;
+            const splay = 0.095 + rng() * 0.038;
             const stk = new THREE.Mesh(stakeGeo, matStake);
-            // Anchor inside pot soil and splay gently outward to support canopy
-            stk.position.set(Math.cos(sa) * 0.078, 0.30, Math.sin(sa) * 0.078);
-            stk.rotation.z = -Math.cos(sa) * 0.11;
-            stk.rotation.x = Math.sin(sa) * 0.11;
+            stk.scale.y = stakeHScale;
+            stk.position.set(Math.cos(sa) * 0.078, 0.30 * stakeHScale, Math.sin(sa) * 0.078);
+            stk.rotation.z = -Math.cos(sa) * splay;
+            stk.rotation.x = Math.sin(sa) * splay;
             stakes.add(stk);
           }
           const tieRing = new THREE.Mesh(ringGeo, matTieRing);
-          tieRing.position.y = 0.34;
+          tieRing.position.y = 0.33 + rng() * 0.03;
           stakes.add(tieRing);
           unit.add(stakes);
 
-          // 3. Dwarf Tomato F1 1284 Bushy Plant rooted in substrate (y = 0.136)
+          // 3. Dwarf Tomato F1 1284 Bushy Plant rooted in substrate (y = 0.136) with organic lean
           const plant = new THREE.Group();
           plant.position.y = 0.136;
+          plant.rotation.set(leanX, 0, leanZ);
           const stem = new THREE.Mesh(stemGeo, matStem);
           plant.add(stem);
 
-          // 3-tier phyllotactic spiral of arched compound tomato leaves (10 branches)
+          // 3-tier phyllotactic spiral of arched compound tomato leaves with per-leaf angle & scale jitter
           const foliage = new THREE.Group();
-          // Lower spreading tier (4 mature compound leaves)
-          for (let k = 0; k < 4; k++) {
-            const ang = baseRot + k * (Math.PI / 2) + ((k % 2) * 0.12);
-            const card = new THREE.Mesh(leafGeoLower, matLeafMature);
+          const nLower = rng() < 0.25 ? 3 : (rng() > 0.78 ? 5 : 4);
+          for (let k = 0; k < nLower; k++) {
+            const ang = baseRot + k * ((Math.PI * 2) / nLower) + (rng() - 0.5) * 0.38;
+            const card = new THREE.Mesh(leafGeoLower, lowerLeafMat);
             card.rotation.order = "YXZ";
             card.rotation.y = ang;
-            card.rotation.x = 0.78 + (k % 2) * 0.10;
-            card.position.y = 0.055 + (k % 2) * 0.025;
+            card.rotation.x = 0.70 + rng() * 0.26;
+            card.position.y = 0.048 + rng() * 0.042;
+            card.scale.setScalar(0.86 + rng() * 0.28);
             card.castShadow = true;
             foliage.add(card);
           }
-          // Middle canopy tier (4 dense compound leaves, rotated 45 deg)
-          for (let k = 0; k < 4; k++) {
-            const ang = baseRot + Math.PI / 4 + k * (Math.PI / 2);
-            const card = new THREE.Mesh(leafGeoMid, matLeafMature);
+          const nMid = rng() < 0.22 ? 3 : 4;
+          for (let k = 0; k < nMid; k++) {
+            const ang = baseRot + Math.PI / 4 + k * ((Math.PI * 2) / nMid) + (rng() - 0.5) * 0.40;
+            const card = new THREE.Mesh(leafGeoMid, rng() < 0.30 ? matLeafDeep : matLeafMature);
             card.rotation.order = "YXZ";
             card.rotation.y = ang;
-            card.rotation.x = 0.50 + (k % 2) * 0.10;
-            card.position.y = 0.135 + (k % 2) * 0.028;
+            card.rotation.x = 0.42 + rng() * 0.24;
+            card.position.y = 0.125 + rng() * 0.045;
+            card.scale.setScalar(0.85 + rng() * 0.28);
             card.castShadow = true;
             foliage.add(card);
           }
-          // Upper young shoot crown (2 fresher green upright compound leaves)
-          for (let k = 0; k < 2; k++) {
-            const ang = baseRot + 0.65 + k * Math.PI;
+          const nTop = rng() < 0.35 ? 3 : 2;
+          for (let k = 0; k < nTop; k++) {
+            const ang = baseRot + 0.65 + k * ((Math.PI * 2) / nTop) + (rng() - 0.5) * 0.45;
             const card = new THREE.Mesh(leafGeoTop, matLeafYoung);
             card.rotation.order = "YXZ";
             card.rotation.y = ang;
-            card.rotation.x = 0.24 + k * 0.08;
-            card.position.y = 0.215 + k * 0.02;
+            card.rotation.x = 0.18 + rng() * 0.20;
+            card.position.y = 0.205 + rng() * 0.038;
+            card.scale.setScalar(0.84 + rng() * 0.30);
             foliage.add(card);
           }
           plant.add(foliage);
 
-          // 4. 5-Petal Yellow Star Blossoms
+          // 4. 5-Petal Yellow Star Blossoms (varied 2..5 per plant)
           const flowers = new THREE.Group();
-          for (let f = 0; f < 4; f++) {
+          const nFlowers = 2 + Math.floor(rng() * 4);
+          for (let f = 0; f < nFlowers; f++) {
             const fl = new THREE.Mesh(flowerGeo, this.refs.flowerMat);
-            const a = baseRot + f * 1.57 + 0.3;
-            fl.position.set(Math.cos(a) * 0.105, 0.22 + (f % 2) * 0.05, Math.sin(a) * 0.105);
-            fl.rotation.x = 0.4;
+            const a = baseRot + f * ((Math.PI * 2) / nFlowers) + (rng() - 0.5) * 0.6;
+            const rad = 0.088 + rng() * 0.036;
+            fl.position.set(Math.cos(a) * rad, 0.20 + rng() * 0.08, Math.sin(a) * rad);
+            fl.rotation.x = 0.25 + rng() * 0.35;
             fl.rotation.y = a;
             flowers.add(fl);
           }
           plant.add(flowers);
 
-          // 5. Multi-stage Glossy Cherry Tomato Trusses (10 berries with star calyxes in 3 drooping clusters)
+          // 5. Multi-stage Glossy Cherry Tomato Trusses (7..12 berries with individual size & ripeness shift)
           const fruits = new THREE.Group();
-          for (let tr = 0; tr < 3; tr++) {
-            const ta = baseRot + tr * ((Math.PI * 2) / 3) + 0.5;
-            const cx = Math.cos(ta) * 0.118;
-            const cz = Math.sin(ta) * 0.118;
-            const cy = 0.155 + (tr % 2) * 0.045;
-            const berriesInTruss = tr === 0 ? 4 : 3;
+          const nTrusses = rng() < 0.22 ? 2 : (rng() > 0.78 ? 4 : 3);
+          for (let tr = 0; tr < nTrusses; tr++) {
+            const ta = baseRot + tr * ((Math.PI * 2) / nTrusses) + (rng() - 0.5) * 0.55;
+            const radTr = 0.102 + rng() * 0.032;
+            const cx = Math.cos(ta) * radTr;
+            const cz = Math.sin(ta) * radTr;
+            const cy = 0.135 + rng() * 0.085;
+            const berriesInTruss = 2 + Math.floor(rng() * 3); // 2..4 berries
             for (let b = 0; b < berriesInTruss; b++) {
-              const ba = ta + (b - 1) * 0.65;
-              const rad = 0.026 + (b % 2) * 0.014;
+              const ba = ta + (b - 1) * 0.65 + (rng() - 0.5) * 0.35;
+              const rad = 0.022 + rng() * 0.020;
               const bxOff = cx + Math.cos(ba) * rad;
               const bzOff = cz + Math.sin(ba) * rad;
-              const byOff = cy + ((b % 3) - 1) * 0.026;
-              const cohortIdx = (tr + b) % 4;
+              const byOff = cy + ((b % 3) - 1) * 0.026 + (rng() - 0.5) * 0.014;
+              const cohortIdx = (tr + b + ripenessShift) % 4;
+              const berryScale = 0.80 + rng() * 0.38;
               const tom = new THREE.Mesh(fruitGeo, this.refs.fruitMats[cohortIdx]);
               tom.position.set(bxOff, byOff, bzOff);
-              // Slight tomato oblate proportion
-              tom.scale.set(1.0, 0.92, 1.0);
+              tom.scale.set(berryScale, berryScale * 0.92, berryScale);
               const cal = new THREE.Mesh(calyxGeo, matCalyx);
-              cal.position.set(bxOff, byOff + 0.022, bzOff);
+              cal.position.set(bxOff, byOff + 0.022 * berryScale, bzOff);
               cal.rotation.y = ba;
+              cal.scale.setScalar(berryScale);
               fruits.add(tom, cal);
             }
           }
@@ -1464,7 +1500,7 @@ export class Greenhouse3DScene {
 
           unit.add(plant);
           this.plantsGroup.add(unit);
-          this.refs.plants.push({ plant, foliage, flowers, fruits, stakes });
+          this.refs.plants.push({ plant, foliage, flowers, fruits, stakes, hVar, wVar });
         }
       }
     });
@@ -1682,7 +1718,9 @@ export class Greenhouse3DScene {
     }
     const showStakes = p > 0.18;
     for (const pl of this.refs.plants) {
-      pl.plant.scale.set(scaleW, scaleH, scaleW);
+      const wv = pl.wVar ?? 1.0;
+      const hv = pl.hVar ?? 1.0;
+      pl.plant.scale.set(scaleW * wv, scaleH * hv, scaleW * wv);
       if (pl.stakes) pl.stakes.visible = showStakes;
       pl.flowers.visible = p > 0.20 && p < 0.78;
       pl.fruits.visible = p > 0.32 && hasFruitsOnPlant;
