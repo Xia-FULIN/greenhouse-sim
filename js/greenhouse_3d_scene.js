@@ -17,6 +17,62 @@ import * as THREE from "three";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
 
+function createGroundedSkyboxGeo(height = 8.5, radius = 68, resolution = 96) {
+  // Official Three.js GroundedSkybox projection: flattens lower hemisphere of a 360°
+  // equirectangular sphere onto a real ground plane at y = -height (zero distortion!)
+  const geo = new THREE.SphereGeometry(radius, resolution, Math.floor(resolution / 2));
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  const maxHoriz = radius * 0.998;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    if (v.y < 0) {
+      const y1 = (-height * 3.0) / 2.0;
+      const f = v.y < y1 ? height / Math.max(1e-4, -v.y) : (1.0 + (v.y / y1) * ((height / Math.max(1e-4, -y1)) - 1.0));
+      const nx = v.x * f;
+      const nz = v.z * f;
+      const horiz = Math.hypot(nx, nz);
+      if (horiz > maxHoriz) {
+        const clamp = maxHoriz / horiz;
+        pos.setXYZ(i, nx * clamp, Math.max(-height, v.y), nz * clamp);
+      } else {
+        pos.setXYZ(i, nx, Math.max(-height, v.y * f), nz);
+      }
+    }
+  }
+  pos.needsUpdate = true;
+  return geo;
+}
+
+function createConcreteApronTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#c8ceca";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1800; i++) {
+    const x = (i * 73) % 256;
+    const y = (i * 139 + ((i * 19) % 37)) % 256;
+    const shade = 186 + (i % 28);
+    ctx.fillStyle = `rgba(${shade},${shade + 2},${shade},0.35)`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // Subtle concrete expansion joint grid
+  ctx.strokeStyle = "rgba(110, 120, 115, 0.28)";
+  ctx.lineWidth = 1.5;
+  for (let p = 64; p < 256; p += 64) {
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(256, p); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createPeatSoilTexture() {
   const c = document.createElement("canvas");
   c.width = 128;
@@ -143,11 +199,17 @@ export class Greenhouse3DScene {
     this.ghRoot.add(this.plantsGroup);
 
     this.texLoader = new THREE.TextureLoader();
+    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    this.pmremGenerator.compileEquirectangularShader();
     this.leafTex = this.texLoader.load("vendor/tomato_leaf_alpha.png");
     this.leafTex.colorSpace = THREE.SRGBColorSpace;
     this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.soilTex = createPeatSoilTexture();
-    this.cityTextures = {};
+    this.concreteTex = createConcreteApronTexture();
+    this.envTextures = {};
+    this.envPMREMs = {};
+    this.activeRegionKey = "wageningen";
+    this.activeEnvKey = "";
     this.currentDensity = -1;
     this.lastDensity = 42;
 
@@ -208,27 +270,29 @@ export class Greenhouse3DScene {
     );
     this.scene.add(this.sunGroup);
 
-    // Photographic Weather Cloud Sky Dome (smooth fBm cumulus/stratus cloud deck)
+    // Plan A+B Combined: Real 360° CC0 Poly Haven Equirectangular GroundedSkybox
+    // (zero distortion, real photographic ground + sky, dynamic weather & sun tinting!)
+    this.groundedSkyboxHeight = 8.5;
+    this.groundedSkyboxMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    const skyboxGeo = createGroundedSkyboxGeo(this.groundedSkyboxHeight, 68, 96);
+    this.groundedSkyboxMesh = new THREE.Mesh(skyboxGeo, this.groundedSkyboxMat);
+    this.groundedSkyboxMesh.position.y = this.groundedSkyboxHeight - 0.14;
+    this.scene.add(this.groundedSkyboxMesh);
+
+    // Subtle Dynamic Weather Cloud Layer inside sky dome (drifts with wind in overcast/rainy weather)
     this.cloudTex = this.texLoader.load("vendor/weather_clouds.png");
     this.cloudTex.wrapS = THREE.RepeatWrapping;
     this.cloudTex.wrapT = THREE.ClampToEdgeWrapping;
     this.cloudTex.repeat.set(2, 1);
     this.cloudTex.colorSpace = THREE.SRGBColorSpace;
     this.cloudDomeMat = new THREE.MeshBasicMaterial({
-      map: this.cloudTex, transparent: true, opacity: 0.45, side: THREE.BackSide, depthWrite: false, fog: false,
+      map: this.cloudTex, transparent: true, opacity: 0.0, side: THREE.BackSide, depthWrite: false, fog: false,
     });
-    const cloudDomeGeo = new THREE.SphereGeometry(118, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.54);
+    const cloudDomeGeo = new THREE.SphereGeometry(62, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.46);
     this.cloudDomeMesh = new THREE.Mesh(cloudDomeGeo, this.cloudDomeMat);
     this.scene.add(this.cloudDomeMesh);
-
-    // 360-degree City Horizon Panorama Backdrop Cylinder (close, crisp 2048px, fog:false so colors stay vivid!)
-    this.cityBackdropMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 1.0, side: THREE.BackSide, depthWrite: false, fog: false,
-    });
-    const backdropGeo = new THREE.CylinderGeometry(46, 46, 22, 64, 1, true);
-    this.cityBackdropMesh = new THREE.Mesh(backdropGeo, this.cityBackdropMat);
-    this.cityBackdropMesh.position.y = 7.0;
-    this.scene.add(this.cityBackdropMesh);
 
     // Starfield for clear nights
     const starPos = new Float32Array(260 * 3);
@@ -247,72 +311,61 @@ export class Greenhouse3DScene {
   }
 
   _initEnvironment() {
-    this.groundMat = new THREE.MeshStandardMaterial({ color: 0x568443, roughness: 0.92 });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(47.5, 64), this.groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.14;
-    ground.receiveShadow = true;
-    this.scene.add(ground);
+    // Transparent Shadow-Catcher Ground: lets the Venlo glasshouse cast real sunlight shadows
+    // directly onto the 360° GroundedSkybox photographic terrain (no fake solid-green plane!)
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 48),
+      new THREE.ShadowMaterial({ opacity: 0.40 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = -0.13;
+    shadowCatcher.receiveShadow = true;
+    this.scene.add(shadowCatcher);
+  }
+
+  _applyEnvironmentKey(envKey) {
+    if (envKey === this.activeEnvKey) return;
+    this.activeEnvKey = envKey;
+    const files = {
+      wageningen: "vendor/env_wageningen.webp",
+      beijing:    "vendor/env_beijing.webp",
+      shanghai:   "vendor/env_shanghai.webp",
+      kunming:    "vendor/env_kunming.webp",
+      almeria:    "vendor/env_almeria.webp",
+      leamington: "vendor/env_leamington.webp",
+      snow:       "vendor/env_snow.webp",
+    };
+    const url = files[envKey] || files.wageningen;
+    const applyTex = (tex) => {
+      if (this.activeEnvKey !== envKey) return;
+      if (this.groundedSkyboxMat) {
+        this.groundedSkyboxMat.map = tex;
+        this.groundedSkyboxMat.needsUpdate = true;
+      }
+      if (!this.envPMREMs[envKey]) {
+        this.envPMREMs[envKey] = this.pmremGenerator.fromEquirectangular(tex).texture;
+      }
+      this.scene.environment = this.envPMREMs[envKey];
+    };
+    if (this.envTextures[envKey]) {
+      applyTex(this.envTextures[envKey]);
+    } else {
+      const tex = this.texLoader.load(url, () => applyTex(tex));
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      this.envTextures[envKey] = tex;
+    }
   }
 
   /**
-   * Switch regional panoramic horizon backdrop & matching ground tone per city!
+   * Switch real 360° CC0 equirectangular environment + PMREM reflections per region!
    */
   setRegion(regionKey) {
     while (this.bgGroup.children.length) this.bgGroup.remove(this.bgGroup.children[0]);
     this.refs.windmills = [];
-
-    const themes = {
-      wageningen: { ground: 0x56823b, fog: 0.0026, file: "vendor/bg_wageningen.webp?v=2" },
-      beijing:    { ground: 0x7e8a52, fog: 0.0028, file: "vendor/bg_beijing.webp?v=2" },
-      shanghai:   { ground: 0x4f7d42, fog: 0.0028, file: "vendor/bg_shanghai.webp?v=2" },
-      kunming:    { ground: 0x507d44, fog: 0.0024, file: "vendor/bg_kunming.webp?v=2" },
-      almeria:    { ground: 0xa67c4c, fog: 0.0024, file: "vendor/bg_almeria.webp?v=2" },
-      leamington: { ground: 0x4a7838, fog: 0.0026, file: "vendor/bg_leamington.webp?v=2" },
-    };
-    const th = themes[regionKey] || themes.wageningen;
-    if (this.groundMat) this.groundMat.color.setHex(th.ground);
-    this.scene.fog.density = th.fog;
-
-    // Load & cache crisp 2048px panoramic city horizon texture with max anisotropy
-    if (!this.cityTextures[regionKey]) {
-      const tex = this.texLoader.load(th.file);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-      this.cityTextures[regionKey] = tex;
-    }
-    if (this.cityBackdropMat) {
-      this.cityBackdropMat.map = this.cityTextures[regionKey];
-      this.cityBackdropMat.needsUpdate = true;
-    }
-
-    // Subtle animated 3D Dutch wind turbines in Wageningen mid-distance
-    if (regionKey === "wageningen") {
-      const towerMat = new THREE.MeshStandardMaterial({ color: 0xe8eef2, roughness: 0.5 });
-      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-      [[-24, -30], [22, -32]].forEach(([wx, wz], idx) => {
-        const g = new THREE.Group();
-        g.position.set(wx, 0, wz);
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.48, 15, 10), towerMat);
-        tower.position.y = 7.5;
-        g.add(tower);
-        const hub = new THREE.Group();
-        hub.position.set(0, 14.8, 0.45);
-        for (let b = 0; b < 3; b++) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.6, 0.07), bladeMat);
-          blade.position.y = 2.8;
-          const wrap = new THREE.Group();
-          wrap.rotation.z = (b * Math.PI * 2) / 3 + idx;
-          wrap.add(blade);
-          hub.add(wrap);
-        }
-        g.add(hub);
-        this.bgGroup.add(g);
-        this.refs.windmills.push(hub);
-      });
-    }
+    this.activeRegionKey = regionKey || "wageningen";
+    this._applyEnvironmentKey(this.activeRegionKey);
   }
 
   setGeometryConfig(cfg) {
@@ -362,10 +415,11 @@ export class Greenhouse3DScene {
     const matSteel = new THREE.MeshStandardMaterial({ color: 0xf0f4f7, metalness: 0.45, roughness: 0.35 });
     const matAlum = new THREE.MeshStandardMaterial({ color: 0xb8c4cb, metalness: 0.72, roughness: 0.28 });
     const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x2f6f96, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.12, side: THREE.DoubleSide, depthWrite: false,
+      color: 0xdaf0ff, transparent: true, opacity: 0.28, roughness: 0.06, metalness: 0.08,
+      envMapIntensity: 1.45, side: THREE.DoubleSide, depthWrite: false,
     });
     const matVentGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x1e567a, transparent: true, opacity: 0.48, roughness: 0.08, side: THREE.DoubleSide,
+      color: 0x9bd2f0, transparent: true, opacity: 0.42, roughness: 0.08, envMapIntensity: 1.35, side: THREE.DoubleSide,
     });
 
     const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
@@ -374,10 +428,10 @@ export class Greenhouse3DScene {
     floorSheet.receiveShadow = true;
     this.ghRoot.add(floorSheet);
 
-    // Concrete foundation apron & perimeter curb sized exactly to W x L
+    // PBR Textured Concrete Foundation Apron & Perimeter Curb sized exactly to W x L
     const apron = new THREE.Mesh(
       new THREE.BoxGeometry(W + 2.4, 0.14, L + 2.4),
-      new THREE.MeshStandardMaterial({ color: 0xc5ccc7, roughness: 0.88 })
+      new THREE.MeshStandardMaterial({ map: this.concreteTex, roughness: 0.86, metalness: 0.04 })
     );
     apron.position.y = -0.07;
     apron.receiveShadow = true;
@@ -1067,29 +1121,33 @@ export class Greenhouse3DScene {
     this.hemiLight.intensity = 0.28 + sunUp * 0.72;
     this.starMat.opacity = Math.max(0, (0.15 - sunUp) * 5.0 * (1.0 - cloud));
 
-    // Drift Photographic Weather Cloud Sky Dome + Tint 360 City Horizon Backdrop
-    if (this.cloudDomeMat && this.cloudTex) {
-      this.cloudTex.offset.x = (this.cloudTex.offset.x + (0.0022 + weather.wind * 0.0007) * dtFrame) % 1.0;
-      const cloudVis = Math.max(0.08, Math.min(0.95, (cloud - 0.05) * 1.15 + snow * 0.35 + rain * 0.35));
-      this.cloudDomeMat.opacity = cloudVis * (0.25 + 0.75 * sunUp);
-      const cWhite = new THREE.Color(0xffffff);
-      const cStorm = new THREE.Color(rain > 0.1 ? 0x627382 : (snow > 0.1 ? 0xdbe6f0 : 0x9aaab8));
-      const cNight = new THREE.Color(0x1f2d42);
-      this.cloudDomeMat.color.copy(cWhite).lerp(cStorm, Math.min(1, cloud * 0.8 + rain * 0.5)).lerp(cNight, 1.0 - sunUp);
-    }
-    if (this.cityBackdropMat) {
+    // Dynamic Plan A + B Skybox Coupling: switch to real snow 360° field in snow weather,
+    // tint GroundedSkybox & PMREM intensity with sun elevation / dawn / night / rain / overcast
+    const desiredEnv = snow > 0.25 ? "snow" : this.activeRegionKey;
+    if (desiredEnv !== this.activeEnvKey) this._applyEnvironmentKey(desiredEnv);
+
+    if (this.groundedSkyboxMat) {
       const dayTint = new THREE.Color(0xffffff);
-      const dawnTint = new THREE.Color(0xffd7b0);
-      const nightTint = new THREE.Color(0x1c2940);
-      const weatherTint = snow > 0.1
-        ? new THREE.Color(0xe3edf7)
+      const dawnTint = new THREE.Color(0xffcfa3);
+      const nightTint = new THREE.Color(0x142038);
+      const weatherTint = snow > 0.15
+        ? new THREE.Color(0xebf2fa)
         : rain > 0.1
-        ? new THREE.Color(0x8c9aa8)
-        : dayTint.clone().lerp(new THREE.Color(0xc4d0db), Math.min(0.65, cloud * 0.6));
+        ? new THREE.Color(0x6e7e8f)
+        : dayTint.clone().lerp(new THREE.Color(0xaab8c6), Math.min(0.65, Math.max(0, cloud - 0.30) * 0.9));
       const targetTint = sunUp < 0.25
         ? nightTint.clone().lerp(dawnTint, sunUp / 0.25)
         : dawnTint.clone().lerp(weatherTint, (sunUp - 0.25) / 0.75);
-      this.cityBackdropMat.color.lerp(targetTint, 0.12);
+      this.groundedSkyboxMat.color.lerp(targetTint, 0.12);
+    }
+    if ("environmentIntensity" in this.scene) {
+      this.scene.environmentIntensity = 0.18 + sunUp * (rain > 0.1 ? 0.55 : 0.92);
+    }
+    if (this.cloudDomeMat && this.cloudTex) {
+      this.cloudTex.offset.x = (this.cloudTex.offset.x + (0.002 + weather.wind * 0.0007) * dtFrame) % 1.0;
+      const extraCloud = Math.max(0.0, Math.min(0.85, (cloud - 0.42) * 1.45 + rain * 0.45));
+      this.cloudDomeMat.opacity = extraCloud * (0.25 + 0.75 * sunUp);
+      this.cloudDomeMat.color.setHex(rain > 0.1 ? 0x627382 : 0xd8e2ec).lerp(new THREE.Color(0x1f2d42), 1.0 - sunUp);
     }
 
     // Falling 3D Rain Streaks
