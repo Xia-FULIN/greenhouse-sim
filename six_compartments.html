@@ -97,8 +97,8 @@
     <div class="brand-icon">🌱</div>
     <span>温室模拟平台</span>
     <div class="nav-tabs">
-      <a class="nav-link" href="./greenhouse_platform.html">单温室交互模拟</a>
-      <a class="nav-link active" href="./six_compartments.html">六温室同期对比</a>
+      <a class="nav-link" href="./greenhouse_platform.html">单温室模拟</a>
+      <a class="nav-link active" href="./six_compartments.html">六温室对比</a>
     </div>
   </div>
   <div class="controls">
@@ -117,26 +117,28 @@
 <div class="wrap">
   <div class="toolbar">
     <div class="controls">
-      <span style="font-weight:700; color:var(--accent);">📅 时间窗口：</span>
+      <span style="font-weight:700; color:var(--accent);">时间窗口：</span>
       <input type="date" id="inpStart" value="2024-09-03" min="2024-09-03" max="2024-11-18" />
       <select id="selWin">
         <option value="all" selected>全生育周期（70~79 天）</option>
-        <option value="48">48 小时精细对比</option>
-        <option value="168">7 天（一周）</option>
-        <option value="336">14 天（两周）</option>
-        <option value="720">30 天（月度）</option>
+        <option value="48">48 小时</option>
+        <option value="168">7 天</option>
+        <option value="336">14 天</option>
+        <option value="720">30 天</option>
       </select>
     </div>
     <div class="metric-pills" id="metricBtns">
-      <button class="btn active" data-m="t">🌡️ 温度</button>
-      <button class="btn" data-m="rh">💧 湿度</button>
-      <button class="btn" data-m="par">☀️ 光照</button>
-      <button class="btn" data-m="co2"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="9.5" r="3.2"/><circle cx="11" cy="6" r="2.6"/><circle cx="10.8" cy="11.8" r="1.6"/></svg>CO₂</button>
-      <button class="btn" data-m="vent"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><line x1="2" y1="13" x2="14" y2="13"/></svg>天窗开度</button>
-      <button class="btn" data-m="pipe">🔥 加热管温</button>
-      <button class="btn" data-m="energy">⚡ 累计能耗</button>
-      <button class="btn" data-m="yield">🍅 产量密度</button>
-      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">📉 误差模式</button>
+      <button class="btn active" data-m="t">温度</button>
+      <button class="btn" data-m="rh">湿度</button>
+      <button class="btn" data-m="par">光照</button>
+      <button class="btn" data-m="co2">CO₂</button>
+      <button class="btn" data-m="vent">天窗</button>
+      <button class="btn" data-m="pipe">加热管温</button>
+      <button class="btn" data-m="es">保温幕</button>
+      <button class="btn" data-m="bs">遮光幕</button>
+      <button class="btn" data-m="energy">累计能耗</button>
+      <button class="btn" data-m="yield">产量密度</button>
+      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">误差模式</button>
     </div>
   </div>
 
@@ -271,6 +273,8 @@ function aggregatePlotSeries(slice) {
       co2_act: avg("co2_act"), co2_sim: avg("co2_sim"),
       vl_act: avg("vl_act"), vl_sim: avg("vl_sim"),
       pipe: avg("pipe"), tp_sim: avg("tp_sim"),
+      se: avg("se"), se_sim: avg("se_sim"),
+      sb: avg("sb"), sb_sim: avg("sb_sim"),
       dens: last.dens,
       heat_act: last.heat_act, heat_sim: last.heat_sim,
       led_act: last.led_act, led_sim: last.led_sim,
@@ -291,14 +295,16 @@ function drawMetricChart(svgEl, slice, curI, color) {
   let gapPair = null;
   let yMin = 0, yMax = 35;
 
-  if (errMode && ["t", "rh", "par", "co2", "vent", "pipe"].includes(metric)) {
+  if (errMode && ["t", "rh", "par", "co2", "vent", "pipe", "es", "bs"].includes(metric)) {
     const diffFn = metric === "t" ? (r => r.t_sim - r.t_act)
       : metric === "rh" ? (r => r.rh_sim - r.rh_act)
       : metric === "par" ? (r => r.par_sim - r.par_act)
       : metric === "co2" ? (r => r.co2_sim - r.co2_act)
       : metric === "vent" ? (r => (r.vl_sim ?? 0) - (r.vl_act ?? 0))
-      : (r => (r.tp_sim ?? 0) - (r.pipe ?? 0));
-    const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : metric === "co2" ? 400 : metric === "vent" ? 60 : 35;
+      : metric === "pipe" ? (r => (r.tp_sim ?? 0) - (r.pipe ?? 0))
+      : metric === "es" ? (r => (r.se_sim ?? r.se ?? 0) - (r.se ?? 0))
+      : (r => (r.sb_sim ?? r.sb ?? 0) - (r.sb ?? 0));
+    const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : metric === "co2" ? 400 : metric === "vent" ? 60 : metric === "pipe" ? 35 : 30;
     yMin = -maxAbs; yMax = maxAbs;
     lines = [
       { fn: () => 0, color: "#64748b", w: 1.1, dash: true },
@@ -351,6 +357,20 @@ function drawMetricChart(svgEl, slice, curI, color) {
       { fn: r => r.tp_sim ?? 0, color: "#e11d48", w: 1.85, dash: true },
     ];
     gapPair = [r => r.pipe ?? 0, r => r.tp_sim ?? 0];
+  } else if (metric === "es") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.se ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => r.se_sim ?? r.se ?? 0, color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.se ?? 0, r => r.se_sim ?? r.se ?? 0];
+  } else if (metric === "bs") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.sb ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => r.sb_sim ?? r.sb ?? 0, color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.sb ?? 0, r => r.sb_sim ?? r.sb ?? 0];
   } else if (metric === "energy") {
     const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, r.heat_sim + r.led_sim)));
     yMin = 0; yMax = Math.ceil(maxE / 10) * 10;
@@ -420,6 +440,8 @@ function bindChartHover(tid) {
     else if (metric === "co2") body += `实测: ${r.co2_act.toFixed(0)} · 模拟: ${r.co2_sim.toFixed(0)} ppm`;
     else if (metric === "vent") body += `背风天窗 实测: ${(r.vl_act ?? 0).toFixed(1)}% · 模拟: ${(r.vl_sim ?? 0).toFixed(1)}%`;
     else if (metric === "pipe") body += `加热管温 实测: ${(r.pipe ?? 0).toFixed(1)}°C · 模拟: ${(r.tp_sim ?? 0).toFixed(1)}°C`;
+    else if (metric === "es") body += `保温幕 实测: ${(r.se ?? 0).toFixed(1)}% · 模拟: ${(r.se_sim ?? r.se ?? 0).toFixed(1)}%`;
+    else if (metric === "bs") body += `遮光幕 实测: ${(r.sb ?? 0).toFixed(1)}% · 模拟: ${(r.sb_sim ?? r.sb ?? 0).toFixed(1)}%`;
     else if (metric === "energy") body += `供热 实/模: ${r.heat_act.toFixed(1)} / ${r.heat_sim.toFixed(1)} kWh/m²<br>LED 实/模: ${r.led_act.toFixed(1)} / ${r.led_sim.toFixed(1)} kWh/m²`;
     else body += `密度: ${r.dens} 盆/m² · 预估产量: ${r.yield_m2.toFixed(2)} kg/m²`;
     tipEl.innerHTML = body;
@@ -443,6 +465,8 @@ function metricBadgeText(t) {
   if (metric === "co2") return `RMSE ${r.co2}ppm`;
   if (metric === "vent") return `天窗RMSE ${e.lee_vent_rmse ?? "—"}%`;
   if (metric === "pipe") return `管温RMSE ${e.pipe_temp_rmse ?? "—"}°C`;
+  if (metric === "es") return `保温幕MAE ${e.energy_screen_mae ?? e.es_mae ?? "—"}%`;
+  if (metric === "bs") return `遮光幕`;
   return `${t.days}天`;
 }
 
@@ -570,7 +594,7 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=7")
+fetch("./vendor/six_teams_full_cycle.json?v=8")
   .then(r => r.json())
   .then(json => {
     DATA = json;

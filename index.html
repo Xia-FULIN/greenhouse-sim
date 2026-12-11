@@ -507,10 +507,6 @@
       <div class="hud-row"><span>太阳辐射</span><b id="hudSun">0° / 0W</b></div>
       <div class="hud-row"><span>挂果/采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
     </div>
-
-    <div class="hud-bottom" style="justify-content:flex-end;">
-      <div class="hud-chip" id="lblModelSrc">AGC #4 · 9.6×10.0m (96m²) · 3苗床</div>
-    </div>
   </div>
 
   <!-- RIGHT TELEMETRY, CHARTS & STRATEGY COMPARISON -->
@@ -590,7 +586,7 @@ import {
   runFullSimulation,
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=6";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=11";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=12";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -1202,9 +1198,7 @@ document.getElementById("btnCompare").addEventListener("click", runComparison);
 document.getElementById("fileGlb").addEventListener("change", (ev) => {
   const f = ev.target.files?.[0];
   if (f) {
-    scene3D.loadBlenderGLB(f, (name) => {
-      document.getElementById("lblModelSrc").textContent = `已加载 Blender 模型：${name}`;
-    });
+    scene3D.loadBlenderGLB(f, () => {});
   }
 });
 
@@ -1238,7 +1232,8 @@ function applyGeometryFromUI(resetCam = false) {
   const benchArea = (benchCount * scene3D.layoutMeta.benchW * scene3D.layoutMeta.benchL).toFixed(1);
   document.getElementById("lblGeomTag").textContent = `${widthM.toFixed(1)}×${lengthM.toFixed(0)}m ▸`;
   document.getElementById("lblGeomSummary").textContent = `总面积 ${area} m²（有效苗床 ${benchArea} m²）· ${spans} 跨 · ${benchCount} 苗床 · ${ledCount} 盏 LED`;
-  document.getElementById("lblModelSrc").textContent = `AGC #4 温室 · ${widthM.toFixed(1)}×${lengthM.toFixed(1)}m (${area}m²) · ${benchCount}苗床`;
+  const elModel = document.getElementById("lblModelSrc");
+  if (elModel) elModel.textContent = `AGC #4 · ${widthM.toFixed(1)}×${lengthM.toFixed(1)}m (${area}m²) · ${benchCount}苗床`;
 
   const isStd = hw.ledMaxPar === 200 && hw.pipeDiameterMm === 51 && hw.ventAreaScale === 1.0 && hw.esTransmittancePct === 68 && hw.co2MaxRate === 7.5 && hw.fogMaxRate === 220;
   document.getElementById("lblHwTag").textContent = isStd ? "出厂标准 ▸" : "已改造 ▸";
