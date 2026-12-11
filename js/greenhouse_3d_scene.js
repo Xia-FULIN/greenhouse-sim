@@ -44,67 +44,236 @@ function createGroundedSkyboxGeo(height = 8.5, radius = 68, resolution = 96) {
   return geo;
 }
 
-function createConcreteApronTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#c8ceca";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 1800; i++) {
-    const x = (i * 73) % 256;
-    const y = (i * 139 + ((i * 19) % 37)) % 256;
-    const shade = 186 + (i % 28);
-    ctx.fillStyle = `rgba(${shade},${shade + 2},${shade},0.35)`;
-    ctx.fillRect(x, y, 2, 2);
+/**
+ * Lightweight Radiance RGBE (.hdr) decoder -> Linear Float32 DataTexture for true HDR IBL.
+ * Supports standard Poly Haven 32-bit_rle_rgbe equirectangular HDRIs with zero external deps.
+ */
+function parseRadianceHDR(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let pos = 0;
+  const readLine = () => {
+    let line = "";
+    while (pos < bytes.length) {
+      const ch = bytes[pos++];
+      if (ch === 10) break;
+      if (ch !== 13) line += String.fromCharCode(ch);
+    }
+    return line;
+  };
+
+  let line = readLine();
+  if (!line.startsWith("#?")) throw new Error("Invalid Radiance HDR header");
+  while (pos < bytes.length) {
+    line = readLine();
+    if (line.trim() === "") break;
   }
-  // Subtle concrete expansion joint grid
-  ctx.strokeStyle = "rgba(110, 120, 115, 0.28)";
-  ctx.lineWidth = 1.5;
-  for (let p = 64; p < 256; p += 64) {
-    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 256); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(256, p); ctx.stroke();
+  const dimLine = readLine().trim();
+  const match = dimLine.match(/-Y\s+(\d+)\s+\+X\s+(\d+)/);
+  if (!match) throw new Error("Unsupported HDR orientation: " + dimLine);
+  const height = parseInt(match[1], 10);
+  const width = parseInt(match[2], 10);
+
+  const floatData = new Float32Array(width * height * 4);
+  const scanline = new Uint8Array(width * 4);
+
+  for (let y = 0; y < height; y++) {
+    const b0 = bytes[pos], b1 = bytes[pos + 1], b2 = bytes[pos + 2], b3 = bytes[pos + 3];
+    if (b0 === 2 && b1 === 2 && (b2 & 0x80) === 0 && (((b2 << 8) | b3) === width)) {
+      pos += 4;
+      for (let ch = 0; ch < 4; ch++) {
+        let ptr = ch * width;
+        const end = ptr + width;
+        while (ptr < end) {
+          const count = bytes[pos++];
+          if (count > 128) {
+            const runLen = count - 128;
+            const val = bytes[pos++];
+            for (let k = 0; k < runLen && ptr < end; k++) scanline[ptr++] = val;
+          } else {
+            for (let k = 0; k < count && ptr < end; k++) scanline[ptr++] = bytes[pos++];
+          }
+        }
+      }
+      // Write bottom-up so DataTexture (flipY=false) maps sky to upper hemisphere
+      const dstRow = (height - 1 - y) * width * 4;
+      for (let x = 0; x < width; x++) {
+        const e = scanline[3 * width + x];
+        const idx = dstRow + x * 4;
+        if (e > 0) {
+          const f = Math.pow(2.0, e - 128) / 256.0;
+          floatData[idx]     = Math.min(24.0, scanline[x] * f);
+          floatData[idx + 1] = Math.min(24.0, scanline[width + x] * f);
+          floatData[idx + 2] = Math.min(24.0, scanline[2 * width + x] * f);
+        }
+        floatData[idx + 3] = 1.0;
+      }
+    } else {
+      // Uncompressed fallback scanline
+      const dstRow = (height - 1 - y) * width * 4;
+      for (let x = 0; x < width; x++) {
+        const r = bytes[pos++], g = bytes[pos++], b = bytes[pos++], e = bytes[pos++];
+        const idx = dstRow + x * 4;
+        if (e > 0) {
+          const f = Math.pow(2.0, e - 128) / 256.0;
+          floatData[idx]     = Math.min(24.0, r * f);
+          floatData[idx + 1] = Math.min(24.0, g * f);
+          floatData[idx + 2] = Math.min(24.0, b * f);
+        }
+        floatData[idx + 3] = 1.0;
+      }
+    }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 4);
-  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const tex = new THREE.DataTexture(floatData, width, height, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
   return tex;
 }
 
-function createNaturalTurfTexture() {
-  // Crisp, natural, fine-scale tiled agricultural grass / turf PBR texture (zero stretching at any zoom!)
+function createConcreteApronTextures() {
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 512;
+  const cb = document.createElement("canvas");
+  const cr = document.createElement("canvas");
+  c.width = cb.width = cr.width = 512;
+  c.height = cb.height = cr.height = 512;
   const ctx = c.getContext("2d");
+  const btx = cb.getContext("2d");
+  const rtx = cr.getContext("2d");
+
+  ctx.fillStyle = "#c8ceca";
+  ctx.fillRect(0, 0, 512, 512);
+  btx.fillStyle = "#888888";
+  btx.fillRect(0, 0, 512, 512);
+  rtx.fillStyle = "#d8d8d8";
+  rtx.fillRect(0, 0, 512, 512);
+
+  // Fine aggregate & troweled concrete micro-variation
+  for (let i = 0; i < 6500; i++) {
+    const x = (i * 137 + ((i * 23) % 61)) % 512;
+    const y = (i * 271 + ((i * 19) % 73)) % 512;
+    const shade = 180 + (i % 34);
+    const sz = 1 + (i % 3);
+    ctx.fillStyle = `rgba(${shade},${shade + 2},${shade},0.34)`;
+    ctx.fillRect(x, y, sz, sz);
+    const bv = 105 + (i % 56);
+    btx.fillStyle = `rgba(${bv},${bv},${bv},0.42)`;
+    btx.fillRect(x, y, sz, sz);
+    const rv = 185 + (i % 58);
+    rtx.fillStyle = `rgba(${rv},${rv},${rv},0.35)`;
+    rtx.fillRect(x, y, sz + 1, sz + 1);
+  }
+  // Subtle concrete expansion joint grid (recessed in bump, rougher in joints)
+  ctx.strokeStyle = "rgba(96, 106, 102, 0.34)";
+  ctx.lineWidth = 2.0;
+  btx.strokeStyle = "rgba(28, 28, 28, 0.85)";
+  btx.lineWidth = 3.0;
+  rtx.strokeStyle = "rgba(248, 248, 248, 0.85)";
+  rtx.lineWidth = 3.0;
+  for (let p = 128; p < 512; p += 128) {
+    for (const g of [ctx, btx, rtx]) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
+    }
+  }
+
+  const mkTex = (canvas, isColor) => {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  return { map: mkTex(c, true), bumpMap: mkTex(cb, false), roughnessMap: mkTex(cr, false) };
+}
+
+function createNaturalTurfTextures() {
+  // Crisp, natural, fine-scale tiled agricultural grass / turf PBR triplet (zero stretching at any zoom!)
+  const c = document.createElement("canvas");
+  const cb = document.createElement("canvas");
+  const cr = document.createElement("canvas");
+  c.width = cb.width = cr.width = 512;
+  c.height = cb.height = cr.height = 512;
+  const ctx = c.getContext("2d");
+  const btx = cb.getContext("2d");
+  const rtx = cr.getContext("2d");
+
   ctx.fillStyle = "#6c8748";
   ctx.fillRect(0, 0, 512, 512);
+  btx.fillStyle = "#767676";
+  btx.fillRect(0, 0, 512, 512);
+  rtx.fillStyle = "#dcdcdc";
+  rtx.fillRect(0, 0, 512, 512);
+
   // Soft organic tonal patches (prevents visible tiling grid)
   for (let i = 0; i < 420; i++) {
     const x = (i * 151 + ((i * 29) % 73)) % 512;
     const y = (i * 239 + ((i * 43) % 89)) % 512;
     const r = 14 + (i % 32);
     ctx.fillStyle = i % 2 === 0 ? "rgba(92, 118, 56, 0.16)" : "rgba(132, 152, 88, 0.14)";
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    rtx.fillStyle = i % 2 === 0 ? "rgba(210,210,210,0.18)" : "rgba(242,242,242,0.18)";
+    rtx.beginPath(); rtx.arc(x, y, r, 0, Math.PI * 2); rtx.fill();
   }
-  // Fine crisp grass-blade / soil micro-grain
+  // Fine crisp grass-blade / soil micro-grain + matching height bump
   for (let i = 0; i < 24000; i++) {
     const x = (i * 97 + ((i * 31) % 53)) % 512;
     const y = (i * 193 + ((i * 17) % 71)) % 512;
     const v = 96 + (i % 48);
     ctx.fillStyle = `rgba(${v}, ${v + 24}, ${v - 28}, 0.28)`;
     ctx.fillRect(x, y, 1.5, 3);
+    const bv = 90 + (i % 130);
+    btx.fillStyle = `rgba(${bv},${bv},${bv},0.38)`;
+    btx.fillRect(x, y, 1.5, 3);
+  }
+  const mkTex = (canvas, isColor) => {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(36, 36);
+    if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  return { map: mkTex(c, true), bumpMap: mkTex(cb, false), roughnessMap: mkTex(cr, false) };
+}
+
+function createBrushedMetalTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y++) {
+    const v = 108 + ((y * 37 + (y % 5) * 19) % 44);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 128, 1);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(36, 36);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.repeat.set(2, 6);
   return tex;
+}
+
+function createContactAOTexture() {
+  // Soft rounded-rectangle ambient occlusion shadow decal for benches & foundation apron
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, 256, 256);
+  const grad = ctx.createRadialGradient(128, 128, 36, 128, 128, 126);
+  grad.addColorStop(0.0, "rgba(10, 18, 22, 0.85)");
+  grad.addColorStop(0.55, "rgba(12, 20, 24, 0.52)");
+  grad.addColorStop(0.82, "rgba(14, 22, 26, 0.16)");
+  grad.addColorStop(1.0, "rgba(14, 22, 26, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
 }
 
 function createPeatSoilTexture() {
@@ -239,13 +408,17 @@ export class Greenhouse3DScene {
     this.leafTex.colorSpace = THREE.SRGBColorSpace;
     this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.soilTex = createPeatSoilTexture();
-    this.concreteTex = createConcreteApronTexture();
+    this.concreteMaps = createConcreteApronTextures();
+    this.brushedMetalTex = createBrushedMetalTexture();
+    this.contactAOTex = createContactAOTexture();
     this.envTextures = {};
     this.envPMREMs = {};
+    this.hdrEnvMap = null;
     this.activeRegionKey = "wageningen";
     this.activeEnvKey = "";
     this.currentDensity = -1;
     this.lastDensity = 42;
+    this.post = null;
 
     this.refs = {
       leeVents: [],
@@ -276,11 +449,142 @@ export class Greenhouse3DScene {
 
     this._initLightsAndSky();
     this._initEnvironment();
+    this._initHDRIBL();
+    this._initPostProcessing();
     this._buildVenloGreenhouse();
     this._initWeatherParticles();
     this._rebuildDwarfTomatoPots(42);
     this.setRegion("wageningen");
     this.resize();
+  }
+
+  _initHDRIBL() {
+    // Load genuine 32-bit Radiance .hdr environment map for physically accurate glass & metallic IBL
+    fetch("vendor/outdoor_ibl_1k.hdr")
+      .then((res) => {
+        if (!res.ok) throw new Error("HDR HTTP " + res.status);
+        return res.arrayBuffer();
+      })
+      .then((buf) => {
+        const hdrTex = parseRadianceHDR(buf);
+        this.hdrEnvMap = this.pmremGenerator.fromEquirectangular(hdrTex).texture;
+        hdrTex.dispose();
+        this.scene.environment = this.hdrEnvMap;
+      })
+      .catch((err) => {
+        console.warn("[Greenhouse3D] HDR IBL fallback to LDR PMREM:", err);
+      });
+  }
+
+  _initPostProcessing() {
+    // Self-contained WebGL2 HalfFloat HDR Bloom + ACES Filmic Contrast post-processor
+    if (!this.renderer.capabilities.isWebGL2) return;
+    try {
+      const quadGeo = new THREE.PlaneGeometry(2, 2);
+      const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const baseVert = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `;
+      const matBright = new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: null },
+          uThreshold: { value: 1.08 },
+        },
+        vertexShader: baseVert,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          uniform float uThreshold;
+          varying vec2 vUv;
+          void main() {
+            vec3 col = texture2D(tDiffuse, vUv).rgb;
+            float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            float soft = smoothstep(uThreshold, uThreshold + 0.65, luma);
+            gl_FragColor = vec4(col * soft, 1.0);
+          }
+        `,
+        depthTest: false, depthWrite: false,
+      });
+      const matBlur = new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: null },
+          uStep: { value: new THREE.Vector2(1 / 512, 0) },
+        },
+        vertexShader: baseVert,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          uniform vec2 uStep;
+          varying vec2 vUv;
+          void main() {
+            vec3 sum = texture2D(tDiffuse, vUv).rgb * 0.227027;
+            sum += texture2D(tDiffuse, vUv + uStep * 1.384615).rgb * 0.316216;
+            sum += texture2D(tDiffuse, vUv - uStep * 1.384615).rgb * 0.316216;
+            sum += texture2D(tDiffuse, vUv + uStep * 3.230769).rgb * 0.070270;
+            sum += texture2D(tDiffuse, vUv - uStep * 3.230769).rgb * 0.070270;
+            gl_FragColor = vec4(sum, 1.0);
+          }
+        `,
+        depthTest: false, depthWrite: false,
+      });
+      const matComposite = new THREE.ShaderMaterial({
+        uniforms: {
+          tScene: { value: null },
+          tBloom: { value: null },
+          uBloomStrength: { value: 0.24 },
+          uExposure: { value: 1.06 },
+        },
+        vertexShader: baseVert,
+        fragmentShader: `
+          uniform sampler2D tScene;
+          uniform sampler2D tBloom;
+          uniform float uBloomStrength;
+          uniform float uExposure;
+          varying vec2 vUv;
+          vec3 acesFilmic(vec3 x) {
+            return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+          }
+          void main() {
+            vec3 sceneCol = texture2D(tScene, vUv).rgb;
+            vec3 bloomCol = texture2D(tBloom, vUv).rgb;
+            vec3 hdr = (sceneCol + bloomCol * uBloomStrength) * uExposure;
+            // Subtle architectural lens vignette
+            float dist = length((vUv - 0.5) * vec2(1.45, 1.15));
+            hdr *= (1.0 - 0.09 * smoothstep(0.55, 1.35, dist));
+            vec3 mapped = acesFilmic(hdr);
+            // Linear -> sRGB encoding
+            vec3 srgb = pow(mapped, vec3(1.0 / 2.2));
+            gl_FragColor = vec4(srgb, 1.0);
+          }
+        `,
+        depthTest: false, depthWrite: false,
+      });
+
+      const mkScene = (mat) => {
+        const s = new THREE.Scene();
+        s.add(new THREE.Mesh(quadGeo, mat));
+        return s;
+      };
+      this.post = {
+        cam: orthoCam,
+        rtScene: null,
+        rtBloomA: null,
+        rtBloomB: null,
+        matBright,
+        matBlur,
+        matComposite,
+        sceneBright: mkScene(matBright),
+        sceneBlur: mkScene(matBlur),
+        sceneComposite: mkScene(matComposite),
+        bloomW: 256,
+        bloomH: 256,
+      };
+    } catch (err) {
+      console.warn("[Greenhouse3D] Post-processing disabled:", err);
+      this.post = null;
+    }
   }
 
   _initLightsAndSky() {
@@ -296,10 +600,10 @@ export class Greenhouse3DScene {
     this.sunLight.shadow.bias = -0.0004;
     this.scene.add(this.sunLight);
 
-    // Astronomical Sun Orb
+    // Astronomical Sun Orb (HDR emissive > 1.0 triggers subtle physical bloom halo)
     this.sunGroup = new THREE.Group();
     this.sunGroup.add(
-      new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff3b0 })),
+      new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.2, 1.45), toneMapped: false })),
       new THREE.Mesh(new THREE.SphereGeometry(2.0, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffdf80, transparent: true, opacity: 0.25 }))
     );
     this.scene.add(this.sunGroup);
@@ -345,13 +649,21 @@ export class Greenhouse3DScene {
   }
 
   _initEnvironment() {
-    // Seamless full-horizon tiled PBR agricultural turf/earth ground:
+    // Seamless full-horizon tiled PBR agricultural turf/earth ground (Albedo + Bump + Roughness):
     // completely replaces the stretched bottom half of the 360° HDRI while keeping
     // the real 360° sky & horizon treeline/buildings crisp above the horizon!
-    const turfTex = createNaturalTurfTexture();
-    turfTex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    const turfMaps = createNaturalTurfTextures();
+    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    turfMaps.map.anisotropy = maxAniso;
+    turfMaps.bumpMap.anisotropy = maxAniso;
     this.yardMat = new THREE.MeshStandardMaterial({
-      map: turfTex, color: 0x9bb374, roughness: 0.94, metalness: 0.0,
+      map: turfMaps.map,
+      bumpMap: turfMaps.bumpMap,
+      bumpScale: 0.032,
+      roughnessMap: turfMaps.roughnessMap,
+      color: 0x9bb374,
+      roughness: 0.94,
+      metalness: 0.0,
     });
     const groundMesh = new THREE.Mesh(new THREE.CircleGeometry(142, 64), this.yardMat);
     groundMesh.rotation.x = -Math.PI / 2;
@@ -384,7 +696,8 @@ export class Greenhouse3DScene {
       if (!this.envPMREMs[envKey]) {
         this.envPMREMs[envKey] = this.pmremGenerator.fromEquirectangular(tex).texture;
       }
-      this.scene.environment = this.envPMREMs[envKey];
+      // Prefer true 32-bit Radiance HDR IBL when loaded; fallback to LDR PMREM while fetching
+      this.scene.environment = this.hdrEnvMap || this.envPMREMs[envKey];
     };
     if (this.envTextures[envKey]) {
       applyTex(this.envTextures[envKey]);
@@ -449,16 +762,27 @@ export class Greenhouse3DScene {
     const ridgeH = H + roofRise;
     const halfW = W / 2, halfL = L / 2;
 
-    const matWhiteFloor = new THREE.MeshStandardMaterial({ color: 0xeef3f0, roughness: 0.85 });
-    const matAisle = new THREE.MeshStandardMaterial({ color: 0xc4ccc7, roughness: 0.9 });
-    const matSteel = new THREE.MeshStandardMaterial({ color: 0xf0f4f7, metalness: 0.45, roughness: 0.35 });
-    const matAlum = new THREE.MeshStandardMaterial({ color: 0xb8c4cb, metalness: 0.72, roughness: 0.28 });
+    const matWhiteFloor = new THREE.MeshStandardMaterial({
+      color: 0xeef3f0, roughness: 0.78, metalness: 0.02, envMapIntensity: 0.85,
+    });
+    const matAisle = new THREE.MeshStandardMaterial({
+      color: 0xc4ccc7, bumpMap: this.concreteMaps.bumpMap, bumpScale: 0.012, roughness: 0.88,
+    });
+    const matSteel = new THREE.MeshStandardMaterial({
+      color: 0xf4f7fa, metalness: 0.42, roughness: 0.28, bumpMap: this.brushedMetalTex, bumpScale: 0.003, envMapIntensity: 1.35,
+    });
+    const matAlum = new THREE.MeshStandardMaterial({
+      color: 0xc0ccd4, metalness: 0.84, roughness: 0.22, bumpMap: this.brushedMetalTex, bumpScale: 0.004, envMapIntensity: 1.55,
+    });
     const matGlass = new THREE.MeshPhysicalMaterial({
-      color: 0xdaf0ff, transparent: true, opacity: 0.28, roughness: 0.06, metalness: 0.08,
-      envMapIntensity: 1.45, side: THREE.DoubleSide, depthWrite: false,
+      color: 0xdaf0ff, transparent: true, opacity: 0.27, roughness: 0.05, metalness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 0.95, ior: 1.52,
+      envMapIntensity: 1.9, side: THREE.DoubleSide, depthWrite: false,
     });
     const matVentGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x9bd2f0, transparent: true, opacity: 0.42, roughness: 0.08, envMapIntensity: 1.35, side: THREE.DoubleSide,
+      color: 0x9bd2f0, transparent: true, opacity: 0.40, roughness: 0.06, metalness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.05, reflectivity: 0.92, ior: 1.52,
+      envMapIntensity: 1.75, side: THREE.DoubleSide,
     });
 
     const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
@@ -467,19 +791,34 @@ export class Greenhouse3DScene {
     floorSheet.receiveShadow = true;
     this.ghRoot.add(floorSheet);
 
-    // PBR Textured Concrete Foundation Apron & Perimeter Curb sized exactly to W x L
+    // PBR Textured Concrete Foundation Apron (Albedo + Bump + Roughness) & Perimeter Curb + Baked Contact AO
     const apron = new THREE.Mesh(
       new THREE.BoxGeometry(W + 2.4, 0.14, L + 2.4),
-      new THREE.MeshStandardMaterial({ map: this.concreteTex, roughness: 0.86, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({
+        map: this.concreteMaps.map,
+        bumpMap: this.concreteMaps.bumpMap,
+        bumpScale: 0.018,
+        roughnessMap: this.concreteMaps.roughnessMap,
+        roughness: 0.86,
+        metalness: 0.04,
+      })
     );
     apron.position.y = -0.07;
     apron.receiveShadow = true;
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0x8e9993, roughness: 0.85 });
+    const apronAO = new THREE.Mesh(
+      new THREE.PlaneGeometry(W + 3.8, L + 3.8),
+      new THREE.MeshBasicMaterial({ map: this.contactAOTex, transparent: true, opacity: 0.42, depthWrite: false })
+    );
+    apronAO.rotation.x = -Math.PI / 2;
+    apronAO.position.y = -0.132;
+    const curbMat = new THREE.MeshStandardMaterial({
+      color: 0x8e9993, bumpMap: this.concreteMaps.bumpMap, bumpScale: 0.014, roughness: 0.85,
+    });
     const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, L + 0.18), curbMat); curbL.position.set(-halfW - 0.05, 0.11, 0);
     const curbR = curbL.clone(); curbR.position.x = halfW + 0.05;
     const curbF = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, 0.22, 0.18), curbMat); curbF.position.set(0, 0.11, halfL + 0.05);
     const curbB = curbF.clone(); curbB.position.z = -halfL - 0.05;
-    this.ghRoot.add(apron, curbL, curbR, curbF, curbB);
+    this.ghRoot.add(apron, apronAO, curbL, curbR, curbF, curbB);
 
     // Front corridor walkway strip (Bleiswijk CAD: front corridor at +Z side)
     const frontWalkW = Math.max(1.2, Math.min(2.4, L - cfg.benchLengthM - 1.2));
@@ -506,19 +845,41 @@ export class Greenhouse3DScene {
       gutter.position.set(bx, H, 0);
       this.ghRoot.add(gutter);
     }
+    // Architectural 470mm Venlo Warren Lattice Trusses (upper chord, lower chord & diagonal web struts)
+    const trussH = 0.36;
+    const trussTopY = H - 0.08;
+    const trussBotY = trussTopY - trussH;
+    const nDiag = Math.max(4, Math.round(spanW / 0.85));
+    const diagDx = spanW / nDiag;
+    const diagLen = Math.hypot(diagDx, trussH);
+    const diagAngle = Math.atan2(trussH, diagDx);
+    const diagGeo = new THREE.BoxGeometry(diagLen, 0.028, 0.028);
+
     for (const bz of trussZ) {
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(W, 0.07, 0.07), matSteel);
-      tie.position.set(0, H - 0.10, bz);
-      this.ghRoot.add(tie);
+      const topChord = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, 0.06), matSteel);
+      topChord.position.set(0, trussTopY, bz);
+      const botChord = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, 0.045), matSteel);
+      botChord.position.set(0, trussBotY, bz);
+      this.ghRoot.add(topChord, botChord);
+
       for (let s = 0; s < spans; s++) {
-        const cx = -halfW + (s + 0.5) * spanW;
+        const spanStart = -halfW + s * spanW;
+        const cx = spanStart + spanW * 0.5;
         const king = new THREE.Mesh(new THREE.BoxGeometry(0.05, roofRise, 0.05), matSteel);
         king.position.set(cx, (H + ridgeH) / 2, bz);
         this.ghRoot.add(king);
+
+        // Warren zig-zag diagonal web members across each span
+        for (let di = 0; di < nDiag; di++) {
+          const strut = new THREE.Mesh(diagGeo, matSteel);
+          strut.position.set(spanStart + (di + 0.5) * diagDx, (trussTopY + trussBotY) / 2, bz);
+          strut.rotation.z = (di % 2 === 0) ? diagAngle : -diagAngle;
+          this.ghRoot.add(strut);
+        }
       }
     }
 
-    // Glass walls & mullions
+    // Glass walls, vertical mullions & horizontal architectural transom rails
     const sideGlassGeo = new THREE.PlaneGeometry(L, H);
     const wL = new THREE.Mesh(sideGlassGeo, matGlass); wL.rotation.y = Math.PI / 2; wL.position.set(-halfW, H / 2, 0); this.ghRoot.add(wL);
     const wR = new THREE.Mesh(sideGlassGeo, matGlass); wR.rotation.y = Math.PI / 2; wR.position.set(halfW, H / 2, 0); this.ghRoot.add(wR);
@@ -538,6 +899,17 @@ export class Greenhouse3DScene {
       const mF = new THREE.Mesh(mullionV, matAlum); mF.position.set(x, H / 2, halfL);
       const mB = new THREE.Mesh(mullionV, matAlum); mB.position.set(x, H / 2, -halfL);
       this.ghRoot.add(mF, mB);
+    }
+    // Horizontal aluminum transom rails on all 4 facades
+    const transomSideGeo = new THREE.BoxGeometry(0.030, 0.036, L);
+    const transomEndGeo = new THREE.BoxGeometry(W, 0.036, 0.030);
+    for (const fracY of [0.34, 0.68]) {
+      const ty = H * fracY;
+      const tL = new THREE.Mesh(transomSideGeo, matAlum); tL.position.set(-halfW, ty, 0);
+      const tR = new THREE.Mesh(transomSideGeo, matAlum); tR.position.set(halfW, ty, 0);
+      const tF = new THREE.Mesh(transomEndGeo, matAlum); tF.position.set(0, ty, halfL);
+      const tB = new THREE.Mesh(transomEndGeo, matAlum); tB.position.set(0, ty, -halfL);
+      this.ghRoot.add(tL, tR, tF, tB);
     }
 
     // Venlo Roof Bays (exact Z-tilted roof glass + triangular gable glass) + Framed Roof Vents
@@ -692,15 +1064,29 @@ export class Greenhouse3DScene {
       }
     }
     const pipeY = 0.15;
+    const matBracket = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.82, roughness: 0.30 });
+    const bracketPostGeo = new THREE.BoxGeometry(0.024, pipeY - 0.02, 0.024);
+    const bracketBaseGeo = new THREE.BoxGeometry(0.075, 0.014, 0.055);
+    const nPipeStands = Math.max(3, Math.round(pipeLen / 2.2) + 1);
     for (const px of pipeXs) {
       const pMesh = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
       pMesh.position.set(px, pipeY, benchZ);
       pMesh.castShadow = true;
       this.ghRoot.add(pMesh);
       this.refs.pipes.push(pMesh);
+
+      // Galvanized floor support brackets under every heating pipe
+      for (let si = 0; si < nPipeStands; si++) {
+        const sz = benchZ - pipeLen * 0.44 + (si / (nPipeStands - 1)) * (pipeLen * 0.88);
+        const post = new THREE.Mesh(bracketPostGeo, matBracket);
+        post.position.set(px, pipeY / 2, sz);
+        const base = new THREE.Mesh(bracketBaseGeo, matBracket);
+        base.position.set(px, 0.017, sz);
+        this.ghRoot.add(post, base);
+      }
     }
 
-    // Build Ebb-and-Flow Tables (0.80m high) with guaranteed zero pipe-leg collision
+    // Build Ebb-and-Flow Tables (0.80m high) with guaranteed zero pipe-leg collision, cross-bracing & Contact AO
     const safeLegX = (rawX, bx) => {
       let x = rawX;
       for (const px of pipeXs) {
@@ -710,16 +1096,28 @@ export class Greenhouse3DScene {
       }
       return x;
     };
+    const matBenchAO = new THREE.MeshBasicMaterial({
+      map: this.contactAOTex, transparent: true, opacity: 0.34, depthWrite: false,
+    });
+    const matFootPad = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+    const footPadGeo = new THREE.BoxGeometry(0.076, 0.018, 0.076);
     benchXs.forEach((bx) => {
       const tray = new THREE.Mesh(new THREE.BoxGeometry(benchW, 0.055, benchL), matBenchTray);
       tray.position.set(bx, benchY, benchZ);
       tray.receiveShadow = true;
+      tray.castShadow = true;
       const rim = new THREE.Mesh(new THREE.BoxGeometry(benchW + 0.07, 0.085, benchL + 0.07), matBenchRim);
       rim.position.set(bx, benchY - 0.02, benchZ);
-      this.ghRoot.add(rim, tray);
+      // Soft baked Contact AO shadow plane on floor underneath each rolling bench
+      const benchAO = new THREE.Mesh(new THREE.PlaneGeometry(benchW + 0.42, benchL + 0.42), matBenchAO);
+      benchAO.rotation.x = -Math.PI / 2;
+      benchAO.position.set(bx, 0.012, benchZ);
+      this.ghRoot.add(rim, tray, benchAO);
 
       const legX1 = safeLegX(bx - benchW * 0.445, bx);
       const legX2 = safeLegX(bx + benchW * 0.445, bx);
+      const legSpan = Math.abs(legX2 - legX1);
+      const legMidX = (legX1 + legX2) * 0.5;
       const legCols = Math.max(2, Math.round(benchL / 2.2) + 1);
       for (let li = 0; li < legCols; li++) {
         const lz = benchZ - benchL * 0.44 + (li / (legCols - 1)) * (benchL * 0.88);
@@ -727,7 +1125,12 @@ export class Greenhouse3DScene {
         l1.position.set(legX1, benchY / 2, lz);
         const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, benchY, 0.05), matAlum);
         l2.position.set(legX2, benchY / 2, lz);
-        this.ghRoot.add(l1, l2);
+        // Horizontal cross-brace + rubber foot pads
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(legSpan, 0.032, 0.032), matAlum);
+        brace.position.set(legMidX, 0.34, lz);
+        const f1 = new THREE.Mesh(footPadGeo, matFootPad); f1.position.set(legX1, 0.019, lz);
+        const f2 = new THREE.Mesh(footPadGeo, matFootPad); f2.position.set(legX2, 0.019, lz);
+        this.ghRoot.add(l1, l2, brace, f1, f2);
       }
     });
 
@@ -809,9 +1212,9 @@ export class Greenhouse3DScene {
     this.refs.flowerMat = new THREE.MeshStandardMaterial({
       color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.22, side: THREE.DoubleSide, roughness: 0.45,
     });
-    // 4 staggered ripeness cohorts per plant (glossy cherry tomatoes: deep red, orange-red, amber, green)
-    this.refs.fruitMats = [0, 1, 2, 3].map(() => new THREE.MeshStandardMaterial({
-      color: 0x4ca638, roughness: 0.16, metalness: 0.06,
+    // 4 staggered ripeness cohorts per plant (physical clearcoat glossy cherry tomatoes)
+    this.refs.fruitMats = [0, 1, 2, 3].map(() => new THREE.MeshPhysicalMaterial({
+      color: 0x4ca638, roughness: 0.18, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.12,
     }));
 
     const potGeo = createGrowerPotGeo();
@@ -1076,10 +1479,40 @@ export class Greenhouse3DScene {
   resize() {
     const wrap = this.canvas.parentElement;
     if (!wrap) return;
-    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const w = Math.max(1, wrap.clientWidth);
+    const h = Math.max(1, wrap.clientHeight);
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / Math.max(1, h);
+    this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+
+    if (this.post) {
+      const dpr = this.renderer.getPixelRatio();
+      const rtW = Math.max(2, Math.floor(w * dpr));
+      const rtH = Math.max(2, Math.floor(h * dpr));
+      const bloomW = Math.max(2, Math.floor(rtW / 2));
+      const bloomH = Math.max(2, Math.floor(rtH / 2));
+      if (this.post.rtScene) this.post.rtScene.dispose();
+      if (this.post.rtBloomA) this.post.rtBloomA.dispose();
+      if (this.post.rtBloomB) this.post.rtBloomB.dispose();
+      this.post.rtScene = new THREE.WebGLRenderTarget(rtW, rtH, {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        samples: 4,
+      });
+      this.post.rtBloomA = new THREE.WebGLRenderTarget(bloomW, bloomH, {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
+      this.post.rtBloomB = new THREE.WebGLRenderTarget(bloomW, bloomH, {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
+      this.post.bloomW = bloomW;
+      this.post.bloomH = bloomH;
+    }
   }
 
   updateAndRender(simState, weather, dtFrame, nowMs) {
@@ -1110,10 +1543,10 @@ export class Greenhouse3DScene {
       this.refs.blackoutDriveBar.position.x = -this.refs.blackoutSpanW / 2 + this.refs.blackoutScreenGroup.scale.x * this.refs.blackoutSpanW;
     }
 
-    // 3. Heating pipes & LED grow lights
-    if (this.refs.pipeMat && "emissiveIntensity" in this.refs.pipeMat) this.refs.pipeMat.emissiveIntensity = simState.hReq * 2.6;
+    // 3. Heating pipes & LED grow lights (HDR emissive > 1.0 triggers subtle physical Bloom halo)
+    if (this.refs.pipeMat && "emissiveIntensity" in this.refs.pipeMat) this.refs.pipeMat.emissiveIntensity = simState.hReq * 2.8;
     const ledFrac = simState.led / 100.0;
-    if (this.refs.ledStripMat && "emissiveIntensity" in this.refs.ledStripMat) this.refs.ledStripMat.emissiveIntensity = ledFrac * 3.4;
+    if (this.refs.ledStripMat && "emissiveIntensity" in this.refs.ledStripMat) this.refs.ledStripMat.emissiveIntensity = ledFrac * 4.2;
     if (this.refs.ledBeamMat) this.refs.ledBeamMat.opacity = ledFrac * 0.22;
     for (const pl of this.refs.ledLights) pl.intensity = ledFrac * 24.0;
 
@@ -1268,7 +1701,38 @@ export class Greenhouse3DScene {
     }
 
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (this.post && this.post.rtScene) {
+      const p = this.post;
+      // Pass 1: Render linear HDR scene into MSAA HalfFloat target (ACES applied once in Pass 4)
+      this.renderer.toneMapping = THREE.NoToneMapping;
+      this.renderer.setRenderTarget(p.rtScene);
+      this.renderer.render(this.scene, this.camera);
+
+      // Pass 2: Bright-pass extract (only HDR highlights > 1.08 bloom)
+      p.matBright.uniforms.tDiffuse.value = p.rtScene.texture;
+      this.renderer.setRenderTarget(p.rtBloomA);
+      this.renderer.render(p.sceneBright, p.cam);
+
+      // Pass 3: 9-tap separable Gaussian Blur (H then V)
+      p.matBlur.uniforms.tDiffuse.value = p.rtBloomA.texture;
+      p.matBlur.uniforms.uStep.value.set(1.35 / p.bloomW, 0.0);
+      this.renderer.setRenderTarget(p.rtBloomB);
+      this.renderer.render(p.sceneBlur, p.cam);
+
+      p.matBlur.uniforms.tDiffuse.value = p.rtBloomB.texture;
+      p.matBlur.uniforms.uStep.value.set(0.0, 1.35 / p.bloomH);
+      this.renderer.setRenderTarget(p.rtBloomA);
+      this.renderer.render(p.sceneBlur, p.cam);
+
+      // Pass 4: Filmic ACES Composite + Vignette + Linear->sRGB to screen
+      p.matComposite.uniforms.tScene.value = p.rtScene.texture;
+      p.matComposite.uniforms.tBloom.value = p.rtBloomA.texture;
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(p.sceneComposite, p.cam);
+    } else {
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   setPipeDiameter(mm) {
