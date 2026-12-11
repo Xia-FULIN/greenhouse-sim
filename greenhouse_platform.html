@@ -267,17 +267,17 @@
     <div class="brand-icon">🌱</div>
     <span>温室模拟平台</span>
     <div class="nav-tabs">
-      <a class="nav-link active" href="./greenhouse_platform.html">单温室交互模拟</a>
-      <a class="nav-link" href="./six_compartments.html">🏢 六温室同期对比</a>
+      <a class="nav-link active" href="./greenhouse_platform.html">单温室模拟</a>
+      <a class="nav-link" href="./six_compartments.html">六温室对比</a>
     </div>
   </div>
 
   <div class="transport">
     <button class="btn primary" id="btnPlay">⏸ 暂停</button>
-    <button class="btn" id="btnStep">⏭ 单步</button>
-    <button class="btn" id="btnRunAll">⏩ 一键跑完本次模拟</button>
-    <button class="btn" id="btnReset">↺ 重置</button>
-    <select id="selSpeed" style="width:88px; padding:4px 6px;">
+    <button class="btn" id="btnStep">单步</button>
+    <button class="btn" id="btnRunAll">一键跑完</button>
+    <button class="btn" id="btnReset">重置</button>
+    <select id="selSpeed" style="width:82px; padding:4px 6px;">
       <option value="2">1× 慢速</option>
       <option value="8" selected>4× 常规</option>
       <option value="24">12× 快速</option>
@@ -285,16 +285,16 @@
     </select>
     <div class="clock-pill">
       <span class="clock-text" id="lblClock">第1/60天 00:00</span>
-      <input type="range" id="scrubDay" min="0" max="60" step="0.25" value="0" style="width:120px; accent-color:var(--accent);" title="拖动快速跳转到任意一天" />
-      <span style="font-size:11px; color:var(--muted); white-space:nowrap;">跳至第
-        <input type="number" id="inpDayJump" min="1" max="60" value="1" style="width:42px; padding:2px 4px; border:1px solid var(--border); border-radius:5px; font-family:monospace; font-size:11.5px; text-align:center;" />天
+      <input type="range" id="scrubDay" min="0" max="60" step="0.25" value="0" style="width:116px; accent-color:var(--accent);" title="拖动跳转天数" />
+      <span style="font-size:11px; color:var(--muted); white-space:nowrap;">第
+        <input type="number" id="inpDayJump" min="1" max="60" value="1" style="width:40px; padding:2px 4px; border:1px solid var(--border); border-radius:5px; font-family:monospace; font-size:11.5px; text-align:center;" />天
       </span>
     </div>
   </div>
 
   <div class="transport">
     <label class="btn" style="cursor:pointer;">
-      📦 导入 Blender (.glb)
+      导入 .glb
       <input type="file" id="fileGlb" accept=".glb,.gltf" style="display:none;" />
     </label>
   </div>
@@ -304,22 +304,22 @@
   <!-- LEFT CONFIGURATION PANEL -->
   <div class="left-col">
     <div class="card">
-      <h3>1. 地区与模拟时间设置</h3>
+      <h3>1. 地区与时间</h3>
       <div class="field">
-        <label>模拟地区（决定纬度太阳角与气候）</label>
+        <label>模拟地区</label>
         <select id="selRegion">
-          <option value="wageningen" selected>🇳🇱 荷兰 · 瓦赫宁根 (52.0°N)</option>
-          <option value="beijing">🇨🇳 中国 · 北京 (39.9°N)</option>
-          <option value="shanghai">🇨🇳 中国 · 上海 (31.2°N)</option>
-          <option value="kunming">🇨🇳 中国 · 昆明 (25.0°N)</option>
-          <option value="almeria">🇪🇸 西班牙 · 阿尔梅里亚 (36.8°N)</option>
-          <option value="leamington">🇨🇦 加拿大 · 利明顿 (42.0°N)</option>
+          <option value="wageningen" selected>荷兰 · 瓦赫宁根 (52.0°N)</option>
+          <option value="beijing">中国 · 北京 (39.9°N)</option>
+          <option value="shanghai">中国 · 上海 (31.2°N)</option>
+          <option value="kunming">中国 · 昆明 (25.0°N)</option>
+          <option value="almeria">西班牙 · 阿尔梅里亚 (36.8°N)</option>
+          <option value="leamington">加拿大 · 利明顿 (42.0°N)</option>
         </select>
       </div>
       <div class="field date-picker-wrap">
-        <label>起始日期（点击展开日历修改）</label>
+        <label>起始日期</label>
         <button type="button" class="date-btn" id="btnDateToggle">
-          <span>📅 <span id="lblPickedDate">2025-03-15</span></span>
+          <span id="lblPickedDate">2025-03-15</span>
           <span>▾</span>
         </button>
         <div class="cal-popover" id="calWidget">
@@ -337,128 +337,127 @@
         </div>
       </div>
       <div class="field">
-        <label>室外天气场景</label>
+        <label>室外天气</label>
         <select id="selWeatherMode">
-          <option value="auto" selected>🌍 自动演变</option>
-          <option value="sunny">☀️ 晴天</option>
-          <option value="partly_cloudy">⛅ 多云</option>
-          <option value="overcast">☁️ 阴天</option>
-          <option value="rainy">🌧️ 雨天</option>
-          <option value="snowy">❄️ 下雪</option>
-          <option value="windy">💨 大风</option>
-          <option value="foggy">🌫️ 雾天</option>
+          <option value="auto" selected>自动演变</option>
+          <option value="sunny">晴天</option>
+          <option value="partly_cloudy">多云</option>
+          <option value="overcast">阴天</option>
+          <option value="rainy">雨天</option>
+          <option value="snowy">下雪</option>
+          <option value="windy">大风</option>
+          <option value="foggy">雾天</option>
         </select>
       </div>
       <div class="field">
         <label>模拟时长</label>
         <select id="selDuration">
-          <option value="1">1 天（24 小时精细过程）</option>
-          <option value="7">7 天（一周气候变化）</option>
-          <option value="30">30 天（月度生长评估）</option>
-          <option value="60" selected>60 天（幼苗 → 开花坐果 → 采收）</option>
-          <option value="90">90 天（完整生育期产量评估）</option>
+          <option value="1">1 天</option>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+          <option value="60" selected>60 天</option>
+          <option value="90">90 天</option>
         </select>
       </div>
     </div>
 
     <div class="card">
-      <h3>2. 矮生番茄自定义密度计划与采收</h3>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">可自由设置任意日期与目标种植密度 (10~60 盆/m²)，3D 苗床将按日期实时扩距：</div>
+      <h3>2. 密度与采收</h3>
       <div id="densSchedList"></div>
-      <button type="button" class="btn" id="btnAddDensRow" style="width:100%; margin-bottom:8px; font-size:11.5px;">➕ 添加自定义日期扩距节点</button>
+      <button type="button" class="btn" id="btnAddDensRow" style="width:100%; margin-bottom:8px; font-size:11.5px;">+ 添加扩距节点</button>
       <div class="field">
         <label>采收方式</label>
         <select id="selHarvestMode">
-          <option value="once" selected>一次性清园采收（比赛模式）</option>
+          <option value="once" selected>一次性清园采收</option>
           <option value="batch">成熟分批采收</option>
         </select>
       </div>
-      <div class="field" id="harvestDayRow"><label>计划清园采收日 <b id="vHDay">第 60 天</b></label><input type="range" id="sHDay" min="35" max="90" step="5" value="60"></div>
-      <button class="btn" id="btnHarvestNow" style="width:100%; margin-top:4px;">🍅 立即手动采收当前挂果</button>
+      <div class="field" id="harvestDayRow"><label>计划采收日 <b id="vHDay">第 60 天</b></label><input type="range" id="sHDay" min="35" max="90" step="5" value="60"></div>
+      <button class="btn" id="btnHarvestNow" style="width:100%; margin-top:4px;">立即手动采收</button>
     </div>
 
     <div class="card">
-      <h3>3. 环控策略与动态设定点</h3>
+      <h3>3. 环控策略</h3>
       <div class="grid-2" id="stratBtns" style="margin-bottom:8px;">
         <button class="btn active" data-s="balanced">平衡稳健</button>
         <button class="btn" data-s="high_yield">高产强化</button>
         <button class="btn" data-s="eco_saving">节能低碳</button>
         <button class="btn" data-s="custom">自定义</button>
       </div>
-      <div class="strat-desc" id="lblStratDesc">兼顾产量与能耗，温湿平滑控制、适度补光与 CO₂ 施肥</div>
+      <div class="strat-desc" id="lblStratDesc" style="display:none;"></div>
 
-      <div class="field"><label>白昼供热设定 <b id="vDayH">19.5°C</b></label><input type="range" id="sDayH" min="15" max="25" step="0.5" value="19.5"></div>
-      <div class="field"><label>夜间供热设定 <b id="vNightH">17.5°C</b></label><input type="range" id="sNightH" min="13" max="22" step="0.5" value="17.5"></div>
-      <div class="field"><label>通风开窗设定 <b id="vVent">23.0°C</b></label><input type="range" id="sVent" min="19" max="29" step="0.5" value="23.0"></div>
-      <div class="field"><label>背风最小开窗 / 最低管温 <b id="vMinLee">2% · 24°C</b></label>
+      <div class="field"><label>白昼供热 <b id="vDayH">19.5°C</b></label><input type="range" id="sDayH" min="15" max="25" step="0.5" value="19.5"></div>
+      <div class="field"><label>夜间供热 <b id="vNightH">17.5°C</b></label><input type="range" id="sNightH" min="13" max="22" step="0.5" value="17.5"></div>
+      <div class="field"><label>通风设定 <b id="vVent">23.0°C</b></label><input type="range" id="sVent" min="19" max="29" step="0.5" value="23.0"></div>
+      <div class="field"><label>最小开窗 / 最低管温 <b id="vMinLee">2% · 24°C</b></label>
         <div class="grid-2">
           <input type="range" id="sMinLee" min="0" max="25" step="1" value="2" title="背风最小开窗 %">
           <input type="range" id="sMinPipe" min="0" max="45" step="1" value="24" title="最低管温 °C">
         </div>
       </div>
-      <div class="field"><label>允许最高湿度 / 水汽亏缺 HD <b id="vRh">84% · 4.0g/m³</b></label>
+      <div class="field"><label>最高湿度 / HD <b id="vRh">84% · 4.0g/m³</b></label>
         <div class="grid-2">
           <input type="range" id="sRh" min="70" max="92" step="1" value="84" title="最高湿度 %">
           <input type="range" id="sHd" min="1.5" max="8.0" step="0.5" value="4.0" title="高压喷雾 HD 设定 g/m³">
         </div>
       </div>
-      <div class="field"><label>CO₂ 目标浓度 <b id="vCo2">750 ppm</b></label><input type="range" id="sCo2" min="420" max="1200" step="25" value="750"></div>
-      <div class="field"><label>LED 调光上限 (0或10-100%) <b id="vLed">60%</b></label><input type="range" id="sLed" min="0" max="100" step="10" value="60"></div>
-      <div class="field"><label>节能幕闭合比例 <b id="vEs">80%</b></label><input type="range" id="sEs" min="0" max="100" step="5" value="80"></div>
-      <div class="field"><label>滴灌间隔 (20 ml/盆/次) <b id="vIrrig">180 min</b></label><input type="range" id="sIrrig" min="30" max="360" step="15" value="180"></div>
+      <div class="field"><label>CO₂ 目标 <b id="vCo2">750 ppm</b></label><input type="range" id="sCo2" min="420" max="1200" step="25" value="750"></div>
+      <div class="field"><label>LED 调光上限 <b id="vLed">60%</b></label><input type="range" id="sLed" min="0" max="100" step="10" value="60"></div>
+      <div class="field"><label>保温幕闭合 <b id="vEs">80%</b></label><input type="range" id="sEs" min="0" max="100" step="5" value="80"></div>
+      <div class="field"><label>滴灌间隔 <b id="vIrrig">180 min</b></label><input type="range" id="sIrrig" min="30" max="360" step="15" value="180"></div>
       <div class="field" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
-        <span style="font-size:11.5px; color:var(--muted);">夜间补光启用遮光幕（防光污染）</span>
+        <span style="font-size:11.5px; color:var(--muted);">夜间补光启用遮光幕</span>
         <input type="checkbox" id="chkBlackout" checked style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;" />
       </div>
     </div>
 
-    <div class="retrofit-divider">🛠️ 温室改造与硬件配置（可选展开）</div>
+    <div class="retrofit-divider">温室硬件改造</div>
 
     <details class="card retrofit-details" id="geomDetails">
       <summary>
-        <span>📐 温室尺寸与苗床布局</span>
+        <span>温室尺寸与布局</span>
         <span class="chev" id="lblGeomTag">9.6×10m ▸</span>
       </summary>
-      <div class="geom-meta" id="lblGeomSummary">AGC #4 标准隔间：96 m²（苗床 29.7 m²）· 2 跨 · 3 苗床</div>
+      <div class="geom-meta" id="lblGeomSummary" style="display:none;"></div>
       <div class="num-grid">
-        <div class="num-field"><label>温室宽度</label><div class="num-input-wrap"><input type="number" id="inGw" min="6" max="24" step="0.2" value="9.6"><span>m</span></div></div>
-        <div class="num-field"><label>温室进深（长）</label><div class="num-input-wrap"><input type="number" id="inGl" min="8" max="30" step="0.5" value="10.0"><span>m</span></div></div>
-        <div class="num-field"><label>天沟高度</label><div class="num-input-wrap"><input type="number" id="inGh" min="3.2" max="6.5" step="0.1" value="4.5"><span>m</span></div></div>
+        <div class="num-field"><label>宽度</label><div class="num-input-wrap"><input type="number" id="inGw" min="6" max="24" step="0.2" value="9.6"><span>m</span></div></div>
+        <div class="num-field"><label>进深</label><div class="num-input-wrap"><input type="number" id="inGl" min="8" max="30" step="0.5" value="10.0"><span>m</span></div></div>
+        <div class="num-field"><label>天沟高</label><div class="num-input-wrap"><input type="number" id="inGh" min="3.2" max="6.5" step="0.1" value="4.5"><span>m</span></div></div>
         <div class="num-field"><label>屋顶跨数</label><div class="num-input-wrap"><input type="number" id="inSpans" min="1" max="5" step="1" value="2"><span>跨</span></div></div>
-        <div class="num-field"><label>苗床数量</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="6" step="1" value="3"><span>张</span></div></div>
-        <div class="num-field"><label>单床宽度</label><div class="num-input-wrap"><input type="number" id="inBw" min="1.0" max="2.4" step="0.02" value="1.62"><span>m</span></div></div>
-        <div class="num-field"><label>单床长度</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="24.0" step="0.04" value="6.12"><span>m</span></div></div>
-        <div class="num-field"><label>LED 吊灯数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="2" max="24" step="1" value="8"><span>盏</span></div></div>
+        <div class="num-field"><label>苗床数</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="6" step="1" value="3"><span>张</span></div></div>
+        <div class="num-field"><label>单床宽</label><div class="num-input-wrap"><input type="number" id="inBw" min="1.0" max="2.4" step="0.02" value="1.62"><span>m</span></div></div>
+        <div class="num-field"><label>单床长</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="24.0" step="0.04" value="6.12"><span>m</span></div></div>
+        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="2" max="24" step="1" value="8"><span>盏</span></div></div>
       </div>
     </details>
 
     <details class="card retrofit-details" id="hwDetails">
       <summary>
-        <span>⚙️ 执行器与硬件改造参数</span>
+        <span>执行器与硬件参数</span>
         <span class="chev" id="lblHwTag">出厂标准 ▸</span>
       </summary>
 
-      <div class="hw-group-title">💡 LED 补光系统</div>
+      <div class="hw-group-title">LED 补光</div>
       <select class="retrofit-select" id="selLedPreset">
-        <option value="agc" selected>Fluence VYPR 4i 标准（200 μmol/m²/s · 3.2 μmol/J）</option>
-        <option value="high">高密补光改造（300 μmol/m²/s · 3.4 μmol/J）</option>
-        <option value="eco">经济型补光（120 μmol/m²/s · 2.8 μmol/J）</option>
-        <option value="custom">自定义 LED 参数</option>
+        <option value="agc" selected>Fluence VYPR 4i (200 μmol/m²/s)</option>
+        <option value="high">高密补光 (300 μmol/m²/s)</option>
+        <option value="eco">经济型 (120 μmol/m²/s)</option>
+        <option value="custom">自定义</option>
       </select>
       <div class="num-grid">
         <div class="num-field"><label>最大光强</label><div class="num-input-wrap"><input type="number" id="inLedPar" min="20" max="400" step="10" value="200"><span>μmol</span></div></div>
-        <div class="num-field"><label>灯具光效</label><div class="num-input-wrap"><input type="number" id="inLedEff" min="1.8" max="4.2" step="0.1" value="3.2"><span>μmol/J</span></div></div>
+        <div class="num-field"><label>光效</label><div class="num-input-wrap"><input type="number" id="inLedEff" min="1.8" max="4.2" step="0.1" value="3.2"><span>μmol/J</span></div></div>
       </div>
 
-      <div class="hw-group-title">🔥 供暖管道系统</div>
+      <div class="hw-group-title">供暖管道与天窗</div>
       <select class="retrofit-select" id="selPipeSpec">
-        <option value="51" selected>Ø51 mm 标准床下轨管（1.00× 散热）</option>
-        <option value="38">Ø38 mm 细管（0.76× 散热）</option>
-        <option value="63">Ø63 mm 大口径供热管（1.26× 散热）</option>
+        <option value="51" selected>Ø51 mm 标准轨管 (1.00×)</option>
+        <option value="38">Ø38 mm 细管 (0.76×)</option>
+        <option value="63">Ø63 mm 大口径 (1.26×)</option>
       </select>
       <div class="num-grid">
-        <div class="num-field"><label>最高供水温</label><div class="num-input-wrap"><input type="number" id="inMaxPipe" min="45" max="95" step="5" value="75"><span>°C</span></div></div>
-        <div class="num-field"><label>天窗通风规格</label>
+        <div class="num-field"><label>最高管温</label><div class="num-input-wrap"><input type="number" id="inMaxPipe" min="45" max="95" step="5" value="75"><span>°C</span></div></div>
+        <div class="num-field"><label>天窗规格</label>
           <select class="retrofit-select" id="selVentSpec" style="margin:0; padding:0.26rem 0.35rem;">
             <option value="1.0" selected>标准 1.0×</option>
             <option value="1.35">加大 1.35×</option>
@@ -467,19 +466,19 @@
         </div>
       </div>
 
-      <div class="hw-group-title"><svg width="12" height="12" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:4px;" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="3.5" rx="0.8"/><rect x="2" y="9" width="12" height="3.5" rx="0.8"/></svg>双层帘幕光学特性</div>
+      <div class="hw-group-title">双层帘幕</div>
       <div class="num-grid">
-        <div class="num-field"><label>保温幕透光率</label><div class="num-input-wrap"><input type="number" id="inEsTrans" min="25" max="92" step="2" value="68"><span>%</span></div></div>
-        <div class="num-field"><label>遮光幕遮光率</label><div class="num-input-wrap"><input type="number" id="inBsOp" min="70" max="100" step="1" value="98"><span>%</span></div></div>
+        <div class="num-field"><label>保温幕透光</label><div class="num-input-wrap"><input type="number" id="inEsTrans" min="25" max="92" step="2" value="68"><span>%</span></div></div>
+        <div class="num-field"><label>遮光幕遮光</label><div class="num-input-wrap"><input type="number" id="inBsOp" min="70" max="100" step="1" value="98"><span>%</span></div></div>
       </div>
 
-      <div class="hw-group-title">💧 CO₂ 施肥与高压喷雾</div>
+      <div class="hw-group-title">CO₂ 与喷雾</div>
       <div class="num-grid">
-        <div class="num-field"><label>CO₂ 最大通量</label><div class="num-input-wrap"><input type="number" id="inCo2Max" min="1" max="20" step="0.5" value="7.5"><span>g/m²h</span></div></div>
-        <div class="num-field"><label>喷雾最大能力</label><div class="num-input-wrap"><input type="number" id="inFogMax" min="40" max="500" step="10" value="220"><span>g/m²h</span></div></div>
+        <div class="num-field"><label>CO₂ 上限</label><div class="num-input-wrap"><input type="number" id="inCo2Max" min="1" max="20" step="0.5" value="7.5"><span>g/m²h</span></div></div>
+        <div class="num-field"><label>喷雾上限</label><div class="num-input-wrap"><input type="number" id="inFogMax" min="40" max="500" step="10" value="220"><span>g/m²h</span></div></div>
       </div>
 
-      <button type="button" class="btn btn-retrofit" id="btnResetGeom">↺ 恢复 AGC #4 官方出厂配置</button>
+      <button type="button" class="btn btn-retrofit" id="btnResetGeom">恢复出厂配置</button>
     </details>
   </div>
 
@@ -488,37 +487,37 @@
     <canvas id="canvas3d"></canvas>
 
     <div class="cam-col">
-      <button class="btn active" data-cam="iso">🌐 全景视角</button>
-      <button class="btn" data-cam="aisle">🚶 内部通道</button>
-      <button class="btn" data-cam="plant">🍅 植株生长特写</button>
-      <button class="btn" data-cam="roof"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><path d="M4.5 6.8l3.5-3.3 3.5 3.3"/><line x1="2" y1="13" x2="14" y2="13"/></svg>屋顶齿条天窗</button>
-      <button class="btn" data-cam="screen"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8"/><rect x="2" y="9" width="12" height="3.5" rx="0.8"/></svg>双层百褶帘幕</button>
+      <button class="btn active" data-cam="iso">全景视角</button>
+      <button class="btn" data-cam="aisle">内部通道</button>
+      <button class="btn" data-cam="plant">植株特写</button>
+      <button class="btn" data-cam="roof">屋顶天窗</button>
+      <button class="btn" data-cam="screen">双层帘幕</button>
     </div>
 
     <div class="hud">
       <div class="hud-title">
-        <span id="hudStage">🌱 幼苗定植期</span>
+        <span id="hudStage">幼苗定植期</span>
         <span id="hudHeight">株高 0.24m</span>
       </div>
       <div class="hud-row"><span>室内温度</span><b id="hudTin" style="color:var(--accent)">20.0 °C</b></div>
-      <div class="hud-row"><span>室内湿度 RH</span><b id="hudRhin" style="color:var(--blue)">76.0 %</b></div>
-      <div class="hud-row"><span>室内光照 PAR</span><b id="hudPar" style="color:var(--purple)">0 μmol</b></div>
+      <div class="hud-row"><span>室内湿度</span><b id="hudRhin" style="color:var(--blue)">76.0 %</b></div>
+      <div class="hud-row"><span>室内 PAR</span><b id="hudPar" style="color:var(--purple)">0 μmol</b></div>
       <div class="hud-row"><span>室内 CO₂</span><b id="hudCo2" style="color:var(--amber)">520 ppm</b></div>
-      <div class="hud-row"><span>室外天气/温湿</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
-      <div class="hud-row"><span>太阳高度/辐射</span><b id="hudSun">0° / 0W</b></div>
-      <div class="hud-row"><span>挂果/已采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
+      <div class="hud-row"><span>室外天气</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
+      <div class="hud-row"><span>太阳辐射</span><b id="hudSun">0° / 0W</b></div>
+      <div class="hud-row"><span>挂果/采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
     </div>
 
     <div class="hud-bottom" style="justify-content:flex-end;">
-      <div class="hud-chip" id="lblModelSrc">AGC #4 温室 · 9.6×10.0m (96m²) · 3苗床</div>
+      <div class="hud-chip" id="lblModelSrc">AGC #4 · 9.6×10.0m (96m²) · 3苗床</div>
     </div>
   </div>
 
   <!-- RIGHT TELEMETRY, CHARTS & STRATEGY COMPARISON -->
   <div class="right-col">
     <div class="tabs">
-      <button class="btn active" id="tabCurves">📈 实时监测曲线</button>
-      <button class="btn" id="tabSummary">📊 产量能耗与策略对比</button>
+      <button class="btn active" id="tabCurves">实时监测曲线</button>
+      <button class="btn" id="tabSummary">产量与策略对比</button>
     </div>
 
     <!-- TAB 1: LIVE CURVES -->
@@ -562,9 +561,8 @@
     <!-- TAB 2: YIELD, ENERGY & STRATEGY COMPARISON -->
     <div id="paneSummary" style="display:none; flex-direction:column; gap:10px;">
       <div class="card">
-        <h3>多策略横向模拟对比</h3>
-        <p style="margin:0 0 8px; font-size:12px; color:var(--muted);">在当前选择的<strong>地区、起始日期与模拟时长</strong>下，一键对比「平衡稳健 / 高产强化 / 节能低碳 / 当前自定义」四种策略的产量、能耗与预估收益：</p>
-        <button class="btn primary" id="btnCompare" style="width:100%; padding:8px;">⚡ 一键对比全部策略</button>
+        <h3>多策略横向对比</h3>
+        <button class="btn primary" id="btnCompare" style="width:100%; padding:8px;">运行策略对比</button>
       </div>
 
       <div id="cmpResultWrap">
@@ -592,7 +590,7 @@ import {
   runFullSimulation,
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=6";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=10";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=11";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -953,7 +951,7 @@ function refreshUI() {
   }
 
   // HUD
-  document.getElementById("hudStage").textContent = `🌱 ${st.stage}`;
+  document.getElementById("hudStage").textContent = st.stage;
   document.getElementById("hudHeight").textContent = `株高 ${st.plantHeightM.toFixed(2)}m`;
   document.getElementById("hudTin").textContent = `${st.t.toFixed(1)} °C`;
   document.getElementById("hudRhin").textContent = `${st.rh.toFixed(1)} %`;

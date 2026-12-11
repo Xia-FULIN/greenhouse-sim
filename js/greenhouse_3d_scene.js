@@ -73,6 +73,47 @@ function createConcreteApronTexture() {
   return tex;
 }
 
+function createYardGroundTexture() {
+  // Crisp fine-grained architectural gravel/stone courtyard texture with smooth radial alpha fade
+  // Eliminates nadir stretching around the greenhouse while blending invisibly into 360° GroundedSkybox!
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#b8bdb5";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine natural gravel & stone grain (zero stretching at any camera angle)
+  for (let i = 0; i < 14000; i++) {
+    const x = (i * 97 + ((i * 31) % 53)) % 512;
+    const y = (i * 193 + ((i * 17) % 71)) % 512;
+    const s = 148 + (i % 56);
+    ctx.fillStyle = `rgba(${s + 4}, ${s + 3}, ${s - 2}, 0.42)`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // Subtle stone paving rings & radial feather fade at outer edge
+  const imgData = ctx.getImageData(0, 0, 512, 512);
+  const d = imgData.data;
+  for (let py = 0; py < 512; py++) {
+    for (let px = 0; px < 512; px++) {
+      const dx = (px - 256) / 256;
+      const dy = (py - 256) / 256;
+      const r = Math.hypot(dx, dy);
+      // 100% opaque inside r <= 0.56, smooth cubic fade to 0 at r = 0.98
+      let a = 1.0;
+      if (r > 0.56) {
+        const t = Math.max(0, Math.min(1, (0.98 - r) / 0.42));
+        a = t * t * (3.0 - 2.0 * t);
+      }
+      d[(py * 512 + px) * 4 + 3] = Math.round(a * 255);
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createPeatSoilTexture() {
   const c = document.createElement("canvas");
   c.width = 128;
@@ -271,12 +312,12 @@ export class Greenhouse3DScene {
     this.scene.add(this.sunGroup);
 
     // Plan A+B Combined: Real 360° CC0 Poly Haven Equirectangular GroundedSkybox
-    // (zero distortion, real photographic ground + sky, dynamic weather & sun tinting!)
-    this.groundedSkyboxHeight = 8.5;
+    // Higher projection height (12.5m) + radius (78m) minimizes ground distortion cleanly
+    this.groundedSkyboxHeight = 12.5;
     this.groundedSkyboxMat = new THREE.MeshBasicMaterial({
       color: 0xffffff, side: THREE.BackSide, depthWrite: false, fog: false,
     });
-    const skyboxGeo = createGroundedSkyboxGeo(this.groundedSkyboxHeight, 68, 96);
+    const skyboxGeo = createGroundedSkyboxGeo(this.groundedSkyboxHeight, 78, 96);
     this.groundedSkyboxMesh = new THREE.Mesh(skyboxGeo, this.groundedSkyboxMat);
     this.groundedSkyboxMesh.position.y = this.groundedSkyboxHeight - 0.14;
     this.scene.add(this.groundedSkyboxMesh);
@@ -311,14 +352,26 @@ export class Greenhouse3DScene {
   }
 
   _initEnvironment() {
-    // Transparent Shadow-Catcher Ground: lets the Venlo glasshouse cast real sunlight shadows
-    // directly onto the 360° GroundedSkybox photographic terrain (no fake solid-green plane!)
+    // Soft-edged PBR agricultural gravel yard covering the immediate nadir zone around the greenhouse
+    // (completely eliminates foreground skybox stretching & feathers invisibly into the 360° landscape!)
+    const yardTex = createYardGroundTexture();
+    yardTex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.yardMat = new THREE.MeshStandardMaterial({
+      map: yardTex, transparent: true, roughness: 0.92, metalness: 0.02, depthWrite: false,
+    });
+    const yardMesh = new THREE.Mesh(new THREE.CircleGeometry(24, 64), this.yardMat);
+    yardMesh.rotation.x = -Math.PI / 2;
+    yardMesh.position.y = -0.135;
+    yardMesh.receiveShadow = true;
+    this.scene.add(yardMesh);
+
+    // Transparent Shadow-Catcher extending further out over the 360° GroundedSkybox terrain
     const shadowCatcher = new THREE.Mesh(
       new THREE.CircleGeometry(46, 48),
-      new THREE.ShadowMaterial({ opacity: 0.40 })
+      new THREE.ShadowMaterial({ opacity: 0.36 })
     );
     shadowCatcher.rotation.x = -Math.PI / 2;
-    shadowCatcher.position.y = -0.13;
+    shadowCatcher.position.y = -0.128;
     shadowCatcher.receiveShadow = true;
     this.scene.add(shadowCatcher);
   }
@@ -327,15 +380,17 @@ export class Greenhouse3DScene {
     if (envKey === this.activeEnvKey) return;
     this.activeEnvKey = envKey;
     const files = {
-      wageningen: "vendor/env_wageningen.webp",
-      beijing:    "vendor/env_beijing.webp",
-      shanghai:   "vendor/env_shanghai.webp",
-      kunming:    "vendor/env_kunming.webp",
-      almeria:    "vendor/env_almeria.webp",
-      leamington: "vendor/env_leamington.webp",
-      snow:       "vendor/env_snow.webp",
+      wageningen: "vendor/env_wageningen.webp?v=2",
+      beijing:    "vendor/env_beijing.webp?v=2",
+      shanghai:   "vendor/env_shanghai.webp?v=2",
+      kunming:    "vendor/env_kunming.webp?v=2",
+      almeria:    "vendor/env_almeria.webp?v=2",
+      leamington: "vendor/env_leamington.webp?v=2",
+      snow:       "vendor/env_snow.webp?v=2",
     };
     const url = files[envKey] || files.wageningen;
+    const rotYs = { wageningen: 0.4, beijing: 1.55, shanghai: 2.35, kunming: 0.9, almeria: 0.0, leamington: 0.5, snow: 0.0 };
+    if (this.groundedSkyboxMesh) this.groundedSkyboxMesh.rotation.y = rotYs[envKey] ?? 0.0;
     const applyTex = (tex) => {
       if (this.activeEnvKey !== envKey) return;
       if (this.groundedSkyboxMat) {
@@ -1139,6 +1194,10 @@ export class Greenhouse3DScene {
         ? nightTint.clone().lerp(dawnTint, sunUp / 0.25)
         : dawnTint.clone().lerp(weatherTint, (sunUp - 0.25) / 0.75);
       this.groundedSkyboxMat.color.lerp(targetTint, 0.12);
+    }
+    if (this.yardMat) {
+      const yardBase = snow > 0.25 ? new THREE.Color(0xe2ebf4) : new THREE.Color(0xc5cac2);
+      this.yardMat.color.lerp(yardBase, 0.12);
     }
     if ("environmentIntensity" in this.scene) {
       this.scene.environmentIntensity = 0.18 + sunUp * (rain > 0.1 ? 0.55 : 0.92);
