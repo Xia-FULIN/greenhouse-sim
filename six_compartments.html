@@ -148,7 +148,7 @@
 
   <div class="summary-card">
     <h3>
-      <span>六温室全周期实测 vs 模拟汇总</span>
+      <span id="summaryTitle">六温室全周期实测 vs 模拟汇总 · 解耦校验</span>
       <span class="legend-note">图例：<b style="color:var(--accent);">实线 = 实测</b> · <b style="color:#e11d48;">玫红虚线 = 模型模拟</b> · <span style="background:rgba(225,29,72,0.18);padding:1px 5px;border-radius:4px;color:#be123c;">浅红阴影 = 误差带</span> · <b style="color:#111;">黑线 = 室外</b></span>
     </h3>
     <div style="overflow-x:auto;">
@@ -280,9 +280,9 @@ function aggregatePlotSeries(slice) {
       se: avg("se"), se_sim: avg("se_sim"), se_cl: avg("se_cl"),
       sb: avg("sb"), sb_sim: avg("sb_sim"), sb_cl: avg("sb_cl"),
       dens: last.dens,
-      heat_act: last.heat_act, heat_sim: last.heat_sim,
-      led_act: last.led_act, led_sim: last.led_sim,
-      yield_m2: last.yield_m2, fw_pot: last.fw_pot,
+      heat_act: last.heat_act, heat_sim: last.heat_sim, heat_cl: last.heat_cl,
+      led_act: last.led_act, led_sim: last.led_sim, led_cl: last.led_cl,
+      yield_m2: last.yield_m2, yield_cl: last.yield_cl, fw_pot: last.fw_pot, fw_pot_cl: last.fw_pot_cl,
     });
   }
   return { data: out, isDaily: true };
@@ -376,19 +376,19 @@ function drawMetricChart(svgEl, slice, curI, color) {
     ];
     gapPair = [r => r.sb ?? 0, r => simVal(r, "sb_sim", "sb_cl")];
   } else if (metric === "energy") {
-    const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, r.heat_sim + r.led_sim)));
+    const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, simVal(r, "heat_sim", "heat_cl") + simVal(r, "led_sim", "led_cl"))));
     yMin = 0; yMax = Math.ceil(maxE / 10) * 10;
     lines = [
       { fn: r => r.heat_act, color: "#ea580c", w: 2.0, dash: false },
-      { fn: r => r.heat_sim, color: "#e11d48", w: 1.7, dash: true },
+      { fn: r => simVal(r, "heat_sim", "heat_cl"), color: "#e11d48", w: 1.7, dash: true },
       { fn: r => r.led_act, color: "#7c3aed", w: 2.0, dash: false },
-      { fn: r => r.led_sim, color: "#0284c7", w: 1.7, dash: true },
+      { fn: r => simVal(r, "led_sim", "led_cl"), color: "#0284c7", w: 1.7, dash: true },
     ];
   } else {
     yMin = 0; yMax = 7.0;
     lines = [
       { fn: r => r.dens / 10.0, color: "#111111", w: 1.4, dash: true },
-      { fn: r => r.yield_m2, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "yield_m2", "yield_cl"), color: color, w: 2.1, dash: false },
     ];
   }
 
@@ -447,8 +447,8 @@ function bindChartHover(tid) {
     else if (metric === "pipe") body += `加热管温 实测: ${(r.pipe ?? 0).toFixed(1)}°C · ${mTag}: ${simVal(r, "tp_sim", "tp_cl").toFixed(1)}°C`;
     else if (metric === "es") body += `保温幕 实测: ${(r.se ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "se_sim", "se_cl").toFixed(1)}%`;
     else if (metric === "bs") body += `遮光幕 实测: ${(r.sb ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "sb_sim", "sb_cl").toFixed(1)}%`;
-    else if (metric === "energy") body += `供热 实/模: ${r.heat_act.toFixed(1)} / ${r.heat_sim.toFixed(1)} kWh/m²<br>LED 实/模: ${r.led_act.toFixed(1)} / ${r.led_sim.toFixed(1)} kWh/m²`;
-    else body += `密度: ${r.dens} 盆/m² · 预估产量: ${r.yield_m2.toFixed(2)} kg/m²`;
+    else if (metric === "energy") body += `供热 实/${mTag}: ${r.heat_act.toFixed(1)} / ${simVal(r, "heat_sim", "heat_cl").toFixed(1)} kWh/m²<br>LED 实/${mTag}: ${r.led_act.toFixed(1)} / ${simVal(r, "led_sim", "led_cl").toFixed(1)} kWh/m²`;
+    else body += `密度: ${r.dens} 盆/m² · 预估产量(${mTag}): ${simVal(r, "yield_m2", "yield_cl").toFixed(2)} kg/m²`;
     tipEl.innerHTML = body;
     tipEl.style.display = "block";
     tipEl.style.left = `${Math.min(window.innerWidth - 260, ev.clientX + 12)}px`;
@@ -505,17 +505,26 @@ function buildCards() {
 }
 
 function renderSummaryTable() {
+  const titleEl = document.getElementById("summaryTitle");
+  if (titleEl) {
+    titleEl.textContent = simMode === "closed_loop"
+      ? "六温室全周期实测 vs 模拟汇总 · 全闭环（仅设定点）"
+      : "六温室全周期实测 vs 模拟汇总 · 解耦校验";
+  }
   document.getElementById("summaryBody").innerHTML = TEAM_ORDER.map(tid => {
     const t = DATA.teams[tid];
     const last = t.series[t.series.length - 1];
     const off = t.official_harvest || {};
+    const hSim = simVal(last, "heat_sim", "heat_cl");
+    const lSim = simVal(last, "led_sim", "led_cl");
+    const fwSim = simVal(last, "fw_pot", "fw_pot_cl");
     return `
       <tr>
         <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
         <td class="left" style="font-size:0.8rem; color:var(--muted);">${t.start.slice(5)}~${t.end.slice(5)} · ${fmtDensSched(t.density_schedule)}</td>
-        <td>${last.heat_act.toFixed(1)} / ${last.heat_sim.toFixed(1)}</td>
-        <td>${last.led_act.toFixed(1)} / ${last.led_sim.toFixed(1)}</td>
-        <td>${last.fw_pot.toFixed(0)} / <b>${off.red_fw_pot ?? "—"}</b></td>
+        <td>${last.heat_act.toFixed(1)} / ${hSim.toFixed(1)}</td>
+        <td>${last.led_act.toFixed(1)} / ${lSim.toFixed(1)}</td>
+        <td>${fwSim.toFixed(0)} / <b>${off.red_fw_pot ?? "—"}</b></td>
         <td style="color:var(--accent); font-weight:700;">€${(off.profit_m2_day ?? 0).toFixed(2)}</td>
       </tr>
     `;
@@ -542,7 +551,7 @@ function renderFrame() {
     document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
     document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
     document.getElementById(`kpar_${tid}`).textContent = `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`;
-    document.getElementById(`ky_${tid}`).textContent = `${r.yield_m2.toFixed(2)}kg`;
+    document.getElementById(`ky_${tid}`).textContent = `${simVal(r, "yield_m2", "yield_cl").toFixed(2)}kg`;
 
     drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress);
     drawMetricChart(document.getElementById(`chart_${tid}`), slice, i, t.color);
@@ -600,6 +609,7 @@ document.getElementById("btnSimMode").addEventListener("click", (e) => {
   btn.textContent = simMode === "closed_loop" ? "模式：全闭环" : "模式：解耦校验";
   btn.style.background = simMode === "closed_loop" ? "#3b4f9c" : "";
   btn.style.color = simMode === "closed_loop" ? "#fff" : "#3b4f9c";
+  renderSummaryTable();
   renderFrame();
 });
 document.getElementById("btnErrMode").addEventListener("click", (e) => {
@@ -609,7 +619,7 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=9")
+fetch("./vendor/six_teams_full_cycle.json?v=10")
   .then(r => r.json())
   .then(json => {
     DATA = json;
