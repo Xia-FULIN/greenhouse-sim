@@ -128,17 +128,18 @@
       </select>
     </div>
     <div class="metric-pills" id="metricBtns">
-      <button class="btn active" data-m="t">温度</button>
-      <button class="btn" data-m="rh">湿度</button>
-      <button class="btn" data-m="par">光照</button>
-      <button class="btn" data-m="co2">CO₂</button>
-      <button class="btn" data-m="vent">天窗</button>
-      <button class="btn" data-m="pipe">加热管温</button>
-      <button class="btn" data-m="es">保温幕</button>
-      <button class="btn" data-m="bs">遮光幕</button>
-      <button class="btn" data-m="energy">累计能耗</button>
-      <button class="btn" data-m="yield">产量密度</button>
-      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">误差模式</button>
+      <button class="btn active" data-m="t">🌡️ 温度</button>
+      <button class="btn" data-m="rh">💧 湿度</button>
+      <button class="btn" data-m="par">☀️ 光照</button>
+      <button class="btn" data-m="co2"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="9.5" r="3.2"/><circle cx="11" cy="6" r="2.6"/><circle cx="10.8" cy="11.8" r="1.6"/></svg>CO₂</button>
+      <button class="btn" data-m="vent"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><line x1="2" y1="13" x2="14" y2="13"/></svg>天窗</button>
+      <button class="btn" data-m="pipe">🔥 加热管温</button>
+      <button class="btn" data-m="es"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8"/><line x1="2" y1="10" x2="14" y2="10" stroke-dasharray="2 2"/></svg>保温幕</button>
+      <button class="btn" data-m="bs"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8" fill="currentColor" fill-opacity="0.25"/><rect x="2" y="9" width="12" height="3.5" rx="0.8" fill="currentColor" fill-opacity="0.65"/></svg>遮光幕</button>
+      <button class="btn" data-m="energy">⚡ 累计能耗</button>
+      <button class="btn" data-m="yield">🍅 产量密度</button>
+      <button class="btn" id="btnSimMode" style="border-color:#3b4f9c; color:#3b4f9c;" title="一键切换：解耦独立检验 vs 仅输入设定点的端到端全闭环">模式：解耦校验</button>
+      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">📉 误差模式</button>
     </div>
   </div>
 
@@ -173,6 +174,8 @@ let DATA = null;
 let playing = true;
 let metric = "t";
 let errMode = false;
+let simMode = "decoupled"; // "decoupled" | "closed_loop"
+const simVal = (r, decKey, clKey) => (simMode === "closed_loop" ? (r[clKey] ?? r[decKey] ?? 0) : (r[decKey] ?? 0));
 let winStartDate = "2024-09-03";
 let winHours = "all";
 let curIdx = 0;
@@ -267,14 +270,14 @@ function aggregatePlotSeries(slice) {
     const last = chunk[n - 1];
     out.push({
       ts: chunk[0].ts.slice(0, 10) + " (日均)",
-      t_act: avg("t_act"), t_sim: avg("t_sim"), t_out: avg("t_out"),
-      rh_act: avg("rh_act"), rh_sim: avg("rh_sim"), rh_out: avg("rh_out"),
-      par_act: avg("par_act"), par_sim: avg("par_sim"), par_out: avg("par_out"),
-      co2_act: avg("co2_act"), co2_sim: avg("co2_sim"),
-      vl_act: avg("vl_act"), vl_sim: avg("vl_sim"),
-      pipe: avg("pipe"), tp_sim: avg("tp_sim"),
-      se: avg("se"), se_sim: avg("se_sim"),
-      sb: avg("sb"), sb_sim: avg("sb_sim"),
+      t_act: avg("t_act"), t_sim: avg("t_sim"), t_cl: avg("t_cl"), t_out: avg("t_out"),
+      rh_act: avg("rh_act"), rh_sim: avg("rh_sim"), rh_cl: avg("rh_cl"), rh_out: avg("rh_out"),
+      par_act: avg("par_act"), par_sim: avg("par_sim"), par_cl: avg("par_cl"), par_out: avg("par_out"),
+      co2_act: avg("co2_act"), co2_sim: avg("co2_sim"), co2_cl: avg("co2_cl"),
+      vl_act: avg("vl_act"), vl_sim: avg("vl_sim"), vl_cl: avg("vl_cl"),
+      pipe: avg("pipe"), tp_sim: avg("tp_sim"), tp_cl: avg("tp_cl"),
+      se: avg("se"), se_sim: avg("se_sim"), se_cl: avg("se_cl"),
+      sb: avg("sb"), sb_sim: avg("sb_sim"), sb_cl: avg("sb_cl"),
       dens: last.dens,
       heat_act: last.heat_act, heat_sim: last.heat_sim,
       led_act: last.led_act, led_sim: last.led_sim,
@@ -296,14 +299,14 @@ function drawMetricChart(svgEl, slice, curI, color) {
   let yMin = 0, yMax = 35;
 
   if (errMode && ["t", "rh", "par", "co2", "vent", "pipe", "es", "bs"].includes(metric)) {
-    const diffFn = metric === "t" ? (r => r.t_sim - r.t_act)
-      : metric === "rh" ? (r => r.rh_sim - r.rh_act)
-      : metric === "par" ? (r => r.par_sim - r.par_act)
-      : metric === "co2" ? (r => r.co2_sim - r.co2_act)
-      : metric === "vent" ? (r => (r.vl_sim ?? 0) - (r.vl_act ?? 0))
-      : metric === "pipe" ? (r => (r.tp_sim ?? 0) - (r.pipe ?? 0))
-      : metric === "es" ? (r => (r.se_sim ?? r.se ?? 0) - (r.se ?? 0))
-      : (r => (r.sb_sim ?? r.sb ?? 0) - (r.sb ?? 0));
+    const diffFn = metric === "t" ? (r => simVal(r, "t_sim", "t_cl") - r.t_act)
+      : metric === "rh" ? (r => simVal(r, "rh_sim", "rh_cl") - r.rh_act)
+      : metric === "par" ? (r => simVal(r, "par_sim", "par_cl") - r.par_act)
+      : metric === "co2" ? (r => simVal(r, "co2_sim", "co2_cl") - r.co2_act)
+      : metric === "vent" ? (r => simVal(r, "vl_sim", "vl_cl") - (r.vl_act ?? 0))
+      : metric === "pipe" ? (r => simVal(r, "tp_sim", "tp_cl") - (r.pipe ?? 0))
+      : metric === "es" ? (r => simVal(r, "se_sim", "se_cl") - (r.se ?? 0))
+      : (r => simVal(r, "sb_sim", "sb_cl") - (r.sb ?? 0));
     const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : metric === "co2" ? 400 : metric === "vent" ? 60 : metric === "pipe" ? 35 : 30;
     yMin = -maxAbs; yMax = maxAbs;
     lines = [
@@ -316,61 +319,61 @@ function drawMetricChart(svgEl, slice, curI, color) {
     lines = [
       { fn: r => r.t_out, color: "#111111", w: 1.15, dash: false },
       { fn: r => r.t_act, color: color, w: 2.1, dash: false },
-      { fn: r => r.t_sim, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "t_sim", "t_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.t_act, r => r.t_sim];
+    gapPair = [r => r.t_act, r => simVal(r, "t_sim", "t_cl")];
   } else if (metric === "rh") {
     yMin = 30; yMax = 100;
     lines = [
       { fn: r => r.rh_out, color: "#111111", w: 1.1, dash: false },
       { fn: r => r.rh_act, color: color, w: 2.1, dash: false },
-      { fn: r => r.rh_sim, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "rh_sim", "rh_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.rh_act, r => r.rh_sim];
+    gapPair = [r => r.rh_act, r => simVal(r, "rh_sim", "rh_cl")];
   } else if (metric === "par") {
     yMin = 0; yMax = agg.isDaily ? 520 : 1100;
     lines = [
       { fn: r => r.par_out, color: "#111111", w: 1.1, dash: false },
       { fn: r => r.par_act, color: color, w: 2.0, dash: false },
-      { fn: r => r.par_sim, color: "#e11d48", w: 1.8, dash: true },
+      { fn: r => simVal(r, "par_sim", "par_cl"), color: "#e11d48", w: 1.8, dash: true },
     ];
-    gapPair = [r => r.par_act, r => r.par_sim];
+    gapPair = [r => r.par_act, r => simVal(r, "par_sim", "par_cl")];
   } else if (metric === "co2") {
     yMin = 350; yMax = 1150;
     lines = [
       { fn: () => 420, color: "#111111", w: 1.0, dash: true },
       { fn: r => r.co2_act, color: color, w: 2.0, dash: false },
-      { fn: r => r.co2_sim, color: "#e11d48", w: 1.8, dash: true },
+      { fn: r => simVal(r, "co2_sim", "co2_cl"), color: "#e11d48", w: 1.8, dash: true },
     ];
-    gapPair = [r => r.co2_act, r => r.co2_sim];
+    gapPair = [r => r.co2_act, r => simVal(r, "co2_sim", "co2_cl")];
   } else if (metric === "vent") {
     yMin = 0; yMax = 100;
     lines = [
       { fn: r => r.vl_act ?? 0, color: color, w: 2.1, dash: false },
-      { fn: r => r.vl_sim ?? 0, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "vl_sim", "vl_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.vl_act ?? 0, r => r.vl_sim ?? 0];
+    gapPair = [r => r.vl_act ?? 0, r => simVal(r, "vl_sim", "vl_cl")];
   } else if (metric === "pipe") {
     yMin = 0; yMax = agg.isDaily ? 45 : 70;
     lines = [
       { fn: r => r.pipe ?? 0, color: color, w: 2.1, dash: false },
-      { fn: r => r.tp_sim ?? 0, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "tp_sim", "tp_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.pipe ?? 0, r => r.tp_sim ?? 0];
+    gapPair = [r => r.pipe ?? 0, r => simVal(r, "tp_sim", "tp_cl")];
   } else if (metric === "es") {
     yMin = 0; yMax = 100;
     lines = [
       { fn: r => r.se ?? 0, color: color, w: 2.1, dash: false },
-      { fn: r => r.se_sim ?? r.se ?? 0, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "se_sim", "se_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.se ?? 0, r => r.se_sim ?? r.se ?? 0];
+    gapPair = [r => r.se ?? 0, r => simVal(r, "se_sim", "se_cl")];
   } else if (metric === "bs") {
     yMin = 0; yMax = 100;
     lines = [
       { fn: r => r.sb ?? 0, color: color, w: 2.1, dash: false },
-      { fn: r => r.sb_sim ?? r.sb ?? 0, color: "#e11d48", w: 1.85, dash: true },
+      { fn: r => simVal(r, "sb_sim", "sb_cl"), color: "#e11d48", w: 1.85, dash: true },
     ];
-    gapPair = [r => r.sb ?? 0, r => r.sb_sim ?? r.sb ?? 0];
+    gapPair = [r => r.sb ?? 0, r => simVal(r, "sb_sim", "sb_cl")];
   } else if (metric === "energy") {
     const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, r.heat_sim + r.led_sim)));
     yMin = 0; yMax = Math.ceil(maxE / 10) * 10;
@@ -434,14 +437,15 @@ function bindChartHover(tid) {
     const r = arr[idx];
     const tName = DATA.teams[tid].name;
     let body = `<b>${tName}</b> · ${r.ts}<br>`;
-    if (metric === "t") body += `实测: ${r.t_act.toFixed(1)}°C · 模拟: ${r.t_sim.toFixed(1)}°C<br>室外: ${r.t_out.toFixed(1)}°C (差 ${(r.t_sim - r.t_act >= 0 ? "+" : "")}${(r.t_sim - r.t_act).toFixed(1)}°C)`;
-    else if (metric === "rh") body += `实测: ${r.rh_act.toFixed(1)}% · 模拟: ${r.rh_sim.toFixed(1)}%<br>室外: ${r.rh_out.toFixed(1)}%`;
-    else if (metric === "par") body += `实测: ${r.par_act.toFixed(0)} · 模拟: ${r.par_sim.toFixed(0)} μmol<br>室外PAR: ${r.par_out.toFixed(0)} μmol`;
-    else if (metric === "co2") body += `实测: ${r.co2_act.toFixed(0)} · 模拟: ${r.co2_sim.toFixed(0)} ppm`;
-    else if (metric === "vent") body += `背风天窗 实测: ${(r.vl_act ?? 0).toFixed(1)}% · 模拟: ${(r.vl_sim ?? 0).toFixed(1)}%`;
-    else if (metric === "pipe") body += `加热管温 实测: ${(r.pipe ?? 0).toFixed(1)}°C · 模拟: ${(r.tp_sim ?? 0).toFixed(1)}°C`;
-    else if (metric === "es") body += `保温幕 实测: ${(r.se ?? 0).toFixed(1)}% · 模拟: ${(r.se_sim ?? r.se ?? 0).toFixed(1)}%`;
-    else if (metric === "bs") body += `遮光幕 实测: ${(r.sb ?? 0).toFixed(1)}% · 模拟: ${(r.sb_sim ?? r.sb ?? 0).toFixed(1)}%`;
+    const mTag = simMode === "closed_loop" ? "全闭环模拟" : "模拟";
+    if (metric === "t") body += `实测: ${r.t_act.toFixed(1)}°C · ${mTag}: ${simVal(r, "t_sim", "t_cl").toFixed(1)}°C<br>室外: ${r.t_out.toFixed(1)}°C`;
+    else if (metric === "rh") body += `实测: ${r.rh_act.toFixed(1)}% · ${mTag}: ${simVal(r, "rh_sim", "rh_cl").toFixed(1)}%<br>室外: ${r.rh_out.toFixed(1)}%`;
+    else if (metric === "par") body += `实测: ${r.par_act.toFixed(0)} · ${mTag}: ${simVal(r, "par_sim", "par_cl").toFixed(0)} μmol<br>室外PAR: ${r.par_out.toFixed(0)} μmol`;
+    else if (metric === "co2") body += `实测: ${r.co2_act.toFixed(0)} · ${mTag}: ${simVal(r, "co2_sim", "co2_cl").toFixed(0)} ppm`;
+    else if (metric === "vent") body += `背风天窗 实测: ${(r.vl_act ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "vl_sim", "vl_cl").toFixed(1)}%`;
+    else if (metric === "pipe") body += `加热管温 实测: ${(r.pipe ?? 0).toFixed(1)}°C · ${mTag}: ${simVal(r, "tp_sim", "tp_cl").toFixed(1)}°C`;
+    else if (metric === "es") body += `保温幕 实测: ${(r.se ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "se_sim", "se_cl").toFixed(1)}%`;
+    else if (metric === "bs") body += `遮光幕 实测: ${(r.sb ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "sb_sim", "sb_cl").toFixed(1)}%`;
     else if (metric === "energy") body += `供热 实/模: ${r.heat_act.toFixed(1)} / ${r.heat_sim.toFixed(1)} kWh/m²<br>LED 实/模: ${r.led_act.toFixed(1)} / ${r.led_sim.toFixed(1)} kWh/m²`;
     else body += `密度: ${r.dens} 盆/m² · 预估产量: ${r.yield_m2.toFixed(2)} kg/m²`;
     tipEl.innerHTML = body;
@@ -457,16 +461,18 @@ function bindChartHover(tid) {
 }
 
 function metricBadgeText(t) {
-  const r = t.rmse_full || {};
-  const e = t.iisi_err || {};
-  if (metric === "t") return `RMSE ${r.t}°C`;
-  if (metric === "rh") return `RMSE ${r.rh}pp`;
-  if (metric === "par") return `RMSE ${r.par}`;
-  if (metric === "co2") return `RMSE ${r.co2}ppm`;
-  if (metric === "vent") return `天窗RMSE ${e.lee_vent_rmse ?? "—"}%`;
-  if (metric === "pipe") return `管温RMSE ${e.pipe_temp_rmse ?? "—"}°C`;
-  if (metric === "es") return `保温幕MAE ${e.energy_screen_mae ?? e.es_mae ?? "—"}%`;
-  if (metric === "bs") return `遮光幕`;
+  const isCL = simMode === "closed_loop";
+  const r = (isCL ? t.rmse_cl : t.rmse_full) || {};
+  const e = (isCL ? t.rmse_cl : t.iisi_err) || {};
+  const pfx = isCL ? "闭环RMSE " : "RMSE ";
+  if (metric === "t") return `${pfx}${r.t ?? "—"}°C`;
+  if (metric === "rh") return `${pfx}${r.rh ?? "—"}pp`;
+  if (metric === "par") return `${pfx}${r.par ?? "—"}`;
+  if (metric === "co2") return `${pfx}${r.co2 ?? "—"}ppm`;
+  if (metric === "vent") return `天窗${pfx}${e.lee_vent_rmse ?? "—"}%`;
+  if (metric === "pipe") return `管温${pfx}${e.pipe_temp_rmse ?? "—"}°C`;
+  if (metric === "es") return `保温幕${pfx}${e.energy_screen_rmse ?? "—"}%`;
+  if (metric === "bs") return `遮光幕${pfx}${e.blackout_screen_rmse ?? "—"}%`;
   return `${t.days}天`;
 }
 
@@ -532,9 +538,9 @@ function renderFrame() {
 
     document.getElementById(`bd_${tid}`).textContent = `${r.dens} 盆/m²`;
     document.getElementById(`br_${tid}`).textContent = metricBadgeText(t);
-    document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${r.t_sim.toFixed(1)}°`;
-    document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${r.rh_sim.toFixed(0)}%`;
-    document.getElementById(`kpar_${tid}`).textContent = `${r.par_act.toFixed(0)}/${r.par_sim.toFixed(0)}`;
+    document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
+    document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
+    document.getElementById(`kpar_${tid}`).textContent = `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`;
     document.getElementById(`ky_${tid}`).textContent = `${r.yield_m2.toFixed(2)}kg`;
 
     drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress);
@@ -587,6 +593,14 @@ document.querySelectorAll("#metricBtns .btn[data-m]").forEach(btn => {
     renderFrame();
   });
 });
+document.getElementById("btnSimMode").addEventListener("click", (e) => {
+  simMode = simMode === "decoupled" ? "closed_loop" : "decoupled";
+  const btn = e.currentTarget;
+  btn.textContent = simMode === "closed_loop" ? "模式：全闭环" : "模式：解耦校验";
+  btn.style.background = simMode === "closed_loop" ? "#3b4f9c" : "";
+  btn.style.color = simMode === "closed_loop" ? "#fff" : "#3b4f9c";
+  renderFrame();
+});
 document.getElementById("btnErrMode").addEventListener("click", (e) => {
   errMode = !errMode;
   e.target.style.background = errMode ? "#e11d48" : "";
@@ -594,7 +608,7 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=8")
+fetch("./vendor/six_teams_full_cycle.json?v=9")
   .then(r => r.json())
   .then(json => {
     DATA = json;
