@@ -83,10 +83,11 @@
 
   .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.85rem 1rem; }
   .summary-card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  th, td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 0.52rem 0.65rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   th:first-child, td:first-child, td.left, th.left { text-align: left; }
-  th { background: var(--soft); color: var(--muted); font-weight: 700; }
+  th { background: var(--soft); color: var(--muted); font-weight: 700; line-height: 1.35; }
+  .unit-sub { display: block; font-size: 0.74rem; font-weight: 600; opacity: 0.82; }
   .legend-note { font-size: 0.82rem; color: var(--muted); }
 </style>
 </head>
@@ -156,10 +157,10 @@
           <tr>
             <th>温室 / 队伍</th>
             <th class="left">生育期与扩距密度轨迹 (盆/m²)</th>
-            <th>供热能耗 实/模 (kWh/m²)</th>
-            <th>LED电耗 实/模 (kWh/m²)</th>
-            <th>单盆红果 模/实 (g/盆)</th>
-            <th>比赛净利润 (€/m²/天)</th>
+            <th>供热能耗 实/模<span class="unit-sub">(kWh/m²)</span></th>
+            <th>LED电耗 实/模<span class="unit-sub">(kWh/m²)</span></th>
+            <th>单盆红果 模/实<span class="unit-sub">(g/盆)</span></th>
+            <th>比赛净利润<span class="unit-sub">(€/m²/天)</span></th>
           </tr>
         </thead>
         <tbody id="summaryBody"></tbody>
