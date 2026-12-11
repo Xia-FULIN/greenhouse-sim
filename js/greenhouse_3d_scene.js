@@ -221,13 +221,13 @@ export class Greenhouse3DScene {
     this.cloudDomeMesh = new THREE.Mesh(cloudDomeGeo, this.cloudDomeMat);
     this.scene.add(this.cloudDomeMesh);
 
-    // 360-degree City Horizon Panorama Backdrop Cylinder (swaps per city + tints with time/weather)
+    // 360-degree City Horizon Panorama Backdrop Cylinder (close, crisp 2048px, fog:false so colors stay vivid!)
     this.cityBackdropMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.96, side: THREE.BackSide, depthWrite: false, fog: true,
+      color: 0xffffff, transparent: true, opacity: 1.0, side: THREE.BackSide, depthWrite: false, fog: false,
     });
-    const backdropGeo = new THREE.CylinderGeometry(88, 88, 36, 56, 1, true);
+    const backdropGeo = new THREE.CylinderGeometry(46, 46, 22, 64, 1, true);
     this.cityBackdropMesh = new THREE.Mesh(backdropGeo, this.cityBackdropMat);
-    this.cityBackdropMesh.position.y = 4.2;
+    this.cityBackdropMesh.position.y = 7.0;
     this.scene.add(this.cityBackdropMesh);
 
     // Starfield for clear nights
@@ -247,8 +247,8 @@ export class Greenhouse3DScene {
   }
 
   _initEnvironment() {
-    this.groundMat = new THREE.MeshStandardMaterial({ color: 0x527d46, roughness: 0.94 });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(105, 64), this.groundMat);
+    this.groundMat = new THREE.MeshStandardMaterial({ color: 0x568443, roughness: 0.92 });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(47.5, 64), this.groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.14;
     ground.receiveShadow = true;
@@ -263,23 +263,24 @@ export class Greenhouse3DScene {
     this.refs.windmills = [];
 
     const themes = {
-      wageningen: { ground: 0x527d40, fog: 0.0046, file: "vendor/bg_wageningen.png" },
-      beijing:    { ground: 0x7a8559, fog: 0.0052, file: "vendor/bg_beijing.png" },
-      shanghai:   { ground: 0x4f7848, fog: 0.0054, file: "vendor/bg_shanghai.png" },
-      kunming:    { ground: 0x4e7a45, fog: 0.0045, file: "vendor/bg_kunming.png" },
-      almeria:    { ground: 0xa88a5e, fog: 0.0046, file: "vendor/bg_almeria.png" },
-      leamington: { ground: 0x537443, fog: 0.0048, file: "vendor/bg_leamington.png" },
+      wageningen: { ground: 0x56823b, fog: 0.0026, file: "vendor/bg_wageningen.webp?v=2" },
+      beijing:    { ground: 0x7e8a52, fog: 0.0028, file: "vendor/bg_beijing.webp?v=2" },
+      shanghai:   { ground: 0x4f7d42, fog: 0.0028, file: "vendor/bg_shanghai.webp?v=2" },
+      kunming:    { ground: 0x507d44, fog: 0.0024, file: "vendor/bg_kunming.webp?v=2" },
+      almeria:    { ground: 0xa67c4c, fog: 0.0024, file: "vendor/bg_almeria.webp?v=2" },
+      leamington: { ground: 0x4a7838, fog: 0.0026, file: "vendor/bg_leamington.webp?v=2" },
     };
     const th = themes[regionKey] || themes.wageningen;
     if (this.groundMat) this.groundMat.color.setHex(th.ground);
     this.scene.fog.density = th.fog;
 
-    // Load & cache high-res panoramic city horizon texture
+    // Load & cache crisp 2048px panoramic city horizon texture with max anisotropy
     if (!this.cityTextures[regionKey]) {
       const tex = this.texLoader.load(th.file);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.ClampToEdgeWrapping;
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
       this.cityTextures[regionKey] = tex;
     }
     if (this.cityBackdropMat) {
@@ -291,7 +292,7 @@ export class Greenhouse3DScene {
     if (regionKey === "wageningen") {
       const towerMat = new THREE.MeshStandardMaterial({ color: 0xe8eef2, roughness: 0.5 });
       const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-      [[-34, -46], [30, -52]].forEach(([wx, wz], idx) => {
+      [[-24, -30], [22, -32]].forEach(([wx, wz], idx) => {
         const g = new THREE.Group();
         g.position.set(wx, 0, wz);
         const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.48, 15, 10), towerMat);
@@ -1060,7 +1061,7 @@ export class Greenhouse3DScene {
       : dawnCol.clone().lerp(dayCol, (sunUp - 0.25) / 0.75);
     this.scene.background.lerp(skyTarget, 0.08);
     this.scene.fog.color.copy(this.scene.background);
-    this.scene.fog.density = fogBoost > 0 ? fogBoost : (snow > 0.1 ? 0.011 : 0.0058);
+    this.scene.fog.density = fogBoost > 0 ? fogBoost : (snow > 0.1 ? 0.0085 : 0.0026);
 
     this.sunLight.intensity = 0.15 + Math.min(1.0, weather.rad / 650.0) * 2.3;
     this.hemiLight.intensity = 0.28 + sunUp * 0.72;
