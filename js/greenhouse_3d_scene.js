@@ -670,7 +670,46 @@ export class Greenhouse3DScene {
     const benchZ = isExactAGC ? -0.74 : -(L - benchL) * 0.18;
     this.layoutMeta = { benchXs, benchW, benchL, benchZ, benchY };
 
-    // Build Ebb-and-Flow Tables (0.80m high)
+    // Under-Table Heating Pipes (Exact Bleiswijk CAD Fig 3: 6 pairs = 12 pipes, 620mm pair / 905mm gap, Ø51mm)
+    const pipeLen = Math.min(L - 1.2, benchL + 1.2);
+    const pipeRadius = 0.0255 * ((cfg.pipeDiameterMm || 51) / 51.0); // True 51mm OD -> 25.5mm radius
+    const pipeGeo = new THREE.CylinderGeometry(pipeRadius, pipeRadius, pipeLen, 10);
+    pipeGeo.rotateX(Math.PI / 2);
+    const pipeXs = [];
+    if (isExactAGC) {
+      // Exact Bleiswijk CAD coordinates from left wall (-4.80m): 452.5mm margin, 6 pairs of (620mm + 905mm)
+      let px = -halfW + 0.4525;
+      for (let i = 0; i < 6; i++) {
+        pipeXs.push(px, px + 0.62);
+        px += 0.62 + 0.905;
+      }
+    } else {
+      const nPipePairs = Math.max(3, Math.round(W / 1.55));
+      const pairSpan = (W - 0.9) / nPipePairs;
+      for (let i = 0; i < nPipePairs; i++) {
+        const cx = -halfW + 0.45 + (i + 0.5) * pairSpan;
+        pipeXs.push(cx - 0.31, cx + 0.31);
+      }
+    }
+    const pipeY = 0.15;
+    for (const px of pipeXs) {
+      const pMesh = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
+      pMesh.position.set(px, pipeY, benchZ);
+      pMesh.castShadow = true;
+      this.ghRoot.add(pMesh);
+      this.refs.pipes.push(pMesh);
+    }
+
+    // Build Ebb-and-Flow Tables (0.80m high) with guaranteed zero pipe-leg collision
+    const safeLegX = (rawX, bx) => {
+      let x = rawX;
+      for (const px of pipeXs) {
+        if (Math.abs(x - px) < 0.095) {
+          x = px + (x >= bx ? 0.105 : -0.105);
+        }
+      }
+      return x;
+    };
     benchXs.forEach((bx) => {
       const tray = new THREE.Mesh(new THREE.BoxGeometry(benchW, 0.055, benchL), matBenchTray);
       tray.position.set(bx, benchY, benchZ);
@@ -679,35 +718,18 @@ export class Greenhouse3DScene {
       rim.position.set(bx, benchY - 0.02, benchZ);
       this.ghRoot.add(rim, tray);
 
+      const legX1 = safeLegX(bx - benchW * 0.445, bx);
+      const legX2 = safeLegX(bx + benchW * 0.445, bx);
       const legCols = Math.max(2, Math.round(benchL / 2.2) + 1);
       for (let li = 0; li < legCols; li++) {
         const lz = benchZ - benchL * 0.44 + (li / (legCols - 1)) * (benchL * 0.88);
-        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.055, benchY, 0.055), matAlum);
-        l1.position.set(bx - benchW * 0.42, benchY / 2, lz);
-        const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, benchY, 0.055), matAlum);
-        l2.position.set(bx + benchW * 0.42, benchY / 2, lz);
+        const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, benchY, 0.05), matAlum);
+        l1.position.set(legX1, benchY / 2, lz);
+        const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, benchY, 0.05), matAlum);
+        l2.position.set(legX2, benchY / 2, lz);
         this.ghRoot.add(l1, l2);
       }
     });
-
-    // Under-Table Heating Pipes (Bleiswijk CAD Fig 3: 6 pairs = 12 pipes beneath tables at y = 0.18m)
-    const pipeLen = Math.min(L - 1.2, benchL + 1.4);
-    const pipeRadius = 0.038 * ((cfg.pipeDiameterMm || 51) / 51.0);
-    const pipeGeo = new THREE.CylinderGeometry(pipeRadius, pipeRadius, pipeLen, 10);
-    pipeGeo.rotateX(Math.PI / 2);
-    const nPipePairs = Math.max(3, Math.round(W / 1.55));
-    const pairSpan = (W - 0.9) / nPipePairs;
-    for (let i = 0; i < nPipePairs; i++) {
-      const cx = -halfW + 0.45 + (i + 0.5) * pairSpan;
-      const p1 = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
-      p1.position.set(cx - 0.30, 0.18, benchZ);
-      p1.castShadow = true;
-      const p2 = new THREE.Mesh(pipeGeo, this.refs.pipeMat);
-      p2.position.set(cx + 0.30, 0.18, benchZ);
-      p2.castShadow = true;
-      this.ghRoot.add(p1, p2);
-      this.refs.pipes.push(p1, p2);
-    }
 
     // Suspended Fluence VYPR 4i LED Fixtures (Bleiswijk CAD Fig 4: 8 fixtures in 2 rows x 4 at y = 3.31m)
     const ledY = Math.min(H - 1.05, 3.31);
