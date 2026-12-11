@@ -114,7 +114,7 @@ export class Greenhouse3DScene {
     this.controls.minDistance = 0.65;
     this.controls.maxDistance = 64;
 
-    // Parametric Greenhouse Geometry (Defaults = Official AGC #4 Bleiswijk Compartment)
+    // Parametric Greenhouse Geometry & Hardware (Defaults = Official AGC #4 Bleiswijk)
     this.geomConfig = {
       widthM: 9.6,
       lengthM: 10.0,
@@ -124,6 +124,10 @@ export class Greenhouse3DScene {
       benchWidthM: 1.62,
       benchLengthM: 6.12,
       ledCount: 8,
+      ventAreaScale: 1.0,
+      pipeDiameterMm: 51,
+      esTransmittancePct: 68,
+      bsOpacityPct: 98,
     };
     this.layoutMeta = {
       benchXs: [-2.79, -0.36, 2.07],
@@ -138,10 +142,12 @@ export class Greenhouse3DScene {
     this.plantsGroup = new THREE.Group();
     this.ghRoot.add(this.plantsGroup);
 
-    this.leafTex = new THREE.TextureLoader().load("vendor/tomato_leaf_alpha.png");
+    this.texLoader = new THREE.TextureLoader();
+    this.leafTex = this.texLoader.load("vendor/tomato_leaf_alpha.png");
     this.leafTex.colorSpace = THREE.SRGBColorSpace;
     this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     this.soilTex = createPeatSoilTexture();
+    this.cityTextures = {};
     this.currentDensity = -1;
     this.lastDensity = 42;
 
@@ -152,9 +158,10 @@ export class Greenhouse3DScene {
       windArms: [],
       energyScreenGroup: null,
       energyDriveBar: null,
+      energyScreenMat: null,
       blackoutScreenGroup: null,
       blackoutDriveBar: null,
-      sideScreens: [],
+      blackoutScreenMat: null,
       pipeMat: null,
       pipes: [],
       ledStripMat: null,
@@ -201,24 +208,27 @@ export class Greenhouse3DScene {
     );
     this.scene.add(this.sunGroup);
 
-    // Volumetric 3D Cloud Deck (drifting clouds for partly-cloudy / overcast / rainy weather)
-    this.refs.cloudMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.0, depthWrite: false,
+    // Photographic Weather Cloud Sky Dome (smooth fBm cumulus/stratus cloud deck)
+    this.cloudTex = this.texLoader.load("vendor/weather_clouds.png");
+    this.cloudTex.wrapS = THREE.RepeatWrapping;
+    this.cloudTex.wrapT = THREE.ClampToEdgeWrapping;
+    this.cloudTex.repeat.set(2, 1);
+    this.cloudTex.colorSpace = THREE.SRGBColorSpace;
+    this.cloudDomeMat = new THREE.MeshBasicMaterial({
+      map: this.cloudTex, transparent: true, opacity: 0.45, side: THREE.BackSide, depthWrite: false, fog: false,
     });
-    const puffGeo = new THREE.DodecahedronGeometry(2.4, 1);
-    for (let i = 0; i < 16; i++) {
-      const cg = new THREE.Group();
-      const puffs = 3 + (i % 3);
-      for (let p = 0; p < puffs; p++) {
-        const m = new THREE.Mesh(puffGeo, this.refs.cloudMat);
-        m.position.set((p - 1) * 2.1, (p % 2) * 0.7, ((p * 3) % 3 - 1) * 1.1);
-        m.scale.set(1.3 + (p % 2) * 0.4, 0.65, 1.0);
-        cg.add(m);
-      }
-      cg.position.set((i % 4 - 1.5) * 18 + (i * 3 % 7), 18 + (i % 3) * 3.5, (Math.floor(i / 4) - 1.5) * 18);
-      this.scene.add(cg);
-      this.refs.clouds.push(cg);
-    }
+    const cloudDomeGeo = new THREE.SphereGeometry(118, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.54);
+    this.cloudDomeMesh = new THREE.Mesh(cloudDomeGeo, this.cloudDomeMat);
+    this.scene.add(this.cloudDomeMesh);
+
+    // 360-degree City Horizon Panorama Backdrop Cylinder (swaps per city + tints with time/weather)
+    this.cityBackdropMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.96, side: THREE.BackSide, depthWrite: false, fog: true,
+    });
+    const backdropGeo = new THREE.CylinderGeometry(88, 88, 36, 56, 1, true);
+    this.cityBackdropMesh = new THREE.Mesh(backdropGeo, this.cityBackdropMat);
+    this.cityBackdropMesh.position.y = 4.2;
+    this.scene.add(this.cityBackdropMesh);
 
     // Starfield for clear nights
     const starPos = new Float32Array(260 * 3);
@@ -237,64 +247,61 @@ export class Greenhouse3DScene {
   }
 
   _initEnvironment() {
-    this.groundMat = new THREE.MeshStandardMaterial({ color: 0x4a8243, roughness: 0.94 });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 64), this.groundMat);
+    this.groundMat = new THREE.MeshStandardMaterial({ color: 0x527d46, roughness: 0.94 });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(105, 64), this.groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.14;
     ground.receiveShadow = true;
     this.scene.add(ground);
-
-    // Concrete foundation apron + perimeter curb around the Venlo glasshouse
-    const apron = new THREE.Mesh(
-      new THREE.BoxGeometry(14.8, 0.14, 20.8),
-      new THREE.MeshStandardMaterial({ color: 0xc5ccc7, roughness: 0.88 })
-    );
-    apron.position.y = -0.07;
-    apron.receiveShadow = true;
-    this.scene.add(apron);
-
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0x8e9993, roughness: 0.85 });
-    const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 18.24), curbMat); curbL.position.set(-6.05, 0.12, 0);
-    const curbR = curbL.clone(); curbR.position.x = 6.05;
-    const curbF = new THREE.Mesh(new THREE.BoxGeometry(12.32, 0.24, 0.22), curbMat); curbF.position.set(0, 0.12, 9.05);
-    const curbB = curbF.clone(); curbB.position.z = -9.05;
-    this.scene.add(curbL, curbR, curbF, curbB);
   }
 
   /**
-   * Switch regional landscape & horizon silhouettes so each region looks distinct!
+   * Switch regional panoramic horizon backdrop & matching ground tone per city!
    */
   setRegion(regionKey) {
     while (this.bgGroup.children.length) this.bgGroup.remove(this.bgGroup.children[0]);
     this.refs.windmills = [];
 
     const themes = {
-      wageningen: { ground: 0x4a8243, fog: 0.0055 },
-      beijing:    { ground: 0x7e7a52, fog: 0.0062 },
-      shanghai:   { ground: 0x527d5a, fog: 0.0065 },
-      kunming:    { ground: 0x9c6548, fog: 0.0052 },
-      almeria:    { ground: 0xc2a576, fog: 0.0050 },
-      leamington: { ground: 0x557540, fog: 0.0058 },
+      wageningen: { ground: 0x527d40, fog: 0.0046, file: "vendor/bg_wageningen.png" },
+      beijing:    { ground: 0x7a8559, fog: 0.0052, file: "vendor/bg_beijing.png" },
+      shanghai:   { ground: 0x4f7848, fog: 0.0054, file: "vendor/bg_shanghai.png" },
+      kunming:    { ground: 0x4e7a45, fog: 0.0045, file: "vendor/bg_kunming.png" },
+      almeria:    { ground: 0xa88a5e, fog: 0.0046, file: "vendor/bg_almeria.png" },
+      leamington: { ground: 0x537443, fog: 0.0048, file: "vendor/bg_leamington.png" },
     };
     const th = themes[regionKey] || themes.wageningen;
     if (this.groundMat) this.groundMat.color.setHex(th.ground);
     this.scene.fog.density = th.fog;
 
+    // Load & cache high-res panoramic city horizon texture
+    if (!this.cityTextures[regionKey]) {
+      const tex = this.texLoader.load(th.file);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.cityTextures[regionKey] = tex;
+    }
+    if (this.cityBackdropMat) {
+      this.cityBackdropMat.map = this.cityTextures[regionKey];
+      this.cityBackdropMat.needsUpdate = true;
+    }
+
+    // Subtle animated 3D Dutch wind turbines in Wageningen mid-distance
     if (regionKey === "wageningen") {
-      // Dutch polder: rotating wind turbines + neighboring Venlo glasshouses
       const towerMat = new THREE.MeshStandardMaterial({ color: 0xe8eef2, roughness: 0.5 });
       const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-      [[-32, -46], [28, -52], [44, -22]].forEach(([wx, wz], idx) => {
+      [[-34, -46], [30, -52]].forEach(([wx, wz], idx) => {
         const g = new THREE.Group();
         g.position.set(wx, 0, wz);
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.55, 16, 10), towerMat);
-        tower.position.y = 8;
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.48, 15, 10), towerMat);
+        tower.position.y = 7.5;
         g.add(tower);
         const hub = new THREE.Group();
-        hub.position.set(0, 15.8, 0.5);
+        hub.position.set(0, 14.8, 0.45);
         for (let b = 0; b < 3; b++) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 6.2, 0.08), bladeMat);
-          blade.position.y = 3.1;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.6, 0.07), bladeMat);
+          blade.position.y = 2.8;
           const wrap = new THREE.Group();
           wrap.rotation.z = (b * Math.PI * 2) / 3 + idx;
           wrap.add(blade);
@@ -304,82 +311,6 @@ export class Greenhouse3DScene {
         this.bgGroup.add(g);
         this.refs.windmills.push(hub);
       });
-      // Distant neighbor glasshouses
-      const nbMat = new THREE.MeshStandardMaterial({ color: 0x9ec4d6, roughness: 0.35, metalness: 0.25 });
-      [[-28, 12], [30, 8]].forEach(([nx, nz]) => {
-        const nb = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 22), nbMat);
-        nb.position.set(nx, 2.1, nz);
-        this.bgGroup.add(nb);
-      });
-    } else if (regionKey === "beijing") {
-      // Northern China: Yanshan layered mountain silhouettes on horizon
-      const mtnMat = new THREE.MeshStandardMaterial({ color: 0x6b7c88, roughness: 0.95 });
-      const mtnDark = new THREE.MeshStandardMaterial({ color: 0x576773, roughness: 0.95 });
-      [[-45, -58, 22, 17], [-15, -66, 28, 22], [20, -62, 25, 19], [50, -55, 22, 15], [-55, -25, 18, 13]].forEach(([mx, mz, r, h], i) => {
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), i % 2 ? mtnMat : mtnDark);
-        peak.position.set(mx, h / 2 - 0.5, mz);
-        peak.scale.set(1.5, 1.0, 0.9);
-        this.bgGroup.add(peak);
-      });
-    } else if (regionKey === "shanghai") {
-      // Yangtze delta: distant modern skyline towers + river strip
-      const cityMat = new THREE.MeshStandardMaterial({ color: 0x6d7f8f, roughness: 0.6, metalness: 0.3 });
-      for (let i = 0; i < 16; i++) {
-        const h = 8 + ((i * 7) % 18);
-        const w = 2.4 + (i % 3) * 1.1;
-        const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), cityMat);
-        bldg.position.set(-46 + i * 6.2, h / 2, -56 - (i % 3) * 6);
-        this.bgGroup.add(bldg);
-      }
-      const river = new THREE.Mesh(new THREE.PlaneGeometry(180, 16), new THREE.MeshStandardMaterial({ color: 0x3b7899, roughness: 0.25, metalness: 0.4 }));
-      river.rotation.x = -Math.PI / 2;
-      river.position.set(0, -0.09, -40);
-      this.bgGroup.add(river);
-    } else if (regionKey === "kunming") {
-      // Yunnan red-earth plateau + lush rolling green hills
-      const hillMat = new THREE.MeshStandardMaterial({ color: 0x3f7842, roughness: 0.92 });
-      const hillMat2 = new THREE.MeshStandardMaterial({ color: 0x2f6338, roughness: 0.92 });
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2;
-        const dist = 62 + (i % 2) * 10;
-        const h = 9 + (i % 3) * 5;
-        const hill = new THREE.Mesh(new THREE.SphereGeometry(18, 12, 8), i % 2 ? hillMat : hillMat2);
-        hill.scale.set(1.5, h / 18, 1.1);
-        hill.position.set(Math.cos(ang) * dist, -1.5, Math.sin(ang) * dist);
-        this.bgGroup.add(hill);
-      }
-    } else if (regionKey === "almeria") {
-      // Mediterranean dry sand + white plastic greenhouse sea + rocky hills
-      const polyMat = new THREE.MeshStandardMaterial({ color: 0xe6e8e3, roughness: 0.65 });
-      for (let i = 0; i < 10; i++) {
-        const gh = new THREE.Mesh(new THREE.BoxGeometry(11, 2.8, 18), polyMat);
-        const side = i < 5 ? -1 : 1;
-        gh.position.set(side * (24 + (i % 5) * 13), 1.4, -22 + (i % 3) * 22);
-        this.bgGroup.add(gh);
-      }
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0xa68963, roughness: 0.95 });
-      [[-32, -62, 24, 15], [14, -66, 28, 18], [48, -56, 20, 13]].forEach(([rx, rz, r, h]) => {
-        const rk = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), rockMat);
-        rk.position.set(rx, h / 2 - 1, rz);
-        this.bgGroup.add(rk);
-      });
-    } else if (regionKey === "leamington") {
-      // Great Lakes conifer treeline + Lake Erie horizon strip
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.9 });
-      const pineMat = new THREE.MeshStandardMaterial({ color: 0x224c2b, roughness: 0.88 });
-      for (let i = 0; i < 26; i++) {
-        const tx = -54 + i * 4.4;
-        const tz = -34 - (i % 4) * 5;
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.2, 6), trunkMat);
-        tr.position.set(tx, 1.1, tz);
-        const cn = new THREE.Mesh(new THREE.ConeGeometry(1.9, 6.2, 7), pineMat);
-        cn.position.set(tx, 5.0, tz);
-        this.bgGroup.add(tr, cn);
-      }
-      const lake = new THREE.Mesh(new THREE.PlaneGeometry(180, 26), new THREE.MeshStandardMaterial({ color: 0x2c648e, roughness: 0.22, metalness: 0.35 }));
-      lake.rotation.x = -Math.PI / 2;
-      lake.position.set(0, -0.09, -62);
-      this.bgGroup.add(lake);
     }
   }
 
@@ -393,6 +324,10 @@ export class Greenhouse3DScene {
     next.benchWidthM = Math.max(1.0, Math.min(2.4, Number(next.benchWidthM) || 1.62));
     next.benchLengthM = Math.max(3.5, Math.min(next.lengthM - 1.4, Number(next.benchLengthM) || 6.12));
     next.ledCount = Math.max(2, Math.min(24, Math.round(Number(next.ledCount) || 8)));
+    next.ventAreaScale = Math.max(0.5, Math.min(1.8, Number(next.ventAreaScale) || 1.0));
+    next.pipeDiameterMm = Math.max(28, Math.min(80, Number(next.pipeDiameterMm) || 51));
+    next.esTransmittancePct = Math.max(25, Math.min(92, Number(next.esTransmittancePct) || 68));
+    next.bsOpacityPct = Math.max(70, Math.min(100, Number(next.bsOpacityPct) || 98));
     this.geomConfig = next;
 
     // Clear existing greenhouse meshes while preserving plantsGroup container
@@ -404,7 +339,6 @@ export class Greenhouse3DScene {
     this.refs.windArms = [];
     this.refs.pipes = [];
     this.refs.ledLights = [];
-    this.refs.sideScreens = [];
 
     this._buildVenloGreenhouse();
     this.currentDensity = -1;
@@ -438,6 +372,20 @@ export class Greenhouse3DScene {
     floorSheet.position.y = 0.01;
     floorSheet.receiveShadow = true;
     this.ghRoot.add(floorSheet);
+
+    // Concrete foundation apron & perimeter curb sized exactly to W x L
+    const apron = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 2.4, 0.14, L + 2.4),
+      new THREE.MeshStandardMaterial({ color: 0xc5ccc7, roughness: 0.88 })
+    );
+    apron.position.y = -0.07;
+    apron.receiveShadow = true;
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x8e9993, roughness: 0.85 });
+    const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, L + 0.18), curbMat); curbL.position.set(-halfW - 0.05, 0.11, 0);
+    const curbR = curbL.clone(); curbR.position.x = halfW + 0.05;
+    const curbF = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, 0.22, 0.18), curbMat); curbF.position.set(0, 0.11, halfL + 0.05);
+    const curbB = curbF.clone(); curbB.position.z = -halfL - 0.05;
+    this.ghRoot.add(apron, curbL, curbR, curbF, curbB);
 
     // Front corridor walkway strip (Bleiswijk CAD: front corridor at +Z side)
     const frontWalkW = Math.max(1.2, Math.min(2.4, L - cfg.benchLengthM - 1.2));
@@ -515,8 +463,9 @@ export class Greenhouse3DScene {
     const gableGeo = new THREE.ShapeGeometry(gableShape);
 
     const ventsPerSpan = L >= 15 ? 2 : 1;
-    const sashLen = Math.min(4.8, (L / ventsPerSpan) * 0.56);
-    const sashW = Math.min(1.42, roofW * 0.56);
+    const ventScaleLin = Math.sqrt(Math.max(0.5, Math.min(1.8, cfg.ventAreaScale || 1.0)));
+    const sashLen = Math.min(L * 0.78 / ventsPerSpan, Math.min(4.8, (L / ventsPerSpan) * 0.56) * ventScaleLin);
+    const sashW = Math.min(roofW * 0.82, Math.min(1.42, roofW * 0.56) * ventScaleLin);
 
     for (let s = 0; s < spans; s++) {
       const cx = -halfW + (s + 0.5) * spanW;
@@ -586,30 +535,11 @@ export class Greenhouse3DScene {
       }
     }
 
-    // Dual-layer pleated overhead screens + Perimeter Blackout Side Screens (AGC light-pollution compliance)
-    this._buildPleatedScreen("energy", H - 0.24, W - 0.28, L - 0.28, 0x5c768a, 0.78, 0.45);
-    this._buildPleatedScreen("blackout", H - 0.44, W - 0.28, L - 0.28, 0x0b0f14, 0.96, 0.08);
-    const sideCurtainMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a, roughness: 0.85, transparent: true, opacity: 0.82, side: THREE.DoubleSide,
-    });
-    const sideScrH = H - 0.48;
-    const makeSideCurtain = (w, x, z, rotY) => {
-      const g = new THREE.Group();
-      g.position.set(x, H - 0.45, z);
-      const geo = new THREE.PlaneGeometry(w, sideScrH);
-      geo.translate(0, -sideScrH / 2, 0);
-      const m = new THREE.Mesh(geo, sideCurtainMat);
-      m.rotation.y = rotY;
-      g.add(m);
-      g.scale.y = 0.001;
-      g.visible = false;
-      this.ghRoot.add(g);
-      this.refs.sideScreens.push(g);
-    };
-    makeSideCurtain(L - 0.2, -halfW + 0.08, 0, Math.PI / 2);
-    makeSideCurtain(L - 0.2, halfW - 0.08, 0, Math.PI / 2);
-    makeSideCurtain(W - 0.2, 0, -halfL + 0.08, 0);
-    makeSideCurtain(W - 0.2, 0, halfL - 0.08, 0);
+    // Dual-layer pleated overhead screens (clean overhead curtains, opacity reflects user hardware params)
+    const esOp = Math.max(0.20, Math.min(0.88, 1.0 - (cfg.esTransmittancePct ?? 68) / 100.0 + 0.24));
+    const bsOp = Math.max(0.70, Math.min(0.98, (cfg.bsOpacityPct ?? 98) / 100.0));
+    this._buildPleatedScreen("energy", H - 0.24, W - 0.28, L - 0.28, 0x5c768a, esOp, 0.45);
+    this._buildPleatedScreen("blackout", H - 0.44, W - 0.28, L - 0.28, 0x0b0f14, bsOp, 0.08);
 
     // Materials for Tables, Under-Table Heating Pipes & Fluence VYPR 4i LED Fixtures
     this.refs.pipeMat = new THREE.MeshStandardMaterial({
@@ -668,7 +598,8 @@ export class Greenhouse3DScene {
 
     // Under-Table Heating Pipes (Bleiswijk CAD Fig 3: 6 pairs = 12 pipes beneath tables at y = 0.18m)
     const pipeLen = Math.min(L - 1.2, benchL + 1.4);
-    const pipeGeo = new THREE.CylinderGeometry(0.038, 0.038, pipeLen, 10);
+    const pipeRadius = 0.038 * ((cfg.pipeDiameterMm || 51) / 51.0);
+    const pipeGeo = new THREE.CylinderGeometry(pipeRadius, pipeRadius, pipeLen, 10);
     pipeGeo.rotateX(Math.PI / 2);
     const nPipePairs = Math.max(3, Math.round(W / 1.55));
     const pairSpan = (W - 0.9) / nPipePairs;
@@ -945,10 +876,12 @@ export class Greenhouse3DScene {
       this.refs.energyScreenGroup = pivot;
       this.refs.energyDriveBar = bar;
       this.refs.energySpanW = spanW;
+      this.refs.energyScreenMat = mat;
     } else {
       this.refs.blackoutScreenGroup = pivot;
       this.refs.blackoutDriveBar = bar;
       this.refs.blackoutSpanW = spanW;
+      this.refs.blackoutScreenMat = mat;
     }
   }
 
@@ -1055,11 +988,6 @@ export class Greenhouse3DScene {
       this.refs.blackoutScreenGroup.scale.x += (frac - this.refs.blackoutScreenGroup.scale.x) * 0.15;
       this.refs.blackoutScreenGroup.visible = this.refs.blackoutScreenGroup.scale.x > 0.01;
       this.refs.blackoutDriveBar.position.x = -this.refs.blackoutSpanW / 2 + this.refs.blackoutScreenGroup.scale.x * this.refs.blackoutSpanW;
-      // Perimeter blackout side curtains roll down synchronously with top blackout screen
-      for (const sc of this.refs.sideScreens) {
-        sc.scale.y += (frac - sc.scale.y) * 0.15;
-        sc.visible = sc.scale.y > 0.02;
-      }
     }
 
     // 3. Heating pipes & LED grow lights
@@ -1138,15 +1066,29 @@ export class Greenhouse3DScene {
     this.hemiLight.intensity = 0.28 + sunUp * 0.72;
     this.starMat.opacity = Math.max(0, (0.15 - sunUp) * 5.0 * (1.0 - cloud));
 
-    // Drift 3D Clouds
-    if (this.refs.cloudMat) {
-      const cloudVis = Math.max(0, (cloud - 0.18) * 1.2);
-      this.refs.cloudMat.opacity = Math.min(0.88, cloudVis * (0.3 + 0.7 * sunUp));
-      this.refs.cloudMat.color.setHex(0xffffff).lerp(new THREE.Color(0x6b7c8a), Math.min(1, cloud * 0.9 + rain * 0.4));
-      for (const cg of this.refs.clouds) {
-        cg.position.x += (0.5 + weather.wind * 0.25) * dtFrame;
-        if (cg.position.x > 38) cg.position.x = -38;
-      }
+    // Drift Photographic Weather Cloud Sky Dome + Tint 360 City Horizon Backdrop
+    if (this.cloudDomeMat && this.cloudTex) {
+      this.cloudTex.offset.x = (this.cloudTex.offset.x + (0.0022 + weather.wind * 0.0007) * dtFrame) % 1.0;
+      const cloudVis = Math.max(0.08, Math.min(0.95, (cloud - 0.05) * 1.15 + snow * 0.35 + rain * 0.35));
+      this.cloudDomeMat.opacity = cloudVis * (0.25 + 0.75 * sunUp);
+      const cWhite = new THREE.Color(0xffffff);
+      const cStorm = new THREE.Color(rain > 0.1 ? 0x627382 : (snow > 0.1 ? 0xdbe6f0 : 0x9aaab8));
+      const cNight = new THREE.Color(0x1f2d42);
+      this.cloudDomeMat.color.copy(cWhite).lerp(cStorm, Math.min(1, cloud * 0.8 + rain * 0.5)).lerp(cNight, 1.0 - sunUp);
+    }
+    if (this.cityBackdropMat) {
+      const dayTint = new THREE.Color(0xffffff);
+      const dawnTint = new THREE.Color(0xffd7b0);
+      const nightTint = new THREE.Color(0x1c2940);
+      const weatherTint = snow > 0.1
+        ? new THREE.Color(0xe3edf7)
+        : rain > 0.1
+        ? new THREE.Color(0x8c9aa8)
+        : dayTint.clone().lerp(new THREE.Color(0xc4d0db), Math.min(0.65, cloud * 0.6));
+      const targetTint = sunUp < 0.25
+        ? nightTint.clone().lerp(dawnTint, sunUp / 0.25)
+        : dawnTint.clone().lerp(weatherTint, (sunUp - 0.25) / 0.75);
+      this.cityBackdropMat.color.lerp(targetTint, 0.12);
     }
 
     // Falling 3D Rain Streaks

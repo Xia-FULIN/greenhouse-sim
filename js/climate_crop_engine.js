@@ -296,9 +296,12 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24) {
  * - Rain protection vent cap
  * - Minimum pipe temperature direct pump override & boiler hysteresis
  */
-export function computeStrategyAction(st, wth, localHour, strat) {
+export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
   const isDay = wth.rad > 25.0 || (localHour >= 7 && localHour <= 19);
   const heatTarget = isDay ? strat.dayHeatC : strat.nightHeatC;
+  const maxPipeT = Math.max(45.0, Math.min(95.0, hwOpts.maxPipeTempC ?? 75.0));
+  const fogMaxKgM2S = Math.max(20, Math.min(600, hwOpts.fogMaxRate ?? 220)) / 3600000.0;
+  const co2MaxKgM2S = Math.max(1.0, Math.min(20.0, hwOpts.co2MaxRate ?? 7.5)) / 3600000.0;
 
   // Humidity Deficit (g/m3)
   const ahSat = (satPa(st.t) * 2.16679) / (st.t + 273.15);
@@ -318,7 +321,7 @@ export function computeStrategyAction(st, wth, localHour, strat) {
   const pumpOn = minActive || (tpPi >= 30.5 && errP > -0.15) || (st.hReq > 0.05 && tpPi >= 21.5 && errP > -0.8);
   let heat = 0.0;
   if (pumpOn) {
-    const tpTarget = Math.min(75.0, Math.max(minActive ? minPipe : 22.0, tpPi));
+    const tpTarget = Math.min(maxPipeT, Math.max(minActive ? minPipe : 22.0, tpPi));
     heat = Math.max(0.0, Math.min(1.0, (tpTarget - st.t) / 48.0));
   }
 
@@ -358,14 +361,14 @@ export function computeStrategyAction(st, wth, localHour, strat) {
   const bs = strat.useBlackout && isNightDark && led >= 10.0 ? blackoutMax : 0.0;
 
   // 5. Fogging with official 2.5 g/m3 deadzone above HD setpoint
-  const fogRate = hd > hdSp + 2.5 ? Math.min(0.000061, (hd - (hdSp + 2.5)) * 0.000011) : 0.0;
+  const fogRate = hd > hdSp + 2.5 ? Math.min(fogMaxKgM2S, (hd - (hdSp + 2.5)) * (fogMaxKgM2S / 5.5)) : 0.0;
 
-  // 6. CO2 dosing (max 7.5 g/m2/h = 2.08e-6 kg/m2/s when lit & vents not wide open)
+  // 6. CO2 dosing (default max 7.5 g/m2/h = 2.08e-6 kg/m2/s when lit & vents not wide open)
   let co2DoseRate = 0.0;
   const lightingActive = wth.rad > 35.0 || led >= 10.0;
   if (lightingActive && st.co2 < strat.co2Target && ventLee < 60.0) {
     const gap = Math.min(1.0, (strat.co2Target - st.co2) / 180.0);
-    co2DoseRate = 2.08e-6 * gap;
+    co2DoseRate = co2MaxKgM2S * gap;
   }
 
   return { heat, ventLee, ventWind, es, bs, led, co2DoseRate, fogRate };
@@ -391,16 +394,21 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const density = Math.max(10, Math.min(60, resolveDensityAtDay(curDayEst, cropOpts)));
   const harvestMode = cropOpts.harvestMode || "once";
   const harvestDay = cropOpts.harvestDay || 60;
-  const pipeScale = hwOpts.pipeDiameterMm === 38 ? 0.74 : hwOpts.pipeDiameterMm === 65 ? 1.32 : 1.0;
-  const ledMaxPar = Math.max(20, Math.min(200, hwOpts.ledMaxPar ?? 200));
-  const ledElecMaxW = ledMaxPar / 3.2; // official 3.2 umol/J -> 62.5 W/m2 at 200 umol/m2/s
-  const esShade = Math.max(0.10, Math.min(0.65, (hwOpts.energyScreenShadePct ?? 18) / 100.0));
+  const pipeScale = hwOpts.pipeDiameterMm === 38 ? 0.76 : hwOpts.pipeDiameterMm === 63 ? 1.26 : 1.0;
+  const ledMaxPar = Math.max(20, Math.min(400, hwOpts.ledMaxPar ?? 200));
+  const ledEfficacy = Math.max(1.8, Math.min(4.2, hwOpts.ledEfficacy ?? 3.2));
+  const ledElecMaxW = ledMaxPar / ledEfficacy; // official 3.2 umol/J -> 62.5 W/m2 at 200 umol/m2/s
+  const esTransPct = Math.max(25, Math.min(92, hwOpts.esTransmittancePct ?? 68));
+  const esShade = 1.0 - esTransPct / 100.0;
+  const bsOpacity = Math.max(0.70, Math.min(1.0, (hwOpts.bsOpacityPct ?? 98) / 100.0));
+  const ventAreaMult = Math.max(0.5, Math.min(1.8, hwOpts.ventAreaScale ?? 1.0));
+  const gutterH = Math.max(3.2, Math.min(6.5, hwOpts.gutterHeightM ?? 4.5));
 
-  const cap = 450000.0;
-  const vEff = 4.2;
+  const cap = 450000.0 * (gutterH / 4.5);
+  const vEff = gutterH * 0.93;
   const mAir = AIR_RHO * vEff;
   const invM = 1.0 / mAir, invC = 1.0 / cap;
-  const ventScale = 0.010;
+  const ventScale = 0.010 * ventAreaMult;
   const uEnv = 4.6;
   const solF = 0.34;
   const trCoeff = 2.6e-9 * Math.max(0.35, Math.min(2.2, st.lai / 1.4));
@@ -408,7 +416,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const es = Math.max(0, Math.min(100, act.es));
   const bs = Math.max(0, Math.min(100, act.bs));
   const ledFrac = Math.max(0, Math.min(100, act.led)) / 100.0;
-  const trans = Math.max(0, (1.0 - esShade * (es / 100.0)) * (1.0 - 0.96 * (bs / 100.0)));
+  const trans = Math.max(0, (1.0 - esShade * (es / 100.0)) * (1.0 - bsOpacity * (bs / 100.0)));
   const qSun = solF * Math.max(0, wth.rad) * trans;
   const qLed = ledElecMaxW * 0.72 * ledFrac;
   const par = 0.56 * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans + ledMaxPar * ledFrac;
@@ -584,7 +592,7 @@ export function runFullSimulation(regionKey, startDateStr, durationDays, stratOb
     const curDate = new Date(curMs);
     const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
     const wth = outdoorWeatherAt(regionKey, curDate, localHour);
-    const act = computeStrategyAction(st, wth, localHour, stratObj);
+    const act = computeStrategyAction(st, wth, localHour, stratObj, hwOpts);
     st = stepGreenhouse(st, wth, act, dtS, cropOpts, hwOpts);
     lastWth = wth;
     lastAct = act;
