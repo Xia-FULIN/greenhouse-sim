@@ -7,7 +7,7 @@
 export const CROPS = {
   dwarf_tomato: {
     key: "dwarf_tomato",
-    name: "矮生番茄 (F1 1284)",
+    name: "矮生番茄",
     defaultDurationDays: 60,
     defaultHarvestMode: "once",
     defaultHarvestDay: 60,
@@ -26,7 +26,7 @@ export const CROPS = {
   },
   cherry_tomato: {
     key: "cherry_tomato",
-    name: "高架樱桃番茄 (AGC #2)",
+    name: "樱桃番茄",
     defaultDurationDays: 120,
     defaultHarvestMode: "batch",
     defaultHarvestDay: 90,
@@ -41,7 +41,7 @@ export const CROPS = {
   },
   cucumber: {
     key: "cucumber",
-    name: "高架黄瓜 (AGC #1)",
+    name: "黄瓜",
     defaultDurationDays: 90,
     defaultHarvestMode: "batch",
     defaultHarvestDay: 60,
@@ -56,7 +56,7 @@ export const CROPS = {
   },
   lettuce: {
     key: "lettuce",
-    name: "水培生菜 (Van Henten)",
+    name: "水培生菜",
     defaultDurationDays: 45,
     defaultHarvestMode: "once",
     defaultHarvestDay: 45,

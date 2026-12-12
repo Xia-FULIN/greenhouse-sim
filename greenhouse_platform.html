@@ -268,7 +268,7 @@
     <span>温室模拟平台</span>
     <div class="nav-tabs">
       <a class="nav-link active" href="./greenhouse_platform.html">单温室模拟</a>
-      <a class="nav-link" href="./six_compartments.html">六温室对比</a>
+      <a class="nav-link" href="./six_compartments.html">四届自主温室挑战赛</a>
     </div>
   </div>
 
@@ -368,10 +368,10 @@
       <div class="field">
         <label>种植作物</label>
         <select id="selCrop">
-          <option value="dwarf_tomato" selected>矮生番茄 (F1 1284)</option>
-          <option value="cherry_tomato">高架樱桃番茄 (AGC #2)</option>
-          <option value="cucumber">高架黄瓜 (AGC #1)</option>
-          <option value="lettuce">水培生菜 (Van Henten)</option>
+          <option value="dwarf_tomato" selected>矮生番茄</option>
+          <option value="cherry_tomato">樱桃番茄</option>
+          <option value="cucumber">黄瓜</option>
+          <option value="lettuce">水培生菜</option>
         </select>
       </div>
       <div id="densSchedList"></div>
@@ -598,8 +598,8 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=8";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=21";
+} from "./js/climate_crop_engine.js?v=9";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=22";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());

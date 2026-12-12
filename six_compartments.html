@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>六温室同期对比 · 温室模拟平台</title>
+<title>四届自主温室挑战赛 · 温室模拟平台</title>
 <style>
   :root {
     --bg: #eef3f0; --panel: #ffffff; --soft: #f6f9f7; --border: #d8e2dc;
@@ -99,7 +99,7 @@
     <span>温室模拟平台</span>
     <div class="nav-tabs">
       <a class="nav-link" href="./greenhouse_platform.html">单温室模拟</a>
-      <a class="nav-link active" href="./six_compartments.html">六温室对比</a>
+      <a class="nav-link active" href="./six_compartments.html">四届自主温室挑战赛</a>
     </div>
   </div>
   <div class="controls">
@@ -116,6 +116,17 @@
 </div>
 
 <div class="wrap">
+  <div class="toolbar" style="padding:0.55rem 0.95rem;">
+    <div class="metric-pills" id="editionBtns">
+      <button class="btn active" data-ed="agc4">第 4 届 · 矮生番茄 (2024)</button>
+      <button class="btn" data-ed="agc3_exp1">第 3 届 · 冬生菜 (2022)</button>
+      <button class="btn" data-ed="agc3_exp2">第 3 届 · 夏生菜 (2022)</button>
+      <button class="btn" data-ed="agc2">第 2 届 · 樱桃番茄 (2019–20)</button>
+      <button class="btn" data-ed="agc1">第 1 届 · 黄瓜 (2018)</button>
+    </div>
+    <span id="lblEditionMeta" style="font-size:0.82rem; color:var(--muted); font-weight:600;">96 m² Venlo · 有效种植 31% · 矮生番茄</span>
+  </div>
+
   <div class="toolbar">
     <div class="controls">
       <span style="font-weight:700; color:var(--accent);">时间窗口：</span>
@@ -156,11 +167,11 @@
         <thead>
           <tr>
             <th>温室 / 队伍</th>
-            <th class="left">生育期与扩距密度轨迹 (盆/m²)</th>
+            <th class="left" id="thSched">生育期与扩距密度轨迹 (盆/m²)</th>
             <th>供热能耗 实/模<span class="unit-sub">(kWh/m²)</span></th>
             <th>LED电耗 实/模<span class="unit-sub">(kWh/m²)</span></th>
-            <th>单盆红果 模/实<span class="unit-sub">(g/盆)</span></th>
-            <th>比赛净利润<span class="unit-sub">(€/m²/天)</span></th>
+            <th id="thYield">单盆红果 模/实<span class="unit-sub">(g/盆)</span></th>
+            <th id="thExtra">比赛净利润<span class="unit-sub">(€/m²/天)</span></th>
           </tr>
         </thead>
         <tbody id="summaryBody"></tbody>
@@ -170,7 +181,92 @@
 </div>
 
 <script>
-const TEAM_ORDER = ["agrifusion", "ideas", "mugrow", "reference", "tomatonuts", "trigger"];
+const EDITIONS = {
+  agc4: {
+    url: "./vendor/six_teams_full_cycle.json?v=10",
+    title: "第 4 届 (2024 · 矮生番茄)",
+    cropType: "dwarf_tomato",
+    facility: "96 m² Venlo · 有效种植 31% · 底层轨管 · 8盏 Fluence LED",
+    yieldTitle: "单盆红果 模/实",
+    yieldUnit: "g/盆",
+    densUnit: "盆/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2024-09-03",
+    minDate: "2024-09-03",
+    maxDate: "2024-11-18",
+    fullLabel: "全生育周期（70~79 天）",
+  },
+  agc3_exp1: {
+    url: "./vendor/agc3_exp1_full_cycle.json?v=1",
+    title: "第 3 届冬季 (2022 · 水培生菜)",
+    cropType: "lettuce",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型",
+    yieldTitle: "单株鲜重 模/实",
+    yieldUnit: "g/颗",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2022-01-27",
+    minDate: "2022-01-27",
+    maxDate: "2022-03-18",
+    fullLabel: "全生育周期（48 天）",
+  },
+  agc3_exp2: {
+    url: "./vendor/agc3_exp2_full_cycle.json?v=1",
+    title: "第 3 届夏季 (2022 · 水培生菜)",
+    cropType: "lettuce",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型",
+    yieldTitle: "单株鲜重 模/实",
+    yieldUnit: "g/颗",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2022-05-03",
+    minDate: "2022-05-03",
+    maxDate: "2022-06-15",
+    fullLabel: "全生育周期（37~45 天）",
+  },
+  agc2: {
+    url: "./vendor/agc2_full_cycle.json?v=1",
+    title: "第 2 届 (2019–20 · 樱桃番茄)",
+    cropType: "cherry_tomato",
+    facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
+    yieldTitle: "累计鲜果 模/实",
+    yieldUnit: "kg/m²",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: false,
+    defaultStart: "2019-12-16",
+    minDate: "2019-12-16",
+    maxDate: "2020-05-29",
+    fullLabel: "全生育周期（165 天）",
+  },
+  agc1: {
+    url: "./vendor/agc1_full_cycle.json?v=1",
+    title: "第 1 届 (2018 · 黄瓜)",
+    cropType: "cucumber",
+    facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
+    yieldTitle: "累计鲜果 模/实",
+    yieldUnit: "kg/m²",
+    densUnit: "株/m²",
+    hasPar: false,
+    hasCL: false,
+    hasDateTs: false,
+    defaultStart: "2018-08-14",
+    minDate: "2018-08-14",
+    maxDate: "2018-12-06",
+    fullLabel: "全生育周期（114 天）",
+  },
+};
+
+const EDITION_CACHE = {};
+let activeEdition = "agc4";
+let TEAM_ORDER = ["agrifusion", "ideas", "mugrow", "reference", "tomatonuts", "trigger"];
 let DATA = null;
 let playing = true;
 let metric = "t";
@@ -182,21 +278,44 @@ let winHours = "all";
 let curIdx = 0;
 let maxWindowLen = 1;
 let teamSlices = {};
+let tickStarted = false;
+
+function fmtTs(ts) {
+  if (typeof ts === "string" && ts.startsWith("d")) {
+    const serial = parseFloat(ts.slice(1));
+    if (Number.isFinite(serial)) {
+      const ms = (serial - 25569) * 86400000;
+      return new Date(ms).toISOString().slice(0, 16).replace("T", " ");
+    }
+  }
+  return ts;
+}
 
 function fmtDensSched(sched) {
-  return sched.map(s => `${s.density}(${s.date.slice(5)})`).join(" → ");
+  if (!sched || !sched.length) return "—";
+  return sched.map(s => `${s.density}(${String(s.date).slice(5)})`).join(" → ");
 }
 
 function rebuildWindow() {
   if (!DATA) return;
+  const ed = EDITIONS[activeEdition];
   teamSlices = {};
   let longest = 1;
   for (const tid of TEAM_ORDER) {
     const t = DATA.teams[tid];
-    const startTs = winStartDate + " 00:00";
-    let startIdx = t.series.findIndex(r => r.ts >= startTs);
-    if (startIdx < 0) startIdx = Math.max(0, t.series.length - 48);
-    const endIdx = winHours === "all" ? t.series.length : Math.min(t.series.length, startIdx + parseInt(winHours, 10));
+    let startIdx = 0;
+    if (ed.hasDateTs) {
+      const startTs = winStartDate + " 00:00";
+      startIdx = t.series.findIndex(r => r.ts >= startTs);
+      if (startIdx < 0) startIdx = Math.max(0, t.series.length - 48);
+    } else if (winHours !== "all") {
+      const baseMs = new Date(ed.minDate + "T00:00:00Z").getTime();
+      const selMs = new Date(winStartDate + "T00:00:00Z").getTime();
+      const frac = Math.max(0, Math.min(0.95, (selMs - baseMs) / Math.max(1, (new Date(ed.maxDate + "T00:00:00Z").getTime() - baseMs))));
+      startIdx = Math.floor(frac * t.series.length);
+    }
+    const ptsPerHour = activeEdition === "agc2" ? 0.5 : 1.0;
+    const endIdx = winHours === "all" ? t.series.length : Math.min(t.series.length, startIdx + Math.max(24, Math.round(parseInt(winHours, 10) * ptsPerHour)));
     const slice = t.series.slice(startIdx, Math.max(startIdx + 2, endIdx));
     teamSlices[tid] = slice;
     if (slice.length > longest) longest = slice.length;
@@ -211,28 +330,65 @@ function rebuildWindow() {
 }
 
 function drawGreenhouseAnim(svgEl, row, progress) {
-  const isDay = row.par_out > 25;
+  const ed = EDITIONS[activeEdition];
+  const isDay = (row.par_out ?? 0) > 25;
   const sky = row.rain ? "#6b7f92" : isDay ? "#89c4ea" : "#182436";
-  const ventAng = (row.vent / 100) * 32;
-  const esW = (row.se / 100) * 212;
-  const bsW = (row.sb / 100) * 212;
-  const ledAlpha = (row.led / 100) * 0.42;
+  const ventPct = row.vent ?? row.vl_act ?? 0;
+  const ventAng = (ventPct / 100) * 32;
+  const esW = ((row.se ?? 0) / 100) * 212;
+  const bsW = ((row.sb ?? 0) / 100) * 212;
+  const ledPct = row.led ?? 0;
+  const ledAlpha = (ledPct / 100) * 0.42;
   const pipeGlow = row.pipe > 26 ? Math.min(1, (row.pipe - 24) / 35) : 0;
   const pipeColor = pipeGlow > 0.1 ? `rgb(${Math.round(140 + 115*pipeGlow)},${Math.round(70 - 20*pipeGlow)},50)` : "#64748b";
 
-  const pots = row.dens >= 50 ? 10 : row.dens >= 38 ? 7 : row.dens >= 26 ? 5 : 3;
-  const bushR = 5 + progress * 9.5;
-  const showRed = progress > 0.58;
-  const showGreen = progress > 0.35 && progress <= 0.78;
-  let potsHtml = "";
-  for (let i = 0; i < pots; i++) {
-    const px = 42 + ((i + 0.5) / pots) * 196;
-    potsHtml += `<rect x="${(px - 6).toFixed(1)}" y="114" width="12" height="10" rx="1.5" fill="#3a4248"/>`;
-    potsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(112 - bushR * 0.55).toFixed(1)}" rx="${(bushR * 1.15).toFixed(1)}" ry="${(bushR * 0.85).toFixed(1)}" fill="#2e7d32" opacity="0.92"/>`;
-    if (showGreen) potsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(111 - bushR * 0.4).toFixed(1)}" r="2.2" fill="#84cc16"/>`;
-    if (showRed) {
-      potsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(110 - bushR * 0.5).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
-      potsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(112 - bushR * 0.3).toFixed(1)}" r="2.3" fill="#ef4444"/>`;
+  let cropsHtml = "";
+  if (ed.cropType === "lettuce") {
+    const heads = 9;
+    const hr = 4 + progress * 7.5;
+    cropsHtml += `<rect x="40" y="117" width="200" height="6" rx="1.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>`;
+    for (let i = 0; i < heads; i++) {
+      const px = 44 + ((i + 0.5) / heads) * 192;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(117 - hr * 0.45).toFixed(1)}" rx="${(hr * 1.15).toFixed(1)}" ry="${(hr * 0.72).toFixed(1)}" fill="#65a30d" opacity="0.92"/>`;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(117 - hr * 0.55).toFixed(1)}" rx="${(hr * 0.65).toFixed(1)}" ry="${(hr * 0.48).toFixed(1)}" fill="#bef264" opacity="0.9"/>`;
+    }
+  } else if (ed.cropType === "cherry_tomato" || ed.cropType === "cucumber") {
+    const isCuc = ed.cropType === "cucumber";
+    const vines = 7;
+    const vh = 14 + progress * 38;
+    cropsHtml += `<rect x="40" y="118" width="200" height="5" rx="1" fill="#f8fafc"/>`;
+    for (let i = 0; i < vines; i++) {
+      const px = 46 + ((i + 0.5) / vines) * 188;
+      cropsHtml += `<line x1="${px.toFixed(1)}" y1="75" x2="${px.toFixed(1)}" y2="118" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2 2"/>`;
+      cropsHtml += `<line x1="${px.toFixed(1)}" y1="118" x2="${px.toFixed(1)}" y2="${(118 - vh).toFixed(1)}" stroke="#2e7d32" stroke-width="2.2"/>`;
+      for (let k = 0; k < 4; k++) {
+        const ly = 116 - ((k + 0.6) / 4) * vh;
+        cropsHtml += `<ellipse cx="${(px - 6).toFixed(1)}" cy="${ly.toFixed(1)}" rx="6.5" ry="3.2" fill="${isCuc ? '#15803d' : '#2e7d32'}" opacity="0.9"/>`;
+        cropsHtml += `<ellipse cx="${(px + 6).toFixed(1)}" cy="${(ly - 2).toFixed(1)}" rx="6.5" ry="3.2" fill="${isCuc ? '#16a34a' : '#388e3c'}" opacity="0.9"/>`;
+      }
+      if (progress > 0.35) {
+        if (isCuc) {
+          cropsHtml += `<rect x="${(px + 2).toFixed(1)}" y="${(114 - vh * 0.55).toFixed(1)}" width="3.2" height="10" rx="1.5" fill="#14532d"/>`;
+        } else {
+          cropsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(114 - vh * 0.52).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
+          cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(114 - vh * 0.34).toFixed(1)}" r="2.4" fill="#ef4444"/>`;
+        }
+      }
+    }
+  } else {
+    const pots = row.dens >= 50 ? 10 : row.dens >= 38 ? 7 : row.dens >= 26 ? 5 : 3;
+    const bushR = 5 + progress * 9.5;
+    const showRed = progress > 0.58;
+    const showGreen = progress > 0.35 && progress <= 0.78;
+    for (let i = 0; i < pots; i++) {
+      const px = 42 + ((i + 0.5) / pots) * 196;
+      cropsHtml += `<rect x="${(px - 6).toFixed(1)}" y="114" width="12" height="10" rx="1.5" fill="#3a4248"/>`;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(112 - bushR * 0.55).toFixed(1)}" rx="${(bushR * 1.15).toFixed(1)}" ry="${(bushR * 0.85).toFixed(1)}" fill="#2e7d32" opacity="0.92"/>`;
+      if (showGreen) cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(111 - bushR * 0.4).toFixed(1)}" r="2.2" fill="#84cc16"/>`;
+      if (showRed) {
+        cropsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(110 - bushR * 0.5).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
+        cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(112 - bushR * 0.3).toFixed(1)}" r="2.3" fill="#ef4444"/>`;
+      }
     }
   }
   let rainHtml = "";
@@ -253,11 +409,11 @@ function drawGreenhouseAnim(svgEl, row, progress) {
     ${ledAlpha > 0.02 ? `<polygon points="44,72 236,72 246,126 34,126" fill="#d946ef" opacity="${ledAlpha.toFixed(2)}"/>` : ""}
     <rect x="34" y="56" width="${esW.toFixed(1)}" height="5" fill="#475569" opacity="0.88"/>
     <rect x="34" y="63" width="${bsW.toFixed(1)}" height="5" fill="#0b0f14" opacity="0.96"/>
-    <rect x="48" y="72" width="184" height="4" rx="2" fill="${row.led > 5 ? '#e879f9' : '#334155'}"/>
+    <rect x="48" y="72" width="184" height="4" rx="2" fill="${ledPct > 5 ? '#e879f9' : '#334155'}"/>
     <rect x="38" y="123" width="204" height="4" fill="#cbd5e1"/>
     <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
-    ${potsHtml}
-    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">密${row.dens} · 窗${row.vent}% · 保${row.se}% · 遮${row.sb}% · 灯${row.led}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}</text>
+    ${cropsHtml}
+    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">密${row.dens} · 窗${Math.round(ventPct)}% · 保${Math.round(row.se ?? 0)}% · 遮${Math.round(row.sb ?? 0)}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}</text>
   `;
 }
 
@@ -505,27 +661,38 @@ function buildCards() {
 }
 
 function renderSummaryTable() {
+  const ed = EDITIONS[activeEdition];
   const titleEl = document.getElementById("summaryTitle");
   if (titleEl) {
-    titleEl.textContent = simMode === "closed_loop"
-      ? "六温室全周期实测 vs 模拟汇总 · 全闭环（仅设定点）"
-      : "六温室全周期实测 vs 模拟汇总 · 解耦校验";
+    titleEl.textContent = `${ed.title} · 全周期实测 vs 模拟汇总（${simMode === "closed_loop" ? "全闭环 · 仅设定点" : "解耦校验"}）`;
   }
+  document.getElementById("thSched").textContent = `生育期与种植密度 (${ed.densUnit})`;
+  document.getElementById("thYield").innerHTML = `${ed.yieldTitle}<span class="unit-sub">(${ed.yieldUnit})</span>`;
+  document.getElementById("thExtra").innerHTML = activeEdition === "agc4"
+    ? `比赛净利润<span class="unit-sub">(€/m²/天)</span>`
+    : `温度 / 湿度误差<span class="unit-sub">(RMSE °C / pp)</span>`;
+
   document.getElementById("summaryBody").innerHTML = TEAM_ORDER.map(tid => {
     const t = DATA.teams[tid];
     const last = t.series[t.series.length - 1];
     const off = t.official_harvest || {};
     const hSim = simVal(last, "heat_sim", "heat_cl");
     const lSim = simVal(last, "led_sim", "led_cl");
-    const fwSim = simVal(last, "fw_pot", "fw_pot_cl");
+    const ySim = activeEdition === "agc4" ? simVal(last, "fw_pot", "fw_pot_cl") : simVal(last, "yield_m2", "yield_cl");
+    const yAct = activeEdition === "agc4" ? (off.red_fw_pot ?? "—") : (off.yield_act != null ? off.yield_act.toFixed(1) : "—");
+    const ySimFmt = ed.yieldUnit === "kg/m²" ? ySim.toFixed(1) : ySim.toFixed(0);
+    const rm = (simMode === "closed_loop" && t.rmse_cl) ? t.rmse_cl : t.rmse_full;
+    const extraTd = activeEdition === "agc4"
+      ? `<td style="color:var(--accent); font-weight:700;">€${(off.profit_m2_day ?? 0).toFixed(2)}</td>`
+      : `<td style="color:var(--accent); font-weight:700;">${rm.t.toFixed(2)}°C / ${rm.rh.toFixed(1)}pp</td>`;
     return `
       <tr>
         <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
-        <td class="left" style="font-size:0.8rem; color:var(--muted);">${t.start.slice(5)}~${t.end.slice(5)} · ${fmtDensSched(t.density_schedule)}</td>
+        <td class="left" style="font-size:0.8rem; color:var(--muted);">${t.days}天 · ${fmtDensSched(t.density_schedule)}</td>
         <td>${last.heat_act.toFixed(1)} / ${hSim.toFixed(1)}</td>
         <td>${last.led_act.toFixed(1)} / ${lSim.toFixed(1)}</td>
-        <td>${fwSim.toFixed(0)} / <b>${off.red_fw_pot ?? "—"}</b></td>
-        <td style="color:var(--accent); font-weight:700;">€${(off.profit_m2_day ?? 0).toFixed(2)}</td>
+        <td>${ySimFmt} / <b>${yAct}</b></td>
+        ${extraTd}
       </tr>
     `;
   }).join("");
@@ -533,9 +700,10 @@ function renderSummaryTable() {
 
 function renderFrame() {
   if (!DATA) return;
-  const refSlice = teamSlices["tomatonuts"] || teamSlices["reference"];
-  const curTs = refSlice[Math.min(curIdx, refSlice.length - 1)].ts;
-  document.getElementById("lblTime").textContent = `${curTs} (${curIdx + 1}/${maxWindowLen}h)`;
+  const ed = EDITIONS[activeEdition];
+  const refSlice = teamSlices[TEAM_ORDER[0]];
+  const curTs = fmtTs(refSlice[Math.min(curIdx, refSlice.length - 1)].ts);
+  document.getElementById("lblTime").textContent = `${curTs} (${curIdx + 1}/${maxWindowLen})`;
   document.getElementById("sliderTime").value = String(curIdx);
 
   for (const tid of TEAM_ORDER) {
@@ -546,12 +714,15 @@ function renderFrame() {
     const totalIdx = t.series.findIndex(x => x.ts >= r.ts);
     const progress = Math.max(0.02, Math.min(1.0, (totalIdx >= 0 ? totalIdx : i) / Math.max(1, t.series.length - 1)));
 
-    document.getElementById(`bd_${tid}`).textContent = `${r.dens} 盆/m²`;
+    document.getElementById(`bd_${tid}`).textContent = `${r.dens} ${ed.densUnit}`;
     document.getElementById(`br_${tid}`).textContent = metricBadgeText(t);
     document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
     document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
-    document.getElementById(`kpar_${tid}`).textContent = `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`;
-    document.getElementById(`ky_${tid}`).textContent = `${simVal(r, "yield_m2", "yield_cl").toFixed(2)}kg`;
+    document.getElementById(`kpar_${tid}`).textContent = ed.hasPar
+      ? `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`
+      : "—";
+    const yNow = simVal(r, "yield_m2", "yield_cl");
+    document.getElementById(`ky_${tid}`).textContent = ed.yieldUnit === "g/颗" ? `${yNow.toFixed(0)}g` : `${yNow.toFixed(2)}kg`;
 
     drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress);
     drawMetricChart(document.getElementById(`chart_${tid}`), slice, i, t.color);
@@ -619,17 +790,68 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
-fetch("./vendor/six_teams_full_cycle.json?v=10")
-  .then(r => r.json())
-  .then(json => {
+function loadEdition(edKey) {
+  const ed = EDITIONS[edKey] || EDITIONS.agc4;
+  activeEdition = edKey;
+  document.querySelectorAll("#editionBtns .btn").forEach(b => b.classList.toggle("active", b.dataset.ed === edKey));
+  document.getElementById("lblEditionMeta").textContent = ed.facility;
+
+  // Adapt controls to edition capabilities
+  const inpStart = document.getElementById("inpStart");
+  inpStart.min = ed.minDate; inpStart.max = ed.maxDate; inpStart.value = ed.defaultStart;
+  winStartDate = ed.defaultStart;
+  document.querySelector('#selWin option[value="all"]').textContent = ed.fullLabel;
+  document.getElementById("selWin").value = "all";
+  winHours = "all";
+
+  const parBtn = document.querySelector('#metricBtns .btn[data-m="par"]');
+  if (parBtn) parBtn.style.display = ed.hasPar ? "" : "none";
+  if (!ed.hasPar && metric === "par") {
+    metric = "t";
+    document.querySelectorAll("#metricBtns .btn[data-m]").forEach(b => b.classList.toggle("active", b.dataset.m === "t"));
+  }
+  const simBtn = document.getElementById("btnSimMode");
+  simBtn.style.display = ed.hasCL ? "" : "none";
+  if (!ed.hasCL && simMode === "closed_loop") {
+    simMode = "decoupled";
+    simBtn.textContent = "模式：解耦校验";
+    simBtn.style.background = "";
+    simBtn.style.color = "#3b4f9c";
+  }
+
+  const applyJson = (json) => {
     DATA = json;
+    TEAM_ORDER = Object.keys(json.teams);
+    curIdx = 0;
     buildCards();
     rebuildWindow();
-    requestAnimationFrame(tick);
-  })
-  .catch(err => {
-    document.getElementById("lblTime").textContent = "数据加载失败: " + err.message;
-  });
+    if (!tickStarted) {
+      tickStarted = true;
+      requestAnimationFrame(tick);
+    }
+  };
+
+  if (EDITION_CACHE[edKey]) {
+    applyJson(EDITION_CACHE[edKey]);
+    return;
+  }
+  document.getElementById("lblTime").textContent = `加载 ${ed.title}...`;
+  fetch(ed.url)
+    .then(r => r.json())
+    .then(json => {
+      EDITION_CACHE[edKey] = json;
+      if (activeEdition === edKey) applyJson(json);
+    })
+    .catch(err => {
+      document.getElementById("lblTime").textContent = "数据加载失败: " + err.message;
+    });
+}
+
+document.querySelectorAll("#editionBtns .btn").forEach(btn => {
+  btn.addEventListener("click", () => loadEdition(btn.dataset.ed));
+});
+
+loadEdition("agc4");
 </script>
 </body>
 </html>

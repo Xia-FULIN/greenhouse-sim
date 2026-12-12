@@ -471,7 +471,14 @@ export class Greenhouse3DScene {
     this.pmremGenerator.compileEquirectangularShader();
     this.leafTex = this.texLoader.load("vendor/tomato_leaf_alpha.png");
     this.leafTex.colorSpace = THREE.SRGBColorSpace;
-    this.leafTex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    const maxLeafAniso = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    this.leafTex.anisotropy = maxLeafAniso;
+    this.cucumberLeafTex = this.texLoader.load("vendor/cucumber_leaf_alpha.png");
+    this.cucumberLeafTex.colorSpace = THREE.SRGBColorSpace;
+    this.cucumberLeafTex.anisotropy = maxLeafAniso;
+    this.lettuceLeafTex = this.texLoader.load("vendor/lettuce_leaf_alpha.png");
+    this.lettuceLeafTex.colorSpace = THREE.SRGBColorSpace;
+    this.lettuceLeafTex.anisotropy = maxLeafAniso;
     this.soilTex = createPeatSoilTexture();
     this.concreteMaps = createConcreteApronTextures();
     this.metalMaps = createBrushedMetalTextures();
@@ -1332,22 +1339,29 @@ export class Greenhouse3DScene {
     const { benchXs, benchW, benchL, benchZ, benchY: baseBenchY } = this.layoutMeta;
     const benchY = baseBenchY + 0.025;
 
-    // --- 1. HYDROPONIC BUTTERHEAD LETTUCE (AGC #3) ---
+    // --- 1. HYDROPONIC BUTTERHEAD LETTUCE (Botanical ruffled leaf texture on white NFT gullies) ---
     if (cropKey === "lettuce") {
-      const matGully = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45, metalness: 0.08 });
-      const matOuter = new THREE.MeshStandardMaterial({ color: 0x6ab04c, roughness: 0.56, side: THREE.DoubleSide });
-      const matMid = new THREE.MeshStandardMaterial({ color: 0x88cc52, roughness: 0.52, side: THREE.DoubleSide });
-      const matHeart = new THREE.MeshStandardMaterial({ color: 0xcbe86b, roughness: 0.48, side: THREE.DoubleSide });
-      const leafGeoOuter = createArchedLeafGeo(0.14, 0.16);
+      const matGully = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42, metalness: 0.08 });
+      const matChannel = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.25, metalness: 0.12 });
+      const matOuter = new THREE.MeshStandardMaterial({
+        map: this.lettuceLeafTex, color: 0xecf7e2, alphaTest: 0.35, roughness: 0.50, side: THREE.DoubleSide,
+      });
+      const matMid = new THREE.MeshStandardMaterial({
+        map: this.lettuceLeafTex, color: 0xf7fde8, alphaTest: 0.35, roughness: 0.46, side: THREE.DoubleSide,
+      });
+      const matInner = new THREE.MeshStandardMaterial({
+        map: this.lettuceLeafTex, color: 0xfffde0, alphaTest: 0.35, roughness: 0.42, side: THREE.DoubleSide,
+      });
+      const leafGeoOuter = createArchedLeafGeo(0.17, 0.19);
+      const leafGeoMid = createArchedLeafGeo(0.14, 0.16);
       const leafGeoInner = createArchedLeafGeo(0.10, 0.12);
-      const heartGeo = new THREE.SphereGeometry(0.048, 9, 7);
 
       const densityFactor = Math.sqrt(Math.max(12, Math.min(60, densityPlantsM2)) / 32.0);
       const cols = Math.max(3, Math.min(6, Math.round((benchW / 0.36) * densityFactor)));
       const rows = Math.max(6, Math.min(20, Math.round((benchL / 0.48) * densityFactor)));
 
       benchXs.forEach((bx, bIdx) => {
-        // White hydroponic NFT gully deck on bench
+        // White hydroponic NFT gully deck + subtle water channels on bench
         const deck = new THREE.Mesh(new THREE.BoxGeometry(benchW - 0.08, 0.036, benchL - 0.08), matGully);
         deck.position.set(bx, benchY + 0.018, benchZ);
         deck.receiveShadow = true;
@@ -1355,43 +1369,54 @@ export class Greenhouse3DScene {
 
         for (let c = 0; c < cols; c++) {
           const pxBase = bx + ((c + 0.5) / cols - 0.5) * (benchW - 0.18);
+          const gully = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.008, benchL - 0.14), matChannel);
+          gully.position.set(pxBase, benchY + 0.038, benchZ);
+          this.plantsGroup.add(gully);
+
           for (let r = 0; r < rows; r++) {
             const pzBase = benchZ + ((r + 0.5) / rows - 0.5) * (benchL - 0.22);
             const rng = seededRand(bIdx * 4099 + c * 7919 + r * 1013 + 7);
             const hVar = 0.86 + rng() * 0.28;
             const wVar = 0.86 + rng() * 0.28;
             const unit = new THREE.Group();
-            unit.position.set(pxBase + (rng() - 0.5) * 0.018, benchY + 0.036, pzBase + (rng() - 0.5) * 0.018);
+            unit.position.set(pxBase + (rng() - 0.5) * 0.016, benchY + 0.036, pzBase + (rng() - 0.5) * 0.016);
 
             const plant = new THREE.Group();
             const baseRot = rng() * Math.PI * 2;
             const foliage = new THREE.Group();
-            // Outer rosette (6 broad butterhead leaves)
+            // Outer rosette (6 broad ruffled butterhead leaves)
             for (let k = 0; k < 6; k++) {
-              const a = baseRot + k * ((Math.PI * 2) / 6) + (rng() - 0.5) * 0.25;
-              const lf = new THREE.Mesh(leafGeoOuter, k % 2 === 0 ? matOuter : matMid);
+              const a = baseRot + k * ((Math.PI * 2) / 6) + (rng() - 0.5) * 0.26;
+              const lf = new THREE.Mesh(leafGeoOuter, matOuter);
               lf.rotation.order = "YXZ";
               lf.rotation.y = a;
-              lf.rotation.x = 1.05 + rng() * 0.18;
-              lf.position.y = 0.018;
+              lf.rotation.x = 1.04 + rng() * 0.18;
+              lf.position.y = 0.014;
               lf.scale.setScalar(0.88 + rng() * 0.24);
               lf.castShadow = true;
               foliage.add(lf);
             }
-            // Inner upright cup leaves (5 fresher leaves)
+            // Middle cupped whorl (5 lush leaves)
             for (let k = 0; k < 5; k++) {
-              const a = baseRot + 0.35 + k * ((Math.PI * 2) / 5);
-              const lf = new THREE.Mesh(leafGeoInner, matMid);
+              const a = baseRot + 0.35 + k * ((Math.PI * 2) / 5) + (rng() - 0.5) * 0.22;
+              const lf = new THREE.Mesh(leafGeoMid, matMid);
               lf.rotation.order = "YXZ";
               lf.rotation.y = a;
-              lf.rotation.x = 0.55 + rng() * 0.16;
-              lf.position.y = 0.032;
+              lf.rotation.x = 0.62 + rng() * 0.16;
+              lf.position.y = 0.026;
+              lf.scale.setScalar(0.90 + rng() * 0.20);
               foliage.add(lf);
             }
-            const heart = new THREE.Mesh(heartGeo, matHeart);
-            heart.position.y = 0.048;
-            heart.scale.set(1.1, 0.82, 1.1);
-            foliage.add(heart);
+            // Inner upright pale-yellow butterhead heart (4 tender leaves)
+            for (let k = 0; k < 4; k++) {
+              const a = baseRot + 0.72 + k * (Math.PI / 2);
+              const lf = new THREE.Mesh(leafGeoInner, matInner);
+              lf.rotation.order = "YXZ";
+              lf.rotation.y = a;
+              lf.rotation.x = 0.26 + rng() * 0.12;
+              lf.position.y = 0.036;
+              foliage.add(lf);
+            }
 
             plant.add(foliage);
             unit.add(plant);
@@ -1403,23 +1428,26 @@ export class Greenhouse3DScene {
       return;
     }
 
-    // --- 2. HIGH-WIRE CHERRY TOMATO (AGC #2) & HIGH-WIRE CUCUMBER (AGC #1) ---
+    // --- 2. HIGH-WIRE CHERRY TOMATO & HIGH-WIRE CUCUMBER (Botanical leaf textures + rockwool slabs + trellis) ---
     if (cropKey === "cherry_tomato" || cropKey === "cucumber") {
       const isCuc = cropKey === "cucumber";
       const matSlab = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const matCube = new THREE.MeshStandardMaterial({ color: 0x7c6f5b, roughness: 0.9 });
       const matTwine = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.75 });
       const matStem = new THREE.MeshStandardMaterial({ color: isCuc ? 0x3f8f29 : 0x367328, roughness: 0.72 });
-      const matLeafA = isCuc
-        ? new THREE.MeshStandardMaterial({ color: 0x2f7d22, roughness: 0.55, side: THREE.DoubleSide })
-        : new THREE.MeshStandardMaterial({ map: this.leafTex, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.58 });
-      const matLeafB = isCuc
-        ? new THREE.MeshStandardMaterial({ color: 0x42992e, roughness: 0.52, side: THREE.DoubleSide })
-        : new THREE.MeshStandardMaterial({ map: this.leafTex, color: 0xd8f0c2, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.54 });
+      const leafTexUse = isCuc ? this.cucumberLeafTex : this.leafTex;
+      const matLeafA = new THREE.MeshStandardMaterial({
+        map: leafTexUse, alphaTest: 0.38, side: THREE.DoubleSide, roughness: 0.56, metalness: 0.02,
+      });
+      const matLeafB = new THREE.MeshStandardMaterial({
+        map: leafTexUse, color: 0xdff5cc, alphaTest: 0.38, side: THREE.DoubleSide, roughness: 0.52, metalness: 0.02,
+      });
+      const matCalyx = new THREE.MeshStandardMaterial({ color: 0x265c20, roughness: 0.65, side: THREE.DoubleSide });
       this.refs.flowerMat = new THREE.MeshStandardMaterial({
         color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.2, side: THREE.DoubleSide, roughness: 0.45,
       });
       const matCucFruit = new THREE.MeshPhysicalMaterial({
-        color: 0x1b6e24, roughness: 0.22, metalness: 0.02, clearcoat: 0.85, clearcoatRoughness: 0.14,
+        color: 0x1a6822, roughness: 0.20, metalness: 0.02, clearcoat: 0.88, clearcoatRoughness: 0.14,
       });
       this.refs.fruitMats = [0, 1, 2, 3].map(() => new THREE.MeshPhysicalMaterial({
         color: 0x4ca638, roughness: 0.18, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.12,
@@ -1428,12 +1456,14 @@ export class Greenhouse3DScene {
       const wireTopY = Math.min(this.geomConfig.gutterHeightM - 0.75, 3.25);
       const vineMaxH = Math.max(1.5, wireTopY - benchY - 0.12);
       const twineGeo = new THREE.CylinderGeometry(0.003, 0.003, vineMaxH, 5);
+      const cubeGeo = new THREE.BoxGeometry(0.11, 0.075, 0.11);
       const stemGeo = new THREE.CylinderGeometry(0.007, 0.011, vineMaxH, 6);
       stemGeo.translate(0, vineMaxH / 2, 0);
-      const leafGeo = isCuc ? createArchedLeafGeo(0.28, 0.30) : createArchedLeafGeo(0.32, 0.36);
+      const leafGeo = isCuc ? createArchedLeafGeo(0.36, 0.38) : createArchedLeafGeo(0.34, 0.38);
       const flowerGeo = createStarFlowerGeo(0.026, 0.009);
-      const tomGeo = new THREE.SphereGeometry(0.022, 8, 7);
-      const cucGeo = new THREE.CylinderGeometry(0.022, 0.018, 0.26, 8);
+      const calyxGeo = createStarFlowerGeo(0.013, 0.004);
+      const tomGeo = new THREE.SphereGeometry(0.023, 9, 8);
+      const cucGeo = new THREE.CylinderGeometry(0.023, 0.017, 0.28, 9);
 
       const cols = 2;
       const rows = Math.max(4, Math.min(12, Math.round((benchL / (isCuc ? 0.95 : 0.72)) * Math.sqrt(Math.max(1, densityPlantsM2) / (isCuc ? 2.0 : 4.5)))));
@@ -1456,16 +1486,19 @@ export class Greenhouse3DScene {
             const unit = new THREE.Group();
             unit.position.set(pxBase, benchY + 0.08, pzBase);
 
-            // Overhead support twine
+            // Rockwool starter cube + overhead support twine
+            const cube = new THREE.Mesh(cubeGeo, matCube);
+            cube.position.y = 0.036;
             const twine = new THREE.Mesh(twineGeo, matTwine);
             twine.position.y = vineMaxH / 2;
-            unit.add(twine);
+            unit.add(cube, twine);
 
             const plant = new THREE.Group();
+            plant.position.y = 0.06;
             plant.add(new THREE.Mesh(stemGeo, matStem));
 
             const foliage = new THREE.Group();
-            const nNodes = isCuc ? 9 : 10;
+            const nNodes = isCuc ? 10 : 11;
             const baseRot = rng() * Math.PI * 2;
             for (let k = 0; k < nNodes; k++) {
               const frac = 0.14 + (k / nNodes) * 0.82;
@@ -1475,7 +1508,7 @@ export class Greenhouse3DScene {
               lf.rotation.y = ang;
               lf.rotation.x = 0.72 + (rng() - 0.5) * 0.22;
               lf.position.y = frac * vineMaxH;
-              lf.scale.setScalar((0.85 + rng() * 0.28) * (1.0 - 0.25 * frac));
+              lf.scale.setScalar((0.86 + rng() * 0.28) * (1.0 - 0.22 * frac));
               lf.castShadow = true;
               foliage.add(lf);
             }
@@ -1485,7 +1518,7 @@ export class Greenhouse3DScene {
             for (let f = 0; f < 3; f++) {
               const a = baseRot + f * 2.1;
               const fl = new THREE.Mesh(flowerGeo, this.refs.flowerMat);
-              fl.position.set(Math.cos(a) * 0.08, (0.55 + f * 0.13) * vineMaxH, Math.sin(a) * 0.08);
+              fl.position.set(Math.cos(a) * 0.085, (0.55 + f * 0.13) * vineMaxH, Math.sin(a) * 0.085);
               fl.rotation.x = 0.45;
               flowers.add(fl);
             }
@@ -1496,22 +1529,33 @@ export class Greenhouse3DScene {
               const nCuc = 3 + Math.floor(rng() * 3);
               for (let f = 0; f < nCuc; f++) {
                 const a = baseRot + f * 2.0 + 0.4;
+                const sc = 0.85 + rng() * 0.30;
                 const cuc = new THREE.Mesh(cucGeo, matCucFruit);
-                cuc.position.set(Math.cos(a) * 0.075, (0.22 + f * 0.15) * vineMaxH, Math.sin(a) * 0.075);
-                cuc.rotation.z = (rng() - 0.5) * 0.18;
-                cuc.scale.setScalar(0.85 + rng() * 0.30);
-                fruits.add(cuc);
+                const cy = (0.22 + f * 0.15) * vineMaxH;
+                cuc.position.set(Math.cos(a) * 0.08, cy, Math.sin(a) * 0.08);
+                cuc.rotation.z = (rng() - 0.5) * 0.16;
+                cuc.scale.setScalar(sc);
+                const tip = new THREE.Mesh(flowerGeo, this.refs.flowerMat);
+                tip.position.set(Math.cos(a) * 0.08, cy - 0.145 * sc, Math.sin(a) * 0.08);
+                tip.scale.setScalar(0.55);
+                fruits.add(cuc, tip);
               }
             } else {
-              // Hanging cherry tomato trusses along vertical stem
+              // Hanging cherry tomato trusses with green star calyxes along vertical stem
               for (let tr = 0; tr < 4; tr++) {
                 const ta = baseRot + tr * 1.65;
                 const ty = (0.18 + tr * 0.17) * vineMaxH;
                 for (let b = 0; b < 4; b++) {
                   const ba = ta + (b - 1.5) * 0.45;
+                  const tx = Math.cos(ba) * 0.088;
+                  const tz = Math.sin(ba) * 0.088;
+                  const by = ty - b * 0.032;
                   const tom = new THREE.Mesh(tomGeo, this.refs.fruitMats[(tr + b + ripenessShift) % 4]);
-                  tom.position.set(Math.cos(ba) * 0.085, ty - b * 0.032, Math.sin(ba) * 0.085);
-                  fruits.add(tom);
+                  tom.position.set(tx, by, tz);
+                  tom.scale.set(1.0, 0.92, 1.0);
+                  const cal = new THREE.Mesh(calyxGeo, matCalyx);
+                  cal.position.set(tx, by + 0.021, tz);
+                  fruits.add(tom, cal);
                 }
               }
             }
