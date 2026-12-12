@@ -4,6 +4,76 @@
  * multi-strategy climate control, and full-cycle tomato growth & resource accounting.
  */
 
+export const CROPS = {
+  dwarf_tomato: {
+    key: "dwarf_tomato",
+    name: "矮生番茄 (F1 1284)",
+    defaultDurationDays: 60,
+    defaultHarvestMode: "once",
+    defaultHarvestDay: 60,
+    defaultDensityPlan: [
+      { offsetDays: 0, density: 48 },
+      { offsetDays: 20, density: 32 },
+      { offsetDays: 40, density: 22 },
+    ],
+    minDens: 10, maxDens: 60,
+    tBase: 10.0, tOpt: 21.5, gddMature: 780.0,
+    maxHeightM: 0.42, minHeightM: 0.09,
+    priceEurKg: 3.2,
+    trMult: 1.0,
+    hydroEvap: 0.0,
+    stages: ["幼苗定植期", "分枝封行期", "开花坐果期", "成熟红果期"],
+  },
+  cherry_tomato: {
+    key: "cherry_tomato",
+    name: "高架樱桃番茄 (AGC #2)",
+    defaultDurationDays: 120,
+    defaultHarvestMode: "batch",
+    defaultHarvestDay: 90,
+    defaultDensityPlan: [{ offsetDays: 0, density: 5 }],
+    minDens: 2, maxDens: 8,
+    tBase: 10.0, tOpt: 21.5, gddMature: 1450.0,
+    maxHeightM: 2.55, minHeightM: 0.25,
+    priceEurKg: 4.5,
+    trMult: 1.35,
+    hydroEvap: 0.0,
+    stages: ["吊蔓定植期", "花序现蕾期", "坐果膨大期", "连续采收期"],
+  },
+  cucumber: {
+    key: "cucumber",
+    name: "高架黄瓜 (AGC #1)",
+    defaultDurationDays: 90,
+    defaultHarvestMode: "batch",
+    defaultHarvestDay: 60,
+    defaultDensityPlan: [{ offsetDays: 0, density: 2 }],
+    minDens: 1, maxDens: 5,
+    tBase: 10.0, tOpt: 23.0, gddMature: 1050.0,
+    maxHeightM: 2.75, minHeightM: 0.28,
+    priceEurKg: 1.45,
+    trMult: 1.55,
+    hydroEvap: 0.0,
+    stages: ["引蔓定植期", "快速伸长期", "初花结瓜期", "盛瓜连续采收"],
+  },
+  lettuce: {
+    key: "lettuce",
+    name: "水培生菜 (Van Henten)",
+    defaultDurationDays: 45,
+    defaultHarvestMode: "once",
+    defaultHarvestDay: 45,
+    defaultDensityPlan: [
+      { offsetDays: 0, density: 45 },
+      { offsetDays: 18, density: 25 },
+    ],
+    minDens: 12, maxDens: 60,
+    tBase: 4.0, tOpt: 19.5, gddMature: 620.0,
+    maxHeightM: 0.22, minHeightM: 0.05,
+    priceEurKg: 2.6,
+    trMult: 0.72,
+    hydroEvap: 5.5e-7,
+    stages: ["育苗移栽期", "莲座展叶期", "快速膨大期", "结球采收期"],
+  },
+};
+
 export const REGIONS = {
   wageningen: {
     name: "荷兰 · 瓦赫宁根",
@@ -246,12 +316,14 @@ export function vpdKpa(t, w) {
   return Math.max(0, satPa(t) - vp) / 1000.0;
 }
 
-export function createInitialState(startDate, regionKey, densityPlantsM2 = 24) {
+export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, cropKey = "dwarf_tomato") {
+  const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
   const w0 = outdoorWeatherAt(regionKey, startDate, 0);
-  const initT = Math.max(17.5, Math.min(21.5, w0.tOut + 6.0));
+  const initT = Math.max(15.5, Math.min(22.0, cropKey === "lettuce" ? 17.5 : w0.tOut + 6.0));
   const initRh = 76.0;
-  const dens = Math.max(10, Math.min(60, densityPlantsM2));
+  const dens = Math.max(cropSpec.minDens, Math.min(cropSpec.maxDens, densityPlantsM2));
   return {
+    cropKey: cropSpec.key,
     elapsedHours: 0,
     t: initT,
     w: wFromRh(initT, initRh),
@@ -267,14 +339,16 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24) {
     led: 0.0,
     co2DoseRate: 0.0,
     ach: 0.0,
-    // Dwarf Tomato crop growth & yield states (compact potted plants on rolling benches)
+    // Multi-crop growth & yield states (supports Van Henten 2-state lettuce & fruiting crops)
     densityPlantsM2: dens,
     gdd: 0.0,
-    lai: Math.min(0.6, 0.012 * dens),
-    plantHeightM: 0.09,
+    lai: cropKey === "lettuce" ? 0.08 : Math.min(0.6, 0.012 * dens + 0.18),
+    plantHeightM: cropSpec.minHeightM,
     growthProgress: 0.02,
-    stage: "幼苗定植期",
+    stage: cropSpec.stages[0],
     dryBiomassKgM2: 0.02,
+    lettuceXns: 0.04,
+    lettuceXs: 0.12,
     onPlantFruitKgM2: 0.0,
     harvestedYieldKgM2: 0.0,
     yieldFreshKgM2: 0.0,
@@ -378,15 +452,16 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
  * Advance climate, CO2, and crop growth by dt_s (default 900s = 15 min, or 300s = 5 min).
  */
 export function resolveDensityAtDay(dayNum, cropOpts = {}) {
+  const cropSpec = CROPS[cropOpts.cropKey || "dwarf_tomato"] || CROPS.dwarf_tomato;
   if (Array.isArray(cropOpts.densitySchedule) && cropOpts.densitySchedule.length > 0) {
     const sorted = [...cropOpts.densitySchedule].sort((a, b) => a.day - b.day);
     let chosen = sorted[0].density;
     for (const item of sorted) {
       if (dayNum + 1 >= item.day) chosen = item.density;
     }
-    return Math.max(10, Math.min(60, chosen));
+    return Math.max(cropSpec.minDens, Math.min(cropSpec.maxDens, chosen));
   }
-  return Math.max(10, Math.min(60, cropOpts.densityPlantsM2 ?? 42));
+  return Math.max(cropSpec.minDens, Math.min(cropSpec.maxDens, cropOpts.densityPlantsM2 ?? cropSpec.defaultDensityPlan[0].density));
 }
 
 /**
@@ -547,10 +622,12 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
 }
 
 export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts = {}) {
+  const cropKey = cropOpts.cropKey || st.cropKey || "dwarf_tomato";
+  const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
   const curDayEst = st.elapsedHours / 24.0;
-  const density = Math.max(10, Math.min(60, resolveDensityAtDay(curDayEst, cropOpts)));
-  const harvestMode = cropOpts.harvestMode || "once";
-  const harvestDay = cropOpts.harvestDay || 60;
+  const density = resolveDensityAtDay(curDayEst, { ...cropOpts, cropKey });
+  const harvestMode = cropOpts.harvestMode || cropSpec.defaultHarvestMode;
+  const harvestDay = cropOpts.harvestDay || cropSpec.defaultHarvestDay;
   const pipeDiaScale = hwOpts.pipeDiameterMm === 38 ? 0.76 : hwOpts.pipeDiameterMm === 63 ? 1.26 : 1.0;
   const pipeDensityScale = Math.max(0.6, Math.min(1.5, hwOpts.pipeDensityScale ?? 1.0));
   const pipeScale = pipeDiaScale * pipeDensityScale;
@@ -572,7 +649,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const ventScale = 0.010 * ventAreaMult;
   const uEnv = 4.6 * coverRatioScale;
   const solF = 0.34;
-  const trCoeff = 2.6e-9 * Math.max(0.35, Math.min(2.2, st.lai / 1.4)) * (0.4 + 0.6 * benchRatioScale);
+  const trCoeff = 2.6e-9 * cropSpec.trMult * Math.max(0.25, Math.min(2.6, st.lai / 1.4)) * (0.4 + 0.6 * benchRatioScale);
+  const hydroEvapCoeff = cropSpec.hydroEvap || 0.0;
 
   const es = Math.max(0, Math.min(100, act.es));
   const bs = Math.max(0, Math.min(100, act.bs));
@@ -611,7 +689,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     const uEff = uEnv * (1.0 - 0.35 * (oldEs / 100.0));
     const vp = w > 0 ? (P_ATM * w) / (0.62198 + w) : 0;
     const vpd = Math.max(0, satPa(t) - vp);
-    const tr = trCoeff * 0.5 * vpd + (act.fogRate || 0);
+    const tr = trCoeff * 0.5 * vpd + hydroEvapCoeff * (vpd / 1000.0) + (act.fogRate || 0);
     const qLat = tr * LV;
 
     // Exact exponential integration (unconditionally stable)
@@ -655,31 +733,79 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const rh = rhFromW(t, w);
   const vpd = vpdKpa(t, w);
 
-  // Dynamic Dwarf Tomato Crop Growth, Density Effect & Harvest Accounting
+  // Modular Multi-Crop Growth, Transpiration & Harvest Accounting (Dwarf Tomato / Cherry Tomato / Cucumber / Van Henten Lettuce)
   const dtDays = dt_s / 86400.0;
-  const gddInc = Math.max(0, t - 10.0) * dtDays;
+  const dtHours = dt_s / 3600.0;
+  const gddInc = Math.max(0, t - cropSpec.tBase) * dtDays;
   const newGdd = st.gdd + gddInc;
-  const progress = Math.min(1.0, 0.02 + newGdd / 780.0);
-
-  const densityNorm = density / 24.0;
-  const crowdingPenalty = 1.0 / (1.0 + 0.14 * Math.max(0, densityNorm - 1.0));
-  const fTemp = Math.exp(-Math.pow((t - 22.0) / 8.5, 2));
-  const fCo2 = (co2 / (co2 + 320.0)) / (600.0 / 920.0);
-  const fVpd = (vpd >= 0.4 && vpd <= 1.5) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.4), Math.abs(vpd - 1.5)));
-  const absorbedPar = par * (1.0 - Math.exp(-0.72 * st.lai));
-  const dDry = 2.45e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * benchRatioScale * dt_s;
-  const maint = 0.012 * st.dryBiomassKgM2 * dtDays;
-  const newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - maint));
-
-  const fruitFrac = progress < 0.26 ? 0.0 : Math.min(0.66, (progress - 0.26) * 1.5);
-  const freshFruitInc = Math.max(0, dDry) * fruitFrac / 0.068;
-  let onPlant = st.onPlantFruitKgM2 + freshFruitInc;
-  let harvested = st.harvestedYieldKgM2;
-  let harvestCount = st.harvestCount;
-  const nextElapsedHours = st.elapsedHours + dt_s / 3600.0;
+  const progress = Math.min(1.0, 0.02 + newGdd / cropSpec.gddMature);
+  const nextElapsedHours = st.elapsedHours + dtHours;
   const curDay = nextElapsedHours / 24.0;
 
-  if (harvestMode === "batch" && progress >= 0.62 && onPlant >= 0.35) {
+  let newDry = st.dryBiomassKgM2;
+  let onPlant = st.onPlantFruitKgM2;
+  let harvested = st.harvestedYieldKgM2;
+  let harvestCount = st.harvestCount;
+  let newLai = st.lai;
+  let newHeight = st.plantHeightM;
+  let lettuceXns = st.lettuceXns ?? 0.04;
+  let lettuceXs = st.lettuceXs ?? 0.12;
+
+  const fCo2 = (co2 / (co2 + 340.0)) / (600.0 / 940.0);
+  const fVpd = (vpd >= 0.35 && vpd <= 1.6) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.35), Math.abs(vpd - 1.6)));
+
+  if (cropKey === "lettuce") {
+    // Van Henten (1994) 2-state butterhead lettuce model (structural xS + non-structural xNs per head)
+    const laiEff = Math.min(3.6, Math.max(0.06, 0.068 * lettuceXs * density));
+    const lightInt = 1.0 - Math.exp(-0.68 * laiEff);
+    const fLight = (par * lightInt) / (par * lightInt + 195.0);
+    const fTemp = Math.max(0.15, 1.0 - Math.pow((t - 19.5) / 11.5, 2));
+    const pGrossHead = 0.084 * fLight * (co2 / (co2 + 340.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
+    const q10 = Math.pow(2.0, (t - 20.0) / 10.0);
+    const rMaint = 0.00062 * lettuceXs * q10 * dtHours;
+    const rGrMax = 0.020 * q10 * dtHours;
+    const rGr = Math.min(rGrMax * (lettuceXns / Math.max(1e-6, lettuceXns + 0.35 * lettuceXs)) * lettuceXs, Math.max(0, lettuceXns * 0.65));
+    lettuceXns = Math.max(0.005, lettuceXns + pGrossHead - rMaint - rGr / 0.80);
+    lettuceXs = Math.max(0.05, lettuceXs + rGr);
+    const fwHeadG = (lettuceXs + lettuceXns) / 0.048;
+    const benchFrac = 0.31 * benchRatioScale;
+    onPlant = harvestCount > 0 && harvestMode === "once" ? 0.0 : (fwHeadG * density * benchFrac) / 1000.0;
+    newDry = ((lettuceXs + lettuceXns) * density * benchFrac) / 1000.0;
+    newLai = laiEff;
+    newHeight = cropSpec.minHeightM + (cropSpec.maxHeightM - cropSpec.minHeightM) * Math.min(1.0, Math.pow(fwHeadG / 320.0, 0.45));
+  } else if (cropKey === "cucumber" || cropKey === "cherry_tomato") {
+    // High-wire fruiting crops (AGC #1 Cucumber DM%=3.8%, AGC #2 Cherry Tomato DM%=8.2%)
+    const isCuc = cropKey === "cucumber";
+    const maxLai = isCuc ? 4.2 : 3.7;
+    const dmFrac = isCuc ? 0.038 : 0.082;
+    const gddFruitStart = isCuc ? 200.0 : 380.0;
+    const kDry = isCuc ? 3.25e-9 : 2.35e-9;
+    newLai = Math.min(maxLai, 0.35 + (maxLai - 0.35) * (1.0 - Math.exp(-curDay / (isCuc ? 26.0 : 38.0))));
+    const fTemp = Math.exp(-Math.pow((t - cropSpec.tOpt) / 8.5, 2));
+    const absorbedPar = par * (1.0 - Math.exp(-0.72 * newLai));
+    const dDry = kDry * absorbedPar * fTemp * fCo2 * fVpd * benchRatioScale * dt_s;
+    newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - 0.011 * st.dryBiomassKgM2 * dtDays));
+    if (newGdd > gddFruitStart) {
+      const fruitFrac = isCuc ? 0.68 : 0.58;
+      onPlant += (Math.max(0, dDry) * fruitFrac) / dmFrac;
+    }
+    newHeight = cropSpec.minHeightM + (cropSpec.maxHeightM - cropSpec.minHeightM) * Math.pow(progress, 0.72);
+  } else {
+    // Potted Dwarf Tomato F1 1284 (AGC #4)
+    const densityNorm = density / 24.0;
+    const crowdingPenalty = 1.0 / (1.0 + 0.14 * Math.max(0, densityNorm - 1.0));
+    const fTemp = Math.exp(-Math.pow((t - 22.0) / 8.5, 2));
+    const absorbedPar = par * (1.0 - Math.exp(-0.72 * st.lai));
+    const dDry = 2.45e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * benchRatioScale * dt_s;
+    const maint = 0.012 * st.dryBiomassKgM2 * dtDays;
+    newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - maint));
+    const fruitFrac = progress < 0.26 ? 0.0 : Math.min(0.66, (progress - 0.26) * 1.5);
+    onPlant += (Math.max(0, dDry) * fruitFrac) / 0.068;
+    newLai = Math.min(4.0, (0.28 + 2.75 * Math.pow(progress, 0.72)) * Math.pow(densityNorm, 0.45));
+    newHeight = 0.09 + 0.33 * Math.pow(progress, 0.75) * (1.0 + 0.08 * Math.max(0, densityNorm - 1.0));
+  }
+
+  if (harvestMode === "batch" && progress >= 0.48 && onPlant >= (cropKey === "cucumber" ? 0.8 : 0.35)) {
     const pick = onPlant * 0.65;
     harvested += pick;
     onPlant -= pick;
@@ -690,17 +816,18 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     harvestCount += 1;
   }
 
-  const newLai = Math.min(4.0, (0.28 + 2.75 * Math.pow(progress, 0.72)) * Math.pow(densityNorm, 0.45));
-  const newHeight = 0.09 + 0.33 * Math.pow(progress, 0.75) * (1.0 + 0.08 * Math.max(0, densityNorm - 1.0));
-  let stage = "幼苗定植期";
+  let stage = cropSpec.stages[0];
   if (harvestCount > 0 && harvestMode === "once") stage = "已清园采收";
-  else if (progress >= 0.62) stage = "成熟红果期";
-  else if (progress >= 0.36) stage = "开花坐果期";
-  else if (progress >= 0.14) stage = "分枝封行期";
+  else if (progress >= 0.62) stage = cropSpec.stages[3];
+  else if (progress >= 0.36) stage = cropSpec.stages[2];
+  else if (progress >= 0.14) stage = cropSpec.stages[1];
 
-  const inBand = t >= 16.5 && t <= 27.0 && rh >= 45.0 && rh <= 88.0;
+  const inBand = cropKey === "lettuce"
+    ? (t >= 12.0 && t <= 24.0 && rh >= 45.0 && rh <= 88.0)
+    : (t >= 16.5 && t <= 27.0 && rh >= 45.0 && rh <= 88.0);
 
   return {
+    cropKey,
     elapsedHours: nextElapsedHours,
     t,
     w,
@@ -723,6 +850,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     growthProgress: progress,
     stage,
     dryBiomassKgM2: newDry,
+    lettuceXns,
+    lettuceXs,
     onPlantFruitKgM2: onPlant,
     harvestedYieldKgM2: harvested,
     yieldFreshKgM2: harvested + onPlant,
@@ -737,8 +866,10 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
 
 export function runFullSimulation(regionKey, startDateStr, durationDays, stratObj, cropOpts = {}, hwOpts = {}, stopAtHours = null) {
   const startDate = new Date(startDateStr + "T00:00:00Z");
-  const initDens = resolveDensityAtDay(0, cropOpts);
-  let st = createInitialState(startDate, regionKey, initDens);
+  const cropKey = cropOpts.cropKey || "dwarf_tomato";
+  const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
+  const initDens = resolveDensityAtDay(0, { ...cropOpts, cropKey });
+  let st = createInitialState(startDate, regionKey, initDens, cropKey);
   const dtMin = durationDays <= 7 ? 5 : durationDays <= 21 ? 15 : 30;
   const dtS = dtMin * 60;
   const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;
@@ -772,7 +903,7 @@ export function runFullSimulation(regionKey, startDateStr, durationDays, stratOb
   }
   const heatKwh = st.heatMjM2 / 3.6;
   const gasM3 = st.heatMjM2 / 31.65;
-  const revenue = st.yieldFreshKgM2 * 3.2;
+  const revenue = st.yieldFreshKgM2 * cropSpec.priceEurKg;
   const energyCost = heatKwh * 0.09 + st.ledKwhM2 * 0.26 + st.co2KgM2 * 0.30;
   return {
     finalState: st,

@@ -355,14 +355,25 @@
           <option value="1">1 天</option>
           <option value="7">7 天</option>
           <option value="30">30 天</option>
+          <option value="45">45 天</option>
           <option value="60" selected>60 天</option>
           <option value="90">90 天</option>
+          <option value="120">120 天</option>
         </select>
       </div>
     </div>
 
     <div class="card">
-      <h3>2. 密度与采收</h3>
+      <h3>2. 作物、密度与采收</h3>
+      <div class="field">
+        <label>种植作物</label>
+        <select id="selCrop">
+          <option value="dwarf_tomato" selected>矮生番茄 (F1 1284)</option>
+          <option value="cherry_tomato">高架樱桃番茄 (AGC #2)</option>
+          <option value="cucumber">高架黄瓜 (AGC #1)</option>
+          <option value="lettuce">水培生菜 (Van Henten)</option>
+        </select>
+      </div>
       <div id="densSchedList"></div>
       <button type="button" class="btn" id="btnAddDensRow" style="width:100%; margin-bottom:8px; font-size:11.5px;">+ 添加扩距节点</button>
       <div class="field">
@@ -577,6 +588,7 @@
 
 <script type="module">
 import {
+  CROPS,
   REGIONS,
   STRATEGIES,
   createInitialState,
@@ -586,8 +598,8 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=7";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=19";
+} from "./js/climate_crop_engine.js?v=8";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=21";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -595,6 +607,7 @@ window.addEventListener("resize", () => scene3D.resize());
 // Application State
 const app = {
   playing: true,
+  cropKey: "dwarf_tomato",
   region: "wageningen",
   startDateStr: "2025-03-15",
   calYear: 2025,
@@ -625,12 +638,13 @@ function diffDays(baseDateStr, targetDateStr) {
 
 function renderDensityPlanUI() {
   const wrap = document.getElementById("densSchedList");
+  const spec = CROPS[app.cropKey] || CROPS.dwarf_tomato;
   wrap.innerHTML = app.densityPlan.map((item, idx) => {
     const dtStr = addDaysStr(app.startDateStr, item.offsetDays);
     return `
       <div class="dens-row">
         <input type="date" value="${dtStr}" data-idx="${idx}" class="dens-date" ${idx === 0 ? "title='初始定植日期'" : ""} />
-        <input type="number" min="10" max="60" step="2" value="${item.density}" data-idx="${idx}" class="dens-val" title="盆/m²" />
+        <input type="number" min="${spec.minDens}" max="${spec.maxDens}" step="1" value="${item.density}" data-idx="${idx}" class="dens-val" title="株/m²" />
         <button type="button" class="dens-del" data-idx="${idx}" ${app.densityPlan.length <= 1 ? "disabled style='opacity:0.4'" : ""} title="删除">×</button>
       </div>
     `;
@@ -646,7 +660,8 @@ function renderDensityPlanUI() {
   wrap.querySelectorAll(".dens-val").forEach(el => {
     el.addEventListener("change", (e) => {
       const idx = parseInt(e.target.dataset.idx, 10);
-      app.densityPlan[idx].density = Math.max(10, Math.min(60, parseInt(e.target.value, 10) || 30));
+      const sp = CROPS[app.cropKey] || CROPS.dwarf_tomato;
+      app.densityPlan[idx].density = Math.max(sp.minDens, Math.min(sp.maxDens, parseInt(e.target.value, 10) || sp.defaultDensityPlan[0].density));
       e.target.value = String(app.densityPlan[idx].density);
     });
   });
@@ -661,6 +676,7 @@ function renderDensityPlanUI() {
 
 function currentCropOpts() {
   return {
+    cropKey: app.cropKey || "dwarf_tomato",
     densitySchedule: app.densityPlan.map(item => ({ day: item.offsetDays + 1, density: item.density })),
     harvestMode: document.getElementById("selHarvestMode").value,
     harvestDay: parseInt(document.getElementById("sHDay").value, 10),
@@ -808,7 +824,7 @@ function resetSimulation() {
   jump.value = "1";
   const startDate = new Date(app.startDateStr + "T00:00:00Z");
   const initDens = app.densityPlan[0]?.density ?? 42;
-  app.st = createInitialState(startDate, app.region, initDens);
+  app.st = createInitialState(startDate, app.region, initDens, app.cropKey);
   app.wth = applyWeatherOverride(outdoorWeatherAt(app.region, startDate, 0));
   app.hist = {
     hours: [0],
@@ -818,9 +834,23 @@ function resetSimulation() {
     co2: [app.st.co2],
   };
   scene3D.setRegion(app.region);
+  scene3D.setCropType(app.cropKey);
   renderDensityPlanUI();
   refreshUI();
 }
+
+document.getElementById("selCrop").addEventListener("change", (e) => {
+  const key = e.target.value;
+  const spec = CROPS[key] || CROPS.dwarf_tomato;
+  app.cropKey = spec.key;
+  app.densityPlan = spec.defaultDensityPlan.map(x => ({ ...x }));
+  document.getElementById("selDuration").value = String(spec.defaultDurationDays);
+  document.getElementById("selHarvestMode").value = spec.defaultHarvestMode;
+  document.getElementById("sHDay").value = String(spec.defaultHarvestDay);
+  document.getElementById("vHDay").textContent = `第 ${spec.defaultHarvestDay} 天`;
+  document.getElementById("harvestDayRow").style.display = spec.defaultHarvestMode === "once" ? "block" : "none";
+  resetSimulation();
+});
 
 function jumpToHours(targetHours) {
   const res = runFullSimulation(
