@@ -119,10 +119,13 @@
   <div class="toolbar" style="padding:0.55rem 0.95rem;">
     <div class="metric-pills" id="editionBtns">
       <button class="btn active" data-ed="agc4">第 4 届 · 矮生番茄 (2024)</button>
-      <button class="btn" data-ed="agc3_exp1">第 3 届 · 冬生菜 (2022)</button>
-      <button class="btn" data-ed="agc3_exp2">第 3 届 · 夏生菜 (2022)</button>
+      <button class="btn" data-ed="agc3">第 3 届 · 水培生菜 (2022)</button>
       <button class="btn" data-ed="agc2">第 2 届 · 樱桃番茄 (2019–20)</button>
       <button class="btn" data-ed="agc1">第 1 届 · 黄瓜 (2018)</button>
+    </div>
+    <div class="metric-pills" id="agc3SeasonBtns" style="display:none; padding-left:6px; border-left:2px solid var(--border);">
+      <button class="btn active" data-season="agc3_exp1">冬季 (Exp 1)</button>
+      <button class="btn" data-season="agc3_exp2">夏季 (Exp 2)</button>
     </div>
     <span id="lblEditionMeta" style="font-size:0.82rem; color:var(--muted); font-weight:600;">96 m² Venlo · 有效种植 31% · 矮生番茄</span>
   </div>
@@ -199,10 +202,10 @@ const EDITIONS = {
     fullLabel: "全生育周期（70~79 天）",
   },
   agc3_exp1: {
-    url: "./vendor/agc3_exp1_full_cycle.json?v=1",
-    title: "第 3 届冬季 (2022 · 水培生菜)",
+    url: "./vendor/agc3_exp1_full_cycle.json?v=2",
+    title: "第 3 届 · 水培生菜 冬季 (2022)",
     cropType: "lettuce",
-    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型 · 冬季",
     yieldTitle: "单株鲜重 模/实",
     yieldUnit: "g/颗",
     densUnit: "株/m²",
@@ -211,14 +214,14 @@ const EDITIONS = {
     hasDateTs: true,
     defaultStart: "2022-01-27",
     minDate: "2022-01-27",
-    maxDate: "2022-03-18",
-    fullLabel: "全生育周期（48 天）",
+    maxDate: "2022-03-21",
+    fullLabel: "全生育周期（按队采收 42~53 天）",
   },
   agc3_exp2: {
-    url: "./vendor/agc3_exp2_full_cycle.json?v=1",
-    title: "第 3 届夏季 (2022 · 水培生菜)",
+    url: "./vendor/agc3_exp2_full_cycle.json?v=2",
+    title: "第 3 届 · 水培生菜 夏季 (2022)",
     cropType: "lettuce",
-    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型 · 夏季",
     yieldTitle: "单株鲜重 模/实",
     yieldUnit: "g/颗",
     densUnit: "株/m²",
@@ -227,11 +230,11 @@ const EDITIONS = {
     hasDateTs: true,
     defaultStart: "2022-05-03",
     minDate: "2022-05-03",
-    maxDate: "2022-06-15",
-    fullLabel: "全生育周期（37~45 天）",
+    maxDate: "2022-06-17",
+    fullLabel: "全生育周期（按队采收 37~45 天）",
   },
   agc2: {
-    url: "./vendor/agc2_full_cycle.json?v=1",
+    url: "./vendor/agc2_full_cycle.json?v=2",
     title: "第 2 届 (2019–20 · 樱桃番茄)",
     cropType: "cherry_tomato",
     facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
@@ -247,7 +250,7 @@ const EDITIONS = {
     fullLabel: "全生育周期（165 天）",
   },
   agc1: {
-    url: "./vendor/agc1_full_cycle.json?v=1",
+    url: "./vendor/agc1_full_cycle.json?v=2",
     title: "第 1 届 (2018 · 黄瓜)",
     cropType: "cucumber",
     facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
@@ -426,7 +429,7 @@ function aggregatePlotSeries(slice) {
     const avg = (k) => chunk.reduce((a, r) => a + (r[k] ?? 0), 0) / n;
     const last = chunk[n - 1];
     out.push({
-      ts: chunk[0].ts.slice(0, 10) + " (日均)",
+      ts: fmtTs(chunk[0].ts).slice(0, 10) + " (日均)",
       t_act: avg("t_act"), t_sim: avg("t_sim"), t_cl: avg("t_cl"), t_out: avg("t_out"),
       rh_act: avg("rh_act"), rh_sim: avg("rh_sim"), rh_cl: avg("rh_cl"), rh_out: avg("rh_out"),
       par_act: avg("par_act"), par_sim: avg("par_sim"), par_cl: avg("par_cl"), par_out: avg("par_out"),
@@ -541,9 +544,12 @@ function drawMetricChart(svgEl, slice, curI, color) {
       { fn: r => simVal(r, "led_sim", "led_cl"), color: "#0284c7", w: 1.7, dash: true },
     ];
   } else {
-    yMin = 0; yMax = 7.0;
+    const ed = EDITIONS[activeEdition];
+    const maxY = Math.max(7.0, ...arr.map(r => simVal(r, "yield_m2", "yield_cl")));
+    yMin = 0;
+    yMax = ed.yieldUnit === "g/颗" ? Math.ceil(maxY / 50) * 50 : Math.ceil(maxY / 5) * 5;
     lines = [
-      { fn: r => r.dens / 10.0, color: "#111111", w: 1.4, dash: true },
+      { fn: r => r.dens / (ed.yieldUnit === "g/颗" ? 0.2 : 10.0), color: "#111111", w: 1.4, dash: true },
       { fn: r => simVal(r, "yield_m2", "yield_cl"), color: color, w: 2.1, dash: false },
     ];
   }
@@ -593,7 +599,8 @@ function bindChartHover(tid) {
     if (hl) { hl.setAttribute("x1", cx.toFixed(1)); hl.setAttribute("x2", cx.toFixed(1)); hl.setAttribute("opacity", "0.9"); }
     const r = arr[idx];
     const tName = DATA.teams[tid].name;
-    let body = `<b>${tName}</b> · ${r.ts}<br>`;
+    const ed = EDITIONS[activeEdition];
+    let body = `<b>${tName}</b> · ${fmtTs(r.ts)}<br>`;
     const mTag = simMode === "closed_loop" ? "全闭环模拟" : "模拟";
     if (metric === "t") body += `实测: ${r.t_act.toFixed(1)}°C · ${mTag}: ${simVal(r, "t_sim", "t_cl").toFixed(1)}°C<br>室外: ${r.t_out.toFixed(1)}°C`;
     else if (metric === "rh") body += `实测: ${r.rh_act.toFixed(1)}% · ${mTag}: ${simVal(r, "rh_sim", "rh_cl").toFixed(1)}%<br>室外: ${r.rh_out.toFixed(1)}%`;
@@ -604,7 +611,7 @@ function bindChartHover(tid) {
     else if (metric === "es") body += `保温幕 实测: ${(r.se ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "se_sim", "se_cl").toFixed(1)}%`;
     else if (metric === "bs") body += `遮光幕 实测: ${(r.sb ?? 0).toFixed(1)}% · ${mTag}: ${simVal(r, "sb_sim", "sb_cl").toFixed(1)}%`;
     else if (metric === "energy") body += `供热 实/${mTag}: ${r.heat_act.toFixed(1)} / ${simVal(r, "heat_sim", "heat_cl").toFixed(1)} kWh/m²<br>LED 实/${mTag}: ${r.led_act.toFixed(1)} / ${simVal(r, "led_sim", "led_cl").toFixed(1)} kWh/m²`;
-    else body += `密度: ${r.dens} 盆/m² · 预估产量(${mTag}): ${simVal(r, "yield_m2", "yield_cl").toFixed(2)} kg/m²`;
+    else body += `密度: ${r.dens} ${ed.densUnit} · 预估产量(${mTag}): ${simVal(r, "yield_m2", "yield_cl").toFixed(ed.yieldUnit === "g/颗" ? 0 : 2)} ${ed.yieldUnit}`;
     tipEl.innerHTML = body;
     tipEl.style.display = "block";
     tipEl.style.left = `${Math.min(window.innerWidth - 260, ev.clientX + 12)}px`;
@@ -790,10 +797,23 @@ document.getElementById("btnErrMode").addEventListener("click", (e) => {
   renderFrame();
 });
 
+let lastAgc3Season = "agc3_exp1";
+
 function loadEdition(edKey) {
+  if (edKey === "agc3") edKey = lastAgc3Season;
+  const isAgc3 = edKey === "agc3_exp1" || edKey === "agc3_exp2";
+  if (isAgc3) lastAgc3Season = edKey;
   const ed = EDITIONS[edKey] || EDITIONS.agc4;
   activeEdition = edKey;
-  document.querySelectorAll("#editionBtns .btn").forEach(b => b.classList.toggle("active", b.dataset.ed === edKey));
+  document.querySelectorAll("#editionBtns .btn").forEach(b => {
+    const match = isAgc3 ? b.dataset.ed === "agc3" : b.dataset.ed === edKey;
+    b.classList.toggle("active", match);
+  });
+  const seasonBar = document.getElementById("agc3SeasonBtns");
+  if (seasonBar) {
+    seasonBar.style.display = isAgc3 ? "flex" : "none";
+    seasonBar.querySelectorAll(".btn").forEach(b => b.classList.toggle("active", b.dataset.season === edKey));
+  }
   document.getElementById("lblEditionMeta").textContent = ed.facility;
 
   // Adapt controls to edition capabilities
@@ -849,6 +869,9 @@ function loadEdition(edKey) {
 
 document.querySelectorAll("#editionBtns .btn").forEach(btn => {
   btn.addEventListener("click", () => loadEdition(btn.dataset.ed));
+});
+document.querySelectorAll("#agc3SeasonBtns .btn").forEach(btn => {
+  btn.addEventListener("click", () => loadEdition(btn.dataset.season));
 });
 
 loadEdition("agc4");
