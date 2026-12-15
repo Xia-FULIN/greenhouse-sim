@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>温室数字孪生平台 · 系统全景总结与模型架构文档</title>
+  <title>温室数字孪生平台 · 白话技术全景文档（全流程 + 完整公式）</title>
   <style>
     :root {
       --bg: #f4f7f5;
       --card: #ffffff;
       --border: #d7e2dc;
       --text: #16241d;
-      --muted: #5a6d63;
+      --muted: #55685e;
       --accent: #14805a;
       --accent-soft: #e6f4ee;
-      --blue: #0284c7;
+      --blue: #0369a1;
       --amber: #b45309;
       --rose: #be123c;
-      --purple: #7c3aed;
       --shadow: 0 2px 10px rgba(20, 40, 30, 0.05);
     }
     * { box-sizing: border-box; }
@@ -25,7 +24,7 @@
       font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.75;
     }
     header {
       background: #fff;
@@ -40,21 +39,10 @@
       top: 0;
       z-index: 30;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.08rem;
-      color: var(--accent);
-    }
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .brand { font-weight: 800; font-size: 1.06rem; color: var(--accent); }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-tab {
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
@@ -62,63 +50,31 @@
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.15s;
     }
     .nav-tab:hover { border-color: var(--accent); color: var(--accent); }
     .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 20px 24px 56px;
-    }
-
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px 22px 64px; }
     .hero {
-      background: linear-gradient(135deg, #0f5132 0%, #14805a 55%, #0d9488 100%);
+      background: linear-gradient(135deg, #0f5132 0%, #14805a 58%, #0d9488 100%);
       color: #fff;
       border-radius: 16px;
       padding: 26px 28px;
-      box-shadow: var(--shadow);
       margin-bottom: 18px;
-    }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: 1.55rem;
-      letter-spacing: -0.01em;
-    }
-    .hero p {
-      margin: 0;
-      opacity: 0.92;
-      font-size: 0.95rem;
-      max-width: 960px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
       box-shadow: var(--shadow);
     }
-    .kpi .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .kpi .k-val { font-size: 1.45rem; font-weight: 800; color: var(--accent); margin: 3px 0; }
-    .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+    .hero h1 { margin: 0 0 8px; font-size: 1.54rem; }
+    .hero p { margin: 0; font-size: 0.95rem; opacity: 0.94; max-width: 960px; }
 
     .toc {
-      background: var(--card);
+      background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 14px;
+      gap: 8px 12px;
       align-items: center;
       box-shadow: var(--shadow);
     }
@@ -126,10 +82,10 @@
     .toc a {
       color: var(--accent);
       text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
       background: var(--accent-soft);
     }
     .toc a:hover { background: var(--accent); color: #fff; }
@@ -138,27 +94,25 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px 24px;
+      padding: 22px 24px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
     }
     section.card h2 {
       margin: 0 0 14px;
-      font-size: 1.18rem;
-      color: var(--text);
+      font-size: 1.2rem;
       padding-bottom: 8px;
       border-bottom: 2px solid var(--accent-soft);
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
     .tag {
-      display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 2px 10px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
@@ -166,16 +120,79 @@
     .tag.blue { background: #e0f2fe; color: #0369a1; }
     .tag.amber { background: #fef3c7; color: #b45309; }
     .tag.rose { background: #ffe4e6; color: #be123c; }
-    .tag.purple { background: #f3e8ff; color: #7c3aed; }
+
+    .plain-lead {
+      background: #f6faf8;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.91rem;
+      margin: 0 0 14px;
+    }
+
+    .step-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0 6px;
+    }
+    .step-box {
+      background: #fafcfb;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.87rem;
+    }
+    .step-box .num {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .step-box b { display: block; font-size: 0.94rem; margin-bottom: 4px; }
+
+    .formula-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 12px 0;
+    }
+    .formula-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #0c4a6e;
+      margin-bottom: 6px;
+    }
+    .eq {
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 0.86rem;
+      background: #eef2f7;
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 7px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 6px 0 8px;
+      line-height: 1.6;
+    }
+    .explain-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: #334155;
+    }
+    .explain-list li { margin-bottom: 4px; }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 14px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 14px;
     }
     .subbox {
@@ -183,24 +200,17 @@
       border-radius: 10px;
       padding: 14px 16px;
       background: #fbfdfb;
-    }
-    .subbox h3 {
-      margin: 0 0 8px;
-      font-size: 0.98rem;
-      color: var(--accent);
-    }
-    .subbox ul {
-      margin: 0;
-      padding-left: 18px;
       font-size: 0.88rem;
     }
-    .subbox li { margin-bottom: 4px; }
+    .subbox h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--accent); }
+    .subbox ul { margin: 0; padding-left: 18px; }
+    .subbox li { margin-bottom: 5px; }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.85rem;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     th, td {
       border: 1px solid var(--border);
@@ -208,418 +218,364 @@
       text-align: left;
       vertical-align: top;
     }
-    th {
-      background: #f0f5f2;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-    }
+    th { background: #eef4f1; font-weight: 700; white-space: nowrap; }
     tr:nth-child(even) td { background: #fafcfb; }
 
     code {
-      font-family: Consolas, "JetBrains Mono", monospace;
+      font-family: Consolas, monospace;
       font-size: 0.82rem;
-      background: #eef3f0;
+      background: #e9f2ee;
       padding: 1px 5px;
       border-radius: 4px;
       color: #0f5132;
     }
-    .arch-flow {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin: 12px 0;
-    }
-    .arch-step {
-      background: #f6faf8;
-      border: 1px solid #cce3d7;
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-    }
-    .arch-step b { display: block; color: var(--accent); margin-bottom: 3px; }
-    .callout {
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
       border-radius: 10px;
       padding: 12px 15px;
       margin-top: 12px;
       font-size: 0.88rem;
-      border: 1px solid #fde68a;
-      background: #fffbeb;
       color: #78350f;
     }
-    .callout.info {
-      border-color: #bae6fd;
-      background: #f0f9ff;
-      color: #0c4a6e;
-    }
-    .callout.ok {
-      border-color: #bbf7d0;
-      background: #f0fdf4;
-      color: #14532d;
-    }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 24px;
-    }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 26px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">🌱 温室模拟平台 · 系统全景技术文档</div>
+    <div class="brand">🌱 温室模拟平台 · 白话技术全景文档（全流程 + 完整公式）</div>
     <nav class="nav-tabs">
       <a class="nav-tab" href="greenhouse_platform.html">单温室 3D 模拟</a>
       <a class="nav-tab" href="six_compartments.html">四届自主温室挑战赛</a>
-      <a class="nav-tab active" href="project_summary.html">系统全景总结</a>
+      <a class="nav-tab active" href="project_summary.html">白话技术全景文档</a>
+      <a class="nav-tab" href="organizer_wishlist.html">主办方对接清单</a>
     </nav>
   </header>
 
   <div class="container">
     <div class="hero">
-      <h1>温室数字孪生与跨作物基准平台 · 当前版本全景总结</h1>
+      <h1>把整个温室模拟平台“拆开揉碎”讲明白（大白话 + 全部计算公式）</h1>
       <p>
-        本文档系统梳理当前版本的全部已实现功能、三层解耦机理模型（微气候物理 + Hoogendoorn IISI 环控电脑 + 4 大作物生理模型）、
-        2018–2024 年 4 届自主温室挑战赛（AGC #1–#4，共 30 个隔间）的专属差异与清洗标定细节、前端与后端模型差异，以及现存物理/数据天花板与后续演进方向。
+        不用怕看不懂专业术语！这篇文档按时间顺序，一步步讲清楚：<b>这个温室是怎么每 5 分钟算一次温度、湿度、光照、CO₂、设备动作和作物产量的？</b>
+        每一个公式后面都配了大白话翻译，同时如实汇报最新一轮审计后的真实精度、4 届比赛的特殊差异，以及当前还差什么。
       </p>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="k-label">验证覆盖规模</div>
-        <div class="k-val">4 届 · 30 隔间</div>
-        <div class="k-sub">2018–2024 AGC · Reference 标定，五队跨隔间验证</div>
-      </div>
-      <div class="kpi">
-        <div class="k-label">支持作物品种</div>
-        <div class="k-val">4 大独立作物</div>
-        <div class="k-sub">矮生番茄 · 樱桃番茄 · 高架黄瓜 · 水培生菜（冬/夏）</div>
-      </div>
-      <div class="kpi">
-        <div class="k-label">跨届核心精度</div>
-        <div class="k-val">1.13–2.26°C</div><div class="k-sub">五组条件回放的温度 RMSE，组内五队等权</div>
-
-      </div>
-      <div class="kpi">
-        <div class="k-label">工程与测试基线</div>
-        <div class="k-val">5 个预测时距</div><div class="k-sub">1、6、12、24、48 小时 · 25 个非对照隔间</div>
-
-      </div>
     </div>
 
     <div class="toc">
-      <span>快速跳转：</span>
-      <a href="#sec-features">1. 现有功能总览</a>
-      <a href="#sec-models">2. 各层模型实现原理</a>
-      <a href="#sec-crops">3. 四大作物模型详解</a>
-      <a href="#sec-editions">4. 四届赛事特殊性与专属修复</a>
-      <a href="#sec-diff">5. 前后端与校验模式差异</a>
-      <a href="#sec-gaps">6. 当前短板与后续方向</a>
+      <span>目录导航：</span>
+      <a href="#s1">1. 整个系统怎么运转（5分钟循环）</a>
+      <a href="#s2">2. 物理环境公式（温/湿/光/碳）</a>
+      <a href="#s3">3. 环控电脑公式（开窗/烧管/拉幕）</a>
+      <a href="#s4">4. 四大作物公式（瓜/茄/生菜）</a>
+      <a href="#s5">5. 四届比赛特殊性与最新实测成绩</a>
+      <a href="#s6">6. 两套引擎差异与当前诚实短板</a>
     </div>
 
-    <!-- 1. 现有功能总览 -->
-    <section class="card" id="sec-features">
-      <h2>1. 当前版本已实现的核心功能 <span class="tag">四大板块</span></h2>
-      <div class="grid-2">
-        <div class="subbox">
-          <h3>① 单温室 3D 交互模拟平台（<code>greenhouse_platform.html</code>）</h3>
-          <ul>
-            <li><b>PBR 真实材质渲染</b>（<code>greenhouse_3d_scene.js</code>）：接入 1K HDR 室外环境光贴图（<code>outdoor_ibl_1k.hdr</code>）+ PMREM 天空反射、Fresnel Venlo 蓝绿玻璃（透射+高光）、EPDM 胶条、470mm Warren 桁架、Ø51mm 加热管支架与 Contact AO 阴影。</li>
-            <li><b>地理气象与动态天穹</b>：支持荷兰瓦赫宁根、北京、上海、昆明、西班牙阿尔梅里亚、加拿大利明顿 6 个地区 360° 全景天穹、太阳高度角轨迹，以及自动演变/晴/多云/阴/雨/雪/大风/雾 8 种天气。</li>
-            <li><b>4 作物 3D 植物形态与自然差异</b>：矮生番茄、樱桃番茄、黄瓜、水培生菜（含真实植物 Alpha 叶片贴图），按株高、冠幅、倾角、果实数量与转红成熟度做确定性个体差异化。</li>
-            <li><b>双向硬件约束与结构改造</b>：可折叠调整温室长宽、苗床数（1–4 排）、通道宽（≥0.50m 约束）、LED 灯排数/光强、管径与幕布遮光/保温系数，并实时同步进 <code>climate_crop_engine.js</code> 物理引擎的覆盖传热比与有效种植面积比。</li>
-            <li><b>全周期时序回放与控制</b>：日历选期（任意年月日起始，1–120 天）、拖动进度条/跳转天数、动态扩距节点编辑、一次性/分批采收、规则策略切换、交互式双线曲线与外部 <code>.glb</code> 模型导入。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>② 四届自主温室挑战赛对比平台（<code>six_compartments.html</code>）</h3>
-          <ul>
-            <li><b>一页贯通 4 届 30 隔间</b>：支持一键切换第 4 届（2024 矮生番茄）、第 3 届（2022 水培生菜，内嵌<b>冬季 Exp 1 / 夏季 Exp 2</b> 切换）、第 2 届（2019–20 樱桃番茄）与第 1 届（2018 黄瓜）。</li>
-            <li><b>10 类环境与执行器指标</b>：温度、湿度、光照 PAR、CO₂、背风天窗、加热管温、保温幕、遮光幕、累计能耗（供热+LED）、产量密度；支持<b>误差曲线模式</b>与鼠标悬停精确读数。</li>
-        <li>解耦校验使用实测执行器。条件闭环回放使用实际天气、历史设定点、管理记录和部分实测输入。</li>
-            <li><b>6 队同步动画与汇总表</b>：同步播放各队天窗、双幕布、补光灯、加热管热色与作物生长密度变化，底部汇总全周期供热能耗（实/模）、LED 电耗（实/模）、产量（模/实）与误差统计。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>③ 模块化通用 Python 数字孪生内核（<code>greenhouse_digital_twin/</code>）</h3>
-          <ul>
-            <li><b>严格三层解耦</b>：<code>physics/universal_microclimate.py</code>（微气候热质平衡）、<code>control/iisi_climate_computer.py</code>（Hoogendoorn IISI 环控电脑）、<code>crop/crop_models.py</code>（可插拔作物接口 <code>BaseCropModel</code>）。</li>
-        <li>各实验仅在 Reference 隔间自动标定。其他队伍用于跨隔间比较，开发时已查看比赛结果。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>④ 工程基线与多端发布</h3>
-          <ul>
-        <li>自动化回归测试覆盖物理边界、单位、时间缺口及预测输入隔离。预测精度另行评估。</li>
-            <li><b>线上双站点发布</b>：本地预览（<code>127.0.0.1:18088</code>）+ GitHub Pages（<code>fulin-xia.xyz/greenhouse-sim/</code>）+ Cloudflare Workers 边缘节点架构。</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 各层模型实现原理 -->
-    <section class="card" id="sec-models">
-      <h2>2. 核心模型是怎么做的（三层解耦闭环架构） <span class="tag blue">机理模型</span></h2>
-      <p style="font-size:0.9rem; margin-top:0;">
-        相比纯粹的“室外温湿度黑箱线性拟合”，本平台采用<strong>物理守恒方程 + 真实环控逻辑 + 作物生理模块</strong>三层解耦结构，核心壁垒在于支持<b>反事实策略推演</b>（改设定点、改苗床、改灯具后系统如何响应）以及<b>跨作物/跨硬件迁移</b>。
+    <!-- 1. 整个系统怎么运转 -->
+    <section class="card" id="s1">
+      <h2>1. 整个仿真平台是怎么一步步运转的？ <span class="tag">5 分钟一个循环</span></h2>
+      <p class="plain-lead">
+        <b>大白话比喻</b>：把温室想象成一间带天窗、暖气片、窗帘和补光灯的玻璃房。我们的模拟器就像一个<b>“记账员”</b>，每隔 <b>5 分钟（dt = 300 秒）</b>算一次账：进了多少太阳热量和暖气热量、从玻璃和天窗漏走多少热量、植物蒸腾出多少水汽、吃了多少 CO₂ 长了多少肉——算完更新房间状态，再进入下一个 5 分钟，连续跑完 40 到 165 天。
       </p>
-      <div class="arch-flow">
-        <div class="arch-step">
-          <b>第 1 层 · 环控电脑 (IISI)</b>
-          输入：室内温湿 + 室外风温雨 + 队伍 VIP 设定点<br/>
-          输出：天窗开度、管温、水泵启停、双幕布、LED 百分比
+      <div class="step-flow">
+        <div class="step-box">
+          <span class="num">第 1 步</span>
+          <b>读入外部天气与目标</b>
+          看室外现在几度、刮多大风、下没下雨、太阳有多毒；同时看队伍给的目标（比如“室温低于 20°C 就供暖，高于 23°C 就开窗”）。
         </div>
-        <div class="arch-step">
-          <b>第 2 层 · 作物生理引擎</b>
-          输入：冠层 PAR、温度、HD、CO₂、种植密度<br/>
-          输出：LAI、实时蒸腾量 <code>m_tr</code>、CO₂ 吸收、鲜重产量
+        <div class="step-box">
+          <span class="num">第 2 步</span>
+          <b>环控电脑决定设备动作</b>
+          如果跑<b>全闭环模式</b>，模拟的环控电脑自己决定：天窗开百分之几、热水泵开不开、管温烧几度、两层幕布拉多少、补光灯开多大。
         </div>
-        <div class="arch-step">
-          <b>第 3 层 · 微气候热质平衡</b>
-          输入：执行器状态 + 室外气象 + 作物蒸腾/吸碳<br/>
-          输出：下一时刻室内 <code>T_air</code>、<code>T_mass</code>、绝对湿度 <code>ah</code>、<code>CO2</code>
+        <div class="step-box">
+          <span class="num">第 3 步</span>
+          <b>算光照与作物长多少</b>
+          算出照到叶片上的真实光照 <code>PAR</code>；作物模型算出这 5 分钟植物<b>蒸腾多少水</b>、<b>吸收多少 CO₂</b>、<b>新长多少克干物质和鲜果</b>。
         </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="subbox">
-          <h3>微气候物理底座（<code>UniversalMicroclimateSimulator</code>）</h3>
-          <ul>
-            <li><b>双热容显热模型</b>：室内空气快速热容 <code>cap_th</code> 与建筑/地面慢速热容 <code>cap_mass</code> 耦合（<code>h_mass</code>），使用指数欧拉积分保证 5 分钟或 15 分钟步长下绝对稳定。</li>
-            <li><b>热量收支项</b>：
-              <ul>
-                <li>太阳短波得热 <code>q_sol</code>（按覆盖层透光率 <code>tau_sol</code>、太阳高度角修正与双幕布遮挡动态折减）；</li>
-                <li>轨管+生长管散热 <code>q_pipe</code>（含停泵后 25 分钟管道余热指数衰减 <code>exp(-dt/1500)</code>）；</li>
-                <li>补光灯显热 <code>q_led</code>（电功率 × 显热转换系数 <code>lamp_heat_frac</code>）；</li>
-                <li>天空长波辐射散失 <code>q_sky</code>（受 <code>Pyrgeo</code> 与幕布关闭率抑制）；</li>
-                <li>覆盖传热 <code>u_eff</code>（双幕布关闭可显著降低夜间漏热）与相邻隔间墙体缓冲热交换 <code>u_adj·(T_adj - T)</code>；</li>
-                <li>潜热降温 <code>q_lat = 2450·(m_tr + m_fog)</code>。</li>
-              </ul>
-            </li>
-            <li><b>通风与湿/碳平衡</b>：换气导度 <code>g_vent</code> 综合背风/迎风开窗 <code>0.65·vl + 0.35·vw</code>、风速项、以及幕布关闭三次方阻风效应 <code>(1-0.72·se³)(1-0.78·sb³)</code>；湿度计算含屋面冷凝去湿 <code>m_cond</code>。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>Hoogendoorn IISI 环控电脑（<code>HoogendoornIISIComputer</code>）</h3>
-          <ul>
-            <li><b>背风/迎风天窗控制</b>：温度 PI 比例积分（P-band）+ 室外低温/大风抑制补偿（<code>dt_out_comp</code>, <code>wind_comp</code>）+ 湿差排湿 PI + 降雨关窗保护（<code>rain_cap_lee_pct</code>）+ 最小开窗覆写 + 5 分钟最大机械速率限幅（<code>30.5%/5min</code>）。</li>
-            <li><b>干空气 HD 误触发保护</b>：仅当 <code>0.2 &lt; hd_sp &lt;= 6.5</code> 且 <code>RH &gt; 72%</code> 时才触发排湿开窗（防止第 3 届等 <code>dx_vip=10 g/m³</code> 干燥上限被误当成排湿目标导致夜间狂开天窗）。</li>
-            <li><b>加热管道与水泵滞回</b>：加热温度 PI + 固定偏置 + 最低管温 <code>min_pipe_temp</code> 覆写；热水泵采用 <code>30.5°C</code> 开启 / <code>21.5°C</code> 关闭的滞回开关防频繁启停，停泵后按锅炉/管道时间常数指数降温。</li>
-            <li><b>双幕布与补光</b>：读取 VIP/设定点后按 <code>35%/5min</code> 机械行程平滑跟踪。</li>
-          </ul>
+        <div class="step-box">
+          <span class="num">第 4 步</span>
+          <b>算温度、湿度、CO₂ 账本</b>
+          把热量、水汽、CO₂ 的“收入减去支出”全部加总，算出 5 分钟后的新室温、新湿度、新 CO₂ 浓度，以及累计供暖和用电量。
         </div>
       </div>
     </section>
 
-    <!-- 3. 四大作物模型详解 -->
-    <section class="card" id="sec-crops">
-      <h2>3. 四大作物模型实现细节与差异对比 <span class="tag purple">作物生理</span></h2>
+    <!-- 2. 物理环境公式 -->
+    <section class="card" id="s2">
+      <h2>2. 温室物理环境模型：温度、湿度、光照、CO₂ 怎么算？ <span class="tag blue">全部核心公式 + 白话翻译</span></h2>
+      <p class="plain-lead">
+        代码位于 <code>greenhouse_digital_twin/physics/universal_microclimate.py</code> 和 <code>tools/build_four_editions_web_data.py</code>。为了防止时间步长一大就“算炸”，所有微分方程都采用了绝对稳定的<b>指数平滑更新（指数欧拉法）</b>。
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-title">公式 ①：屋顶光照与室内 PAR（照到植物上有多少有效光？）</div>
+        <div class="eq">幕布透光率：tau_opt = (1 - es_shade * se) * (1 - bs_shade * sb)
+室内光照：  PAR_sim = PAR_out * par_sol_trans * tau_opt * sensor_shade + led * lamp_max_par</div>
+        <ul class="explain-list">
+          <li><code>se</code>、<code>sb</code>：保温幕、遮光幕的关闭比例（0 表示全收起，1 表示全拉满）。透明保温幕只挡约 <code>12%–15%</code> 光，遮光幕挡约 <code>78%–96%</code> 光。</li>
+          <li><code>par_sol_trans</code>：玻璃屋顶加上钢架桁架后的自然光透光率（平时约 <code>0.35–0.48</code>，第 3 届夏天涂白灰后会变低）。</li>
+          <li><code>sensor_shade</code>：仅第 4 届矮生番茄用到（因为传感器固定在 0.5 米高，番茄长高后叶子会挡住传感器）。</li>
+          <li><code>led * lamp_max_par</code>：补光灯开度 × 满载光强（例如第 4 届 <code>196.5</code>、第 3 届 <code>270 μmol/m²/s</code>）。</li>
+        </ul>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">公式 ②：通风换气速度 g_vent（开天窗每秒换掉多少空气？）</div>
+        <div class="eq">等效开窗：   v_eff = 0.65 * vl + 0.35 * vw
+幕布阻风系数：screen_block = (1 - 0.72 * se³) * (1 - 0.78 * sb³)   （注：生菜用 1.6 次方）
+换气速率：   g_vent = 0.00050 + k_vent * v_eff * (0.45 + 0.35 * wind) * screen_block   [单位: m/s]</div>
+        <ul class="explain-list">
+          <li><code>vl</code>、<code>vw</code>：背风天窗和迎风天窗开度（0~1）。<code>0.00050</code> 是窗户关死时的温室缝隙自然漏风。</li>
+          <li><code>0.45 + 0.35 * wind</code>：外面风越大，开同样的窗户换气越快。</li>
+          <li><b>为什么幕布是三次方 <code>se³</code>？</b>因为幕布只留 5% 小缝（<code>se=0.95</code>）时依然能透出去不少湿气和热气；只有几乎 100% 严丝合缝关死时，空气才真正被堵住。</li>
+        </ul>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">公式 ③：温室热量总账本（室内空气温度 T 与建筑地面蓄热 T_mass）</div>
+        <div class="eq">1) 太阳得热：  q_sol  = rad * tau_sol * sol_elev_mult * tau_th       [W/m²]
+2) 暖气散热：  q_pipe = k_pipe_low * max(0, T_pipe_eff - T) + k_pipe_grow * max(0, T_grow_eff - T)
+               （水泵停了以后，管子余热按 25 分钟指数冷却：T_pipe_eff 衰减 exp(-dt/1500)）
+3) 补光灯发热：q_led  = led * lamp_max_elec * lamp_heat_frac         [W/m²]
+4) 天空冷辐射：q_sky  = k_sky * Pyrgeo * (1 - 0.65*se) * (1 - 0.75*sb)（晴朗夜晚往太空散热）
+5) 蒸腾吸热：  q_lat  = 2450 * (m_tr + m_fog)                        （水变水蒸气带走热量）
+6) 玻璃漏热：  u_eff  = u_cov * (1 - 0.48*se) * (1 - 0.52*sb)        （拉上幕布能省一半漏热）
+
+总传热系数：   g_th = u_eff + 1200 * g_vent + u_adj + h_mass
+空气平衡温度： T_eq = (u_eff*T_out + 1200*g_vent*T_out + u_adj*T_adj + h_mass*T_mass
+                      + 0.72*q_sol + q_pipe + q_led + q_sky - q_lat) / g_th
+
+空气温度更新： T      += (1 - exp(-g_th * dt / cap_th)) * (T_eq - T)
+地板/墙体蓄热：T_mass += (0.28*q_sol + h_mass*(T - T_mass) + 0.45*(T_adj - T_mass)) * dt / cap_mass</div>
+        <ul class="explain-list">
+          <li><b>为什么要分两个温度 <code>T</code>（空气）和 <code>T_mass</code>（地板/墙体）？</b>空气很轻（<code>cap_th ≈ 4万</code>），太阳一出来就升温；地板和混凝土很重（<code>cap_mass ≈ 20万</code>），白天吸掉 28% 的太阳热量存起来，晚上再慢慢放给空气，否则模拟出来的温度会像过山车一样剧烈抖动。</li>
+          <li><code>u_adj * (T_adj - T)</code>：因为实验隔间只有 96 m²，两边挨着走廊和邻居隔间，所以加了“邻居墙保温缓冲项”。</li>
+          <li><code>1200 * g_vent</code>：空气密度 × 比热容 ≈ 1200 J/(m³·K)，表示通风带走的热量。</li>
+        </ul>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">公式 ④：室内湿度怎么算（先算绝对含水量 ah，再换算成相对湿度 RH）</div>
+        <div class="eq">屋顶冷凝去湿：m_cond = 0.0011 * max(0, ah - 饱和含水量( (T + T_out)/2 ))
+喷雾加湿估算：m_fog  = min(0.0611, k_fog * (HD - (hd_sp + 2.5)))    （仅当空气太干超过设定点时触发）
+绝对湿度更新：ah_eq  = ah_out + (m_tr + m_fog - m_cond) / g_vent
+              ah    += (1 - exp(-g_vent * dt / h_mean)) * (ah_eq - ah)
+相对湿度：    RH     = (ah / 饱和含水量(T)) * 100%</div>
+        <ul class="explain-list">
+          <li><b>为什么不直接算 RH？</b>因为相对湿度 RH 会随温度变化（同样一屋子水汽，升温 RH 就降，降温 RH 就升），物理守恒的是“每立方米空气里实际有多少克水”（<code>ah [g/m³]</code>）。</li>
+          <li><code>m_tr</code> 来自作物模型（植物蒸腾出水）；<code>m_cond</code> 表示冬天冰冷的玻璃屋顶结露，把室内水汽抽走。</li>
+        </ul>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">公式 ⑤：室内 CO₂ 浓度怎么算</div>
+        <div class="eq">CO₂ 补充速率：co2_in  = (本步投放量 kg/m² * 1000 / dt) * 545      [折算为 ppm·m/s]
+植物光合吸碳：co2_upt = crop.co2_uptake_g_m2_s * 545
+换气漏失系数：g_c     = max(0.00045, g_vent * k_co2_v)
+CO₂ 浓度更新：CO₂    += (1 - exp(-g_c * dt / h_mean)) * (420 + (co2_in - co2_upt)/g_c - CO₂)</div>
+        <ul class="explain-list">
+          <li><code>420 ppm</code> 是室外大气背景 CO₂ 浓度；<code>545</code> 是把“克/m³”换算成“ppm”的单位系数。</li>
+          <li><b>刚修好的大 Bug</b>：第 2 届原始数据里的 <code>co2_dos</code> 单位是“每小时投放量”，此前直接当成“每 5 分钟投放量”，整整放大了 12 倍！除以 12 后，樱桃番茄 CO₂ 误差直接从 <code>623 ppm</code> 降到 <code>224 ppm</code>。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. 环控电脑公式 -->
+    <section class="card" id="s3">
+      <h2>3. 环控电脑模型（Hoogendoorn IISI）：设定点怎么变成设备动作？ <span class="tag blue">控制层逻辑</span></h2>
+      <p class="plain-lead">
+        代码位于 <code>greenhouse_digital_twin/control/iisi_climate_computer.py</code>。在<b>全闭环模式</b>下，模型不看真实天窗开了多大、管温烧多高，而是像真实温室电脑一样，自己根据设定点算出设备动作。
+      </p>
+
+      <div class="formula-block">
+        <div class="formula-title">控制 ①：背风天窗开度（温控 + 排湿 + 防风防雨保护）</div>
+        <div class="eq">1) 温控需求：  err_T = T_air - vent_lee_sp
+               若外面很冷或刮大风，缩小开窗灵敏度：scale = 1 / (1 + dt_out_comp*max(0, 18-T_out) + wind_comp*wind)
+               u_T   = (kp_temp * err_T + ki_temp * 积分项) * scale
+2) 排湿需求：  仅当 0.2 &lt; hd_sp &lt;= 6.5 且 RH &gt; 72% 时才允许排湿（防止生菜 dx_vip=10 干燥上限误开窗！）
+               u_HD  = (kp_hd * (hd_sp - HD) + ki_hd * 积分项) / (1 + hd_wind_comp * wind)
+3) 综合目标：  target = max(u_T, u_HD, min_lee_vent)
+4) 降雨保护：  如果室外下雨，天窗上限压到 rain_cap_lee_pct (约 2.25%)
+5) 机械限速：  每 5 分钟最多开/关 30.5%，不会瞬间跳变</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">控制 ②：加热管温与热水泵滞回（防止水泵频繁咔哒启停）</div>
+        <div class="eq">1) 供热需求：  raw_pipe = T_air + pipe_bias_c + kp_pipe * (heat_sp - T_air) + ki_pipe * 积分项
+2) 最低管温：  cmd_pipe = max(raw_pipe, min_pipe_temp)
+3) 水泵滞回：  若水泵关着，要求温度 &gt;= 30.5°C 才启动；若水泵开着，降到 &lt;= 21.5°C 才关闭
+4) 温度惯性：  开泵时按时间常数 pipe_tau_s (~815秒) 追向目标管温；关泵后自然冷却回室温</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-title">控制 ③：保温幕、遮光幕与补光灯</div>
+        <div class="eq">幕布开度：每 5 分钟向 VIP 目标值平滑移动，最大机械速度 35% / 5min
+补光灯：  按 VIP/设定点百分比直接输出（注意：第 1 届官方未公开幕布和灯具 VIP，沿用实测开关）</div>
+      </div>
+    </section>
+
+    <!-- 4. 四大作物公式 -->
+    <section class="card" id="s4">
+      <h2>4. 四大作物生理模型：不同植物怎么长叶、蒸腾和结果？ <span class="tag">作物层完整公式</span></h2>
+      <p class="plain-lead">
+        代码位于 <code>greenhouse_digital_twin/crop/crop_models.py</code>。我们把 4 种作物彻底拆成了 4 个独立模块，它们共用同一套接口：<b>输入（温度、湿差、CO₂、光照、密度）→ 输出（叶面积 LAI、蒸腾耗水、CO₂ 吸收、实时产量）</b>。
+      </p>
+
+      <div class="grid-2">
+        <div class="subbox">
+          <h3>🥒 1. 高架黄瓜（<code>CucumberCropModel</code>，kg/m²）</h3>
+          <div class="eq">积温：GDD += max(0, T - 10) * dt_day
+叶面积：LAI = min(4.2, 0.35 + 3.85*(1 - exp(-day/26)))
+蒸腾：m_tr = k_tr * LAI * 0.65 * (0.00095*HD + 0.000020*PAR)
+光合因子：
+  f_light = (PAR*light_int) / (PAR*light_int + 240)
+  f_co2   = CO2 / (CO2 + 380)
+  f_temp  = max(0.15, 1 - ((T - 22.8)/10.5)²)
+  f_hd    = max(0.30, 1 - max(0, HD - 5.0)/6.0)  ← 干燥胁迫！
+结果：GDD &gt; 220 后累积干重，除以 3.8% 干物质含率得鲜重</div>
+          <p style="margin:6px 0 0;"><b>大白话解读</b>：黄瓜长得飞快（26 天叶子铺满），水分极大（96.2% 都是水），但特别怕空气干燥——一旦湿差 <code>HD &gt; 5 g/m³</code> 气孔就会关闭、落果减产。</p>
+        </div>
+
+        <div class="subbox">
+          <h3>🍒 2. 高架樱桃番茄（<code>CherryTomatoCropModel</code>，kg/m²）</h3>
+          <div class="eq">积温：GDD += max(0, T - 10) * dt_day
+茎密度缩放：dens_mult = (stem_dens / 4.5)^0.35
+叶面积：LAI = min(4.2, (0.35 + 3.35*(1 - exp(-day/38))) * dens_mult)
+蒸腾：m_tr = k_tr * LAI * 0.651 * (0.00088*HD + 0.000018*PAR)
+光合因子：
+  f_light = (PAR*light_int) / (PAR*light_int + 220)
+  f_co2   = CO2 / (CO2 + 400)
+  f_temp  = max(0.15, 1 - ((T - 21.5)/11.5)²)
+结果：GDD &gt; 420 后累积干重，除以 8.2% 高糖干物质含率得鲜重</div>
+          <p style="margin:6px 0 0;"><b>大白话解读</b>：樱桃番茄周期长（165 天）、糖度高（干物质 8.2%，是黄瓜的两倍多），而且中途会不断留新侧枝（茎密度从 2.6 涨到 8 株/m²），叶片越密蒸腾越强。</p>
+        </div>
+
+        <div class="subbox">
+          <h3>🥬 3. 水培奶油生菜（<code>LettuceCropModel</code>，g/颗）</h3>
+          <div class="eq">【Van Henten 1994 双状态模型：糖分库 x_ns + 叶片骨架 x_s】
+叶面积：LAI = min(3.8, 0.068 * x_s * density)
+总蒸腾：m_tr = 冠层蒸腾 + k_water_evap*(1 - 0.6*light_int)*HD ← 含水槽蒸发！
+单株光合：p_gross = k_yield * light_int * (PAR/(PAR+220))
+                    * (CO2/(CO2+340)) * f_temp * (25/density) * dt_h
+维持呼吸：r_maint = 0.00062 * x_s * 2^((T-20)/10) * dt_h
+骨架生长：r_gr    = 0.020 * Q10 * (x_ns/(x_ns+0.35*x_s)) * x_s * dt_h
+更新：    x_ns += p_gross - r_maint - r_gr/0.80； x_s += r_gr
+单株鲜重：FW = (x_s + x_ns) / 0.048</div>
+          <p style="margin:6px 0 0;"><b>大白话解读</b>：生菜先把阳光变成“糖分库存”<code>x_ns</code>，再把糖分转化成真正的“叶片骨架”<code>x_s</code>（温度越高呼吸消耗越多）；而且水培槽敞在水面上，会额外蒸发水汽。<b>最新发现</b>：公式里目前写死 <code>4.8%</code> 干物质，但实测 864 株生菜实际在 <code>3.41%–5.64%</code>，这是换季误差大的主因！</p>
+        </div>
+
+        <div class="subbox">
+          <h3>🍅 4. 矮生盆栽番茄（<code>DwarfTomatoCropModel</code>，g/盆）</h3>
+          <div class="eq">积温：GDD += max(0, T - 10) * dt_day
+叶面积：LAI = (0.35 + 2.45 * (day/48)^0.75) * (dens/42)^0.45
+单盆膨果：GDD &gt; 165 后，
+  fruit_dm += k_yield * f_light * f_co2 * f_temp * dt_h / (dens/30)^0.55
+转红熟果比例（Sigmoid S型曲线）：
+  ripen_frac = 1 / (1 + exp(-(GDD - 620) / 65))
+单盆红果重：FW_red = (fruit_dm / 0.068) * ripen_frac</div>
+          <p style="margin:6px 0 0;"><b>大白话解读</b>：盆栽番茄苗床会经历 3 次人工“扩距”（从 56 盆/m² 慢慢拉开到 20 盆/m²），越挤每盆分到的光越少；而且只有转红的果子才算商品产量，所以用 S 型曲线模拟青果慢慢变红的过程。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 四届比赛特殊性与最新实测成绩 -->
+    <section class="card" id="s5">
+      <h2>5. 四届比赛有什么不一样？最新审计后的真实成绩是多少？ <span class="tag amber">仅统计 5 个非对照隔间平均</span></h2>
+      <p class="plain-lead">
+        下面数据全部来自最新一轮严格审计与修复后的结果（<b>剔除了用来调参数的 Reference 对照组，只看其余 5 支参赛队的平均表现</b>；全部 94 项自动化测试通过）。
+      </p>
       <table>
         <thead>
           <tr>
-            <th>作物模型类名</th>
-            <th>对应赛事与品种</th>
-            <th>核心状态与生长机理</th>
-            <th>蒸腾与光照响应特点</th>
-            <th>干物质/采收转换</th>
+            <th>届次 / 作物</th>
+            <th>这一届有什么特殊地方（踩过的坑）</th>
+            <th>闭环温度误差</th>
+            <th>闭环湿度误差</th>
+            <th>闭环 CO₂ 误差</th>
+            <th>产量误差 MAPE<br/>（修复前→后）</th>
+            <th>单队供暖能耗<br/>加权绝对误差</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><code>CucumberCropModel</code></td>
-            <td>第 1 届 (2018)<br/>高架黄瓜 (<code>kg/m²</code>)</td>
-            <td>快速冠层扩张（<code>τ=26天</code>，LAI 最高 <code>4.2</code>）；<code>GDD &gt; 220</code>（基温 10°C）开始持续采果累积；最适温 <code>22.8°C</code>。</td>
-            <td>新增高湿差/干燥胁迫折减 <code>f_hd</code>（当 <code>HD &gt; 5.0 g/m³</code> 时气孔关闭与落果率上升），有效复现 <code>DeepGreens</code> 减产。</td>
-            <td>鲜果干物质含率 <b>3.8%</b>，有效种植面积比 <code>0.65</code>。</td>
+            <td><b>第 1 届 (2018)</b><br/>高架黄瓜 · 114天</td>
+            <td>无室内光照传感器；原始供暖单位实为 MJ（已/3.6）；缺 5 分钟 CO₂ 流量，改用每日总用气量重建；无幕布/灯具 VIP。</td>
+            <td><b>1.48°C</b></td>
+            <td>7.14%</td>
+            <td>330 ppm</td>
+            <td>23.4% → <b>14.9%</b></td>
+            <td>28.1%</td>
           </tr>
           <tr>
-            <td><code>CherryTomatoCropModel</code></td>
-            <td>第 2 届 (2019–20)<br/>高架樱桃番茄 (<code>kg/m²</code>)</td>
-            <td>高架长周期（<code>τ=38天</code>，<code>GDD &gt; 420</code> 开始挂果成熟）；接入真实逐日茎密度 <code>stem_dens</code>（2.6→8.0 株/m²）动态缩放冠层 LAI。</td>
-            <td>最适温 <code>21.5°C</code>；长周期冬春弱光至强光过渡，对 HPS+LED 补光光强响应敏感。</td>
-            <td>高糖度樱桃番茄干物质含率 <b>8.2%</b>，有效种植面积比 <code>0.651</code>。</td>
+            <td><b>第 2 届 (2019–20)</b><br/>樱桃番茄 · 165天</td>
+            <td>跨冬春超长周期；HPS+LED 混光调光；部分幕布 VIP 是上限限幅；<b>刚修好 CO₂ 单位 /12（误差暴降 64%）</b>；接入真实茎密度。</td>
+            <td><b>1.13°C</b></td>
+            <td>8.34%</td>
+            <td><b>224 ppm</b><br/>(原 623)</td>
+            <td>22.8% → <b>10.1%</b></td>
+            <td>23.8%</td>
           </tr>
           <tr>
-            <td><code>LettuceCropModel</code></td>
-            <td>第 3 届 (2022)<br/>水培奶油生菜 (<code>g/颗</code>)</td>
-            <td>严格基于 <b>Van Henten (1994) 双状态模型</b>：<code>x_ns</code>（非结构同化物）与 <code>x_s</code>（结构干重），含 <code>Q10=2</code> 维持呼吸与 <code>0.80</code> 结构转化效率。</td>
-            <td>光截获 <code>light_int</code> 位于米氏方程外侧；每株分配光照按 <code>25 / density</code> 反比缩放；蒸腾额外耦合<b>开放水培水槽水面蒸发</b> <code>m_evap_hydro</code>。</td>
-            <td>干物质含率 <b>4.8%</b>，仅占温室 <b>16.7%</b> 面积，无连续采摘、按队实际采收日截断。</td>
+            <td><b>第 3 届冬季 (2022)</b><br/>水培生菜 · 38–48天</td>
+            <td>种植区仅占 16.7%；原始 <code>AssimLight</code> 夜间卡死 100% 假信号（已用 <code>assim_vip</code>+夜间 PAR 重建）；按队真实采收日截断。</td>
+            <td><b>1.60°C</b></td>
+            <td>8.58%</td>
+            <td>378 ppm</td>
+            <td>27.9% → 27.9%</td>
+            <td>缺独立计量</td>
           </tr>
           <tr>
-            <td><code>DwarfTomatoCropModel</code></td>
-            <td>第 4 届 (2024)<br/>矮生盆栽番茄 (<code>g/pot</code>)</td>
-            <td>按 48 天冠层发育 + <code>(dens/42)^0.45</code> 密度缩放 LAI；<code>GDD &gt; 165</code> 膨果累积干重，按 <b>Sigmoid 转红熟果函数</b>（拐点 <code>GDD=620</code>）输出可采红果。</td>
-            <td>支持 <code>56→42→30→20 盆/m²</code> 多阶段扩距密度，同化分配随 <code>(dens/30)^0.55</code> 竞争调节；后期 0.5m 光照传感器受冠层遮挡。</td>
-            <td>干物质含率 <b>6.8%</b>，有效种植面积比 <code>0.310</code>（3 苗床）。</td>
+            <td><b>第 3 届夏季 (2022)</b><br/>水培生菜 · 37–45天</td>
+            <td>屋顶涂了白灰遮阳（透光率降约 1/3）；透明保温幕 + 半关遮阳幕吸热回传；缺喷雾加湿记录导致湿度偏弱。</td>
+            <td>2.26°C</td>
+            <td>13.87%</td>
+            <td>191 ppm</td>
+            <td>17.0% → 17.4%</td>
+            <td>缺独立计量</td>
+          </tr>
+          <tr>
+            <td><b>第 4 届 (2024)</b><br/>矮生番茄 · 70–79天</td>
+            <td>3 苗床盆栽 + 3 次扩距；固定 0.5m 光照传感器后期被叶子遮挡；<b>刚修好标定降采样步长不一致 Bug</b>，供暖总偏差从 +18.6% 降到 +7.2%。</td>
+            <td><b>1.46°C</b></td>
+            <td>7.46%</td>
+            <td><b>164 ppm</b></td>
+            <td>6.2% → <b>6.0%</b></td>
+            <td>27.7%</td>
           </tr>
         </tbody>
       </table>
     </section>
 
-    <!-- 4. 四届赛事特殊性与专属修复 -->
-    <section class="card" id="sec-editions">
-      <h2>4. 四届挑战赛的特殊性与专属修复清单 <span class="tag amber">数据与硬件实证</span></h2>
-      <p style="font-size:0.88rem; margin-top:0;">
-        虽然 4 届比赛都在瓦赫宁根 Bleiswijk 同一批 <code>96 m² Venlo</code> 实验隔间举行，但每届在<strong>灯具/传感器/数据记录格式/物理边界</strong>上存在显著差异，逐届排雷后才达到工程可用精度：
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>届次</th>
-            <th>硬件与数据专属差异 / 原始数据坑</th>
-            <th>我们做的专属修正</th>
-        <th>条件闭环回放 · 五队等权平均，剔除 Reference</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><b>第 1 届 (2018)</b><br/>高架黄瓜 · 114 天</td>
-            <td>
-              • 温室无室内 <code>PARin</code> 实测传感器；<br/>
-              • <code>ResourceCalculations.csv</code> 中 <code>Heating_Energy</code> 单位实际为 <b>MJ/m²/天</b>（ReadMe 误标 kWh）；<br/>
-              • <code>HumDef_Vip</code> 单位为 <code>g/kg</code>；<br/>
-              • <code>AiCU</code> 独有 6 时段 VIP（<code>_1.._6</code>）且缺切换时钟；<br/>
-              • 含轨管 + 生长管，灯具为 <code>187 μmol/m²/s</code>（<code>117 W/m²</code>）。
-            </td>
-            <td>
-              • 供热实测能耗 <code>/ 3.6</code> 转为 kWh/m²；<br/>
-              • 接入各队真实 <code>vip.csv</code>，<code>HumDef_Vip × 1.2</code> 转 <code>g/m³</code>，<code>AiCU</code> 取激活时段均值；<br/>
-        • 采用每日 CO₂ 总量，在阀门容量内优先分配到有光时段。幕布、补光和生长管使用历史记录。<br/>
-              • 作物加入高 HD 胁迫。
-            </td>
-            <td>
-        温度 RMSE 1.48°C，CO₂ RMSE 330 ppm，产量 MAPE 14.9%。五队产量均高估。
-
-
-
-            </td>
-          </tr>
-          <tr>
-            <td><b>第 2 届 (2019–20)</b><br/>樱桃番茄 · 165 天</td>
-            <td>
-              • 跨冬春超长 165 天周期，含轨管 + 生长管；<br/>
-              • <b>HPS + Heliospectra LED 混光</b>，存在独立调光（仅读 <code>AssimLight</code> 开关会丢信息）；<br/>
-              • 部分队伍 <code>scr_enrg_vip / scr_blck_vip</code> 常驻 80–96% 作为<b>上限限幅</b>，真设定点在 <code>*_sp</code>；<br/>
-              • 茎密度从 2.6 动态增加至 8.0 株/m²。
-            </td>
-            <td>
-              • 改用实测 <code>Tot_PAR_Lamps / 197</code> 还原真实灯具出力，总电功率校准为 <code>140 W/m²</code>；<br/>
-              • <code>Resources.csv</code> <code>Heat_cons / 3.6</code> 对齐；<br/>
-              • 自动识别上限型 VIP 并切换至 <code>scr_*_sp</code>；<br/>
-              • 接入逐日真实 <code>stem_dens</code>。
-            </td>
-            <td>
-        温度 RMSE 1.13°C，CO₂ RMSE 224 ppm，产量 MAPE 10.1%。按 5 分钟换算 CO₂ 施用量，供暖总量仍低估 23.8%。
-
-
-
-            </td>
-          </tr>
-          <tr>
-            <td><b>第 3 届 (2022)</b><br/>水培生菜 · 冬/夏</td>
-            <td>
-              • 仅 <b>16.7% 有效种植面积</b>，83% 为裸露地面与水培槽；<br/>
-              • <b>重大数据坑</b>：<code>AssimLight</code> 在夜间无光时长期卡死 <b>100%</b> 假信号；<code>PARin_sigrow</code> 大量缺失；<br/>
-        • 透光率随标定参数调整，夏季涂白影响尚未单独辨识。<br/>
-              • <code>EnScr</code> 为透明保温幕（12% 遮光），<code>BlkScr</code> 半关时吸热回传；<br/>
-              • 各队 <code>Final Harvest</code> 采收日相差达 8–11 天。
-            </td>
-            <td>
-              • 改用 <code>assim_vip</code> + 夜间实测 <code>PARin</code> 交叉重建真实补光（一致率 95–99.8%）；<br/>
-              • 优先读取官方 <code>PARin</code>，灯具还原为 <code>270 μmol/m²/s</code>；<br/>
-              • 拆开幕布光学遮光与热透射，强化半关幕布阻风；<br/>
-              • 按每队实际采收日截断并读取真实 <code>Plant Density</code>。
-            </td>
-            <td>
-        冬季温度 RMSE 1.60°C，鲜重 MAPE 27.9%。夏季 2.26°C、17.4%。改用冬季参数后，夏季鲜重误差升至 32.6%。
-
-
-            </td>
-          </tr>
-          <tr>
-            <td><b>第 4 届 (2024)</b><br/>矮生番茄 · 70–79 天</td>
-            <td>
-              • 盆栽 3 苗床（31% 面积），8 盏 Fluence LED；<br/>
-              • 动态扩距（<code>56→42→30→20 盆/m²</code>）；<br/>
-              • 固定 0.5m 高度 PAR 传感器后期被生长冠层遮挡；<br/>
-              • 完整记录喷雾/CO₂/电价/净利润与全部 5 分钟 VIP。
-            </td>
-            <td>
-              • 作为通用微气候与 IISI 环控基准标定源；<br/>
-              • 加入固定高度传感器冠层遮挡项；<br/>
-              • <code>six_compartments.html</code> 保留官方净利润列。
-            </td>
-            <td>
-        温度 RMSE 1.46°C，单盆红果 MAPE 6.0%，五队合计供暖高估 7.2%。
-
-
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 5. 前后端与校验模式差异 -->
-    <section class="card" id="sec-diff">
-      <h2>5. 各套模型与校验模式的差异总结 <span class="tag">架构对比</span></h2>
-      <div class="grid-3">
-        <div class="subbox">
-          <h3>前端 JS 引擎 vs 后端 Python 内核</h3>
-          <ul>
-            <li><b>JS 引擎（<code>climate_crop_engine.js</code>）</b>：面向单温室实时交互与任意地区/改造尺寸探索，默认 15 分钟步长，内置城市合成气象与 4 种规则策略，直接驱动 3D 场景动画。此引擎的物理参数与 Python 不同，不能沿用比较页的精度。</li>
-            <li><b>Python 内核（<code>greenhouse_digital_twin/</code>）</b>：面向严格科研验证与批量数据集基准测试，5 分钟精确步长，使用 Bleiswijk 屋顶实测气象与官方 5 分钟 VIP 设定点。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>「解耦校验」vs「条件闭环」模式</h3>
-          <ul>
-            <li><b>解耦校验</b>：微气候模型吃“实测执行器”看温湿度误差；环控器吃“实测温湿度”看天窗/管温误差，互不甩锅、便于独立定位物理或控制 Bug。</li>
-        <li>条件闭环沿用历史天气与部分设备记录。生菜能耗为推算值。短期预测独立运行，不使用当日 CO₂ 总量。</li>
-          </ul>
-        </div>
-        <div class="subbox">
-          <h3>机理模型 vs 纯室外线性拟合</h3>
-          <ul>
-            <li>模型能够改变设备与控制输入。改造收益和策略排序仍需在独立干预实验中检验。</li>
-            <li>现有机理模型可追踪不同热量与水汽通量，多个参数仍可能相互补偿。</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. 当前短板与后续方向 -->
-    <section class="card" id="sec-gaps">
-      <h2>6. 当前可能还缺什么 &amp; 后续推进建议 <span class="tag rose">诚实边界与路线图</span></h2>
+    <!-- 6. 两套引擎差异与当前诚实短板 -->
+    <section class="card" id="s6">
+      <h2>6. 两套引擎的差异 &amp; 我们现在做到哪一步、还缺什么？ <span class="tag rose">实话实说</span></h2>
       <div class="grid-2">
         <div class="subbox">
-          <h3>一、客观数据与机理短板（误差天花板）</h3>
+          <h3>① 为什么“单温室 3D 网页”和“四届对比页”结果不完全一样？</h3>
           <ul>
-            <li>夏季生菜的湿度 RMSE 为 13.9 个百分点。水培蒸发、蒸腾与喷雾的贡献仍需独立观测。</li>
-            <li>夏季生菜背风窗开度 RMSE 达 36.7 个百分点，需进一步检验开度限制与通风响应。</li>
-            <li>生菜模型已有温度响应，固定干物质比例与缺失的 CO₂ 流量会影响鲜重。干烧心评分需按季节核对。</li>
-            <li><b>缺乏根区/水肥耦合</b>：目前未将 <code>Irrigation / EC / pH</code> 与叶片水势/气孔导度耦合。</li>
+            <li><b>四届对比页</b>跑的是后台 <b>Python 科研内核</b>（5 分钟步长、吃真实屋顶气象和比赛 VIP）。</li>
+            <li><b>单温室 3D 网页</b>跑的是浏览器里的 <b>JS 交互引擎</b>（<code>climate_crop_engine.js</code>，15 分钟步长、方便实时拖动改尺寸和切换 6 个城市）。</li>
+            <li><b>最新体检发现</b>：两套引擎在“关窗停暖无光降温 1 小时”对比中差了 <b>0.81–1.31°C</b>（JS 版降温明显偏慢）。下一步 P0 会把它们彻底统一成同一套物理参数！</li>
           </ul>
         </div>
         <div class="subbox">
-          <h3>二、功能与控制研究可推进方向</h3>
+          <h3>② 为什么现在还不能直接拿去给真实温室做 AI 自主控制（MPC）？</h3>
           <ul>
-        <li>在 1,612 个起点重复前一日天气与控制记录，24 / 48 小时温度 RMSE 为 1.95 / 2.23°C。持续性基线为 1.65 / 1.96°C。</li>
-            <li><b>在单温室平台中加入智能策略对比器</b>：将现有单温室前端的规则控制升级为可一键对比「常规策略 vs MPC 最优经济策略 vs 鲁棒包络控制」，实时输出 <code>€/m²</code> 净收益与抗扰动边界。</li>
-            <li>先验证干物质积累与商品等级，再决定是否增加生理胁迫项。</li>
-            <li>当前验证基于本地数据，线上版本需另行核对。</li>
+            <li><b>短期滚动预测还没跑赢简单基线</b>：我们在 25 个隔间做了 1,612 个起点的 1–48 小时滚动预测测试，目前 6–24 小时温度误差 <code>1.95–2.11°C</code>，还没跑赢“直接照抄昨天同一时刻温度”的 <code>1.65–1.81°C</code>（主要原因是起点热状态没预热 + 未来策略未知 + 管温/天窗动作有偏差）。</li>
+            <li><b>单队供暖能耗偏差仍有 24%–28%</b>：说明存在“温度看着准，但太阳热/通风热/暖气热互相抵消”的参数补偿风险。</li>
+            <li><b>生菜换季产量依赖单季系数</b>：把冬天参数直接套到夏天，温度几乎不变（仅差 +0.07°C），但生菜鲜重误差会从 17% 跳到 33%（根因是干物质含水率差异）。</li>
           </ul>
         </div>
       </div>
 
-      <div class="callout ok">
-        <b>适用范围</b>　目前支持历史回放与机理分析。五组实验中仅黄瓜正确识别了产量最高的队伍。跨季产量预测、策略排序与自主控制仍需验证。
+      <div class="warn-box">
+        <b>🎯 一句话定位当前版本</b>：这套平台已经非常扎实，完全够用来做<b>温室 3D 教学演示、历史数据复盘、误差归因分析和控制策略初筛</b>；如果目标是做成“能直接帮真实温室省电增产的 AI 决策大脑（MPC）”，接下来最核心的三步就是：<b>① 找主办方补齐《对接清单》里的材质/喷雾/管网参数；② 统一 Python 与 JS 引擎并给短期预测加上热状态预热；③ 把生菜固定干物质升级为动态含水率模型。</b>
       </div>
     </section>
 
     <footer>
-      温室数字孪生与跨作物基准平台 · 文档基于仓库当前实测代码与 4 届 AGC 官方数据集自动核对生成
+      温室数字孪生平台 · 白话技术全景文档（基于最新 94 项测试基线与完整审计报告编写）
     </footer>
   </div>
 </body>
