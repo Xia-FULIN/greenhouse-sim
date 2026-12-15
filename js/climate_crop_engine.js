@@ -196,7 +196,7 @@ export const STRATEGIES = {
     irrigIntervalMin: 240,
   },
   ideas_champion: {
-    name: "🏆 IDEAS 冠军策略",
+    name: "IDEAS 冠军策略",
     desc: "移植自 AGC #4 冠军 IDEAS 真实控制程序，按生育期×四时段动态调控，并针对所选气候区自动优化光热资源利用",
     isIdeasChampion: true,
     dayHeatC: 20.0,
