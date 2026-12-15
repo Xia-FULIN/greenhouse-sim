@@ -154,7 +154,7 @@
       border-radius: 999px;
       margin-bottom: 6px;
     }
-    .step-box b { display: block; font-size: 0.94rem; margin-bottom: 4px; }
+    .step-box h3 { margin: 0 0 4px; font-size: 0.94rem; color: var(--text); }
 
     .formula-block {
       background: #f8fafc;
@@ -280,22 +280,22 @@
       <div class="step-flow">
         <div class="step-box">
           <span class="num">第 1 步</span>
-          <b>读入外部天气与目标</b>
+          <h3>读入外部天气与目标</h3>
           看室外现在几度、刮多大风、下没下雨、太阳有多毒；同时看队伍给的目标（比如“室温低于 20°C 就供暖，高于 23°C 就开窗”）。
         </div>
         <div class="step-box">
           <span class="num">第 2 步</span>
-          <b>环控电脑决定设备动作</b>
+          <h3>环控电脑决定设备动作</h3>
           如果跑<b>全闭环模式</b>，模拟的环控电脑自己决定：天窗开百分之几、热水泵开不开、管温烧几度、两层幕布拉多少、补光灯开多大。
         </div>
         <div class="step-box">
           <span class="num">第 3 步</span>
-          <b>算光照与作物长多少</b>
+          <h3>算光照与作物长多少</h3>
           算出照到叶片上的真实光照 <code>PAR</code>；作物模型算出这 5 分钟植物<b>蒸腾多少水</b>、<b>吸收多少 CO₂</b>、<b>新长多少克干物质和鲜果</b>。
         </div>
         <div class="step-box">
           <span class="num">第 4 步</span>
-          <b>算温度、湿度、CO₂ 账本</b>
+          <h3>算温度、湿度、CO₂ 账本</h3>
           把热量、水汽、CO₂ 的“收入减去支出”全部加总，算出 5 分钟后的新室温、新湿度、新 CO₂ 浓度，以及累计供暖和用电量。
         </div>
       </div>
