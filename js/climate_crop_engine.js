@@ -1006,9 +1006,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     // Van Henten (1994) 2-state butterhead lettuce model + dynamic DM% (aligned with Python LettuceCropModel)
     const laiEff = Math.min(3.8, Math.max(0.05, 0.068 * lettuceXs * density));
     const lightInt = 1.0 - Math.exp(-0.68 * laiEff);
-    const fLight = lightInt * (par / (par + 220.0));
+    const fLight = lightInt * (par / (par + 450.0));
     const fTemp = Math.max(0.20, 1.0 - Math.pow((t - 20.5) / 12.5, 2));
-    const pGrossHead = 0.115 * fLight * (co2 / (co2 + 340.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
+    const pGrossHead = 0.173 * fLight * (co2 / (co2 + 200.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
     const q10 = Math.pow(2.0, (t - 20.0) / 10.0);
     const rMaint = 0.00062 * lettuceXs * q10 * dtHours;
     const rGrMax = 0.020 * q10 * dtHours;
