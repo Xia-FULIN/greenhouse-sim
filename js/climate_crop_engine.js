@@ -634,9 +634,10 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const ledMaxPar = Math.max(20, Math.min(500, hwOpts.ledMaxPar ?? 200));
   const ledEfficacy = Math.max(1.8, Math.min(4.2, hwOpts.ledEfficacy ?? 3.2));
   const ledElecMaxW = ledMaxPar / ledEfficacy; // official 3.2 umol/J -> 62.5 W/m2 at 200 umol/m2/s
-  const esTransPct = Math.max(25, Math.min(92, hwOpts.esTransmittancePct ?? 68));
+  // Verified Svensson defaults: LUXOUS 1547 D FR (~81% avg trans, 47% energy) & OBSCURA 9950 FR W (99% PAR, 50% energy)
+  const esTransPct = Math.max(25, Math.min(92, hwOpts.esTransmittancePct ?? 81));
   const esShade = 1.0 - esTransPct / 100.0;
-  const bsOpacity = Math.max(0.70, Math.min(1.0, (hwOpts.bsOpacityPct ?? 98) / 100.0));
+  const bsOpacity = Math.max(0.70, Math.min(1.0, (hwOpts.bsOpacityPct ?? 99) / 100.0));
   const ventAreaMult = Math.max(0.5, Math.min(1.8, hwOpts.ventAreaScale ?? 1.0));
   const gutterH = Math.max(3.2, Math.min(6.5, hwOpts.gutterHeightM ?? 4.5));
   const coverRatioScale = Math.max(0.55, Math.min(1.65, hwOpts.coverRatioScale ?? 1.0));
@@ -686,7 +687,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     const vf = mFlow * invM;
     lastAch = vf * 3600.0;
 
-    const uEff = uEnv * (1.0 - 0.35 * (oldEs / 100.0));
+    const uEff = uEnv * (1.0 - 0.47 * (oldEs / 100.0)) * (1.0 - 0.50 * (bs / 100.0));
     const vp = w > 0 ? (P_ATM * w) / (0.62198 + w) : 0;
     const vpd = Math.max(0, satPa(t) - vp);
     const tr = trCoeff * 0.5 * vpd + hydroEvapCoeff * (vpd / 1000.0) + (act.fogRate || 0);
