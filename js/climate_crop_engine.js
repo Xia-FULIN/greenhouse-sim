@@ -326,6 +326,7 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
     cropKey: cropSpec.key,
     elapsedHours: 0,
     t: initT,
+    tMass: initT,
     w: wFromRh(initT, initRh),
     rh: initRh,
     co2: 520.0,
@@ -643,95 +644,92 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const coverRatioScale = Math.max(0.55, Math.min(1.65, hwOpts.coverRatioScale ?? 1.0));
   const benchRatioScale = Math.max(0.35, Math.min(2.2, hwOpts.benchRatioScale ?? 1.0));
 
-  const cap = 450000.0 * (gutterH / 4.5);
-  const vEff = gutterH * 0.93;
-  const mAir = AIR_RHO * vEff;
-  const invM = 1.0 / mAir, invC = 1.0 / cap;
-  const ventScale = 0.010 * ventAreaMult;
-  const uEnv = 4.6 * coverRatioScale;
-  const solF = 0.34;
-  const trCoeff = 2.6e-9 * cropSpec.trMult * Math.max(0.25, Math.min(2.6, st.lai / 1.4)) * (0.4 + 0.6 * benchRatioScale);
-  const hydroEvapCoeff = cropSpec.hydroEvap || 0.0;
+  // Unified Venlo 2-node microclimate core (aligned with Python universal_microclimate.py)
+  const absHum = (tc, rhp) => (satPa(tc) * 2.16679 / (tc + 273.15)) * (Math.max(0, Math.min(100, rhp)) / 100.0);
+  const rhFromAh = (tc, ahVal) => {
+    const sat = satPa(tc) * 2.16679 / (tc + 273.15);
+    return Math.max(5.0, Math.min(100.0, 100.0 * ahVal / Math.max(1e-6, sat)));
+  };
+
+  const capTh = 84000.0 * (gutterH / 4.5);
+  const capMass = 197500.0;
+  const hMass = 1.80;
+  const hMean = 4.20 * (gutterH / 4.5);
+  const uCov = 3.875 * coverRatioScale;
+  const uAdj = 2.85;
+  const kVent = 0.0117 * ventAreaMult;
+  const tauSol = 0.405;
+  const kCo2V = 0.835;
+
+  const cropPhys = {
+    cucumber:      { growRatio: 0.650, tAdj: 22.0, kTr: 0.70, aHd: 0.00095, aPar: 0.000020, hydro: 0.0,     lai0: 0.35 },
+    cherry_tomato: { growRatio: 0.651, tAdj: 21.5, kTr: 1.00, aHd: 0.00088, aPar: 0.000018, hydro: 0.0,     lai0: 0.35 },
+    lettuce:       { growRatio: 0.167, tAdj: 18.0, kTr: 1.20, aHd: 0.00080, aPar: 0.000016, hydro: 0.00055, lai0: 0.08 },
+    dwarf_tomato:  { growRatio: 0.310, tAdj: 20.7, kTr: 2.60, aHd: 0.00075, aPar: 0.000016, hydro: 0.0,     lai0: 0.35 },
+  }[cropKey] || { growRatio: 0.310, tAdj: 20.7, kTr: 2.60, aHd: 0.00075, aPar: 0.000016, hydro: 0.0, lai0: 0.35 };
 
   const es = Math.max(0, Math.min(100, act.es));
   const bs = Math.max(0, Math.min(100, act.bs));
+  const se = es / 100.0;
+  const sb = bs / 100.0;
   const ledFrac = Math.max(0, Math.min(100, act.led)) / 100.0;
-  const trans = Math.max(0, (1.0 - esShade * (es / 100.0)) * (1.0 - bsOpacity * (bs / 100.0)));
-  const qSun = solF * Math.max(0, wth.rad) * trans;
+  const trans = Math.max(0, (1.0 - esShade * se) * (1.0 - bsOpacity * sb));
+  const tauTh = Math.max(0, (1.0 - esShade * se) * (1.0 - (cropKey === "lettuce" ? 0.35 : 0.55) * sb));
+  const qSun = tauSol * Math.max(0, wth.rad) * tauTh;
   const qLed = ledElecMaxW * 0.72 * ledFrac;
-  const par = 0.56 * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans + ledMaxPar * ledFrac;
+  const par = 0.48 * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans + ledMaxPar * ledFrac;
 
-  const ow = wFromRh(wth.tOut, wth.rhOut);
-  const wind = Math.max(0, wth.wind);
-  const windP = CW * wind * wind;
-  const leak = Math.max(wind, 0.25) * 2.0e-5;
-  const leeFrac = Math.max(0, Math.min(1, act.ventLee / 100.0));
-  const windFrac = Math.max(0, Math.min(1, act.ventWind / 100.0));
-  const openCoeff = 0.5 * CD * ventScale * (0.08 * leeFrac + 0.12 * windFrac);
+  const wind = Math.max(0.1, wth.wind);
+  const vl = Math.max(0, Math.min(1, act.ventLee / 100.0));
+  const vw = Math.max(0, Math.min(1, act.ventWind / 100.0));
+  const vEff = 0.65 * vl + 0.35 * vw;
+  const scrVentBlock = cropKey === "lettuce"
+    ? (1.0 - 0.80 * Math.pow(se, 1.6)) * (1.0 - 0.82 * Math.pow(sb, 1.6))
+    : (1.0 - 0.72 * Math.pow(se, 3)) * (1.0 - 0.78 * Math.pow(sb, 3));
+  const gVent = 0.00050 + kVent * vEff * (0.45 + 0.35 * wind) * scrVentBlock;
+  const uEff = uCov * (1.0 - 0.47 * se) * (1.0 - 0.50 * sb);
+  const lastAch = (gVent / hMean) * 3600.0;
 
-  const nSub = Math.max(3, Math.round(dt_s / 100.0));
-  const subDt = dt_s / nSub;
-  const hAlpha = 1.0 - Math.exp(-subDt / HEAT_TAU);
+  let t = st.t;
+  let tMass = (st.elapsedHours === 0 || st.tMass == null) ? st.t : st.tMass;
+  let ah = absHum(t, st.rh ?? rhFromW(t, st.w));
+  let co2 = st.co2;
+  let hReq = st.hReq;
+  const hAlpha = 1.0 - Math.exp(-dt_s / HEAT_TAU);
+  hReq += hAlpha * (act.heat - hReq);
+  const qHeat = HEAT_MAX * 0.55 * pipeScale * hReq;
+  const heatJ = qHeat * dt_s;
 
-  let t = st.t, w = st.w, co2 = st.co2, hReq = st.hReq, oldEs = st.es;
-  let heatJ = 0.0, lastAch = 0.0;
+  const ahSat = absHum(t, 100.0);
+  const hd = Math.max(0.0, ahSat - ah);
+  const laiEff = Math.max(cropPhys.lai0, st.lai || cropPhys.lai0);
+  const growRatioEff = cropPhys.growRatio * benchRatioScale;
+  const lightInt = 1.0 - Math.exp(-0.68 * laiEff);
+  const mTrCrop = cropPhys.kTr * laiEff * growRatioEff * (cropPhys.aHd * hd + cropPhys.aPar * par);
+  const mEvapHydro = cropPhys.hydro > 0 ? cropPhys.hydro * Math.max(0.25, 1.0 - 0.6 * lightInt) * hd : 0.0;
+  const mFog = (act.fogRate || 0) * 1000.0; // kg/m2/s -> g/m2/s
+  const mTrTotal = mTrCrop + mEvapHydro;
+  const qLat = 2450.0 * (mTrTotal + mFog);
 
-  for (let i = 0; i < nSub; i++) {
-    hReq += hAlpha * (act.heat - hReq);
-    const qHeat = HEAT_MAX * 0.55 * pipeScale * hReq;
-    heatJ += qHeat * subDt;
+  const gTh = uEff + 1200.0 * gVent + uAdj + hMass;
+  const tEq = (
+    uEff * wth.tOut + 1200.0 * gVent * wth.tOut + uAdj * cropPhys.tAdj
+    + hMass * tMass + qSun * 0.72 + qHeat + qLed - qLat
+  ) / Math.max(1.0, gTh);
+  t += (1.0 - Math.exp(-gTh * dt_s / capTh)) * (tEq - t);
+  tMass += (qSun * 0.28 + hMass * (t - tMass) + 0.45 * (cropPhys.tAdj - tMass)) * dt_s / capMass;
 
-    const meanK = Math.max(1.0, 0.5 * (t + wth.tOut) + 273.15);
-    const buoy = G_ACC * 0.7 * 0.5 * Math.abs(t - wth.tOut) / meanK;
-    const mFlow = AIR_RHO * (openCoeff * Math.sqrt(windP + buoy) + leak);
-    const vf = mFlow * invM;
-    lastAch = vf * 3600.0;
+  const ahOut = absHum(wth.tOut, wth.rhOut);
+  const mCond = 0.0011 * Math.max(0.0, ah - absHum(0.5 * (t + wth.tOut), 100.0));
+  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gVent * dt_s / hMean)) * (ahOut + (mTrTotal + mFog - mCond) / Math.max(1e-4, gVent) - ah));
 
-    const uEff = uEnv * (1.0 - 0.47 * (oldEs / 100.0)) * (1.0 - 0.50 * (bs / 100.0));
-    const vp = w > 0 ? (P_ATM * w) / (0.62198 + w) : 0;
-    const vpd = Math.max(0, satPa(t) - vp);
-    const tr = trCoeff * 0.5 * vpd + hydroEvapCoeff * (vpd / 1000.0) + (act.fogRate || 0);
-    const qLat = tr * LV;
+  const co2In = (act.co2DoseRate || 0) * 1000.0 * 545.0; // kg/m2/s -> ppm*m/s
+  const co2Upt = (0.00010 * laiEff * growRatioEff * par / (par + 260.0)) * 545.0;
+  const gC = Math.max(0.00045, gVent * kCo2V);
+  co2 = Math.max(280.0, Math.min(1500.0, co2 + (1.0 - Math.exp(-gC * dt_s / hMean)) * (420.0 + (co2In - co2Upt) / gC - co2)));
 
-    // Exact exponential integration (unconditionally stable)
-    const kT = (uEff + mFlow * AIR_CP) * invC;
-    const srcT = (qSun + qLed + qHeat - qLat) * invC;
-    let nt = kT > 1e-12 ? (wth.tOut + srcT / kT) + (t - (wth.tOut + srcT / kT)) * Math.exp(-kT * subDt) : t + subDt * srcT;
-
-    const srcW = tr * invM;
-    let rawW = vf > 1e-12 ? (ow + srcW / vf) + (w - (ow + srcW / vf)) * Math.exp(-vf * subDt) : w + subDt * srcW;
-    if (rawW < 0) rawW = 0;
-
-    let satW = wFromRh(nt, 100.0);
-    if (rawW > satW) {
-      const tBase = nt;
-      for (let it = 0; it < 6; it++) {
-        satW = wFromRh(nt, 100.0);
-        const cond = Math.max(0, rawW - satW);
-        nt = tBase + (cond * mAir * LV) * invC;
-      }
-      satW = wFromRh(nt, 100.0);
-      w = Math.min(rawW, satW);
-    } else {
-      w = rawW;
-    }
-    t = nt;
-    oldEs = es;
-
-    // CO2 balance (shared airflow exchange + dosing - crop photosynthesis scaled by effective bench area)
-    const absorbedPar = par * (1.0 - Math.exp(-0.7 * st.lai));
-    const photoPpmS = 0.00055 * absorbedPar * (co2 / (co2 + 300.0)) * benchRatioScale;
-    const injPpmS = (act.co2DoseRate * 0.55) / CO2_CAP_KG_M2_PPM;
-    const srcCo2 = injPpmS - photoPpmS;
-    if (vf > 1e-12) {
-      const co2Eq = 420.0 + srcCo2 / vf;
-      co2 = Math.max(250.0, Math.min(1500.0, co2Eq + (co2 - co2Eq) * Math.exp(-vf * subDt)));
-    } else {
-      co2 = Math.max(250.0, Math.min(1500.0, co2 + subDt * srcCo2));
-    }
-  }
-
-  const rh = rhFromW(t, w);
+  const rh = rhFromAh(t, ah);
+  const w = wFromRh(t, rh);
   const vpd = vpdKpa(t, w);
 
   // Modular Multi-Crop Growth, Transpiration & Harvest Accounting (Dwarf Tomato / Cherry Tomato / Cucumber / Van Henten Lettuce)
@@ -756,19 +754,21 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const fVpd = (vpd >= 0.35 && vpd <= 1.6) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.35), Math.abs(vpd - 1.6)));
 
   if (cropKey === "lettuce") {
-    // Van Henten (1994) 2-state butterhead lettuce model (structural xS + non-structural xNs per head)
-    const laiEff = Math.min(3.6, Math.max(0.06, 0.068 * lettuceXs * density));
+    // Van Henten (1994) 2-state butterhead lettuce model + dynamic DM% (aligned with Python LettuceCropModel)
+    const laiEff = Math.min(3.8, Math.max(0.05, 0.068 * lettuceXs * density));
     const lightInt = 1.0 - Math.exp(-0.68 * laiEff);
-    const fLight = (par * lightInt) / (par * lightInt + 195.0);
-    const fTemp = Math.max(0.15, 1.0 - Math.pow((t - 19.5) / 11.5, 2));
-    const pGrossHead = 0.084 * fLight * (co2 / (co2 + 340.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
+    const fLight = lightInt * (par / (par + 220.0));
+    const fTemp = Math.max(0.20, 1.0 - Math.pow((t - 20.5) / 12.5, 2));
+    const pGrossHead = 0.115 * fLight * (co2 / (co2 + 340.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
     const q10 = Math.pow(2.0, (t - 20.0) / 10.0);
     const rMaint = 0.00062 * lettuceXs * q10 * dtHours;
     const rGrMax = 0.020 * q10 * dtHours;
     const rGr = Math.min(rGrMax * (lettuceXns / Math.max(1e-6, lettuceXns + 0.35 * lettuceXs)) * lettuceXs, Math.max(0, lettuceXns * 0.65));
     lettuceXns = Math.max(0.005, lettuceXns + pGrossHead - rMaint - rGr / 0.80);
     lettuceXs = Math.max(0.05, lettuceXs + rGr);
-    const fwHeadG = (lettuceXs + lettuceXns) / 0.048;
+    const parEff = Math.min(155.0, par);
+    const dmFrac = Math.max(0.034, Math.min(0.052, 0.031 + 0.000055 * parEff + 0.0007 * Math.max(0, hd - 4.0) - 0.0008 * Math.max(0, t - 18.0)));
+    const fwHeadG = (lettuceXs + lettuceXns) / dmFrac;
     const benchFrac = 0.31 * benchRatioScale;
     onPlant = harvestCount > 0 && harvestMode === "once" ? 0.0 : (fwHeadG * density * benchFrac) / 1000.0;
     newDry = ((lettuceXs + lettuceXns) * density * benchFrac) / 1000.0;
@@ -831,6 +831,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     cropKey,
     elapsedHours: nextElapsedHours,
     t,
+    tMass,
     w,
     rh,
     co2,
