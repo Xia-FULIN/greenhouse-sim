@@ -394,8 +394,9 @@
         <button class="btn" data-s="high_yield">高产强化</button>
         <button class="btn" data-s="eco_saving">节能低碳</button>
         <button class="btn" data-s="custom">自定义</button>
+        <button class="btn" data-s="ideas_champion" style="grid-column:span 2; border-color:#d97706; color:#b45309; font-weight:700;">🏆 IDEAS 冠军策略（气候自适应）</button>
       </div>
-      <div class="strat-desc" id="lblStratDesc" style="display:none;"></div>
+      <div class="strat-desc" id="lblStratDesc" style="display:none; font-size:11px; line-height:1.5; padding:7px 9px; margin-bottom:8px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e;"></div>
 
       <div class="field"><label>白昼供热 <b id="vDayH">19.5°C</b></label><input type="range" id="sDayH" min="15" max="25" step="0.5" value="19.5"></div>
       <div class="field"><label>夜间供热 <b id="vNightH">17.5°C</b></label><input type="range" id="sNightH" min="13" max="22" step="0.5" value="17.5"></div>
@@ -591,6 +592,7 @@ import {
   CROPS,
   REGIONS,
   STRATEGIES,
+  IDEAS_CLIMATE_PROFILES,
   createInitialState,
   outdoorWeatherAt,
   computeStrategyAction,
@@ -598,7 +600,7 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=9";
+} from "./js/climate_crop_engine.js?v=10";
 import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=22";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
@@ -769,6 +771,12 @@ function renderCalendar() {
 }
 
 function currentStrategyObj() {
+  if (app.strategyKey === "ideas_champion") {
+    return {
+      ...STRATEGIES.ideas_champion,
+      regionKey: app.region,
+    };
+  }
   return {
     name: STRATEGIES[app.strategyKey].name,
     dayHeatC: parseFloat(document.getElementById("sDayH").value),
@@ -788,9 +796,21 @@ function currentStrategyObj() {
   };
 }
 
+function updateStratDescBox() {
+  const box = document.getElementById("lblStratDesc");
+  if (app.strategyKey === "ideas_champion") {
+    const prof = IDEAS_CLIMATE_PROFILES[app.region] || IDEAS_CLIMATE_PROFILES.wageningen;
+    box.innerHTML = `<strong>${prof.label}</strong><br>${prof.desc}`;
+    box.style.display = "block";
+  } else {
+    box.textContent = STRATEGIES[app.strategyKey]?.desc || "";
+    box.style.display = "none";
+  }
+}
+
 function applyStrategySliders(key) {
   const s = STRATEGIES[key];
-  document.getElementById("lblStratDesc").textContent = s.desc;
+  updateStratDescBox();
   const setVal = (sid, vid, val, fmt) => {
     document.getElementById(sid).value = val;
     if (vid) document.getElementById(vid).textContent = fmt(val);
@@ -835,6 +855,7 @@ function resetSimulation() {
   };
   scene3D.setRegion(app.region);
   scene3D.setCropType(app.cropKey);
+  updateStratDescBox();
   renderDensityPlanUI();
   refreshUI();
 }
@@ -1042,11 +1063,14 @@ function refreshUI() {
 // Run full strategy comparison
 function runComparison() {
   const list = [
+    { key: "ideas_champion", obj: { ...STRATEGIES.ideas_champion, regionKey: app.region } },
     { key: "balanced", obj: STRATEGIES.balanced },
     { key: "high_yield", obj: STRATEGIES.high_yield },
     { key: "eco_saving", obj: STRATEGIES.eco_saving },
-    { key: "custom", obj: { ...currentStrategyObj(), name: "当前设定" } },
   ];
+  if (app.strategyKey === "custom") {
+    list.push({ key: "custom", obj: { ...currentStrategyObj(), name: "当前自定义" } });
+  }
   const results = list.map(item => ({
     name: item.obj.name,
     ...runFullSimulation(app.region, app.startDateStr, app.durationDays, item.obj, currentCropOpts(), currentHwOpts()).summary,
@@ -1193,7 +1217,7 @@ sliderBinds.forEach(([s, v, fmt]) => {
     document.querySelectorAll("#stratBtns .btn").forEach(b => b.classList.remove("active"));
     document.querySelector('#stratBtns .btn[data-s="custom"]').classList.add("active");
     app.strategyKey = "custom";
-    document.getElementById("lblStratDesc").textContent = STRATEGIES.custom.desc;
+    updateStratDescBox();
   });
 });
 ["sMinLee", "sMinPipe"].forEach(id => {

@@ -195,6 +195,24 @@ export const STRATEGIES = {
     hdSetpoint: 5.5,
     irrigIntervalMin: 240,
   },
+  ideas_champion: {
+    name: "🏆 IDEAS 冠军策略",
+    desc: "移植自 AGC #4 冠军 IDEAS 真实控制程序，按生育期×四时段动态调控，并针对所选气候区自动优化光热资源利用",
+    isIdeasChampion: true,
+    dayHeatC: 20.0,
+    nightHeatC: 17.5,
+    ventC: 23.0,
+    maxRh: 84,
+    co2Target: 850,
+    ledMaxPct: 100,
+    ledMinRad: 120,
+    nightEnergyScreen: 95,
+    useBlackout: true,
+    minVentLeePct: 0,
+    minPipeTempC: 0,
+    hdSetpoint: 5.0,
+    irrigIntervalMin: 180,
+  },
   custom: {
     name: "自定义策略",
     desc: "自由调节各项环控设定点，实时测试不同管理方案效果",
@@ -316,6 +334,93 @@ export function vpdKpa(t, w) {
   return Math.max(0, satPa(t) - vp) / 1000.0;
 }
 
+export const IDEAS_CLIMATE_PROFILES = {
+  wageningen: {
+    label: "荷兰阴凉海洋气候（原版冠军 + 谷电补光）",
+    desc: "谷电时段 (23:00–07:00) 按自然光 DLI 缺口精准补光并回收灯具余热；白昼充分开幕采光、日落即 95% 锁幕保温；熊蜂授粉期 (09:30–13:30) 禁灯禁幕。",
+    ventOffsetC: 0.5,
+    nightHeatOffsetC: -0.5,
+    hdOffset: -0.8,
+    esDayOpenRad: 55,
+    esColdCloseT: 8.0,
+    shadeRadW: 850,
+    shadePct: 30,
+    dliTargetMult: 1.15,
+    co2DayTarget: 950,
+    winterVentCap: 12,
+  },
+  beijing: {
+    label: "北京温带大陆气候（白昼蓄热 + 严寒锁幕）",
+    desc: "白昼辐射 >45 W/m² 即全开幕吸纳华北免费太阳热、通风滞后 +2.2°C 存入温室蓄热体；日落立即 95% 锁幕保温、严寒期抑制冷风排湿，大幅降供暖。",
+    ventOffsetC: 2.2,
+    nightHeatOffsetC: -1.0,
+    hdOffset: -1.2,
+    esDayOpenRad: 45,
+    esColdCloseT: 4.0,
+    shadeRadW: 880,
+    shadePct: 30,
+    dliTargetMult: 1.05,
+    co2DayTarget: 950,
+    winterVentCap: 8,
+  },
+  shanghai: {
+    label: "上海湿润季风气候（晴日追肥 + 阴雨谷电补光）",
+    desc: "晴天充分利用自然光配合高 CO₂ 增产，阴雨低光日自动触发谷电 DLI 补光；黄昏与高湿期适度微通风防露，夏季强光 >780 W/m² 适度遮阳。",
+    ventOffsetC: 0.5,
+    nightHeatOffsetC: -0.5,
+    hdOffset: -0.4,
+    esDayOpenRad: 50,
+    esColdCloseT: 7.0,
+    shadeRadW: 780,
+    shadePct: 35,
+    dliTargetMult: 1.10,
+    co2DayTarget: 950,
+    winterVentCap: 15,
+  },
+  kunming: {
+    label: "昆明高原暖阳气候（零冗余能耗 + 高原强光满载）",
+    desc: "白昼全开幕满载高原免费光照、通风滞后 +1.8°C 蓄热抵御夜间温差；自然光 DLI 充足时自动大幅压减 LED，仅连续阴天谷电补齐，实现极低能耗高产。",
+    ventOffsetC: 1.8,
+    nightHeatOffsetC: -1.5,
+    hdOffset: -1.0,
+    esDayOpenRad: 40,
+    esColdCloseT: 5.0,
+    shadeRadW: 860,
+    shadePct: 30,
+    dliTargetMult: 1.00,
+    co2DayTarget: 1000,
+    winterVentCap: 10,
+  },
+  almeria: {
+    label: "阿尔梅里亚干热气候（早通风降温 + 免费光热）",
+    desc: "白昼提前自然通风并配合高 CO₂ 放大强日照光合效益，午间极端辐射 >760 W/m² 启动遮阳防热害，夜间开幕自然散热，全周期近零供暖。",
+    ventOffsetC: -0.2,
+    nightHeatOffsetC: -2.0,
+    hdOffset: -1.5,
+    esDayOpenRad: 35,
+    esColdCloseT: 3.0,
+    shadeRadW: 760,
+    shadePct: 40,
+    dliTargetMult: 0.95,
+    co2DayTarget: 1000,
+    winterVentCap: 35,
+  },
+  leamington: {
+    label: "莱明顿高纬寒冷气候（极限锁温 + 谷电光热联用）",
+    desc: "高纬严寒期日落与低温立即 95% 严密锁幕、大风压制冷风排湿避免失热；谷电 LED 补光同时回收 72% 灯具余热直接抵消夜间供暖。",
+    ventOffsetC: 2.0,
+    nightHeatOffsetC: -1.0,
+    hdOffset: -1.2,
+    esDayOpenRad: 60,
+    esColdCloseT: 6.0,
+    shadeRadW: 880,
+    shadePct: 25,
+    dliTargetMult: 1.15,
+    co2DayTarget: 950,
+    winterVentCap: 8,
+  },
+};
+
 export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, cropKey = "dwarf_tomato") {
   const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
   const w0 = outdoorWeatherAt(regionKey, startDate, 0);
@@ -323,8 +428,12 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
   const initRh = 76.0;
   const dens = Math.max(cropSpec.minDens, Math.min(cropSpec.maxDens, densityPlantsM2));
   return {
+    regionKey: regionKey || "wageningen",
     cropKey: cropSpec.key,
     elapsedHours: 0,
+    daylightSumMol: 0.0,
+    prevDaylightSumMol: 9.0,
+    lastDliResetDay: -1,
     t: initT,
     tMass: initT,
     w: wFromRh(initT, initRh),
@@ -372,8 +481,6 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
  * - Minimum pipe temperature direct pump override & boiler hysteresis
  */
 export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
-  const isDay = wth.rad > 25.0 || (localHour >= 7 && localHour <= 19);
-  const heatTarget = isDay ? strat.dayHeatC : strat.nightHeatC;
   const maxPipeT = Math.max(45.0, Math.min(95.0, hwOpts.maxPipeTempC ?? 75.0));
   const fogMaxKgM2S = Math.max(20, Math.min(600, hwOpts.fogMaxRate ?? 220)) / 3600000.0;
   const co2MaxKgM2S = Math.max(1.0, Math.min(20.0, hwOpts.co2MaxRate ?? 7.5)) / 3600000.0;
@@ -381,12 +488,154 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
   // Humidity Deficit (g/m3)
   const ahSat = (satPa(st.t) * 2.16679) / (st.t + 273.15);
   const hd = Math.max(0, ahSat * (1.0 - st.rh / 100.0));
-  const hdSp = strat.hdSetpoint ?? 4.0;
 
   // Outdoor temperature & wind P-band compensation (calibrated on AGC #4 IISI data)
   const dTOut = Math.max(1.0, st.t - wth.tOut);
   const compT = 1.0 / (1.0 + 0.0938 * Math.max(0.0, dTOut - 6.0) + 0.065 * Math.max(0.0, wth.wind));
   const compHd = 1.0 / (1.0 + 0.15 * Math.max(0.0, wth.wind));
+
+  // Real IDEAS Champion Strategy (from AGC #4 winning main.py) + 6 Climate-Zone Adaptations
+  if (strat && strat.isIdeasChampion) {
+    const regKey = strat.regionKey || st.regionKey || "wageningen";
+    const prof = IDEAS_CLIMATE_PROFILES[regKey] || IDEAS_CLIMATE_PROFILES.wageningen;
+    const isLettuce = (st.cropKey || "dwarf_tomato") === "lettuce";
+    const cropShift = isLettuce ? -2.5 : 0.0;
+
+    // 4 stages: 0=seeding, 1=flowering, 2=fruiting, 3=maturing
+    const prog = st.growthProgress ?? 0.02;
+    const stageIdx = prog < 0.16 ? 0 : prog < 0.42 ? 1 : prog < 0.72 ? 2 : 3;
+
+    // 4 moments: 0=DROP(7-9), 1=daytime(9-17), 2=night(17-22.5), 3=fill_light(22.5-7)
+    let momentIdx = 3;
+    if (localHour >= 7.0 && localHour < 9.0) momentIdx = 0;
+    else if (localHour >= 9.0 && localHour < 17.0) momentIdx = 1;
+    else if (localHour >= 17.0 && localHour < 22.5) momentIdx = 2;
+
+    // Authentic IDEAS stage x moment schedule (with climate-zone thermal & solar adaptation)
+    const tempTable = [
+      [19.0, 22.0, 17.5, 19.5], // seeding (authentic IDEAS fill_light warmth to accelerate early GDD)
+      [19.0, 21.5, 18.0, 19.5], // flowering
+      [19.0, 21.5, 17.5, 19.5], // fruiting
+      [21.0, 22.5, 19.0, 21.0], // maturing (ripening boost)
+    ];
+    const hdTable = [
+      [4.5, 3.8, 4.2, 4.0],
+      [4.5, 4.0, 4.2, 4.0],
+      [4.5, 4.2, 4.5, 4.0],
+      [4.0, 4.0, 4.5, 4.0],
+    ];
+    const ventTable = [24.0, 24.0, 24.0, 25.0];
+    const dliTargets = [16.5, 20.0, 19.5, 18.5];
+
+    let heatTarget = tempTable[stageIdx][momentIdx] + cropShift;
+    if (momentIdx === 2) heatTarget += prof.nightHeatOffsetC;
+    else if (momentIdx === 3) heatTarget += prof.nightHeatOffsetC * 0.4;
+    if (isLettuce) heatTarget = Math.min(heatTarget, 18.5);
+
+    let ventTarget = ventTable[stageIdx] + cropShift + prof.ventOffsetC;
+    // In sunny/cold climates during daytime, store free solar heat in tMass before venting
+    if (momentIdx === 1 && wth.rad > 180 && wth.tOut < 16.0 && prof.ventOffsetC > 0) {
+      ventTarget += 0.8;
+    }
+
+    const hdSp = Math.max(1.8, Math.min(6.0, hdTable[stageIdx][momentIdx] + prof.hdOffset));
+
+    // 1. Heating pipe (IDEAS uses demand-only heating, no wasteful min_pipe_temp floor)
+    const errP = heatTarget - st.t;
+    const tpPi = st.t + 5.75 + 24.0 * Math.max(-0.25, errP);
+    const pumpOn = (tpPi >= 30.5 && errP > -0.15) || (st.hReq > 0.05 && tpPi >= 21.5 && errP > -0.8);
+    let heat = 0.0;
+    if (pumpOn) {
+      const tpTarget = Math.min(maxPipeT, Math.max(22.0, tpPi));
+      heat = Math.max(0.0, Math.min(1.0, (tpTarget - st.t) / 48.0));
+    }
+
+    // 2. Vents: IDEAS active overheating protection + energy-aware dehumidification (don't vent while heating!)
+    let minLee = 0.0;
+    if (!isLettuce && stageIdx <= 1 && wth.tOut > 8.0) {
+      if (st.t >= ventTarget + 2.5) minLee = 75.0;
+      else if (st.t >= ventTarget + 0.8) minLee = 45.0;
+    } else if (stageIdx >= 2 && localHour >= 18.0 && localHour < 19.5 && wth.tOut > 8.0 && st.rh > 82.0) {
+      minLee = 4.0; // IDEAS dusk humidity purge only when actually humid & mild outside
+    }
+
+    const uTemp = Math.max(0.0, 14.0 * Math.max(0.0, st.t - ventTarget)) * compT;
+    let uHd = Math.max(0.0, 16.0 * Math.max(0.0, hdSp - hd)) * compHd;
+    const uRh = st.rh > 87.0 ? Math.min(45.0, (st.rh - 87.0) * 5.0) * compHd : 0.0;
+    // Prevent simultaneously heating and dumping warm air via dehumidification venting
+    if (heat > 0.08 && st.rh < 88.0) {
+      uHd = Math.min(uHd, 3.0);
+    }
+    if (wth.tOut < 6.0) {
+      uHd = Math.min(uHd, prof.winterVentCap);
+    }
+    let ventLee = Math.max(minLee, uTemp, uHd, uRh);
+    let ventWind = Math.max(0.0, 22.0 * Math.max(0.0, st.t - (ventTarget + 1.5))) * compT;
+    if (wth.wind > 1.0) {
+      ventWind = Math.min(ventWind, Math.max(0.0, 100.0 - 6.0 * wth.wind));
+    }
+    if ((wth.rainIntensity || 0) > 0.2 || (wth.snowIntensity || 0) > 0.2) {
+      ventLee = Math.min(ventLee, Math.max(minLee * 0.5, 2.5));
+      ventWind = Math.min(ventWind, 2.0);
+    }
+    ventLee = Math.max(0.0, Math.min(100.0, ventLee));
+    ventWind = Math.max(0.0, Math.min(100.0, ventWind));
+
+    // 3. Energy Screen: full daytime solar harvesting, immediate 95% lock at sunset/cold, midday shade only at extreme rad
+    let es = 0.0;
+    if (wth.rad < 20.0) {
+      es = wth.tOut < heatTarget - 1.0 ? 95.0 : 0.0;
+      if (st.rh > 90.0 && wth.tOut > 8.0) es = Math.max(0.0, es - 15.0);
+    } else if (wth.rad > prof.shadeRadW && st.t > ventTarget + 2.0) {
+      es = prof.shadePct;
+    } else if (wth.rad < prof.esDayOpenRad && wth.tOut < prof.esColdCloseT) {
+      es = 90.0;
+    } else {
+      es = 0.0;
+    }
+
+    // 4. LEDs: IDEAS off-peak (23:00-07:00) DLI-deficit top-up + bumblebee pollination window (09:30-13:30)
+    const ledMaxPar = Math.max(20, Math.min(500, hwOpts.ledMaxPar ?? 200));
+    const isBumblebee = !isLettuce && localHour >= 9.5 && localHour <= 13.5;
+    const isOffPeak = localHour >= 23.0 || localHour < 7.0;
+    const isNightDark = wth.rad < 5.0;
+    const dliTarget = dliTargets[stageIdx] * prof.dliTargetMult * (isLettuce ? 0.85 : 1.0);
+    const prevDli = st.prevDaylightSumMol ?? 9.0;
+    const curDayDli = st.daylightSumMol ?? 0.0;
+
+    let led = 0.0;
+    if (!isBumblebee) {
+      if (isOffPeak) {
+        const deficitMol = Math.max(0.0, dliTarget - prevDli);
+        if (deficitMol > 0.6) {
+          // Spread deficit across 8 off-peak hours (23:00 - 07:00); LED heat offsets night heating!
+          const reqPar = deficitMol / (8.0 * 3600.0 * 1e-6);
+          led = Math.min(100.0, Math.max(20.0, (reqPar / ledMaxPar) * 100.0));
+        }
+      } else if (localHour >= 16.0 && localHour < 18.5 && curDayDli < dliTarget * 0.55 && wth.rad < 90.0) {
+        led = 80.0; // IDEAS cloudy-afternoon top-up
+      }
+    }
+    const bs = (!isBumblebee && isNightDark && led >= 10.0) ? 98.0 : 0.0;
+
+    // 5. Fogging with official 2.5 g/m3 deadzone
+    const fogRate = hd > hdSp + 2.5 ? Math.min(fogMaxKgM2S, (hd - (hdSp + 2.5)) * (fogMaxKgM2S / 5.5)) : 0.0;
+
+    // 6. CO2: IDEAS active high-efficiency dosing during light (950-1000 ppm), shut off during 17:00-22:30 dark rest
+    let co2DoseRate = 0.0;
+    const lightingActive = wth.rad > 30.0 || led >= 10.0;
+    const co2Target = momentIdx === 2 ? 300.0 : prof.co2DayTarget;
+    if (lightingActive && momentIdx !== 2 && st.co2 < co2Target && ventLee < 55.0) {
+      const gap = Math.min(1.0, (co2Target - st.co2) / 160.0);
+      co2DoseRate = co2MaxKgM2S * gap;
+    }
+
+    return { heat, ventLee, ventWind, es, bs, led, co2DoseRate, fogRate };
+  }
+
+  const isDay = wth.rad > 25.0 || (localHour >= 7 && localHour <= 19);
+  const heatTarget = isDay ? strat.dayHeatC : strat.nightHeatC;
+  const hdSp = strat.hdSetpoint ?? 4.0;
 
   // 1. Heating pipe (calibrated PI-like response + minPipe override + pump threshold)
   const errP = heatTarget - st.t;
@@ -827,9 +1076,26 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     ? (t >= 12.0 && t <= 24.0 && rh >= 45.0 && rh <= 88.0)
     : (t >= 16.5 && t <= 27.0 && rh >= 45.0 && rh <= 88.0);
 
+  // Track daily natural indoor solar DLI (mol/m2/day, rolled over at 07:00) for IDEAS off-peak LED logic
+  const dayResetIdx = Math.floor((nextElapsedHours + 17.0) / 24.0);
+  let daylightSumMol = st.daylightSumMol ?? 0.0;
+  let prevDaylightSumMol = st.prevDaylightSumMol ?? 9.0;
+  let lastDliResetDay = st.lastDliResetDay ?? dayResetIdx;
+  if (dayResetIdx > lastDliResetDay) {
+    prevDaylightSumMol = daylightSumMol;
+    daylightSumMol = 0.0;
+    lastDliResetDay = dayResetIdx;
+  }
+  const natParIn = 0.48 * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans;
+  daylightSumMol += natParIn * dt_s * 1e-6;
+
   return {
+    regionKey: st.regionKey || "wageningen",
     cropKey,
     elapsedHours: nextElapsedHours,
+    daylightSumMol,
+    prevDaylightSumMol,
+    lastDliResetDay,
     t,
     tMass,
     w,
