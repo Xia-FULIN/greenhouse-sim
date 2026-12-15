@@ -289,7 +289,7 @@
       <div class="kpi">
         <div class="k-label">验证覆盖规模</div>
         <div class="k-val">4 届 · 30 隔间</div>
-        <div class="k-sub">2018–2024 AGC 全系列 · 仅 Reference 标定 + 5 队盲测</div>
+        <div class="k-sub">2018–2024 AGC · Reference 标定，五队跨隔间验证</div>
       </div>
       <div class="kpi">
         <div class="k-label">支持作物品种</div>
@@ -298,13 +298,13 @@
       </div>
       <div class="kpi">
         <div class="k-label">跨届核心精度</div>
-        <div class="k-val">0.84 – 2.01°C</div>
-        <div class="k-sub">番茄/黄瓜闭环温度 RMSE；产量相关性 r 最高 +0.953</div>
+        <div class="k-val">1.13–2.26°C</div><div class="k-sub">五组条件回放的温度 RMSE，组内五队等权</div>
+
       </div>
       <div class="kpi">
         <div class="k-label">工程与测试基线</div>
-        <div class="k-val">85 / 85 通过</div>
-        <div class="k-sub">pytest 物理不变量全绿 + 3D 网页零报错运行</div>
+        <div class="k-val">5 个预测时距</div><div class="k-sub">1、6、12、24、48 小时 · 25 个非对照隔间</div>
+
       </div>
     </div>
 
@@ -337,7 +337,7 @@
           <ul>
             <li><b>一页贯通 4 届 30 隔间</b>：支持一键切换第 4 届（2024 矮生番茄）、第 3 届（2022 水培生菜，内嵌<b>冬季 Exp 1 / 夏季 Exp 2</b> 切换）、第 2 届（2019–20 樱桃番茄）与第 1 届（2018 黄瓜）。</li>
             <li><b>10 类环境与执行器指标</b>：温度、湿度、光照 PAR、CO₂、背风天窗、加热管温、保温幕、遮光幕、累计能耗（供热+LED）、产量密度；支持<b>误差曲线模式</b>与鼠标悬停精确读数。</li>
-            <li><b>双模式一键检验</b>：支持 <b>「解耦校验」</b>（输入实测执行器验证物理层，或输入实测温湿验证环控层）与 <b>「全闭环（仅输入设定点）」</b>（不给实测环境反馈，全程端到端耦合运行）。</li>
+        <li>解耦校验使用实测执行器。条件闭环回放使用实际天气、历史设定点、管理记录和部分实测输入。</li>
             <li><b>6 队同步动画与汇总表</b>：同步播放各队天窗、双幕布、补光灯、加热管热色与作物生长密度变化，底部汇总全周期供热能耗（实/模）、LED 电耗（实/模）、产量（模/实）与误差统计。</li>
           </ul>
         </div>
@@ -345,13 +345,13 @@
           <h3>③ 模块化通用 Python 数字孪生内核（<code>greenhouse_digital_twin/</code>）</h3>
           <ul>
             <li><b>严格三层解耦</b>：<code>physics/universal_microclimate.py</code>（微气候热质平衡）、<code>control/iisi_climate_computer.py</code>（Hoogendoorn IISI 环控电脑）、<code>crop/crop_models.py</code>（可插拔作物接口 <code>BaseCropModel</code>）。</li>
-            <li><b>防数据泄漏标定流水线</b>（<code>tools/build_four_editions_web_data.py</code>）：仅使用每届 <code>Reference</code> 对照隔间做有界坐标搜索，其余 5 支参赛队保持 100% 盲测。</li>
+        <li>各实验仅在 Reference 隔间自动标定。其他队伍用于跨隔间比较，开发时已查看比赛结果。</li>
           </ul>
         </div>
         <div class="subbox">
           <h3>④ 工程基线与多端发布</h3>
           <ul>
-            <li><b>自动化测试护城河</b>：<code>tests/</code> 下 85 项测试覆盖能量守恒、湿度物理边界、HD 干燥误触发保护、4 届作物回归精度与不变量约束（每次改动约 3 秒跑完）。</li>
+        <li>自动化回归测试覆盖物理边界、单位、时间缺口及预测输入隔离。预测精度另行评估。</li>
             <li><b>线上双站点发布</b>：本地预览（<code>127.0.0.1:18088</code>）+ GitHub Pages（<code>fulin-xia.xyz/greenhouse-sim/</code>）+ Cloudflare Workers 边缘节点架构。</li>
           </ul>
         </div>
@@ -470,7 +470,7 @@
             <th>届次</th>
             <th>硬件与数据专属差异 / 原始数据坑</th>
             <th>我们做的专属修正</th>
-            <th>当前验证精度（5 队 100% 盲测）</th>
+        <th>条件闭环回放 · 五队等权平均，剔除 Reference</th>
           </tr>
         </thead>
         <tbody>
@@ -486,14 +486,14 @@
             <td>
               • 供热实测能耗 <code>/ 3.6</code> 转为 kWh/m²；<br/>
               • 接入各队真实 <code>vip.csv</code>，<code>HumDef_Vip × 1.2</code> 转 <code>g/m³</code>，<code>AiCU</code> 取激活时段均值；<br/>
-              • 打开第 1 届<b>全闭环模式</b>；<br/>
+        • 采用每日 CO₂ 总量，在阀门容量内优先分配到有光时段。幕布、补光和生长管使用历史记录。<br/>
               • 作物加入高 HD 胁迫。
             </td>
             <td>
-              • <b>全闭环温度 RMSE</b>：<code>0.99–2.27°C</code><br/>
-              • <b>解耦温度 RMSE</b>：5/6 队 <code>1.42–1.69°C</code>（<code>DeepGreens 3.86°C</code>）<br/>
-              • <b>LED 实/模误差</b>：仅 1–2%<br/>
-              • <b>6 队产量相关性</b>：<b style="color:var(--accent)">r = +0.953</b>
+        温度 RMSE 1.48°C，CO₂ RMSE 330 ppm，产量 MAPE 14.9%。五队产量均高估。
+
+
+
             </td>
           </tr>
           <tr>
@@ -511,10 +511,10 @@
               • 接入逐日真实 <code>stem_dens</code>。
             </td>
             <td>
-              • <b>全闭环温度 RMSE</b>：<b style="color:var(--accent)">0.84–1.75°C</b><br/>
-              • <b>解耦温度 RMSE</b>：<code>1.44–2.16°C</code><br/>
-              • <b>LED 电耗</b>：紧密贴合（如 <code>Digilog 323.2/317.5</code>）<br/>
-              • <b>6 队产量相关性</b>：<code>r = +0.495</code>
+        温度 RMSE 1.13°C，CO₂ RMSE 224 ppm，产量 MAPE 10.1%。按 5 分钟换算 CO₂ 施用量，供暖总量仍低估 23.8%。
+
+
+
             </td>
           </tr>
           <tr>
@@ -522,7 +522,7 @@
             <td>
               • 仅 <b>16.7% 有效种植面积</b>，83% 为裸露地面与水培槽；<br/>
               • <b>重大数据坑</b>：<code>AssimLight</code> 在夜间无光时长期卡死 <b>100%</b> 假信号；<code>PARin_sigrow</code> 大量缺失；<br/>
-              • 夏季屋顶涂白灰遮阳（全开窗透光率 <code>0.38→0.255</code>）；<br/>
+        • 透光率随标定参数调整，夏季涂白影响尚未单独辨识。<br/>
               • <code>EnScr</code> 为透明保温幕（12% 遮光），<code>BlkScr</code> 半关时吸热回传；<br/>
               • 各队 <code>Final Harvest</code> 采收日相差达 8–11 天。
             </td>
@@ -533,9 +533,9 @@
               • 按每队实际采收日截断并读取真实 <code>Plant Density</code>。
             </td>
             <td>
-              • <b>冬季温度</b>：4/6 队 <code>1.08–2.45°C</code>（闭环 <code>0.76–2.07°C</code>）<br/>
-              • <b>夏季温度</b>：解耦 <code>2.93–4.01°C</code>，全闭环 <code>1.64–3.21°C</code><br/>
-              • <b>夏季产量相关性</b>：从 <code>-0.34</code> 提升至 <b style="color:var(--accent)">r = +0.579</b>
+        冬季温度 RMSE 1.60°C，鲜重 MAPE 27.9%。夏季 2.26°C、17.4%。改用冬季参数后，夏季鲜重误差升至 32.6%。
+
+
             </td>
           </tr>
           <tr>
@@ -552,9 +552,9 @@
               • <code>six_compartments.html</code> 保留官方净利润列。
             </td>
             <td>
-              • <b>全闭环温度 RMSE</b>：<b style="color:var(--accent)">1.02–1.93°C</b><br/>
-              • <b>解耦温度 RMSE</b>：<code>1.48–2.01°C</code><br/>
-              • <b>单盆红果产量误差</b>：<b style="color:var(--accent)">0.4% – 7.0%</b>
+        温度 RMSE 1.46°C，单盆红果 MAPE 6.0%，五队合计供暖高估 7.2%。
+
+
             </td>
           </tr>
         </tbody>
@@ -568,22 +568,22 @@
         <div class="subbox">
           <h3>前端 JS 引擎 vs 后端 Python 内核</h3>
           <ul>
-            <li><b>JS 引擎（<code>climate_crop_engine.js</code>）</b>：面向单温室实时交互与任意地区/改造尺寸探索，默认 15 分钟步长，内置城市合成气象与 4 种规则策略，直接驱动 3D 场景动画。</li>
+            <li><b>JS 引擎（<code>climate_crop_engine.js</code>）</b>：面向单温室实时交互与任意地区/改造尺寸探索，默认 15 分钟步长，内置城市合成气象与 4 种规则策略，直接驱动 3D 场景动画。此引擎的物理参数与 Python 不同，不能沿用比较页的精度。</li>
             <li><b>Python 内核（<code>greenhouse_digital_twin/</code>）</b>：面向严格科研验证与批量数据集基准测试，5 分钟精确步长，使用 Bleiswijk 屋顶实测气象与官方 5 分钟 VIP 设定点。</li>
           </ul>
         </div>
         <div class="subbox">
-          <h3>「解耦校验」vs「全闭环」模式</h3>
+          <h3>「解耦校验」vs「条件闭环」模式</h3>
           <ul>
             <li><b>解耦校验</b>：微气候模型吃“实测执行器”看温湿度误差；环控器吃“实测温湿度”看天窗/管温误差，互不甩锅、便于独立定位物理或控制 Bug。</li>
-            <li><b>全闭环模式</b>：全程 40–165 天<b>零重置</b>，仅输入设定点与室外气象，同时检验“环控→执行器→微气候→作物”全链路稳定性。有趣的是在许多队伍中全闭环温差甚至优于解耦（因自负反馈可抵消部分静差）。</li>
+        <li>条件闭环沿用历史天气与部分设备记录。生菜能耗为推算值。短期预测独立运行，不使用当日 CO₂ 总量。</li>
           </ul>
         </div>
         <div class="subbox">
           <h3>机理模型 vs 纯室外线性拟合</h3>
           <ul>
-            <li>在“相同温室 + 相近控制策略”下，纯室外温湿线性回归确实也能拟合出不错的相关系数；</li>
-            <li>但线性回归<b>无法回答反事实问题</b>（换了节能幕、改了开窗 P-band、加了灯具排数或换了作物品种后会怎样）。机理闭环数字孪生的真正壁垒是<b>结构可解释性、策略可外推性与跨作物泛化能力</b>。</li>
+            <li>模型能够改变设备与控制输入。改造收益和策略排序仍需在独立干预实验中检验。</li>
+            <li>现有机理模型可追踪不同热量与水汽通量，多个参数仍可能相互补偿。</li>
           </ul>
         </div>
       </div>
@@ -596,25 +596,25 @@
         <div class="subbox">
           <h3>一、客观数据与机理短板（误差天花板）</h3>
           <ul>
-            <li><b>湿度 RMSE 偏大（6–13 pp）</b>：公开数据集缺少高压喷雾脉冲的精确耗水量记录，且缺少逐日实测叶面积（LAI）反馈，导致蒸腾/加湿估算存在上限。</li>
-            <li><b>部分队伍天窗误差（15–48%）</b>：Hoogendoorn IISI 内部存在各队私有或未公开的安全限幅与非线性 P-band 参数，单靠公开 CSV 难以 100% 复现瞬时开合脉冲。</li>
-            <li><b>生菜与夏季极端工况残差</b>：夏季 83% 裸露地面/水培槽湿表面与局部遮阳蒸发复杂，且 Van Henten 标准模型尚未包含<b>干烧心（Tip-burn）与高温生理胁迫减产扣减模块</b>（导致第 3 届冬季 <code>digital-cucumbers</code> 等早收减产队高估）。</li>
+            <li>夏季生菜的湿度 RMSE 为 13.9 个百分点。水培蒸发、蒸腾与喷雾的贡献仍需独立观测。</li>
+            <li>夏季生菜背风窗开度 RMSE 达 36.7 个百分点，需进一步检验开度限制与通风响应。</li>
+            <li>生菜模型已有温度响应，固定干物质比例与缺失的 CO₂ 流量会影响鲜重。干烧心评分需按季节核对。</li>
             <li><b>缺乏根区/水肥耦合</b>：目前未将 <code>Irrigation / EC / pH</code> 与叶片水势/气孔导度耦合。</li>
           </ul>
         </div>
         <div class="subbox">
           <h3>二、功能与控制研究可推进方向</h3>
           <ul>
-            <li><b>接入短时滚动预测（MPC / RL 视角）</b>：当前重点检验了 40–165 天零重置开环误差；若引入 <b>24–48 小时滚动预测误差（MPC Horizon RMSE）</b>，能更真实反映智能控制可用性。</li>
+        <li>在 1,612 个起点重复前一日天气与控制记录，24 / 48 小时温度 RMSE 为 1.95 / 2.23°C。持续性基线为 1.65 / 1.96°C。</li>
             <li><b>在单温室平台中加入智能策略对比器</b>：将现有单温室前端的规则控制升级为可一键对比「常规策略 vs MPC 最优经济策略 vs 鲁棒包络控制」，实时输出 <code>€/m²</code> 净收益与抗扰动边界。</li>
-            <li><b>补充作物生理胁迫惩罚项</b>：为生菜加入“连续高辐射 + 低风速/高湿”干烧心风险预警与产量折损系数；为番茄/黄瓜加入畸形果/落果温度惩罚。</li>
-            <li><b>Cloudflare Workers 登录同步</b>：在完成 <code>cloudflare</code> 插件重新授权后，即可把最新第 1/2/3 届升级同步发布至 <code>greenhouse-platform.s5-worker.workers.dev</code>（GitHub Pages 已为最新）。</li>
+            <li>先验证干物质积累与商品等级，再决定是否增加生理胁迫项。</li>
+            <li>当前验证基于本地数据，线上版本需另行核对。</li>
           </ul>
         </div>
       </div>
 
       <div class="callout ok">
-        <b>总结判断</b>：当前版本已经完成了从“单一第 4 届展示原型”向“<b>3D 物理可视化 + 跨 4 届 4 作物通用数字孪生基准</b>”的跨越——微气候底座、IISI 环控与 4 套作物模型完全模块化解耦，仅凭对照组标定即可在未见队伍上取得工程级泛化，已完全具备开展温室硬件改造评估、鲁棒控制与智能策略对比研究的坚实基础。
+        <b>适用范围</b>　目前支持历史回放与机理分析。五组实验中仅黄瓜正确识别了产量最高的队伍。跨季产量预测、策略排序与自主控制仍需验证。
       </div>
     </section>
 
