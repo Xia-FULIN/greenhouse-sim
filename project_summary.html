@@ -313,7 +313,7 @@
         <div class="eq">幕布透光率：tau_opt = (1 - es_shade * se) * (1 - bs_shade * sb)
 室内光照：  PAR_sim = PAR_out * par_sol_trans * tau_opt * sensor_shade + led * lamp_max_par</div>
         <ul class="explain-list">
-          <li><code>se</code>、<code>sb</code>：保温幕、遮光幕的关闭比例（0 表示全收起，1 表示全拉满）。透明保温幕只挡约 <code>12%–15%</code> 光，遮光幕挡约 <code>78%–96%</code> 光。</li>
+          <li><code>se</code>、<code>sb</code>：保温幕、遮光幕的关闭比例（0 表示全收起，1 表示全拉满）。第 4 届官方实装为瑞典斯文森 <code>LUXOUS 1547 D FR</code>（官方直射遮光 <b>15%</b>、散射 <b>24%–30%</b>、节能 <b>47%</b>）与 <code>OBSCURA 9950 FR W</code>（官方 PAR 遮光 <b>99%</b>、节能 <b>50%</b>、双面白色多孔结构），与我们当前模型里的遮光 <code>15% / 96%</code>、节能 <code>48% / 52%</code> 高度吻合。</li>
           <li><code>par_sol_trans</code>：玻璃屋顶加上钢架桁架后的自然光透光率（平时约 <code>0.35–0.48</code>，第 3 届夏天涂白灰后会变低）。</li>
           <li><code>sensor_shade</code>：仅第 4 届矮生番茄用到（因为传感器固定在 0.5 米高，番茄长高后叶子会挡住传感器）。</li>
           <li><code>led * lamp_max_par</code>：补光灯开度 × 满载光强（例如第 4 届 <code>196.5</code>、第 3 届 <code>270 μmol/m²/s</code>）。</li>

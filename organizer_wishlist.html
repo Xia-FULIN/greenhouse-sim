@@ -243,6 +243,10 @@
       <ul>
         <li><b>第 4 届供暖折算公式已知</b>（官方技术文档第 25 页）：水泵开启时，底管散热量 <code>P_piperail = (T_pipe - T_air) × 2 [W/m²]</code>，每 5 分钟求和除以 12000 即为 <code>kWh/m²</code>；CO₂ 阀门额定流量为 <code>0.125 g/m²/min</code>；8 盏 LED 满载 <code>792 W/盏</code>。</li>
         <li><b>第 4 届隔间结构对称布局已知</b>（官方技术文档第 4 页 Figure 2）：8 间相同 <code>9.6×10m</code> 隔间中 2 间空置、6 间参赛；每间都是 <b>1 面外墙 + 1 面相邻隔间墙 + 2 面走廊墙</b>。</li>
+        <li><b>第 4 届双层帘幕具体型号与官方参数已知</b>（源自第 4 届官方论文第 4 页与瑞典 Ludvig Svensson 厂商手册）：
+          <br/>• 上层透明保温幕 <code>LUXOUS 1547 D FR</code>：节能率 <b>47%</b>，直射遮光 <b>15%</b>（NEN 2675: 19%），散射遮光 <b>24%</b>（NEN 2675: 30%），克重 51 g/m²；
+          <br/>• 下层防光污染遮光幕 <code>OBSCURA 9950 FR W</code>：PAR 遮光率 <b>99%</b>，节能率 <b>50%</b>，双面白色多孔透气结构（底面可反射夜间 LED 补光），克重 67 g/m²。
+        </li>
         <li><b>Hoogendoorn IISI 商业底层控制算法属商业机密</b>，主办方不会公开源码，因此我们不再问底层算法，改靠实测数据反推或只问公开的比赛安全保护规则。</li>
       </ul>
     </div>
@@ -255,23 +259,23 @@
 
     <div class="item-card p0">
       <div class="item-hdr">
-        <h3>1. 整个温室的建筑材质 + 两层帘幕的具体商业型号 + 夏季白灰遮阳记录</h3>
+        <h3>1. 温室整体建筑围护材质 + 前 3 届帘幕型号确认 + 夏季白灰遮阳记录</h3>
         <span class="impact-tag">直接改善：夏季晴天温度、光照 PAR 与夜间漏热</span>
       </div>
       <div class="explain-grid">
         <div class="ex-box">
-          <div class="ex-label">为什么把材质和帘幕放一起问（大白话）</div>
-          现在我们不知道屋顶玻璃具体是什么型号（普通浮法还是漫反射玻璃、透光率多少）、四周外墙和隔断墙用的是单层玻璃还是中空板、地面是普通混凝土地坪还是反光白膜；也不知道保温幕和遮光幕的<b>具体商业型号</b>（只要给型号，比如 Svensson Luxous / Obscura 某某型号，我们直接去厂商官网就能查到透光率、节能率和透气率！）。另外，第 3 届夏天屋顶涂了白灰，需要知道涂覆日期和遮光率。
+          <div class="ex-label">已知什么、还缺什么（大白话）</div>
+          第 4 届的两层帘幕型号我们已经查实（斯文森 <code>LUXOUS 1547 D FR</code> 和 <code>OBSCURA 9950 FR W</code>），厂商参数也已查齐。现在缺的是：<b>① 整个温室的建筑材质</b>（屋顶玻璃是普通浮法还是漫反射玻璃、透光率多少？外墙和隔断墙是单层玻璃还是中空板？地面材质是什么？）；<b>② 第 1–3 届是否也用了完全相同的这两款斯文森帘幕</b>（尤其第 3 届夏季白天拉了 60% 下层幕时仍透光）；<b>③ 第 3 届夏天涂白灰的日期和遮光率</b>。
         </div>
         <div class="ex-box">
           <div class="ex-label">拿到后的直接收益</div>
-          不再靠“盲猜”来凑透光率和墙体保温系数，换季和不同天气下的温度误差（尤其是夏天晴天）能直接降一截。
+          不再靠“盲猜”来凑屋顶透光率和墙体保温系数，换季和不同天气下的温度误差（尤其是夏天晴天）能直接降一截。
         </div>
       </div>
       <div class="ask-box">
         <div class="ask-text">
-          <b>怎么问主办方：</b>请问能提供 Bleiswijk 实验隔间的建筑围护材质参数吗？包括屋顶玻璃类型与透光率、外墙/隔断墙与地面材质、顶层保温幕与遮光/遮阳幕的具体商业型号（例如 Svensson 具体型号），以及夏季实验（如第 3 届夏季）屋顶涂白灰遮阳的日期和遮光比例？
-          <span class="ask-en">EN: Could you share the structural and optical specifications of the Bleiswijk compartments—specifically roof glass type/transmittance, outer/partition wall and floor materials, exact commercial model names of the top energy screen and blackout/shading screen (e.g., Svensson model codes), and any summer whitewash/chalk coating dates and shading percentages?</span>
+          <b>怎么问主办方：</b>我们已从第 4 届论文确认双层帘幕为 Svensson <code>LUXOUS 1547 D FR</code> 与 <code>OBSCURA 9950 FR W</code>。请问能否补充 Bleiswijk 实验隔间的整体建筑材质参数（屋顶玻璃类型与透光率、外墙/隔断墙与地面材质）、第 1–3 届是否使用相同帘幕型号，以及夏季实验（如第 3 届夏季）屋顶涂白灰遮阳的日期与遮光比例？
+          <span class="ask-en">EN: From the AGC #4 paper we confirmed the two screens are Svensson LUXOUS 1547 D FR and OBSCURA 9950 FR W. Could you share the remaining greenhouse envelope specs (roof glass type/transmittance, outer/partition wall and floor materials), confirm whether AGC #1–#3 used the exact same screen models, and provide any summer whitewash/chalk coating dates and shading percentages?</span>
         </div>
         <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
       </div>
