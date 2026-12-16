@@ -503,7 +503,7 @@
         <div class="num-field"><label>苗床数</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="14" step="1" value="3"><span>张</span></div></div>
         <div class="num-field"><label>单床宽</label><div class="num-input-wrap"><input type="number" id="inBw" min="1.0" max="2.4" step="0.02" value="1.62"><span>m</span></div></div>
         <div class="num-field"><label>单床长</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="28.4" step="0.04" value="6.12"><span>m</span></div></div>
-        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="2" max="32" step="1" value="8"><span>盏</span></div></div>
+        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="0" max="32" step="1" value="8"><span>盏</span></div></div>
       </div>
     </details>
 
@@ -513,19 +513,20 @@
         <span class="chev" id="lblHwTag">▸</span>
       </summary>
 
-      <div class="hw-group-title">LED 补光</div>
+      <div class="hw-group-title">顶光 LED 补光（0=未安装）</div>
       <select class="retrofit-select" id="selLedPreset">
+        <option value="none">未安装顶光 (0 μmol/m²/s · 0电耗)</option>
         <option value="agc" selected>Fluence VYPR 4i (200 μmol/m²/s)</option>
         <option value="high">高密补光 (300 μmol/m²/s)</option>
         <option value="eco">经济型 (120 μmol/m²/s)</option>
         <option value="custom">自定义</option>
       </select>
       <div class="num-grid">
-        <div class="num-field"><label>最大光强</label><div class="num-input-wrap"><input type="number" id="inLedPar" min="20" max="400" step="10" value="200"><span>μmol</span></div></div>
+        <div class="num-field"><label>最大光强</label><div class="num-input-wrap"><input type="number" id="inLedPar" min="0" max="400" step="10" value="200"><span>μmol</span></div></div>
         <div class="num-field"><label>光效</label><div class="num-input-wrap"><input type="number" id="inLedEff" min="1.8" max="4.2" step="0.1" value="3.2"><span>μmol/J</span></div></div>
       </div>
 
-      <div class="hw-group-title">供暖管道与天窗</div>
+      <div class="hw-group-title">供暖管道与株间加热</div>
       <select class="retrofit-select" id="selPipeSpec">
         <option value="51" selected>Ø51 mm 标准轨管 (1.00×)</option>
         <option value="38">Ø38 mm 细管 (0.76×)</option>
@@ -533,7 +534,14 @@
       </select>
       <div class="num-grid">
         <div class="num-field"><label>最高管温</label><div class="num-input-wrap"><input type="number" id="inMaxPipe" min="45" max="95" step="5" value="75"><span>°C</span></div></div>
-        <div class="num-field"><label>天窗规格</label>
+        <div class="num-field"><label>株间加热管</label>
+          <select class="retrofit-select" id="selGrowPipe" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="28">Ø28 mm (+28%)</option>
+            <option value="35">Ø35 mm (+44%)</option>
+          </select>
+        </div>
+        <div class="num-field" style="grid-column: span 2;"><label>屋顶天窗规格</label>
           <select class="retrofit-select" id="selVentSpec" style="margin:0; padding:0.26rem 0.35rem;">
             <option value="1.0" selected>标准 1.0×</option>
             <option value="1.35">加大 1.35×</option>
@@ -574,9 +582,37 @@
         <div class="num-field"><label>主动风机</label><div class="num-input-wrap"><input type="number" id="inForcedVent" min="0" max="35" step="2" value="0"><span>m³/m²h</span></div></div>
       </div>
 
-      <div class="hw-group-title">株间补光 (Inter-lighting)</div>
+      <div class="hw-group-title">株间补光与主动环控扩展模块</div>
       <div class="num-grid">
         <div class="num-field" style="grid-column: span 2;"><label>株间 LED 强度（0=未安装）</label><div class="num-input-wrap"><input type="number" id="inInterLight" min="0" max="150" step="10" value="0"><span>μmol/m²s</span></div></div>
+        <div class="num-field"><label>环流风机</label>
+          <select class="retrofit-select" id="selHafFan" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">标准环流</option>
+            <option value="high">强化环流</option>
+          </select>
+        </div>
+        <div class="num-field"><label>湿帘降温</label>
+          <select class="retrofit-select" id="selPadFan" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">标准湿帘 72%</option>
+            <option value="high">高效湿帘 85%</option>
+          </select>
+        </div>
+        <div class="num-field"><label>热回收除湿</label>
+          <select class="retrofit-select" id="selDehum" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">30 g/m²h</option>
+            <option value="high">60 g/m²h</option>
+          </select>
+        </div>
+        <div class="num-field"><label>外遮阳网</label>
+          <select class="retrofit-select" id="selExtShade" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="0" selected>未安装</option>
+            <option value="50">50% 外遮阳</option>
+            <option value="70">70% 强外遮阳</option>
+          </select>
+        </div>
       </div>
 
       <button type="button" class="btn btn-retrofit" id="btnResetGeom">恢复出厂配置</button>
@@ -704,8 +740,8 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=12";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=24";
+} from "./js/climate_crop_engine.js?v=13";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=25";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
@@ -799,7 +835,7 @@ function currentHwOpts() {
     pipeDensityScale: lay.pipeDensityScale,
     pipeDiameterMm: parseInt(document.getElementById("selPipeSpec")?.value, 10) || 51,
     maxPipeTempC: parseFloat(document.getElementById("inMaxPipe")?.value) || 75,
-    ledMaxPar: parseFloat(document.getElementById("inLedPar")?.value) || 200,
+    ledMaxPar: document.getElementById("inLedPar")?.value === "0" ? 0 : (parseFloat(document.getElementById("inLedPar")?.value) ?? 200),
     ledEfficacy: parseFloat(document.getElementById("inLedEff")?.value) || 3.2,
     ventAreaScale: parseFloat(document.getElementById("selVentSpec")?.value) || 1.0,
     esTransmittancePct: parseFloat(document.getElementById("inEsTrans")?.value) || 68,
@@ -812,6 +848,11 @@ function currentHwOpts() {
     leakageM3M2H: parseFloat(document.getElementById("inLeakage")?.value) || 1.8,
     forcedVentM3M2H: parseFloat(document.getElementById("inForcedVent")?.value) || 0,
     interLightPar: parseFloat(document.getElementById("inInterLight")?.value) || 0,
+    growPipeSpec: document.getElementById("selGrowPipe")?.value || "none",
+    hafFanSpec: document.getElementById("selHafFan")?.value || "none",
+    padFanSpec: document.getElementById("selPadFan")?.value || "none",
+    dehumSpec: document.getElementById("selDehum")?.value || "none",
+    extShadePct: parseFloat(document.getElementById("selExtShade")?.value) || 0,
   };
 }
 
@@ -1400,11 +1441,13 @@ const AGC4_GEOM_DEFAULT = {
   esTransmittancePct: 68, bsOpacityPct: 98, co2MaxRate: 7.5, fogMaxRate: 220,
   coverMaterial: "single_glass", arCoating: "none", whitewashPct: 0,
   leakageM3M2H: 1.8, forcedVentM3M2H: 0, interLightPar: 0,
+  growPipeSpec: "none", hafFanSpec: "none", padFanSpec: "none", dehumSpec: "none", extShadePct: 0,
 };
 
-const PER_LAMP_PPF = { agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
+const PER_LAMP_PPF = { none: 0, agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
 
 function applyGeometryFromUI(resetCam = false, changedField = "") {
+  const rawLedCntVal = document.getElementById("inLedCnt").value;
   const raw = {
     widthM: parseFloat(document.getElementById("inGw").value) || 9.6,
     lengthM: parseFloat(document.getElementById("inGl").value) || 10.0,
@@ -1413,7 +1456,7 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     benchCount: parseInt(document.getElementById("inBenches").value, 10) || 3,
     benchWidthM: parseFloat(document.getElementById("inBw").value) || 1.62,
     benchLengthM: parseFloat(document.getElementById("inBl").value) || 6.12,
-    ledCount: parseInt(document.getElementById("inLedCnt").value, 10) || 8,
+    ledCount: rawLedCntVal === "0" ? 0 : (parseInt(rawLedCntVal, 10) || 8),
   };
   const lay = resolveGreenhouseLayout(raw, changedField);
   app.layout = lay;
@@ -1433,9 +1476,22 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
   const elLed = document.getElementById("inLedCnt");
   elLed.max = lay.maxLedCount; elLed.value = lay.ledCount;
 
-  // Couple installed LED PPFD physically with fixture count & greenhouse area (unless user typed custom PPFD)
+  // Couple installed LED PPFD physically with fixture count & greenhouse area (0 = no top LED!)
   const preset = document.getElementById("selLedPreset").value;
-  if (changedField !== "inLedPar" && preset !== "custom") {
+  if (changedField === "inLedPar") {
+    const parVal = parseFloat(document.getElementById("inLedPar").value) || 0;
+    if (parVal <= 0) {
+      document.getElementById("inLedPar").value = "0";
+      document.getElementById("inLedCnt").value = "0";
+      document.getElementById("selLedPreset").value = "none";
+      lay.ledCount = 0; lay.ledRows = 0;
+    }
+  } else if (preset === "none" || lay.ledCount === 0) {
+    document.getElementById("inLedPar").value = "0";
+    document.getElementById("inLedCnt").value = "0";
+    document.getElementById("selLedPreset").value = "none";
+    lay.ledCount = 0; lay.ledRows = 0;
+  } else if (preset !== "custom") {
     const ppfPerLamp = PER_LAMP_PPF[preset] || 2400;
     const calcPar = Math.max(30, Math.min(500, Math.round((ppfPerLamp * lay.ledCount) / lay.floorAreaM2)));
     document.getElementById("inLedPar").value = String(calcPar);
@@ -1450,14 +1506,16 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     esTransmittancePct: hw.esTransmittancePct, bsOpacityPct: hw.bsOpacityPct,
     coverMaterial: hw.coverMaterial, arCoating: hw.arCoating,
     whitewashPct: hw.whitewashPct, forcedVentM3M2H: hw.forcedVentM3M2H,
-    interLightPar: hw.interLightPar,
+    interLightPar: hw.interLightPar, growPipeSpec: hw.growPipeSpec,
+    hafFanSpec: hw.hafFanSpec, padFanSpec: hw.padFanSpec,
+    dehumSpec: hw.dehumSpec, extShadePct: hw.extShadePct,
   });
 
   const ratioPct = Math.round(lay.benchAreaRatio * 100);
   document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
   const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
   document.getElementById("lblGeomSummary").innerHTML =
-    `面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledRows}排(${lay.ledCount}盏) · ${lay.pipeCount}根管${noteHtml}`;
+    `面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管${noteHtml}`;
 
   document.getElementById("lblHwTag").textContent = "▸";
   if (resetCam) scene3D.setCameraPreset("iso");
@@ -1466,15 +1524,22 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
  "selPipeSpec", "inMaxPipe", "selVentSpec", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax",
- "selCoverMat", "selArCoat", "inWhitewash", "inLeakage", "inForcedVent", "inInterLight"].forEach((id) => {
+ "selCoverMat", "selArCoat", "inWhitewash", "inLeakage", "inForcedVent", "inInterLight",
+ "selGrowPipe", "selHafFan", "selPadFan", "selDehum", "selExtShade"].forEach((id) => {
   document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false, id));
 });
 
 document.getElementById("selLedPreset").addEventListener("change", (e) => {
   const v = e.target.value;
-  if (v === "agc") { document.getElementById("inLedEff").value = "3.2"; }
-  else if (v === "high") { document.getElementById("inLedEff").value = "3.4"; }
-  else if (v === "eco") { document.getElementById("inLedEff").value = "2.8"; }
+  if (v === "none") {
+    document.getElementById("inLedCnt").value = "0";
+    document.getElementById("inLedPar").value = "0";
+  } else {
+    if (parseInt(document.getElementById("inLedCnt").value, 10) <= 0) document.getElementById("inLedCnt").value = "8";
+    if (v === "agc") { document.getElementById("inLedEff").value = "3.2"; }
+    else if (v === "high") { document.getElementById("inLedEff").value = "3.4"; }
+    else if (v === "eco") { document.getElementById("inLedEff").value = "2.8"; }
+  }
   applyGeometryFromUI(false, "selLedPreset");
 });
 ["inLedPar", "inLedEff"].forEach((id) => {
@@ -1509,6 +1574,11 @@ document.getElementById("btnResetGeom").addEventListener("click", () => {
   document.getElementById("inLeakage").value = AGC4_GEOM_DEFAULT.leakageM3M2H;
   document.getElementById("inForcedVent").value = AGC4_GEOM_DEFAULT.forcedVentM3M2H;
   document.getElementById("inInterLight").value = AGC4_GEOM_DEFAULT.interLightPar;
+  document.getElementById("selGrowPipe").value = AGC4_GEOM_DEFAULT.growPipeSpec;
+  document.getElementById("selHafFan").value = AGC4_GEOM_DEFAULT.hafFanSpec;
+  document.getElementById("selPadFan").value = AGC4_GEOM_DEFAULT.padFanSpec;
+  document.getElementById("selDehum").value = AGC4_GEOM_DEFAULT.dehumSpec;
+  document.getElementById("selExtShade").value = String(AGC4_GEOM_DEFAULT.extShadePct);
   applyGeometryFromUI(true);
 });
 

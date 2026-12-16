@@ -812,8 +812,8 @@ export class Greenhouse3DScene {
     next.benchCount = Math.max(1, Math.min(14, Math.round(Number(next.benchCount) || 3)));
     next.benchWidthM = Math.max(1.0, Math.min(2.4, Number(next.benchWidthM) || 1.62));
     next.benchLengthM = Math.max(3.5, Math.min(next.lengthM - 1.4, Number(next.benchLengthM) || 6.12));
-    next.ledCount = Math.max(2, Math.min(32, Math.round(Number(next.ledCount) || 8)));
-    next.ledRows = Math.max(1, Math.min(4, Math.round(Number(next.ledRows) || (next.ledCount <= 4 ? 1 : next.ledCount <= 10 ? 2 : next.ledCount <= 18 ? 3 : 4))));
+    next.ledCount = next.ledCount === 0 || next.ledCount === "0" ? 0 : Math.max(0, Math.min(32, Math.round(Number(next.ledCount) || 8)));
+    next.ledRows = next.ledCount <= 0 ? 0 : Math.max(1, Math.min(4, Math.round(Number(next.ledRows) || (next.ledCount <= 4 ? 1 : next.ledCount <= 10 ? 2 : next.ledCount <= 18 ? 3 : 4))));
     next.ventAreaScale = Math.max(0.5, Math.min(1.8, Number(next.ventAreaScale) || 1.0));
     next.pipeDiameterMm = Math.max(28, Math.min(80, Number(next.pipeDiameterMm) || 51));
     next.esTransmittancePct = Math.max(25, Math.min(92, Number(next.esTransmittancePct) || 68));
@@ -823,6 +823,11 @@ export class Greenhouse3DScene {
     next.whitewashPct = Math.max(0, Math.min(60, Number(next.whitewashPct) || 0));
     next.forcedVentM3M2H = Math.max(0, Math.min(35, Number(next.forcedVentM3M2H) || 0));
     next.interLightPar = Math.max(0, Math.min(150, Number(next.interLightPar) || 0));
+    next.growPipeSpec = next.growPipeSpec || "none";
+    next.hafFanSpec = next.hafFanSpec || "none";
+    next.padFanSpec = next.padFanSpec || "none";
+    next.dehumSpec = next.dehumSpec || "none";
+    next.extShadePct = Math.max(0, Math.min(75, Number(next.extShadePct) || 0));
     this.geomConfig = next;
 
     // Clear existing greenhouse meshes while preserving plantsGroup container
@@ -836,8 +841,12 @@ export class Greenhouse3DScene {
     this.refs.ledLights = [];
     this.refs.fanBlades = [];
     this.refs.fanFlowLines = [];
+    this.refs.hafRotors = [];
     this.refs.interLightMat = null;
     this.refs.roofGlassMat = null;
+    this.refs.padMat = null;
+    this.refs.dehumLedMat = null;
+    this.refs.extShadeCurtain = null;
 
     this._buildVenloGreenhouse();
     this.currentDensity = -1;
@@ -1292,47 +1301,49 @@ export class Greenhouse3DScene {
     const hangerGeo = new THREE.CylinderGeometry(0.012, 0.012, rodLen, 6);
     const ledRows = Math.max(1, Math.min(4, cfg.ledRows || (cfg.ledCount <= 4 ? 1 : cfg.ledCount <= 10 ? 2 : cfg.ledCount <= 18 ? 3 : 4)));
     const ledsPerRow = Math.max(1, Math.ceil(cfg.ledCount / ledRows));
-    const ledRowXs = (isExactAGC && ledRows === 2)
-      ? [-2.48, 1.77] // Exact Bleiswijk CAD Fig 4 (2.32m from left wall, 4.25m apart)
-      : Array.from({ length: ledRows }, (_, ri) => {
-          const spanMinX = Math.max(-halfW + 1.0, benchXs[0] - benchW * 0.25);
-          const spanMaxX = Math.min(halfW - 1.0, benchXs[benchXs.length - 1] + benchW * 0.25);
-          return ledRows === 1 ? (spanMinX + spanMaxX) / 2 : spanMinX + (ri / (ledRows - 1)) * (spanMaxX - spanMinX);
-        });
-    let placedLeds = 0;
-    for (let ri = 0; ri < ledRows; ri++) {
-      const lx = ledRowXs[ri];
-      for (let fi = 0; fi < ledsPerRow && placedLeds < cfg.ledCount; fi++) {
-        placedLeds++;
-        const lz = ledsPerRow === 1
-          ? benchZ
-          : (benchZ - benchL * 0.45) + (fi / (ledsPerRow - 1)) * (benchL * 0.90);
-        const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 1.12), matLedBody);
-        ledHousing.position.set(lx, ledY, lz);
-        ledHousing.castShadow = true;
-        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 1.06), this.refs.ledStripMat);
-        ledStrip.position.set(lx, ledY - 0.045, lz);
-        this.ghRoot.add(ledHousing, ledStrip);
-        for (const hz of [-0.42, 0.42]) {
-          const rod = new THREE.Mesh(hangerGeo, matAlum);
-          rod.position.set(lx, ledY + rodLen / 2, lz + hz);
-          this.ghRoot.add(rod);
+    if (cfg.ledCount > 0 && ledRows > 0) {
+      const ledRowXs = (isExactAGC && ledRows === 2)
+        ? [-2.48, 1.77] // Exact Bleiswijk CAD Fig 4 (2.32m from left wall, 4.25m apart)
+        : Array.from({ length: ledRows }, (_, ri) => {
+            const spanMinX = Math.max(-halfW + 1.0, benchXs[0] - benchW * 0.25);
+            const spanMaxX = Math.min(halfW - 1.0, benchXs[benchXs.length - 1] + benchW * 0.25);
+            return ledRows === 1 ? (spanMinX + spanMaxX) / 2 : spanMinX + (ri / (ledRows - 1)) * (spanMaxX - spanMinX);
+          });
+      let placedLeds = 0;
+      for (let ri = 0; ri < ledRows; ri++) {
+        const lx = ledRowXs[ri];
+        for (let fi = 0; fi < ledsPerRow && placedLeds < cfg.ledCount; fi++) {
+          placedLeds++;
+          const lz = ledsPerRow === 1
+            ? benchZ
+            : (benchZ - benchL * 0.45) + (fi / (ledsPerRow - 1)) * (benchL * 0.90);
+          const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 1.12), matLedBody);
+          ledHousing.position.set(lx, ledY, lz);
+          ledHousing.castShadow = true;
+          const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.032, 1.06), this.refs.ledStripMat);
+          ledStrip.position.set(lx, ledY - 0.045, lz);
+          this.ghRoot.add(ledHousing, ledStrip);
+          for (const hz of [-0.42, 0.42]) {
+            const rod = new THREE.Mesh(hangerGeo, matAlum);
+            rod.position.set(lx, ledY + rodLen / 2, lz + hz);
+            this.ghRoot.add(rod);
+          }
         }
+        // Subtle grow-light wash plane over tables under each LED row
+        const beam = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4, W / ledRows), benchL), this.refs.ledBeamMat);
+        beam.rotation.x = -Math.PI / 2;
+        beam.position.set(lx, benchY + 0.52, benchZ);
+        this.ghRoot.add(beam);
       }
-      // Subtle grow-light wash plane over tables under each LED row
-      const beam = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4, W / ledRows), benchL), this.refs.ledBeamMat);
-      beam.rotation.x = -Math.PI / 2;
-      beam.position.set(lx, benchY + 0.52, benchZ);
-      this.ghRoot.add(beam);
-    }
 
-    const nLights = Math.max(2, Math.min(4, Math.round(L / 4.5)));
-    for (let i = 0; i < nLights; i++) {
-      const lz = -benchL * 0.35 + (i / Math.max(1, nLights - 1)) * (benchL * 0.70) + benchZ;
-      const pl = new THREE.PointLight(0xf270f7, 0.0, Math.max(12, W * 1.3), 1.5);
-      pl.position.set(0, ledY - 0.15, lz);
-      this.ghRoot.add(pl);
-      this.refs.ledLights.push(pl);
+      const nLights = Math.max(2, Math.min(4, Math.round(L / 4.5)));
+      for (let i = 0; i < nLights; i++) {
+        const lz = -benchL * 0.35 + (i / Math.max(1, nLights - 1)) * (benchL * 0.70) + benchZ;
+        const pl = new THREE.PointLight(0xf270f7, 0.0, Math.max(12, W * 1.3), 1.5);
+        pl.position.set(0, ledY - 0.15, lz);
+        this.ghRoot.add(pl);
+        this.refs.ledLights.push(pl);
+      }
     }
 
     // 6. Inter-lighting LED Bars (suspended at mid-canopy height along each bench when installed)
@@ -1353,8 +1364,8 @@ export class Greenhouse3DScene {
       }
     }
 
-    // 7. Forced Ventilation / Active Dehumidification Axial Fans on rear gable wall (-Z)
-    if ((cfg.forcedVentM3M2H || 0) > 0.1) {
+    // 7. Forced Ventilation / Exhaust Axial Fans on rear gable wall (-Z) — also auto-shown when Pad & Fan is installed!
+    if ((cfg.forcedVentM3M2H || 0) > 0.1 || cfg.padFanSpec !== "none") {
       const nFans = Math.max(2, Math.min(4, spans));
       const fanY = Math.min(H - 0.95, 2.35);
       const fanR = 0.44;
@@ -1384,7 +1395,6 @@ export class Greenhouse3DScene {
         this.ghRoot.add(housing, ring, rotor);
         this.refs.fanBlades.push(rotor);
 
-        // Animated airflow streaks emerging from each fan into the greenhouse
         for (let s = 0; s < 3; s++) {
           const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.95), flowMat);
           streak.rotation.x = Math.PI / 2;
@@ -1394,6 +1404,111 @@ export class Greenhouse3DScene {
           this.refs.fanFlowLines.push(streak);
         }
       }
+    }
+
+    // 8. Crop-Level Grow Heating Pipes (株间加热管)
+    if (cfg.growPipeSpec && cfg.growPipeSpec !== "none") {
+      const gpR = cfg.growPipeSpec === "35" ? 0.0175 : 0.014;
+      const gpGeo = new THREE.CylinderGeometry(gpR, gpR, benchL * 0.95, 8);
+      gpGeo.rotateX(Math.PI / 2);
+      const gpY = benchY + (this.cropKey === "cherry_tomato" || this.cropKey === "cucumber" ? 0.88 : 0.26);
+      for (const bx of benchXs) {
+        for (const side of [-benchW * 0.32, benchW * 0.32]) {
+          const gp = new THREE.Mesh(gpGeo, this.refs.pipeMat);
+          gp.position.set(bx + side, gpY, benchZ);
+          this.ghRoot.add(gp);
+        }
+      }
+    }
+
+    // 9. HAF Horizontal Air Circulation Fans (环流风机 suspended below trusses)
+    if (cfg.hafFanSpec && cfg.hafFanSpec !== "none") {
+      const nHaf = cfg.hafFanSpec === "high" ? Math.max(4, spans * 2) : Math.max(2, spans);
+      const hafY = H - 0.62;
+      const hafMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.30 });
+      const hafBladeMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.35 });
+      for (let i = 0; i < nHaf; i++) {
+        const col = i % spans;
+        const row = Math.floor(i / spans);
+        const hx = -halfW + ((col + 0.5) / spans) * W;
+        const hz = -halfL * 0.45 + (row / Math.max(1, Math.ceil(nHaf / spans) - 1 || 1)) * (halfL * 0.9);
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.22, 16, 1, true), hafMat);
+        drum.rotation.x = Math.PI / 2;
+        drum.position.set(hx, hafY, hz);
+        const rotor = new THREE.Group();
+        rotor.position.set(hx, hafY, hz);
+        for (let b = 0; b < 4; b++) {
+          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.012), hafBladeMat);
+          bl.rotation.z = (b / 4) * Math.PI * 2;
+          rotor.add(bl);
+        }
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.52, 6), matAlum);
+        rod.position.set(hx, hafY + 0.26, hz);
+        this.ghRoot.add(drum, rotor, rod);
+        this.refs.hafRotors.push(rotor);
+      }
+    }
+
+    // 10. Evaporative Cooling Pad Wall (湿帘降温墙 on front/side wall +Z)
+    if (cfg.padFanSpec && cfg.padFanSpec !== "none") {
+      const padW = W * 0.78;
+      const padH = Math.min(2.0, H * 0.48);
+      this.refs.padMat = new THREE.MeshStandardMaterial({
+        color: 0x8b5a2b, roughness: 0.88, metalness: 0.04,
+      });
+      const padWall = new THREE.Mesh(new THREE.BoxGeometry(padW, padH, 0.16), this.refs.padMat);
+      padWall.position.set(0, 0.65 + padH / 2, halfL - 0.12);
+      const padFrameTop = new THREE.Mesh(new THREE.BoxGeometry(padW + 0.16, 0.12, 0.24), matAlum);
+      padFrameTop.position.set(0, 0.65 + padH + 0.06, halfL - 0.12);
+      const padTrough = new THREE.Mesh(new THREE.BoxGeometry(padW + 0.16, 0.16, 0.28), matAlum);
+      padTrough.position.set(0, 0.57, halfL - 0.12);
+      this.ghRoot.add(padWall, padFrameTop, padTrough);
+    }
+
+    // 11. Active Heat-Recovery Dehumidifier Unit (热回收除湿机组)
+    if (cfg.dehumSpec && cfg.dehumSpec !== "none") {
+      const cabMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.25 });
+      const grilleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.5 });
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.68), cabMat);
+      cab.position.set(halfW - 0.75, 0.74, -halfL + 0.58);
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.55, 0.04), grilleMat);
+      grille.position.set(halfW - 0.75, 1.05, -halfL + 0.93);
+      this.refs.dehumLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.2 });
+      const ledDot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), this.refs.dehumLedMat);
+      ledDot.position.set(halfW - 0.42, 1.35, -halfL + 0.93);
+      this.ghRoot.add(cab, grille, ledDot);
+    }
+
+    // 12. Exterior Roof Shade Screen System (外遮阳网系统 raised above roof ridge)
+    if ((cfg.extShadePct || 0) > 0) {
+      const extY = ridgeH + 0.58;
+      const postGeo = new THREE.CylinderGeometry(0.032, 0.032, extY - H + 0.2, 8);
+      for (const sx of [-halfW, halfW]) {
+        for (const sz of [-halfL, 0, halfL]) {
+          const post = new THREE.Mesh(postGeo, matSteel);
+          post.position.set(sx, H + (extY - H) / 2, sz);
+          this.ghRoot.add(post);
+        }
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, L), matSteel);
+        rail.position.set(sx, extY, 0);
+        this.ghRoot.add(rail);
+      }
+      for (const sz of [-halfL, 0, halfL]) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(W, 0.05, 0.05), matSteel);
+        beam.position.set(0, extY, sz);
+        this.ghRoot.add(beam);
+      }
+      const shadeMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b, transparent: true, opacity: Math.min(0.82, 0.35 + (cfg.extShadePct / 100) * 0.65),
+        roughness: 0.9, side: THREE.DoubleSide,
+      });
+      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(W, L), shadeMat);
+      curtain.rotation.x = -Math.PI / 2;
+      curtain.position.set(0, extY - 0.02, 0);
+      curtain.scale.x = 0.02;
+      curtain.visible = false;
+      this.ghRoot.add(curtain);
+      this.refs.extShadeCurtain = curtain;
     }
   }
 
@@ -2094,14 +2209,33 @@ export class Greenhouse3DScene {
       this.refs.interLightMat.emissiveIntensity = ilOn ? 3.2 : 0.0;
     }
     if (this.refs.fanBlades && this.refs.fanBlades.length > 0) {
-      const fv = this.geomConfig.forcedVentM3M2H || 0;
-      const spinSpeed = (3.0 + fv * 0.45) * (dtFrame || 0.016);
+      const fv = (this.geomConfig.forcedVentM3M2H || 0) + (simState.fluxes?.padFanActive ? 18 : 0);
+      const spinSpeed = fv > 0.1 ? (3.0 + fv * 0.45) * (dtFrame || 0.016) : 0.0;
       for (const rotor of this.refs.fanBlades) rotor.rotation.z -= spinSpeed;
       const tSec = (nowMs || 0) * 0.001;
       for (const stLine of this.refs.fanFlowLines || []) {
-        const u = ((tSec * (0.45 + fv * 0.04) + stLine.userData.phase) % 1.0);
-        stLine.position.z = stLine.userData.baseZ + u * stLine.userData.travel;
+        stLine.visible = fv > 0.1;
+        if (stLine.visible) {
+          const u = ((tSec * (0.45 + fv * 0.04) + stLine.userData.phase) % 1.0);
+          stLine.position.z = stLine.userData.baseZ + u * stLine.userData.travel;
+        }
       }
+    }
+    if (this.refs.hafRotors && this.refs.hafRotors.length > 0) {
+      const hafSpeed = (this.geomConfig.hafFanSpec === "high" ? 11.0 : 7.0) * (dtFrame || 0.016);
+      for (const hr of this.refs.hafRotors) hr.rotation.z += hafSpeed;
+    }
+    if (this.refs.padMat) {
+      const wetCol = simState.fluxes?.padFanActive ? 0x5c3a1e : 0x8b5a2b;
+      this.refs.padMat.color.lerp(new THREE.Color(wetCol), 0.12);
+    }
+    if (this.refs.dehumLedMat) {
+      this.refs.dehumLedMat.emissiveIntensity = simState.fluxes?.dehumActive ? 3.5 : 0.15;
+    }
+    if (this.refs.extShadeCurtain) {
+      const targetScale = (simState.fluxes?.extShadeNow || 0) > 0 ? 1.0 : 0.005;
+      this.refs.extShadeCurtain.scale.x += (targetScale - this.refs.extShadeCurtain.scale.x) * 0.12;
+      this.refs.extShadeCurtain.visible = this.refs.extShadeCurtain.scale.x > 0.02;
     }
     if (this.refs.roofGlassMat && this.refs.baseRoofRoughness != null) {
       const wetBoost = simState.fluxes?.roofWet ? 0.14 : 0.0;

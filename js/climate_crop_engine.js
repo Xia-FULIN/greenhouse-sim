@@ -611,7 +611,7 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
     }
 
     // 4. LEDs: IDEAS off-peak (23:00-07:00) DLI-deficit top-up + bumblebee pollination window (09:30-13:30)
-    const ledMaxPar = Math.max(20, Math.min(500, hwOpts.ledMaxPar ?? 200));
+    const ledMaxPar = Math.max(0, Math.min(500, hwOpts.ledMaxPar ?? 200));
     const isBumblebee = !isLettuce && localHour >= 9.5 && localHour <= 13.5;
     const isOffPeak = localHour >= 23.0 || localHour < 7.0;
     const isNightDark = wth.rad < 5.0;
@@ -620,7 +620,7 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
     const curDayDli = st.daylightSumMol ?? 0.0;
 
     let led = 0.0;
-    if (!isBumblebee) {
+    if (ledMaxPar > 0 && !isBumblebee) {
       if (isOffPeak) {
         const deficitMol = Math.max(0.0, dliTarget - prevDli);
         if (deficitMol > 0.6) {
@@ -691,10 +691,11 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
     es = Math.min(strat.nightEnergyScreen, 55.0);
   }
 
-  // 4. LEDs (0 or 10-100%) & Blackout screen (closed at night when LEDs are on)
+  // 4. LEDs (0 or 10-100%, forced 0 if no top LED installed) & Blackout screen (closed at night when LEDs are on)
+  const topLedInstalled = (hwOpts.ledMaxPar ?? 200) > 0;
   const isNightDark = wth.rad < 5.0;
   let led = 0.0;
-  if (localHour >= 5.0 && localHour <= 21.0 && wth.rad < strat.ledMinRad) {
+  if (topLedInstalled && localHour >= 5.0 && localHour <= 21.0 && wth.rad < strat.ledMinRad) {
     led = strat.ledMaxPct >= 10.0 ? strat.ledMaxPct : 0.0;
   }
   const blackoutMax = strat.blackoutMaxPct ?? 98.0;
@@ -827,25 +828,26 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
   }
   spans = Math.max(minSpans, Math.min(maxSpans, spans));
 
-  // 4. LED fixture count -> 1 / 2 / 3 / 4 rows coordination (no longitudinal overlap!)
+  // 4. LED fixture count -> 0 (no top LED) or 1 / 2 / 3 / 4 rows coordination (no longitudinal overlap!)
   const maxLedRows = Math.max(1, Math.min(4, Math.floor(W / 2.8)));
   const maxLedsPerRow = Math.max(1, Math.floor((bl + 0.55) / 1.32));
   const maxLedCount = Math.min(32, maxLedRows * maxLedsPerRow);
-  let ledCount = Math.max(2, Math.min(maxLedCount, Math.round(Number(raw.ledCount) || 8)));
+  const rawLedNum = raw.ledCount === 0 || raw.ledCount === "0" ? 0 : (Number(raw.ledCount) || 8);
+  let ledCount = rawLedNum <= 0 ? 0 : Math.max(1, Math.min(maxLedCount, Math.round(rawLedNum)));
 
-  let ledRows = 1;
-  if (ledCount <= 4 && W < 8.0) ledRows = 1;
-  else if (ledCount <= 10) ledRows = Math.min(maxLedRows, 2);
-  else if (ledCount <= 18) ledRows = Math.min(maxLedRows, 3);
-  else ledRows = Math.min(maxLedRows, 4);
-
-  // Respect wide greenhouse symmetry & prevent crowding along bench length
-  if (W >= 14.0 && ledCount >= 9) ledRows = Math.max(ledRows, Math.min(maxLedRows, 3));
-  if (W >= 18.5 && ledCount >= 12) ledRows = Math.max(ledRows, Math.min(maxLedRows, 4));
-  while (ledRows < maxLedRows && Math.ceil(ledCount / ledRows) > maxLedsPerRow) {
-    ledRows++;
+  let ledRows = 0;
+  if (ledCount > 0) {
+    if (ledCount <= 4 && W < 8.0) ledRows = 1;
+    else if (ledCount <= 10) ledRows = Math.min(maxLedRows, 2);
+    else if (ledCount <= 18) ledRows = Math.min(maxLedRows, 3);
+    else ledRows = Math.min(maxLedRows, 4);
+    if (W >= 14.0 && ledCount >= 9) ledRows = Math.max(ledRows, Math.min(maxLedRows, 3));
+    if (W >= 18.5 && ledCount >= 12) ledRows = Math.max(ledRows, Math.min(maxLedRows, 4));
+    while (ledRows < maxLedRows && Math.ceil(ledCount / ledRows) > maxLedsPerRow) {
+      ledRows++;
+    }
   }
-  const ledsPerRow = Math.ceil(ledCount / ledRows);
+  const ledsPerRow = ledRows > 0 ? Math.ceil(ledCount / ledRows) : 0;
 
   // 5. Physical area & thermal ratios for real climate/crop simulation
   const floorAreaM2 = W * L;
@@ -897,9 +899,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const pipeDiaScale = hwOpts.pipeDiameterMm === 38 ? 0.76 : hwOpts.pipeDiameterMm === 63 ? 1.26 : 1.0;
   const pipeDensityScale = Math.max(0.6, Math.min(1.5, hwOpts.pipeDensityScale ?? 1.0));
   const pipeScale = pipeDiaScale * pipeDensityScale;
-  const ledMaxPar = Math.max(20, Math.min(500, hwOpts.ledMaxPar ?? 200));
+  const ledMaxPar = Math.max(0, Math.min(500, hwOpts.ledMaxPar ?? 200));
   const ledEfficacy = Math.max(1.8, Math.min(4.2, hwOpts.ledEfficacy ?? 3.2));
-  const ledElecMaxW = ledMaxPar / ledEfficacy; // official 3.2 umol/J -> 62.5 W/m2 at 200 umol/m2/s
+  const ledElecMaxW = ledMaxPar > 0 ? (ledMaxPar / ledEfficacy) : 0.0; // 0 when no top LED installed!
   // Verified Svensson defaults: LUXOUS 1547 D FR (~81% avg trans, 47% energy) & OBSCURA 9950 FR W (99% PAR, 50% energy)
   const esTransPct = Math.max(25, Math.min(92, hwOpts.esTransmittancePct ?? 81));
   const esShade = 1.0 - esTransPct / 100.0;
@@ -909,7 +911,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const coverRatioScale = Math.max(0.55, Math.min(1.65, hwOpts.coverRatioScale ?? 1.0));
   const benchRatioScale = Math.max(0.35, Math.min(2.2, hwOpts.benchRatioScale ?? 1.0));
 
-  // Universal greenhouse retrofit parameters (Kassim-level envelope & air-treatment controls)
+  // Universal greenhouse retrofit parameters + 5 Modular Commercial Equipment Options
   const coverSpec = COVER_MATERIALS[hwOpts.coverMaterial] || COVER_MATERIALS.single_glass;
   const arSpec = AR_COATINGS[hwOpts.arCoating] || AR_COATINGS.none;
   const whitewashPct = Math.max(0, Math.min(60, Number(hwOpts.whitewashPct) || 0));
@@ -917,6 +919,11 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const leakageM3M2H = Math.max(0.2, Math.min(6.0, hwOpts.leakageM3M2H ?? 1.8));
   const forcedVentM3M2H = Math.max(0.0, Math.min(35.0, Number(hwOpts.forcedVentM3M2H) || 0.0));
   const interLightMaxPar = Math.max(0.0, Math.min(150.0, Number(hwOpts.interLightPar) || 0.0));
+  const growPipeSpec = hwOpts.growPipeSpec || "none";       // "none" | "28" | "35"
+  const hafFanSpec = hwOpts.hafFanSpec || "none";           // "none" | "std" | "high"
+  const padFanSpec = hwOpts.padFanSpec || "none";           // "none" | "std" | "high"
+  const dehumSpec = hwOpts.dehumSpec || "none";             // "none" | "std" | "high"
+  const extShadePct = Math.max(0, Math.min(75, Number(hwOpts.extShadePct) || 0));
 
   // Unified Venlo 2-node microclimate core (aligned with Python universal_microclimate.py)
   const absHum = (tc, rhp) => (satPa(tc) * 2.16679 / (tc + 273.15)) * (Math.max(0, Math.min(100, rhp)) / 100.0);
@@ -961,7 +968,10 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const bs = Math.max(0, Math.min(100, act.bs));
   const se = es / 100.0;
   const sb = bs / 100.0;
-  const ledFrac = Math.max(0, Math.min(100, act.led)) / 100.0;
+  const ledFrac = ledMaxPar > 0 ? Math.max(0, Math.min(100, act.led)) / 100.0 : 0.0;
+  // Exterior shade screen deploys OUTSIDE glass on hot sunny hours (blocks solar heat before entering!)
+  const extShadeActive = extShadePct > 0 && wth.rad > 440.0 && st.t > 24.5;
+  const extShadeMult = extShadeActive ? (1.0 - extShadePct / 100.0) : 1.0;
   // Inter-lighting activates alongside top LED or on low-light daytime when installed (high-wire & bench crops)
   const interLightActive = interLightMaxPar > 0 && (ledFrac >= 0.1 || (wth.rad > 10 && wth.rad < 260));
   const interLedFrac = interLightActive ? Math.max(ledFrac, wth.rad > 10 && wth.rad < 260 ? 0.75 : 0.0) : 0.0;
@@ -969,9 +979,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const interElecW = interParNow / ledEfficacy;
   const trans = Math.max(0, (1.0 - esShade * se) * (1.0 - bsOpacity * sb));
   const tauTh = Math.max(0, (1.0 - esShade * se) * (1.0 - (cropKey === "lettuce" ? 0.35 : 0.55) * sb));
-  const qSun = tauSol * Math.max(0, wth.rad) * tauTh;
+  const qSun = tauSol * extShadeMult * Math.max(0, wth.rad) * tauTh;
   const qLed = (ledElecMaxW * ledFrac + interElecW) * 0.72;
-  const par = 0.48 * optCoverMult * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans + ledMaxPar * ledFrac + interParNow;
+  const par = 0.48 * optCoverMult * extShadeMult * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans + ledMaxPar * ledFrac + interParNow;
 
   const wind = Math.max(0.1, wth.wind);
   const vl = Math.max(0, Math.min(1, act.ventLee / 100.0));
@@ -993,8 +1003,45 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   let hReq = st.hReq;
   const hAlpha = 1.0 - Math.exp(-dt_s / HEAT_TAU);
   hReq += hAlpha * (act.heat - hReq);
-  const qHeat = HEAT_MAX * 0.55 * pipeScale * hReq;
+  const growPipeMult = growPipeSpec === "35" ? 1.44 : growPipeSpec === "28" ? 1.28 : 1.0;
+  const growPipeActive = growPipeSpec !== "none" && hReq > 0.04;
+  const qHeat = HEAT_MAX * 0.55 * pipeScale * growPipeMult * hReq;
   const heatJ = qHeat * dt_s;
+
+  // Modular Pad & Fan Evaporative Cooling (auto-engages on hot summer hours when installed)
+  const padFanActive = padFanSpec !== "none" && t > 24.5 && wth.tOut > 19.0;
+  let gPad = 0.0, tPadAir = wth.tOut, ahPadAir = absHum(wth.tOut, wth.rhOut), padElecW = 0.0;
+  if (padFanActive) {
+    const padEta = padFanSpec === "high" ? 0.85 : 0.72;
+    const padFlowM3M2H = padFanSpec === "high" ? 36.0 : 25.0;
+    padElecW = padFanSpec === "high" ? 5.2 : 3.5;
+    gPad = padFlowM3M2H / 3600.0;
+    // Stull wet-bulb approximation
+    const rhO = Math.max(10, Math.min(99, wth.rhOut));
+    const tWb = wth.tOut * Math.atan(0.151977 * Math.sqrt(rhO + 8.313659))
+      + Math.atan(wth.tOut + rhO) - Math.atan(rhO - 1.676331)
+      + 0.00391838 * Math.pow(rhO, 1.5) * Math.atan(0.023101 * rhO) - 4.686035;
+    tPadAir = wth.tOut - padEta * Math.max(0, wth.tOut - tWb);
+    const padRh = Math.min(94.0, rhO + padEta * (94.0 - rhO));
+    ahPadAir = absHum(tPadAir, padRh);
+  }
+
+  // Modular Active Heat-Recovery Dehumidifier (removes moisture without opening vents & recovers latent heat!)
+  const rhCurPre = rhFromAh(t, ah);
+  const dehumActive = dehumSpec !== "none" && rhCurPre > 81.0;
+  let mDehum = 0.0, qDehumRecov = 0.0, dehumElecW = 0.0;
+  if (dehumActive) {
+    const maxGm2h = dehumSpec === "high" ? 60.0 : 30.0;
+    const fracD = Math.min(1.0, (rhCurPre - 80.0) / 10.0);
+    mDehum = (maxGm2h * fracD) / 3600.0; // g/m2/s
+    qDehumRecov = 0.75 * 2450.0 * mDehum; // latent heat recovery into greenhouse air
+    dehumElecW = (dehumSpec === "high" ? 22.0 : 12.0) * fracD;
+  }
+
+  // Modular HAF Circulation Fans (continuous gentle mixing, breaks leaf boundary layer)
+  const hafActive = hafFanSpec !== "none";
+  const hafElecW = hafFanSpec === "high" ? 2.2 : hafFanSpec === "std" ? 1.2 : 0.0;
+  const hafYieldMult = hafFanSpec === "high" ? 1.05 : hafFanSpec === "std" ? 1.03 : 1.0;
 
   const ahSat = absHum(t, 100.0);
   const hd = Math.max(0.0, ahSat - ah);
@@ -1027,17 +1074,19 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const qCovFromAir = hInCov * (t - tCoverC);
   const uLin = Math.abs(t - tCoverC) > 0.1 ? Math.max(0.3, Math.min(15.0, qCovFromAir / (t - tCoverC))) : 2.5 * uCovScale;
 
-  const gTh = uLin + 1200.0 * gVent + uAdj + hMass;
+  const gTh = uLin + 1200.0 * (gVent + gPad) + uAdj + hMass;
   const tEq = (
-    uLin * tCoverC + 1200.0 * gVent * wth.tOut + uAdj * cropPhys.tAdj
-    + hMass * tMass + qSun * 0.72 + qHeat + qLed - qLat
+    uLin * tCoverC + 1200.0 * gVent * wth.tOut + 1200.0 * gPad * tPadAir + uAdj * cropPhys.tAdj
+    + hMass * tMass + qSun * 0.72 + qHeat + qLed + qDehumRecov - qLat
   ) / Math.max(1.0, gTh);
   const tBoundaryMass = standalone ? regSpec.tMean : cropPhys.tAdj;
   t += (1.0 - Math.exp(-gTh * dt_s / capTh)) * (tEq - t);
   tMass += (qSun * 0.28 + hMass * (t - tMass) + 0.45 * (tBoundaryMass - tMass)) * dt_s / capMass;
 
   const ahOut = absHum(wth.tOut, wth.rhOut);
-  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gVent * dt_s / hMean)) * (ahOut + (mTrTotal + mFog - mCondLewis) / Math.max(1e-4, gVent) - ah));
+  const gAirTot = gVent + gPad;
+  const ahInlet = gAirTot > 1e-6 ? (gVent * ahOut + gPad * ahPadAir) / gAirTot : ahOut;
+  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gAirTot * dt_s / hMean)) * (ahInlet + (mTrTotal + mFog - mCondLewis - mDehum) / Math.max(1e-4, gAirTot) - ah));
 
   const co2In = (act.co2DoseRate || 0) * 1000.0 * 545.0; // kg/m2/s -> ppm*m/s
   const co2Upt = (0.00010 * laiEff * growRatioEff * par / (par + 260.0)) * 545.0;
@@ -1181,9 +1230,11 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const qVentLatWm2 = 2450.0 * ventMoistGm2s;
   const qFloorWm2 = hMass * (tMass - t);
   const cropSwrAbsWm2 = qSun * 0.72 * lightInt;
-  const tLeafC = t + Math.max(-2.2, Math.min(3.2, (cropSwrAbsWm2 + qLed * 0.45 - 2450.0 * mTrCrop) / Math.max(18.0, 28.0 * Math.max(0.6, laiEff))));
+  const growPipeLeafBoost = growPipeActive ? (growPipeSpec === "35" ? 1.0 : 0.6) : 0.0;
+  const hafDewMargin = hafFanSpec === "high" ? 0.9 : hafFanSpec === "std" ? 0.5 : 0.0;
+  const tLeafC = t + growPipeLeafBoost + Math.max(-2.2, Math.min(3.2, (cropSwrAbsWm2 + qLed * 0.45 - 2450.0 * mTrCrop) / Math.max(18.0, 28.0 * Math.max(0.6, laiEff))));
   const roofWet = tCoverC < tDewC + 0.1;
-  const leafWet = tLeafC < tDewC + 0.4;
+  const leafWet = tLeafC < tDewC + 0.4 - hafDewMargin;
   const roofCondGm2h = mCondLewis * 3600.0;
   const trGm2h = mTrTotal * 3600.0;
   const co2SupplyGm2h = (act.co2DoseRate || 0) * 3600.0 * 1000.0;
@@ -1216,7 +1267,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     };
   });
 
-  const fanElecW = forcedVentM3M2H * 0.18;
+  const fanElecW = forcedVentM3M2H * 0.18 + padElecW + dehumElecW + hafElecW;
   const fluxes = {
     tSkyC: +tSkyC.toFixed(1),
     tCoverC: +tCoverC.toFixed(1),
@@ -1256,6 +1307,11 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     forcedVentM3M2H,
     interLightActive,
     interParNow: +interParNow.toFixed(0),
+    extShadeNow: extShadeActive ? extShadePct : 0,
+    padFanActive,
+    dehumActive,
+    hafActive,
+    growPipeActive,
     canopyLayers,
   };
 
