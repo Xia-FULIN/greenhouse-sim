@@ -258,6 +258,40 @@
   table.cmp th:first-child, table.cmp td:first-child { text-align: left; font-weight: 700; }
   table.cmp th { background: var(--panel-soft); color: var(--muted); font-weight: 700; }
   table.cmp tr.best td { background: var(--accent-soft); }
+
+  /* Kassim 2D Schematic, 3D Energy Flux Overlay & A/B Diff Mode */
+  .view-mode-bar {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25;
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  }
+  .view-mode-bar .vm-btn {
+    border: none; background: transparent; color: var(--text); font-size: 11.5px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .view-mode-bar .vm-btn:hover { background: var(--panel-soft); }
+  .view-mode-bar .vm-btn.active { background: var(--accent); color: #fff; }
+  .view-mode-bar .vm-btn.diff-on { background: #0f172a; color: #fde047; }
+  .view-mode-bar .vm-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+  #kassim2dView {
+    display: none; position: absolute; inset: 0; z-index: 15;
+    background: #e2e8f0; padding-top: 46px; box-sizing: border-box;
+  }
+  #flux3dOverlay {
+    display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none;
+  }
+  .flux-badge {
+    position: absolute; background: rgba(255,255,255,0.90); backdrop-filter: blur(8px);
+    border: 1.5px solid #94a3b8; border-radius: 9px; padding: 5px 9px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); max-width: 245px;
+  }
+  .flux-badge .fb-title { font-size: 11.5px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+  .flux-badge .fb-sub { font-size: 10.5px; color: #475569; margin-top: 2px; font-family: monospace; white-space: nowrap; }
+  .diff-pos { color: #dc2626; font-weight: 800; }
+  .diff-neg { color: #0284c7; font-weight: 800; }
+  .diff-zero { color: #64748b; }
 </style>
 </head>
 <body>
@@ -490,6 +524,31 @@
         <div class="num-field"><label>喷雾上限</label><div class="num-input-wrap"><input type="number" id="inFogMax" min="40" max="500" step="10" value="220"><span>g/m²h</span></div></div>
       </div>
 
+      <div class="hw-group-title">围护覆盖与光学改造</div>
+      <select class="retrofit-select" id="selCoverMat">
+        <option value="single_glass" selected>单层浮法玻璃 (U 1.00× · 透光 1.00×)</option>
+        <option value="double_glass">双层中空玻璃 (U 0.62× · 透光 0.88×)</option>
+        <option value="poly_film">PO 防滴农膜 (U 1.08× · 透光 0.92×)</option>
+        <option value="pc_sheet">中空 PC 阳光板 (U 0.66× · 透光 0.82×)</option>
+      </select>
+      <div class="num-grid">
+        <div class="num-field"><label>AR 增透膜</label>
+          <select class="retrofit-select" id="selArCoat" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>无镀膜</option>
+            <option value="single">单面 AR (+3.5%)</option>
+            <option value="double">双面 AR (+6.5%)</option>
+          </select>
+        </div>
+        <div class="num-field"><label>夏季刷白</label><div class="num-input-wrap"><input type="number" id="inWhitewash" min="0" max="60" step="5" value="0"><span>%</span></div></div>
+        <div class="num-field"><label>气密漏风</label><div class="num-input-wrap"><input type="number" id="inLeakage" min="0.2" max="6.0" step="0.2" value="1.8"><span>m³/m²h</span></div></div>
+        <div class="num-field"><label>主动风机</label><div class="num-input-wrap"><input type="number" id="inForcedVent" min="0" max="35" step="2" value="0"><span>m³/m²h</span></div></div>
+      </div>
+
+      <div class="hw-group-title">株间补光 (Inter-lighting)</div>
+      <div class="num-grid">
+        <div class="num-field" style="grid-column: span 2;"><label>株间 LED 强度（0=未安装）</label><div class="num-input-wrap"><input type="number" id="inInterLight" min="0" max="150" step="10" value="0"><span>μmol/m²s</span></div></div>
+      </div>
+
       <button type="button" class="btn btn-retrofit" id="btnResetGeom">恢复出厂配置</button>
     </details>
   </div>
@@ -497,8 +556,18 @@
   <!-- CENTER 3D VENLO GLASSHOUSE VIEWPORT -->
   <div class="viewport">
     <canvas id="canvas3d"></canvas>
+    <div id="flux3dOverlay"></div>
+    <div id="kassim2dView"></div>
 
-    <div class="cam-col">
+    <div class="view-mode-bar">
+      <button type="button" class="vm-btn active" id="btnMode3D">3D 实景</button>
+      <button type="button" class="vm-btn" id="btnMode2D">2D 能量流剖面</button>
+      <span class="vm-sep"></span>
+      <button type="button" class="vm-btn" id="btn3DFlux" title="在 3D 场景上叠加实时热湿通量标签">3D 能量流</button>
+      <button type="button" class="vm-btn" id="btnDiffToggle" title="锁定当前工况作为基准 A，改参数后实时显示 Δ 差值">锁定基准 A (Diff)</button>
+    </div>
+
+    <div class="cam-col" id="camColWrap">
       <button class="btn active" data-cam="iso">全景视角</button>
       <button class="btn" data-cam="aisle">内部通道</button>
       <button class="btn" data-cam="plant">植株特写</button>
@@ -506,13 +575,14 @@
       <button class="btn" data-cam="screen">双层帘幕</button>
     </div>
 
-    <div class="hud">
+    <div class="hud" id="hudPanel">
       <div class="hud-title">
         <span id="hudStage">幼苗定植期</span>
         <span id="hudHeight">株高 0.24m</span>
       </div>
       <div class="hud-row"><span>室内温度</span><b id="hudTin" style="color:var(--accent)">20.0 °C</b></div>
       <div class="hud-row"><span>室内湿度</span><b id="hudRhin" style="color:var(--blue)">76.0 %</b></div>
+      <div class="hud-row"><span>露点 / 结露</span><b id="hudDew" style="color:#0369a1">15.6° · 干燥</b></div>
       <div class="hud-row"><span>室内 PAR</span><b id="hudPar" style="color:var(--purple)">0 μmol</b></div>
       <div class="hud-row"><span>室内 CO₂</span><b id="hudCo2" style="color:var(--amber)">520 ppm</b></div>
       <div class="hud-row"><span>室外天气</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
@@ -600,8 +670,9 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=11";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=22";
+} from "./js/climate_crop_engine.js?v=12";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=23";
+import { renderKassim2DSchematic, render3DFluxOverlay } from "./js/kassim_flux_view.js?v=1";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -701,6 +772,12 @@ function currentHwOpts() {
     bsOpacityPct: parseFloat(document.getElementById("inBsOp")?.value) || 98,
     co2MaxRate: parseFloat(document.getElementById("inCo2Max")?.value) || 7.5,
     fogMaxRate: parseFloat(document.getElementById("inFogMax")?.value) || 220,
+    coverMaterial: document.getElementById("selCoverMat")?.value || "single_glass",
+    arCoating: document.getElementById("selArCoat")?.value || "none",
+    whitewashPct: parseFloat(document.getElementById("inWhitewash")?.value) || 0,
+    leakageM3M2H: parseFloat(document.getElementById("inLeakage")?.value) || 1.8,
+    forcedVentM3M2H: parseFloat(document.getElementById("inForcedVent")?.value) || 0,
+    interLightPar: parseFloat(document.getElementById("inInterLight")?.value) || 0,
   };
 }
 
@@ -1000,6 +1077,19 @@ function refreshUI() {
   document.getElementById("hudHeight").textContent = `株高 ${st.plantHeightM.toFixed(2)}m`;
   document.getElementById("hudTin").textContent = `${st.t.toFixed(1)} °C`;
   document.getElementById("hudRhin").textContent = `${st.rh.toFixed(1)} %`;
+  if (st.fluxes) {
+    const f = st.fluxes;
+    const dewEl = document.getElementById("hudDew");
+    if (dewEl) {
+      dewEl.textContent = `${f.tDewC.toFixed(1)}° · ${f.leafWet ? "⚠️叶面易结露" : f.roofWet ? "💧屋面结露" : "干燥"}`;
+      dewEl.style.color = f.leafWet ? "#dc2626" : f.roofWet ? "#0284c7" : "#15803d";
+    }
+    if (app.viewMode === "2d") {
+      renderKassim2DSchematic(document.getElementById("kassim2dView"), st, wth, currentHwOpts(), app.baseline, app.diffMode);
+    } else if (app.show3dFlux) {
+      render3DFluxOverlay(document.getElementById("flux3dOverlay"), st, wth, app.baseline, app.diffMode);
+    }
+  }
   document.getElementById("hudPar").textContent = `${st.par.toFixed(0)} μmol`;
   document.getElementById("hudCo2").textContent = `${st.co2.toFixed(0)} ppm`;
   document.getElementById("hudOut").textContent = `${wth.weatherLabel || "☀️"} ${wth.tOut.toFixed(1)}° / ${wth.rhOut.toFixed(0)}%`;
@@ -1261,6 +1351,8 @@ const AGC4_GEOM_DEFAULT = {
   ledPreset: "agc", ledMaxPar: 200, ledEfficacy: 3.2,
   pipeDiameterMm: 51, maxPipeTempC: 75, ventAreaScale: 1.0,
   esTransmittancePct: 68, bsOpacityPct: 98, co2MaxRate: 7.5, fogMaxRate: 220,
+  coverMaterial: "single_glass", arCoating: "none", whitewashPct: 0,
+  leakageM3M2H: 1.8, forcedVentM3M2H: 0, interLightPar: 0,
 };
 
 const PER_LAMP_PPF = { agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
@@ -1309,6 +1401,9 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     benchLengthM: lay.benchLengthM, ledCount: lay.ledCount, ledRows: lay.ledRows,
     ventAreaScale: hw.ventAreaScale, pipeDiameterMm: hw.pipeDiameterMm,
     esTransmittancePct: hw.esTransmittancePct, bsOpacityPct: hw.bsOpacityPct,
+    coverMaterial: hw.coverMaterial, arCoating: hw.arCoating,
+    whitewashPct: hw.whitewashPct, forcedVentM3M2H: hw.forcedVentM3M2H,
+    interLightPar: hw.interLightPar,
   });
 
   const ratioPct = Math.round(lay.benchAreaRatio * 100);
@@ -1319,13 +1414,16 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
 
   const isStd = Math.abs(lay.widthM - 9.6) < 0.05 && Math.abs(lay.lengthM - 10.0) < 0.05 && lay.benchCount === 3
     && lay.ledCount === 8 && hw.ledMaxPar === 200 && hw.pipeDiameterMm === 51 && hw.ventAreaScale === 1.0
-    && hw.esTransmittancePct === 68 && hw.co2MaxRate === 7.5 && hw.fogMaxRate === 220;
+    && hw.esTransmittancePct === 68 && hw.co2MaxRate === 7.5 && hw.fogMaxRate === 220
+    && hw.coverMaterial === "single_glass" && hw.arCoating === "none" && hw.whitewashPct === 0
+    && Math.abs(hw.leakageM3M2H - 1.8) < 0.05 && hw.forcedVentM3M2H === 0 && hw.interLightPar === 0;
   document.getElementById("lblHwTag").textContent = isStd ? "出厂标准 ▸" : "已改造 ▸";
   if (resetCam) scene3D.setCameraPreset("iso");
 }
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
- "selPipeSpec", "inMaxPipe", "selVentSpec", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax"].forEach((id) => {
+ "selPipeSpec", "inMaxPipe", "selVentSpec", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax",
+ "selCoverMat", "selArCoat", "inWhitewash", "inLeakage", "inForcedVent", "inInterLight"].forEach((id) => {
   document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false, id));
 });
 
@@ -1362,7 +1460,62 @@ document.getElementById("btnResetGeom").addEventListener("click", () => {
   document.getElementById("inBsOp").value = AGC4_GEOM_DEFAULT.bsOpacityPct;
   document.getElementById("inCo2Max").value = AGC4_GEOM_DEFAULT.co2MaxRate;
   document.getElementById("inFogMax").value = AGC4_GEOM_DEFAULT.fogMaxRate;
+  document.getElementById("selCoverMat").value = AGC4_GEOM_DEFAULT.coverMaterial;
+  document.getElementById("selArCoat").value = AGC4_GEOM_DEFAULT.arCoating;
+  document.getElementById("inWhitewash").value = AGC4_GEOM_DEFAULT.whitewashPct;
+  document.getElementById("inLeakage").value = AGC4_GEOM_DEFAULT.leakageM3M2H;
+  document.getElementById("inForcedVent").value = AGC4_GEOM_DEFAULT.forcedVentM3M2H;
+  document.getElementById("inInterLight").value = AGC4_GEOM_DEFAULT.interLightPar;
   applyGeometryFromUI(true);
+});
+
+// View mode toggle: 3D Scene vs Kassim 2D Energy/Mass Balance Schematic + 3D Flux Overlay + A/B Diff Mode
+app.viewMode = "3d";
+app.show3dFlux = false;
+app.baseline = null;
+app.diffMode = false;
+
+function syncViewModeUI() {
+  const is2d = app.viewMode === "2d";
+  document.getElementById("btnMode3D").classList.toggle("active", !is2d);
+  document.getElementById("btnMode2D").classList.toggle("active", is2d);
+  document.getElementById("btn3DFlux").classList.toggle("active", !is2d && app.show3dFlux);
+  document.getElementById("kassim2dView").style.display = is2d ? "block" : "none";
+  document.getElementById("flux3dOverlay").style.display = (!is2d && app.show3dFlux) ? "block" : "none";
+  document.getElementById("camColWrap").style.display = is2d ? "none" : "flex";
+  document.getElementById("hudPanel").style.display = is2d ? "none" : "block";
+  const btnDiff = document.getElementById("btnDiffToggle");
+  btnDiff.classList.toggle("diff-on", app.diffMode);
+  btnDiff.textContent = app.diffMode ? "Δ 差值模式中（点击解除）" : "锁定基准 A (Diff)";
+  if (app.st && app.wth) {
+    if (is2d) renderKassim2DSchematic(document.getElementById("kassim2dView"), app.st, app.wth, currentHwOpts(), app.baseline, app.diffMode);
+    else if (app.show3dFlux) render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, app.baseline, app.diffMode);
+  }
+}
+
+document.getElementById("btnMode3D").addEventListener("click", () => { app.viewMode = "3d"; syncViewModeUI(); });
+document.getElementById("btnMode2D").addEventListener("click", () => { app.viewMode = "2d"; syncViewModeUI(); });
+document.getElementById("btn3DFlux").addEventListener("click", () => {
+  app.viewMode = "3d";
+  app.show3dFlux = !app.show3dFlux;
+  syncViewModeUI();
+});
+document.getElementById("btnDiffToggle").addEventListener("click", () => {
+  if (!app.diffMode) {
+    if (app.st && app.st.fluxes) {
+      app.baseline = {
+        st: { ...app.st },
+        wth: { ...app.wth },
+        fluxes: JSON.parse(JSON.stringify(app.st.fluxes)),
+      };
+      app.diffMode = true;
+      if (app.viewMode === "3d" && !app.show3dFlux) app.show3dFlux = true;
+    }
+  } else {
+    app.diffMode = false;
+    app.baseline = null;
+  }
+  syncViewModeUI();
 });
 
 applyStrategySliders("balanced");

@@ -818,6 +818,11 @@ export class Greenhouse3DScene {
     next.pipeDiameterMm = Math.max(28, Math.min(80, Number(next.pipeDiameterMm) || 51));
     next.esTransmittancePct = Math.max(25, Math.min(92, Number(next.esTransmittancePct) || 68));
     next.bsOpacityPct = Math.max(70, Math.min(100, Number(next.bsOpacityPct) || 98));
+    next.coverMaterial = next.coverMaterial || "single_glass";
+    next.arCoating = next.arCoating || "none";
+    next.whitewashPct = Math.max(0, Math.min(60, Number(next.whitewashPct) || 0));
+    next.forcedVentM3M2H = Math.max(0, Math.min(35, Number(next.forcedVentM3M2H) || 0));
+    next.interLightPar = Math.max(0, Math.min(150, Number(next.interLightPar) || 0));
     this.geomConfig = next;
 
     // Clear existing greenhouse meshes while preserving plantsGroup container
@@ -829,6 +834,10 @@ export class Greenhouse3DScene {
     this.refs.windArms = [];
     this.refs.pipes = [];
     this.refs.ledLights = [];
+    this.refs.fanBlades = [];
+    this.refs.fanFlowLines = [];
+    this.refs.interLightMat = null;
+    this.refs.roofGlassMat = null;
 
     this._buildVenloGreenhouse();
     this.currentDensity = -1;
@@ -864,17 +873,41 @@ export class Greenhouse3DScene {
     });
     // Dark EPDM rubber glazing gasket trim
     const matGasket = new THREE.MeshStandardMaterial({ color: 0x1b2228, roughness: 0.88, metalness: 0.04 });
-    // True Physical Fresnel Venlo Architectural Glass: unmistakable blue-green real glass panels straight-on, stronger sky reflection at grazing angles
+    // True Physical Fresnel Glazing adapted to Cover Material (Single/Double Glass, PO Film, PC Sheet), AR Coating & Summer Whitewash
+    const coverMatKey = cfg.coverMaterial || "single_glass";
+    const arKey = cfg.arCoating || "none";
+    const wwFrac = Math.max(0, Math.min(1, (cfg.whitewashPct || 0) / 60.0));
+    const coverPresets = {
+      single_glass: { col: 0x62a2b4, op: 0.28, rough: 0.04, clearcoat: 1.0, ior: 1.52, env: 2.1, fMin: 0.23, fMax: 0.64 },
+      double_glass: { col: 0x4b8ca6, op: 0.35, rough: 0.04, clearcoat: 1.0, ior: 1.56, env: 2.5, fMin: 0.30, fMax: 0.72 },
+      poly_film:    { col: 0xd4e2e8, op: 0.42, rough: 0.38, clearcoat: 0.32, ior: 1.46, env: 1.2, fMin: 0.34, fMax: 0.66 },
+      pc_sheet:     { col: 0xc2d5e2, op: 0.50, rough: 0.48, clearcoat: 0.22, ior: 1.58, env: 1.1, fMin: 0.40, fMax: 0.72 },
+    };
+    const cp = coverPresets[coverMatKey] || coverPresets.single_glass;
+    const arColor = arKey === "double" ? 0x46b8b0 : arKey === "single" ? 0x52aeb2 : cp.col;
+    const arOpDelta = arKey === "double" ? -0.07 : arKey === "single" ? -0.04 : 0.0;
+    const baseGlassCol = new THREE.Color(coverMatKey.includes("glass") ? arColor : cp.col);
+    const roofGlassCol = baseGlassCol.clone().lerp(new THREE.Color(0xf4f7fa), wwFrac * 0.82);
+
     const matGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
-      color: 0x62a2b4, transparent: true, opacity: 0.28, roughness: 0.04, metalness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 1.0, ior: 1.52,
-      envMapIntensity: 2.1, side: THREE.DoubleSide, depthWrite: false,
-    }), 0.23, 0.64, [0.06, 0.16, 0.17]);
+      color: roofGlassCol, transparent: true,
+      opacity: Math.max(0.14, Math.min(0.84, cp.op + arOpDelta + wwFrac * 0.42)),
+      roughness: Math.min(0.88, cp.rough + wwFrac * 0.56),
+      metalness: 0.05, clearcoat: Math.max(0.15, cp.clearcoat * (1.0 - wwFrac * 0.75)),
+      clearcoatRoughness: 0.03 + wwFrac * 0.45, reflectivity: 1.0, ior: cp.ior,
+      envMapIntensity: cp.env * (1.0 - wwFrac * 0.45), side: THREE.DoubleSide, depthWrite: false,
+    }), Math.min(0.82, cp.fMin + wwFrac * 0.45), Math.min(0.92, cp.fMax + wwFrac * 0.25), [0.06, 0.16, 0.17]);
+    this.refs.roofGlassMat = matGlass;
+    this.refs.baseRoofRoughness = matGlass.roughness;
+
     const matVentGlass = applyFresnelGlassShader(new THREE.MeshPhysicalMaterial({
-      color: 0x4f92a8, transparent: true, opacity: 0.36, roughness: 0.05, metalness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 1.0, ior: 1.52,
-      envMapIntensity: 2.0, side: THREE.DoubleSide,
-    }), 0.30, 0.70, [0.06, 0.15, 0.17]);
+      color: roofGlassCol.clone().multiplyScalar(0.92), transparent: true,
+      opacity: Math.max(0.20, Math.min(0.86, cp.op + 0.07 + arOpDelta + wwFrac * 0.38)),
+      roughness: Math.min(0.88, cp.rough + 0.01 + wwFrac * 0.52),
+      metalness: 0.05, clearcoat: Math.max(0.15, cp.clearcoat * (1.0 - wwFrac * 0.75)),
+      clearcoatRoughness: 0.04 + wwFrac * 0.45, reflectivity: 1.0, ior: cp.ior,
+      envMapIntensity: cp.env * (1.0 - wwFrac * 0.45), side: THREE.DoubleSide,
+    }), Math.min(0.85, cp.fMin + 0.06 + wwFrac * 0.42), Math.min(0.94, cp.fMax + 0.05 + wwFrac * 0.22), [0.06, 0.15, 0.17]);
 
     const floorSheet = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.08, L - 0.08), matWhiteFloor);
     floorSheet.rotation.x = -Math.PI / 2;
@@ -1300,6 +1333,67 @@ export class Greenhouse3DScene {
       pl.position.set(0, ledY - 0.15, lz);
       this.ghRoot.add(pl);
       this.refs.ledLights.push(pl);
+    }
+
+    // 6. Inter-lighting LED Bars (suspended at mid-canopy height along each bench when installed)
+    if ((cfg.interLightPar || 0) > 0) {
+      this.refs.interLightMat = new THREE.MeshStandardMaterial({
+        color: 0xf0abfc, emissive: 0xe879f9, emissiveIntensity: 0.0, roughness: 0.25, metalness: 0.1,
+      });
+      const ilY = benchY + (this.cropKey === "cherry_tomato" || this.cropKey === "cucumber" ? 1.05 : 0.36);
+      const barGeo = new THREE.CylinderGeometry(0.018, 0.018, benchL * 0.92, 8);
+      barGeo.rotateX(Math.PI / 2);
+      const railGeo = new THREE.BoxGeometry(0.032, 0.022, benchL * 0.94);
+      for (const bx of benchXs) {
+        const rail = new THREE.Mesh(railGeo, matAlum);
+        rail.position.set(bx, ilY + 0.02, benchZ);
+        const bar = new THREE.Mesh(barGeo, this.refs.interLightMat);
+        bar.position.set(bx, ilY, benchZ);
+        this.ghRoot.add(rail, bar);
+      }
+    }
+
+    // 7. Forced Ventilation / Active Dehumidification Axial Fans on rear gable wall (-Z)
+    if ((cfg.forcedVentM3M2H || 0) > 0.1) {
+      const nFans = Math.max(2, Math.min(4, spans));
+      const fanY = Math.min(H - 0.95, 2.35);
+      const fanR = 0.44;
+      const shroudMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.82, roughness: 0.32 });
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.45, roughness: 0.35 });
+      const flowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+      for (let fi = 0; fi < nFans; fi++) {
+        const fx = -halfW + ((fi + 0.5) / nFans) * W;
+        const fz = -halfL + 0.12;
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(fanR * 2.25, fanR * 2.25, 0.22), shroudMat);
+        housing.position.set(fx, fanY, fz);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(fanR, 0.035, 8, 24), matAlum);
+        ring.position.set(fx, fanY, fz + 0.12);
+        const rotor = new THREE.Group();
+        rotor.position.set(fx, fanY, fz + 0.08);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 12), matLedBody);
+        hub.rotation.x = Math.PI / 2;
+        rotor.add(hub);
+        for (let b = 0; b < 5; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, fanR * 0.82, 0.015), bladeMat);
+          const ang = (b / 5) * Math.PI * 2;
+          blade.position.set(Math.cos(ang) * fanR * 0.46, Math.sin(ang) * fanR * 0.46, 0);
+          blade.rotation.z = ang - Math.PI / 2;
+          blade.rotation.y = 0.32;
+          rotor.add(blade);
+        }
+        this.ghRoot.add(housing, ring, rotor);
+        this.refs.fanBlades.push(rotor);
+
+        // Animated airflow streaks emerging from each fan into the greenhouse
+        for (let s = 0; s < 3; s++) {
+          const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.95), flowMat);
+          streak.rotation.x = Math.PI / 2;
+          streak.position.set(fx + (s - 1) * 0.22, fanY + (s % 2 ? 0.12 : -0.10), fz + 0.6 + s * 0.7);
+          streak.userData = { baseZ: fz + 0.35, phase: s * 0.33 + fi * 0.19, travel: Math.min(3.8, L * 0.35) };
+          this.ghRoot.add(streak);
+          this.refs.fanFlowLines.push(streak);
+        }
+      }
     }
   }
 
@@ -1943,12 +2037,31 @@ export class Greenhouse3DScene {
       this.refs.blackoutDriveBar.position.x = -this.refs.blackoutSpanW / 2 + this.refs.blackoutScreenGroup.scale.x * this.refs.blackoutSpanW;
     }
 
-    // 3. Heating pipes & LED grow lights (HDR emissive > 1.0 triggers subtle physical Bloom halo)
+    // 3. Heating pipes, LED grow lights, inter-lighting, forced-vent fans & roof condensation sheen
     if (this.refs.pipeMat && "emissiveIntensity" in this.refs.pipeMat) this.refs.pipeMat.emissiveIntensity = simState.hReq * 2.8;
     const ledFrac = simState.led / 100.0;
     if (this.refs.ledStripMat && "emissiveIntensity" in this.refs.ledStripMat) this.refs.ledStripMat.emissiveIntensity = ledFrac * 4.2;
     if (this.refs.ledBeamMat) this.refs.ledBeamMat.opacity = ledFrac * 0.22;
     for (const pl of this.refs.ledLights) pl.intensity = ledFrac * 24.0;
+    if (this.refs.interLightMat) {
+      const ilOn = Boolean(simState.fluxes?.interLightActive);
+      this.refs.interLightMat.emissiveIntensity = ilOn ? 3.2 : 0.0;
+    }
+    if (this.refs.fanBlades && this.refs.fanBlades.length > 0) {
+      const fv = this.geomConfig.forcedVentM3M2H || 0;
+      const spinSpeed = (3.0 + fv * 0.45) * (dtFrame || 0.016);
+      for (const rotor of this.refs.fanBlades) rotor.rotation.z -= spinSpeed;
+      const tSec = (nowMs || 0) * 0.001;
+      for (const stLine of this.refs.fanFlowLines || []) {
+        const u = ((tSec * (0.45 + fv * 0.04) + stLine.userData.phase) % 1.0);
+        stLine.position.z = stLine.userData.baseZ + u * stLine.userData.travel;
+      }
+    }
+    if (this.refs.roofGlassMat && this.refs.baseRoofRoughness != null) {
+      const wetBoost = simState.fluxes?.roofWet ? 0.14 : 0.0;
+      const targetR = Math.min(0.92, this.refs.baseRoofRoughness + wetBoost);
+      this.refs.roofGlassMat.roughness += (targetR - this.refs.roofGlassMat.roughness) * 0.08;
+    }
 
     // 4. Multi-Crop Growth, Trellis/Stakes & Ripening Visual
     const p = simState.growthProgress;
