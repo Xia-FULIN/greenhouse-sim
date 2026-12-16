@@ -351,7 +351,7 @@ export const IDEAS_CLIMATE_PROFILES = {
   },
   beijing: {
     label: "北京温带大陆气候（白昼蓄热 + 严寒锁幕）",
-    desc: "白昼辐射 >45 W/m² 即全开幕吸纳华北免费太阳热、通风滞后 +2.2°C 存入温室蓄热体；日落立即 95% 锁幕保温、严寒期抑制冷风排湿，大幅降供暖。",
+    desc: "白昼辐射 >45 W/m² 即全开幕吸纳华北免费太阳热、通风滞后 +2.2°C 存入温室蓄热体；充分利用华北充足自然光仅做少量谷电补光，日落立即 95% 锁幕保温、严寒期抑制冷风排湿。",
     ventOffsetC: 2.2,
     nightHeatOffsetC: -1.0,
     hdOffset: -1.2,
@@ -359,7 +359,7 @@ export const IDEAS_CLIMATE_PROFILES = {
     esColdCloseT: 4.0,
     shadeRadW: 880,
     shadePct: 30,
-    dliTargetMult: 1.05,
+    dliTargetMult: 0.95,
     co2DayTarget: 950,
     winterVentCap: 8,
   },
