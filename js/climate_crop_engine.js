@@ -641,7 +641,7 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
   const errP = heatTarget - st.t;
   const minPipe = strat.minPipeTempC || 0;
   const tpPi = st.t + 5.75 + 24.0 * Math.max(-0.25, errP);
-  const minActive = minPipe >= 18.0;
+  const minActive = minPipe >= 23.0 && minPipe > st.t + 2.0;
   const pumpOn = minActive || (tpPi >= 30.5 && errP > -0.15) || (st.hReq > 0.05 && tpPi >= 21.5 && errP > -0.8);
   let heat = 0.0;
   if (pumpOn) {
