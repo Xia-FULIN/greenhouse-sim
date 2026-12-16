@@ -307,6 +307,21 @@
   .diff-pos { color: #dc2626; font-weight: 800; }
   .diff-neg { color: #0284c7; font-weight: 800; }
   .diff-zero { color: #64748b; }
+  .flux-cum-bar {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+    background: rgba(15, 23, 42, 0.90); color: #e2e8f0; backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px;
+    padding: 6px 14px; font-size: 11.5px; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.24);
+  }
+  .flux-cum-bar .fc-tag {
+    background: #14805a; color: #fff; font-weight: 800; font-size: 10.5px;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .flux-cum-bar b { font-family: monospace; color: #fff; }
+  .flux-cum-bar .diff-pos { color: #f87171; }
+  .flux-cum-bar .diff-neg { color: #38bdf8; }
 </style>
 </head>
 <body>
@@ -691,7 +706,7 @@ import {
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=12";
 import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=24";
-import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=2";
+import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -921,6 +936,7 @@ function applyStrategySliders(key) {
 }
 
 function resetSimulation() {
+  app.cumCurCache = null;
   app.region = document.getElementById("selRegion").value;
   app.weatherMode = document.getElementById("selWeatherMode").value;
   app.durationDays = parseInt(document.getElementById("selDuration").value, 10);
@@ -1111,7 +1127,8 @@ function refreshUI() {
       dewEl.style.color = f.leafWet ? "#dc2626" : f.roofWet ? "#0284c7" : "#15803d";
     }
     if (app.show3dFlux) {
-      render3DFluxOverlay(document.getElementById("flux3dOverlay"), st, wth, app.baseline, app.diffMode);
+      if (!app.cumCurCache) app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
+      render3DFluxOverlay(document.getElementById("flux3dOverlay"), st, wth, app.baseline, app.diffMode, app.cumCurCache, app.cumBaseCache);
     }
   }
   document.getElementById("hudPar").textContent = `${st.par.toFixed(0)} μmol`;
@@ -1495,13 +1512,19 @@ document.getElementById("btnResetGeom").addEventListener("click", () => {
   applyGeometryFromUI(true);
 });
 
-// 3D Energy Flux Overlay & Instant A/B Diff Mode (works immediately on strategy, slider, weather, or hardware change!)
+// 3D Energy Flux Overlay & Instant A/B Diff Mode (Instantaneous + Full-Cycle Cumulative Totals!)
 app.show3dFlux = false;
 app.baseline = null;
 app.diffMode = false;
 app.diffBaseStrat = null;
 app.diffBaseHw = null;
 app.diffBaseLabel = "";
+app.cumCurCache = null;
+app.cumBaseCache = null;
+
+function computeCycleSummary(stratObj, hwOpts) {
+  return runFullSimulation(app.region, app.startDateStr, app.durationDays, stratObj, currentCropOpts(), hwOpts).summary;
+}
 
 function describeSetupShort() {
   const sName = (STRATEGIES[app.strategyKey]?.name || "自定义").replace("策略", "");
@@ -1515,7 +1538,15 @@ function describeSetupShort() {
 }
 
 function recomputeInstantDiff() {
-  if (!app.diffMode || !app.st || !app.wth || !app.diffBaseStrat || !app.diffBaseHw) return;
+  if (app.show3dFlux) {
+    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
+  }
+  if (!app.diffMode || !app.st || !app.wth || !app.diffBaseStrat || !app.diffBaseHw) {
+    if (app.show3dFlux && app.st && app.wth) {
+      render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false, app.cumCurCache, null);
+    }
+    return;
+  }
   const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
   const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
   const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
@@ -1535,7 +1566,7 @@ function recomputeInstantDiff() {
     banner.innerHTML = `基准 A：<b>${app.diffBaseLabel}</b> &nbsp;⇄&nbsp; 当前 B：<b>${describeSetupShort()}</b>`;
   }
   if (app.show3dFlux) {
-    render3DFluxOverlay(document.getElementById("flux3dOverlay"), stB, wth, app.baseline, true);
+    render3DFluxOverlay(document.getElementById("flux3dOverlay"), stB, wth, app.baseline, true, app.cumCurCache, app.cumBaseCache);
   }
 }
 
@@ -1547,10 +1578,13 @@ function syncViewModeUI() {
   btnDiff.textContent = app.diffMode ? "Δ 对比中（点击退出）" : "对比差异";
   const banner = document.getElementById("diffBanner");
   if (banner) banner.style.display = app.diffMode ? "block" : "none";
+  if (app.show3dFlux) {
+    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
+  }
   if (app.diffMode) {
     recomputeInstantDiff();
   } else if (app.st && app.wth && app.show3dFlux) {
-    render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false);
+    render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false, app.cumCurCache, null);
   }
 }
 
@@ -1564,6 +1598,7 @@ document.getElementById("btnDiffToggle").addEventListener("click", () => {
       app.diffBaseStrat = { ...currentStrategyObj() };
       app.diffBaseHw = { ...currentHwOpts() };
       app.diffBaseLabel = describeSetupShort();
+      app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
       app.diffMode = true;
       app.show3dFlux = true;
     }
@@ -1572,6 +1607,7 @@ document.getElementById("btnDiffToggle").addEventListener("click", () => {
     app.baseline = null;
     app.diffBaseStrat = null;
     app.diffBaseHw = null;
+    app.cumBaseCache = null;
   }
   syncViewModeUI();
 });

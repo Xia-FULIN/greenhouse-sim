@@ -305,15 +305,28 @@ export function renderKassim2DSchematic(container, st, wth, hwCfg, baseline = nu
   </svg>`;
 }
 
-export function render3DFluxOverlay(container, st, wth, baseline = null, diffMode = false) {
+const ROOF_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;"><path d="M1.5 7.5L8 2l6.5 5.5M3 7.5v6h10v-6M8 2v11.5M3 10.5h10" fill="none" stroke="#0369a1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+export function render3DFluxOverlay(container, st, wth, baseline = null, diffMode = false, cumCur = null, cumBase = null) {
   if (!container || !st || !st.fluxes) return;
   const f = st.fluxes;
   const bf = baseline?.fluxes || null;
   const isDiff = Boolean(diffMode && bf);
+  const cDiff = Boolean(diffMode && cumBase && cumCur);
+
+  const cumHtml = cumCur ? `
+    <div class="flux-cum-bar">
+      <span class="fc-tag">${cDiff ? "全周期累计 Δ" : "全周期预计累计"}</span>
+      <span>供热 <b>${fmtVal(cumCur.heatKwhM2, cumBase?.heatKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>电耗 <b>${fmtVal(cumCur.ledKwhM2, cumBase?.ledKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>产量 <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
+      <span>净收益 <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
+    </div>
+  ` : "";
 
   container.innerHTML = `
-    <div class="flux-badge" style="top:12%; left:44%; transform:translateX(-50%); border-color:${f.roofWet ? "#0284c7" : "#94a3b8"};">
-      <div class="fb-title">🪟 屋面 ${fmtVal(f.tCoverC, bf?.tCoverC, isDiff, 1, "°C")} · U=${fmtVal(f.uEffWm2K, bf?.uEffWm2K, isDiff, 2)}</div>
+    <div class="flux-badge" style="top:13%; left:44%; transform:translateX(-50%); border-color:${f.roofWet ? "#0284c7" : "#94a3b8"};">
+      <div class="fb-title">${ROOF_ICON_SVG}屋面 ${fmtVal(f.tCoverC, bf?.tCoverC, isDiff, 1, "°C")} · U=${fmtVal(f.uEffWm2K, bf?.uEffWm2K, isDiff, 2)}</div>
       <div class="fb-sub">长波 ${fmtVal(f.qCovLwWm2, bf?.qCovLwWm2, isDiff, 0, "W")} · 对流 ${fmtVal(f.qCovConvWm2, bf?.qCovConvWm2, isDiff, 0, "W")} · 结露 ${fmtVal(f.roofCondGm2h, bf?.roofCondGm2h, isDiff, 1, "g/h")} ${f.roofWet ? "💧" : ""}</div>
     </div>
     <div class="flux-badge" style="top:34%; left:18%;">
@@ -324,13 +337,14 @@ export function render3DFluxOverlay(container, st, wth, baseline = null, diffMod
       <div class="fb-title">💨 通风 ${fmtVal(f.ventFlowM3M2h, bf?.ventFlowM3M2h, isDiff, 1, "m³/m²h")}</div>
       <div class="fb-sub">显热 ${fmtVal(f.qVentSensWm2, bf?.qVentSensWm2, isDiff, 0, "W")} · 潜热 ${fmtVal(f.qVentLatWm2, bf?.qVentLatWm2, isDiff, 0, "W")}</div>
     </div>
-    <div class="flux-badge" style="bottom:24%; left:22%; border-color:${f.leafWet ? "#dc2626" : "#22c55e"};">
+    <div class="flux-badge" style="bottom:23%; left:22%; border-color:${f.leafWet ? "#dc2626" : "#22c55e"};">
       <div class="fb-title">🌿 叶温 ${fmtVal(f.tLeafC, bf?.tLeafC, isDiff, 1, "°C")} · 露点 ${fmtVal(f.tDewC, bf?.tDewC, isDiff, 1, "°C")} ${f.leafWet ? "⚠️" : ""}</div>
       <div class="fb-sub">蒸腾 ${fmtVal(f.trGm2h, bf?.trGm2h, isDiff, 1, "g/h")} · 潜热 ${fmtVal(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 0, "W")} · 光合 ${fmtVal(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2, "g/h")}</div>
     </div>
-    <div class="flux-badge" style="bottom:10%; left:50%; transform:translateX(-50%); border-color:#f97316;">
+    <div class="flux-badge" style="bottom:14%; left:50%; transform:translateX(-50%); border-color:#f97316;">
       <div class="fb-title">🔥 管温 ${fmtVal(f.pipeSupplyC, bf?.pipeSupplyC, isDiff, 1)}/${fmtVal(f.pipeReturnC, bf?.pipeReturnC, isDiff, 1, "°C")} · 供热 ${fmtVal(f.qPipeWm2, bf?.qPipeWm2, isDiff, 1, "W/m²")}</div>
       <div class="fb-sub">地坪 ${fmtVal(f.tFloorC, bf?.tFloorC, isDiff, 1, "°C")} · 焓值 ${fmtVal(f.enthalpyInKjKg, bf?.enthalpyInKjKg, isDiff, 1, "kJ/kg")}</div>
     </div>
+    ${cumHtml}
   `;
 }
