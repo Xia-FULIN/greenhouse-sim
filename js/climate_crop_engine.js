@@ -943,18 +943,19 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   // Standalone single Venlo glasshouse: all 4 walls + roof face outdoor air (no 20.7 C heated neighbor block!)
   // Research compartment block (standalone=false): 3 interior walls face heated neighbor compartments (uAdj=2.85).
   const uCov = (standalone ? 5.45 : 3.875) * coverRatioScale * coverSpec.uMult;
+  const uCovScale = (standalone ? 1.80 : 1.28) * coverRatioScale * coverSpec.uMult;
   const uAdj = standalone ? 0.0 : 2.85;
-  const kVent = 0.0117 * ventAreaMult;
+  const kVent = 0.0060 * ventAreaMult;
   const optCoverMult = coverSpec.tauMult * arSpec.tauBonus * whitewashMult;
-  const tauSol = 0.405 * optCoverMult;
+  const tauSol = 0.466 * optCoverMult;
   const kCo2V = 0.835;
 
   const cropPhys = {
     cucumber:      { growRatio: 0.650, tAdj: 22.0, kTr: 0.70, aHd: 0.00095, aPar: 0.000020, hydro: 0.0,     lai0: 0.35 },
-    cherry_tomato: { growRatio: 0.651, tAdj: 21.5, kTr: 1.00, aHd: 0.00088, aPar: 0.000018, hydro: 0.0,     lai0: 0.35 },
-    lettuce:       { growRatio: 0.167, tAdj: 18.0, kTr: 1.20, aHd: 0.00080, aPar: 0.000016, hydro: 0.00055, lai0: 0.08 },
-    dwarf_tomato:  { growRatio: 0.310, tAdj: 20.7, kTr: 2.60, aHd: 0.00075, aPar: 0.000016, hydro: 0.0,     lai0: 0.35 },
-  }[cropKey] || { growRatio: 0.310, tAdj: 20.7, kTr: 2.60, aHd: 0.00075, aPar: 0.000016, hydro: 0.0, lai0: 0.35 };
+    cherry_tomato: { growRatio: 0.651, tAdj: 21.5, kTr: 1.60, aHd: 0.00088, aPar: 0.000018, hydro: 0.0,     lai0: 0.35 },
+    lettuce:       { growRatio: 0.167, tAdj: 18.0, kTr: 2.20, aHd: 0.00080, aPar: 0.000016, hydro: 0.00055, lai0: 0.08 },
+    dwarf_tomato:  { growRatio: 0.310, tAdj: 20.7, kTr: 3.06, aHd: 0.00075, aPar: 0.000016, hydro: 0.0,     lai0: 0.35 },
+  }[cropKey] || { growRatio: 0.310, tAdj: 20.7, kTr: 3.06, aHd: 0.00075, aPar: 0.000016, hydro: 0.0, lai0: 0.35 };
 
   const es = Math.max(0, Math.min(100, act.es));
   const bs = Math.max(0, Math.min(100, act.bs));
@@ -1006,9 +1007,29 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const mTrTotal = mTrCrop + mEvapHydro;
   const qLat = 2450.0 * (mTrTotal + mFog);
 
-  const gTh = uEff + 1200.0 * gVent + uAdj + hMass;
+  // True White-Box Cover Node (explicit T_cover, T_sky longwave, wind convection & Lewis roof condensation)
+  // Fully coupled into thermal & moisture integration (aligned with Python universal_microclimate.py)
+  const cloudEff = Math.max(0.0, Math.min(1.0, wth.cloud ?? (wth.rhOut - 55.0) / 40.0));
+  const tSkyC = wth.tOut - 10.0 * (1.0 - 0.65 * cloudEff);
+  const scrTh = (1.0 - 0.47 * se) * (1.0 - 0.50 * sb);
+  const scrVap = (1.0 - 0.65 * se) * (1.0 - 0.75 * sb);
+  const hOutCov = (2.8 + 1.2 * wind) * uCovScale;
+  const hRadCov = 4.6 * (coverSpec.eps / 0.85) * uCovScale;
+  let tCoverC = 0.5 * (t + wth.tOut);
+  let mCondLewis = 0.0;
+  let hInCov = 3.0 * scrTh * uCovScale;
+  for (let it = 0; it < 3; it++) {
+    hInCov = Math.max(1.0, 1.86 * Math.pow(Math.abs(t - tCoverC), 1.0 / 3.0)) * scrTh * uCovScale;
+    const ahCovSat = absHum(tCoverC, 100.0);
+    mCondLewis = Math.max(0.0, (hInCov / 1206.0) * Math.max(0.0, ah - ahCovSat) * scrVap);
+    tCoverC = (hInCov * t + hOutCov * wth.tOut + hRadCov * tSkyC + 2450.0 * mCondLewis) / Math.max(1.0, hInCov + hOutCov + hRadCov);
+  }
+  const qCovFromAir = hInCov * (t - tCoverC);
+  const uLin = Math.abs(t - tCoverC) > 0.1 ? Math.max(0.3, Math.min(15.0, qCovFromAir / (t - tCoverC))) : 2.5 * uCovScale;
+
+  const gTh = uLin + 1200.0 * gVent + uAdj + hMass;
   const tEq = (
-    uEff * wth.tOut + 1200.0 * gVent * wth.tOut + uAdj * cropPhys.tAdj
+    uLin * tCoverC + 1200.0 * gVent * wth.tOut + uAdj * cropPhys.tAdj
     + hMass * tMass + qSun * 0.72 + qHeat + qLed - qLat
   ) / Math.max(1.0, gTh);
   const tBoundaryMass = standalone ? regSpec.tMean : cropPhys.tAdj;
@@ -1016,8 +1037,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   tMass += (qSun * 0.28 + hMass * (t - tMass) + 0.45 * (tBoundaryMass - tMass)) * dt_s / capMass;
 
   const ahOut = absHum(wth.tOut, wth.rhOut);
-  const mCond = 0.0011 * Math.max(0.0, ah - absHum(0.5 * (t + wth.tOut), 100.0));
-  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gVent * dt_s / hMean)) * (ahOut + (mTrTotal + mFog - mCond) / Math.max(1e-4, gVent) - ah));
+  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gVent * dt_s / hMean)) * (ahOut + (mTrTotal + mFog - mCondLewis) / Math.max(1e-4, gVent) - ah));
 
   const co2In = (act.co2DoseRate || 0) * 1000.0 * 545.0; // kg/m2/s -> ppm*m/s
   const co2Upt = (0.00010 * laiEff * growRatioEff * par / (par + 260.0)) * 545.0;
@@ -1151,24 +1171,11 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const natParIn = 0.48 * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans;
   daylightSumMol += natParIn * dt_s * 1e-6;
 
-  // Compute Kassim-level real-time energy & mass balance telemetry (Cover node, Sky LW, Roof condensation, 3-layer canopy, Psychrometrics)
-  const cloudEff = Math.max(0.0, Math.min(1.0, wth.cloud ?? (wth.rhOut - 55.0) / 40.0));
-  const tSkyC = wth.tOut - 10.0 * (1.0 - 0.65 * cloudEff);
-  const scrTh = (1.0 - 0.47 * se) * (1.0 - 0.50 * sb);
-  const scrVap = (1.0 - 0.65 * se) * (1.0 - 0.75 * sb);
-  const hOutCov = 2.8 + 1.2 * wind;
-  const hRadCov = 4.6 * (coverSpec.eps / 0.85);
-  let tCoverC = 0.5 * (t + wth.tOut);
-  let mCondLewis = 0.0;
-  for (let it = 0; it < 3; it++) {
-    const hInCov = Math.max(1.2, 1.86 * Math.pow(Math.abs(t - tCoverC), 1.0 / 3.0)) * scrTh * coverSpec.uMult;
-    const ahCovSat = absHum(tCoverC, 100.0);
-    mCondLewis = Math.max(0.0, (hInCov / 1206.0) * Math.max(0.0, ah - ahCovSat) * scrVap);
-    tCoverC = (hInCov * t + hOutCov * wth.tOut + hRadCov * tSkyC + 2450.0 * mCondLewis) / Math.max(1.0, hInCov + hOutCov + hRadCov);
-  }
+  // Reuse coupled Cover Node telemetry (T_cover, T_sky, mCondLewis, hOutCov, hRadCov) for real-time flux view
   const tDewC = dewPointC(t, rh);
   const qCovConvWm2 = hOutCov * (tCoverC - wth.tOut);
   const qCovLwWm2 = hRadCov * (tCoverC - tSkyC);
+  const uEffDisp = Math.abs(t - wth.tOut) > 0.5 ? Math.max(0.4, Math.min(12.0, qCovFromAir / (t - wth.tOut))) : uEff;
   const qVentSensWm2 = 1200.0 * gVent * (t - wth.tOut);
   const ventMoistGm2s = gVent * (ah - ahOut);
   const qVentLatWm2 = 2450.0 * ventMoistGm2s;
@@ -1218,7 +1225,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     tFloorC: +tMass.toFixed(1),
     pipeSupplyC: +(t + hReq * 52.0).toFixed(1),
     pipeReturnC: +(t + hReq * 42.0).toFixed(1),
-    uEffWm2K: +uEff.toFixed(2),
+    uEffWm2K: +uEffDisp.toFixed(2),
     roofWet,
     leafWet,
     roofCondGm2h: +roofCondGm2h.toFixed(1),

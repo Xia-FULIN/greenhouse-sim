@@ -287,6 +287,13 @@
   .view-mode-bar .vm-btn.active { background: var(--accent); color: #fff; }
   .view-mode-bar .vm-btn.diff-on { background: #0f172a; color: #fde047; }
   .view-mode-bar .vm-sep { width: 1px; height: 16px; background: var(--border); margin: 0 1px; }
+  .diff-banner {
+    display: none; position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 24;
+    background: rgba(15, 23, 42, 0.90); color: #f8fafc; font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22); backdrop-filter: blur(8px);
+  }
+  .diff-banner b { color: #fde047; }
   #flux3dOverlay {
     display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none;
   }
@@ -573,10 +580,11 @@
       </div>
       <span class="vm-sep"></span>
       <div class="vm-tip-wrap">
-        <button type="button" class="vm-btn" id="btnDiffToggle">锁定基准 A (Diff)</button>
-        <div class="vm-tip"><b>A/B 单因素差值对比</b><br>点击后先锁定当前工况作为「基准 A」；接着修改任意硬件或策略（如换双层玻璃、刷白 30%、开风机），3D 能量流标签会自动显示相对基准 A 的 <b>+Δ / -Δ 变化量</b>（红升 / 蓝降）。</div>
+        <button type="button" class="vm-btn" id="btnDiffToggle">对比差异</button>
+        <div class="vm-tip"><b>一键实时对比差异（A vs B）</b><br>点一下把当前方案记为「基准 A」；接着任意<b>切换策略、拖设定点、换玻璃/刷白/开风机</b>，3D 能量流标签会立刻显示同一时刻的 <b>+Δ / -Δ 变化量</b>（红升 / 蓝降），无论暂停或运行都能一秒看清差异。</div>
       </div>
     </div>
+    <div class="diff-banner" id="diffBanner"></div>
 
     <div class="cam-col" id="camColWrap">
       <button class="btn active" data-cam="iso">全景视角</button>
@@ -986,9 +994,16 @@ function stepSimulationOnce() {
   const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
   const wth = applyWeatherOverride(outdoorWeatherAt(app.region, curDate, localHour));
   const hwOpts = currentHwOpts();
-  const act = computeStrategyAction(app.st, wth, localHour, currentStrategyObj(), hwOpts);
-  app.st = stepGreenhouse(app.st, wth, act, app.stepMin * 60, currentCropOpts(), hwOpts);
+  const cropOpts = currentCropOpts();
+  const prevSt = app.st;
+  const act = computeStrategyAction(prevSt, wth, localHour, currentStrategyObj(), hwOpts);
+  app.st = stepGreenhouse(prevSt, wth, act, app.stepMin * 60, cropOpts, hwOpts);
   app.wth = wth;
+  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
+    const actA = computeStrategyAction(prevSt, wth, localHour, app.diffBaseStrat, app.diffBaseHw);
+    const stA = stepGreenhouse(prevSt, wth, actA, app.stepMin * 60, cropOpts, app.diffBaseHw);
+    app.baseline = { st: stA, wth, fluxes: stA.fluxes };
+  }
 
   app.hist.hours.push(app.st.elapsedHours);
   app.hist.tIn.push(app.st.t);
@@ -1258,6 +1273,7 @@ document.getElementById("btnAddDensRow").addEventListener("click", () => {
     if (id === "selWeatherMode") {
       app.wth = applyWeatherOverride(app.wth);
       refreshUI();
+      recomputeInstantDiff();
     } else {
       resetSimulation();
     }
@@ -1291,6 +1307,7 @@ document.querySelectorAll("#stratBtns .btn").forEach(btn => {
     btn.classList.add("active");
     app.strategyKey = btn.dataset.s;
     applyStrategySliders(app.strategyKey);
+    recomputeInstantDiff();
   });
 });
 
@@ -1310,18 +1327,22 @@ sliderBinds.forEach(([s, v, fmt]) => {
     document.querySelector('#stratBtns .btn[data-s="custom"]').classList.add("active");
     app.strategyKey = "custom";
     updateStratDescBox();
+    recomputeInstantDiff();
   });
 });
 ["sMinLee", "sMinPipe"].forEach(id => {
   document.getElementById(id).addEventListener("input", () => {
     document.getElementById("vMinLee").textContent = `${document.getElementById("sMinLee").value}% · ${document.getElementById("sMinPipe").value}°C`;
+    recomputeInstantDiff();
   });
 });
 ["sRh", "sHd"].forEach(id => {
   document.getElementById(id).addEventListener("input", () => {
     document.getElementById("vRh").textContent = `${document.getElementById("sRh").value}% · ${parseFloat(document.getElementById("sHd").value).toFixed(1)}g/m³`;
+    recomputeInstantDiff();
   });
 });
+document.getElementById("chkBlackout").addEventListener("change", () => recomputeInstantDiff());
 
 document.querySelectorAll("[data-cam]").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -1423,6 +1444,7 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
 
   document.getElementById("lblHwTag").textContent = "▸";
   if (resetCam) scene3D.setCameraPreset("iso");
+  recomputeInstantDiff();
 }
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
@@ -1473,19 +1495,62 @@ document.getElementById("btnResetGeom").addEventListener("click", () => {
   applyGeometryFromUI(true);
 });
 
-// 3D Energy Flux Overlay & A/B Diff Mode
+// 3D Energy Flux Overlay & Instant A/B Diff Mode (works immediately on strategy, slider, weather, or hardware change!)
 app.show3dFlux = false;
 app.baseline = null;
 app.diffMode = false;
+app.diffBaseStrat = null;
+app.diffBaseHw = null;
+app.diffBaseLabel = "";
+
+function describeSetupShort() {
+  const sName = (STRATEGIES[app.strategyKey]?.name || "自定义").replace("策略", "");
+  const hw = currentHwOpts();
+  const cMap = { single_glass: "单玻", double_glass: "双玻", poly_film: "农膜", pc_sheet: "PC板" };
+  const parts = [sName, cMap[hw.coverMaterial] || "单玻"];
+  if (hw.whitewashPct > 0) parts.push(`刷白${hw.whitewashPct}%`);
+  if (hw.forcedVentM3M2H > 0) parts.push(`风机${hw.forcedVentM3M2H}`);
+  if (hw.interLightPar > 0) parts.push(`株间${hw.interLightPar}`);
+  return parts.join("·");
+}
+
+function recomputeInstantDiff() {
+  if (!app.diffMode || !app.st || !app.wth || !app.diffBaseStrat || !app.diffBaseHw) return;
+  const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
+  const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
+  const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
+  const wth = app.wth;
+  const cropOpts = currentCropOpts();
+  const dtS = app.stepMin * 60;
+  // Evaluate BOTH Baseline A and Current B from the exact same instant state & weather!
+  const actA = computeStrategyAction(app.st, wth, localHour, app.diffBaseStrat, app.diffBaseHw);
+  const stA = stepGreenhouse(app.st, wth, actA, dtS, cropOpts, app.diffBaseHw);
+  const hwB = currentHwOpts();
+  const actB = computeStrategyAction(app.st, wth, localHour, currentStrategyObj(), hwB);
+  const stB = stepGreenhouse(app.st, wth, actB, dtS, cropOpts, hwB);
+  app.baseline = { st: stA, wth, fluxes: stA.fluxes };
+  const banner = document.getElementById("diffBanner");
+  if (banner) {
+    banner.style.display = "block";
+    banner.innerHTML = `基准 A：<b>${app.diffBaseLabel}</b> &nbsp;⇄&nbsp; 当前 B：<b>${describeSetupShort()}</b>`;
+  }
+  if (app.show3dFlux) {
+    render3DFluxOverlay(document.getElementById("flux3dOverlay"), stB, wth, app.baseline, true);
+  }
+}
 
 function syncViewModeUI() {
   document.getElementById("btn3DFlux").classList.toggle("active", app.show3dFlux);
   document.getElementById("flux3dOverlay").style.display = app.show3dFlux ? "block" : "none";
   const btnDiff = document.getElementById("btnDiffToggle");
   btnDiff.classList.toggle("diff-on", app.diffMode);
-  btnDiff.textContent = app.diffMode ? "Δ 差值模式中（点击解除）" : "锁定基准 A (Diff)";
-  if (app.st && app.wth && app.show3dFlux) {
-    render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, app.baseline, app.diffMode);
+  btnDiff.textContent = app.diffMode ? "Δ 对比中（点击退出）" : "对比差异";
+  const banner = document.getElementById("diffBanner");
+  if (banner) banner.style.display = app.diffMode ? "block" : "none";
+  if (app.diffMode) {
+    recomputeInstantDiff();
+  } else if (app.st && app.wth && app.show3dFlux) {
+    render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false);
   }
 }
 
@@ -1495,18 +1560,18 @@ document.getElementById("btn3DFlux").addEventListener("click", () => {
 });
 document.getElementById("btnDiffToggle").addEventListener("click", () => {
   if (!app.diffMode) {
-    if (app.st && app.st.fluxes) {
-      app.baseline = {
-        st: { ...app.st },
-        wth: { ...app.wth },
-        fluxes: JSON.parse(JSON.stringify(app.st.fluxes)),
-      };
+    if (app.st && app.wth) {
+      app.diffBaseStrat = { ...currentStrategyObj() };
+      app.diffBaseHw = { ...currentHwOpts() };
+      app.diffBaseLabel = describeSetupShort();
       app.diffMode = true;
       app.show3dFlux = true;
     }
   } else {
     app.diffMode = false;
     app.baseline = null;
+    app.diffBaseStrat = null;
+    app.diffBaseHw = null;
   }
   syncViewModeUI();
 });
