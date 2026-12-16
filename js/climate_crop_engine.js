@@ -90,22 +90,22 @@ export const REGIONS = {
     name: "中国 · 北京",
     lat: 39.9,
     lon: 116.4,
-    tMean: 12.8,
-    tAmp: 15.0,
-    tDiurnal: 10.0,
-    rhBase: 55.0,
-    cloudBase: 0.25,
-    windBase: 3.4,
+    tMean: 12.2,
+    tAmp: 16.5,
+    tDiurnal: 11.2,
+    rhBase: 52.0,
+    cloudBase: 0.24,
+    windBase: 3.6,
   },
   shanghai: {
     name: "中国 · 上海",
     lat: 31.2,
     lon: 121.5,
     tMean: 16.5,
-    tAmp: 12.0,
-    tDiurnal: 6.8,
-    rhBase: 76.0,
-    cloudBase: 0.40,
+    tAmp: 13.0,
+    tDiurnal: 7.2,
+    rhBase: 78.0,
+    cloudBase: 0.42,
     windBase: 3.6,
   },
   kunming: {
@@ -134,12 +134,12 @@ export const REGIONS = {
     name: "加拿大 · 利明顿",
     lat: 42.0,
     lon: -82.6,
-    tMean: 9.8,
-    tAmp: 13.5,
-    tDiurnal: 8.5,
+    tMean: 9.2,
+    tAmp: 14.5,
+    tDiurnal: 9.0,
     rhBase: 72.0,
     cloudBase: 0.36,
-    windBase: 4.5,
+    windBase: 4.6,
   },
 };
 
@@ -469,6 +469,9 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
     co2KgM2: 0.0,
     totalSteps: 0,
     inBandSteps: 0,
+    heatStressFactor: 1.0,
+    highTempHours: 0.0,
+    highRhHours: 0.0,
   };
 }
 
@@ -900,12 +903,16 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     return Math.max(5.0, Math.min(100.0, 100.0 * ahVal / Math.max(1e-6, sat)));
   };
 
+  const standalone = hwOpts.standalone !== false;
+  const regSpec = REGIONS[st.regionKey] || REGIONS.wageningen;
   const capTh = 84000.0 * (gutterH / 4.5);
   const capMass = 197500.0;
   const hMass = 1.80;
   const hMean = 4.20 * (gutterH / 4.5);
-  const uCov = 3.875 * coverRatioScale;
-  const uAdj = 2.85;
+  // Standalone single Venlo glasshouse: all 4 walls + roof face outdoor air (no 20.7 C heated neighbor block!)
+  // Research compartment block (standalone=false): 3 interior walls face heated neighbor compartments (uAdj=2.85).
+  const uCov = (standalone ? 5.45 : 3.875) * coverRatioScale;
+  const uAdj = standalone ? 0.0 : 2.85;
   const kVent = 0.0117 * ventAreaMult;
   const tauSol = 0.405;
   const kCo2V = 0.835;
@@ -965,8 +972,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     uEff * wth.tOut + 1200.0 * gVent * wth.tOut + uAdj * cropPhys.tAdj
     + hMass * tMass + qSun * 0.72 + qHeat + qLed - qLat
   ) / Math.max(1.0, gTh);
+  const tBoundaryMass = standalone ? regSpec.tMean : cropPhys.tAdj;
   t += (1.0 - Math.exp(-gTh * dt_s / capTh)) * (tEq - t);
-  tMass += (qSun * 0.28 + hMass * (t - tMass) + 0.45 * (cropPhys.tAdj - tMass)) * dt_s / capMass;
+  tMass += (qSun * 0.28 + hMass * (t - tMass) + 0.45 * (tBoundaryMass - tMass)) * dt_s / capMass;
 
   const ahOut = absHum(wth.tOut, wth.rhOut);
   const mCond = 0.0011 * Math.max(0.0, ah - absHum(0.5 * (t + wth.tOut), 100.0));
@@ -1002,13 +1010,28 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const fCo2 = (co2 / (co2 + 340.0)) / (600.0 / 940.0);
   const fVpd = (vpd >= 0.35 && vpd <= 1.6) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.35), Math.abs(vpd - 1.6)));
 
+  // Irreversible heat-stress (pollen sterility / blossom drop >32.5 C for fruiting crops; bolting/tipburn >26.5 C for lettuce)
+  // and sustained high-humidity disease risk (Botrytis / late blight at RH > 88%)
+  let heatStressFactor = st.heatStressFactor ?? 1.0;
+  let highTempHours = st.highTempHours ?? 0.0;
+  let highRhHours = st.highRhHours ?? 0.0;
+  const tHeatCrit = cropKey === "lettuce" ? 26.5 : 32.5;
+  if (t > tHeatCrit) {
+    highTempHours += dtHours;
+    const excessC = t - tHeatCrit;
+    heatStressFactor = Math.max(0.35, heatStressFactor * Math.exp(-0.0028 * excessC * dtHours));
+  }
+  if (rh > 88.0) {
+    highRhHours += dtHours;
+  }
+
   if (cropKey === "lettuce") {
     // Van Henten (1994) 2-state butterhead lettuce model + dynamic DM% (aligned with Python LettuceCropModel)
     const laiEff = Math.min(3.8, Math.max(0.05, 0.068 * lettuceXs * density));
     const lightInt = 1.0 - Math.exp(-0.68 * laiEff);
     const fLight = lightInt * (par / (par + 450.0));
     const fTemp = Math.max(0.20, 1.0 - Math.pow((t - 20.5) / 12.5, 2));
-    const pGrossHead = 0.173 * fLight * (co2 / (co2 + 200.0)) * fTemp * fVpd * (25.0 / Math.max(12, density)) * dtHours;
+    const pGrossHead = 0.173 * fLight * (co2 / (co2 + 200.0)) * fTemp * fVpd * heatStressFactor * (25.0 / Math.max(12, density)) * dtHours;
     const q10 = Math.pow(2.0, (t - 20.0) / 10.0);
     const rMaint = 0.00062 * lettuceXs * q10 * dtHours;
     const rGrMax = 0.020 * q10 * dtHours;
@@ -1037,7 +1060,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - 0.011 * st.dryBiomassKgM2 * dtDays));
     if (newGdd > gddFruitStart) {
       const fruitFrac = isCuc ? 0.68 : 0.58;
-      onPlant += (Math.max(0, dDry) * fruitFrac) / dmFrac;
+      onPlant += (Math.max(0, dDry) * fruitFrac * heatStressFactor) / dmFrac;
     }
     newHeight = cropSpec.minHeightM + (cropSpec.maxHeightM - cropSpec.minHeightM) * Math.pow(progress, 0.72);
   } else {
@@ -1050,7 +1073,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     const maint = 0.012 * st.dryBiomassKgM2 * dtDays;
     newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - maint));
     const fruitFrac = progress < 0.26 ? 0.0 : Math.min(0.66, (progress - 0.26) * 1.5);
-    onPlant += (Math.max(0, dDry) * fruitFrac) / 0.068;
+    onPlant += (Math.max(0, dDry) * fruitFrac * heatStressFactor) / 0.068;
     newLai = Math.min(4.0, (0.28 + 2.75 * Math.pow(progress, 0.72)) * Math.pow(densityNorm, 0.45));
     newHeight = 0.09 + 0.33 * Math.pow(progress, 0.75) * (1.0 + 0.08 * Math.max(0, densityNorm - 1.0));
   }
@@ -1129,6 +1152,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     co2KgM2: st.co2KgM2 + act.co2DoseRate * dt_s,
     totalSteps: st.totalSteps + 1,
     inBandSteps: st.inBandSteps + (inBand ? 1 : 0),
+    heatStressFactor,
+    highTempHours,
+    highRhHours,
   };
 }
 
