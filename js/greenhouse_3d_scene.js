@@ -1433,22 +1433,56 @@ export class Greenhouse3DScene {
     const { benchXs, benchW, benchL, benchZ, benchY: baseBenchY } = this.layoutMeta;
     const benchY = baseBenchY + 0.025;
 
-    // --- 1. HYDROPONIC BUTTERHEAD LETTUCE (Botanical ruffled leaf texture on white NFT gullies) ---
+    // --- 1. HYDROPONIC BUTTERHEAD LETTUCE (Plump spherical ruffled head on white NFT gullies, zero clipping) ---
     if (cropKey === "lettuce") {
       const matGully = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42, metalness: 0.08 });
       const matChannel = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.25, metalness: 0.12 });
+      const matPlug = new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.92 });
+      const matCore = new THREE.MeshStandardMaterial({
+        map: this.lettuceLeafTex, color: 0xdfefb8, roughness: 0.48, metalness: 0.02,
+      });
       const matOuter = new THREE.MeshStandardMaterial({
-        map: this.lettuceLeafTex, color: 0xecf7e2, alphaTest: 0.35, roughness: 0.50, side: THREE.DoubleSide,
+        map: this.lettuceLeafTex, color: 0x9fd164, alphaTest: 0.28, roughness: 0.48, side: THREE.DoubleSide,
       });
       const matMid = new THREE.MeshStandardMaterial({
-        map: this.lettuceLeafTex, color: 0xf7fde8, alphaTest: 0.35, roughness: 0.46, side: THREE.DoubleSide,
+        map: this.lettuceLeafTex, color: 0xbce37e, alphaTest: 0.28, roughness: 0.44, side: THREE.DoubleSide,
       });
       const matInner = new THREE.MeshStandardMaterial({
-        map: this.lettuceLeafTex, color: 0xfffde0, alphaTest: 0.35, roughness: 0.42, side: THREE.DoubleSide,
+        map: this.lettuceLeafTex, color: 0xe4f5a8, alphaTest: 0.28, roughness: 0.40, side: THREE.DoubleSide,
       });
-      const leafGeoOuter = createArchedLeafGeo(0.17, 0.19);
-      const leafGeoMid = createArchedLeafGeo(0.14, 0.16);
-      const leafGeoInner = createArchedLeafGeo(0.10, 0.12);
+
+      // Upward-cupped spoon-shaped butterhead lettuce leaf (base at y=0, curves UP and INWARD so it never clips the board)
+      const makeCuppedLeaf = (w, h, cupOut, cupIn) => {
+        const g = new THREE.PlaneGeometry(w, h, 5, 6);
+        const pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y0 = pos.getY(i) + h * 0.5; // 0 at base -> h at tip
+          const v = y0 / h;                 // 0..1 along leaf height
+          const u = x / (w * 0.5);          // -1..1 across leaf width
+          // Cup outward at belly, curl inward toward crown like a spherical butterhead leaf
+          const z = Math.sin(v * Math.PI) * cupOut - Math.pow(v, 1.8) * cupIn - (u * u) * (w * 0.22) * Math.sin(v * Math.PI);
+          // Subtle ruffled margin at upper rim
+          const ruffle = v > 0.55 ? Math.sin(u * Math.PI * 3.0) * 0.006 * (v - 0.55) : 0.0;
+          pos.setXYZ(i, x * (0.55 + 0.55 * Math.sin(v * Math.PI * 0.85)), y0, z + ruffle);
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      const leafGeoOuter = makeCuppedLeaf(0.145, 0.145, 0.042, 0.012);
+      const leafGeoMid = makeCuppedLeaf(0.125, 0.130, 0.036, 0.024);
+      const leafGeoInner = makeCuppedLeaf(0.095, 0.105, 0.028, 0.032);
+
+      // Solid ruffled inner lettuce heart core so head is always a plump closed sphere
+      const coreGeo = new THREE.IcosahedronGeometry(0.056, 2);
+      const cPos = coreGeo.attributes.position;
+      for (let i = 0; i < cPos.count; i++) {
+        const vx = cPos.getX(i), vy = cPos.getY(i), vz = cPos.getZ(i);
+        const n = 1.0 + 0.10 * Math.sin(vx * 55 + vy * 40) * Math.cos(vz * 50);
+        cPos.setXYZ(i, vx * 1.14 * n, vy * 0.88 * n, vz * 1.14 * n);
+      }
+      coreGeo.computeVertexNormals();
+      const plugGeo = new THREE.CylinderGeometry(0.022, 0.018, 0.014, 8);
 
       const densityFactor = Math.sqrt(Math.max(12, Math.min(60, densityPlantsM2)) / 32.0);
       const cols = Math.max(3, Math.min(6, Math.round((benchW / 0.36) * densityFactor)));
@@ -1470,45 +1504,57 @@ export class Greenhouse3DScene {
           for (let r = 0; r < rows; r++) {
             const pzBase = benchZ + ((r + 0.5) / rows - 0.5) * (benchL - 0.22);
             const rng = seededRand(bIdx * 4099 + c * 7919 + r * 1013 + 7);
-            const hVar = 0.86 + rng() * 0.28;
-            const wVar = 0.86 + rng() * 0.28;
+            const hVar = 0.88 + rng() * 0.24;
+            const wVar = 0.88 + rng() * 0.24;
             const unit = new THREE.Group();
-            unit.position.set(pxBase + (rng() - 0.5) * 0.016, benchY + 0.036, pzBase + (rng() - 0.5) * 0.016);
+            unit.position.set(pxBase + (rng() - 0.5) * 0.014, benchY + 0.042, pzBase + (rng() - 0.5) * 0.014);
+
+            const plug = new THREE.Mesh(plugGeo, matPlug);
+            plug.position.y = 0.005;
+            unit.add(plug);
 
             const plant = new THREE.Group();
             const baseRot = rng() * Math.PI * 2;
             const foliage = new THREE.Group();
-            // Outer rosette (6 broad ruffled butterhead leaves)
-            for (let k = 0; k < 6; k++) {
-              const a = baseRot + k * ((Math.PI * 2) / 6) + (rng() - 0.5) * 0.26;
+
+            // Plump solid heart core
+            const core = new THREE.Mesh(coreGeo, matCore);
+            core.position.y = 0.062;
+            core.rotation.y = baseRot;
+            core.castShadow = true;
+            foliage.add(core);
+
+            // Outer wrapper whorl (8 broad cupped leaves hugging the lower sphere)
+            for (let k = 0; k < 8; k++) {
+              const a = baseRot + k * ((Math.PI * 2) / 8) + (rng() - 0.5) * 0.20;
               const lf = new THREE.Mesh(leafGeoOuter, matOuter);
               lf.rotation.order = "YXZ";
               lf.rotation.y = a;
-              lf.rotation.x = 1.04 + rng() * 0.18;
-              lf.position.y = 0.014;
-              lf.scale.setScalar(0.88 + rng() * 0.24);
+              lf.rotation.x = 0.68 + rng() * 0.14;
+              lf.position.set(Math.sin(a) * 0.032, 0.014, Math.cos(a) * 0.032);
+              lf.scale.setScalar(0.92 + rng() * 0.18);
               lf.castShadow = true;
               foliage.add(lf);
             }
-            // Middle cupped whorl (5 lush leaves)
-            for (let k = 0; k < 5; k++) {
-              const a = baseRot + 0.35 + k * ((Math.PI * 2) / 5) + (rng() - 0.5) * 0.22;
+            // Middle cupped whorl (7 lush leaves wrapping the ball)
+            for (let k = 0; k < 7; k++) {
+              const a = baseRot + 0.28 + k * ((Math.PI * 2) / 7) + (rng() - 0.5) * 0.18;
               const lf = new THREE.Mesh(leafGeoMid, matMid);
               lf.rotation.order = "YXZ";
               lf.rotation.y = a;
-              lf.rotation.x = 0.62 + rng() * 0.16;
-              lf.position.y = 0.026;
-              lf.scale.setScalar(0.90 + rng() * 0.20);
+              lf.rotation.x = 0.36 + rng() * 0.12;
+              lf.position.set(Math.sin(a) * 0.022, 0.022, Math.cos(a) * 0.022);
+              lf.scale.setScalar(0.92 + rng() * 0.16);
               foliage.add(lf);
             }
-            // Inner upright pale-yellow butterhead heart (4 tender leaves)
-            for (let k = 0; k < 4; k++) {
-              const a = baseRot + 0.72 + k * (Math.PI / 2);
+            // Inner upright butterhead crown (5 tender heart leaves)
+            for (let k = 0; k < 5; k++) {
+              const a = baseRot + 0.62 + k * ((Math.PI * 2) / 5);
               const lf = new THREE.Mesh(leafGeoInner, matInner);
               lf.rotation.order = "YXZ";
               lf.rotation.y = a;
-              lf.rotation.x = 0.26 + rng() * 0.12;
-              lf.position.y = 0.036;
+              lf.rotation.x = 0.12 + rng() * 0.10;
+              lf.position.set(Math.sin(a) * 0.012, 0.032, Math.cos(a) * 0.012);
               foliage.add(lf);
             }
 
