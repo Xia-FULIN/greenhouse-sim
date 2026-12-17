@@ -227,7 +227,7 @@ const EDITIONS = {
     fullLabel: "全生育周期（按队采收 42~53 天）",
   },
   agc3_exp2: {
-    url: "./vendor/agc3_exp2_full_cycle.json?v=20261217b",
+    url: "./vendor/agc3_exp2_full_cycle.json?v=20261217c",
     title: "第 3 届 · 水培生菜 夏季 (2022)",
     cropType: "lettuce",
     facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型 · 夏季",
@@ -774,6 +774,12 @@ function renderSummaryTable() {
     "生菜供暖和灯电由设备记录推算，非独立计量。CO₂ 投放缺失，部分补光由 PAR 重建。",
     "Lettuce heating and lighting energy are estimated from device records, not independently metered. CO₂ dosing is missing and some lighting is reconstructed from PAR."
   ));
+  if (activeEdition === "agc3_exp2" && simMode !== "closed_loop" && DATA?.meta?.active_vent_replay) {
+    document.getElementById("scopeNote").textContent += " " + msg(
+      "暖外气、强日照且天窗开启时，按记录的迎背风开度修正主动换气。风量是估算值，条件闭环未改。",
+      "In warm, bright conditions, active roof ventilation is adjusted using recorded windward and leeward opening percentages. Airflow is estimated; conditional closed-loop replay is unchanged."
+    );
+  }
   const titleEl = document.getElementById("summaryTitle");
   if (titleEl) {
     titleEl.textContent = `${ed.title} · 全周期参照值与模拟汇总（${simMode === "closed_loop" ? "条件闭环回放" : "解耦校验"}）`;
