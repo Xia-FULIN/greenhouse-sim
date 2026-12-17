@@ -680,7 +680,7 @@
       <div class="kpi-grid">
         <div class="kpi"><div class="k">预计累计鲜果产量</div><div class="v" id="kYield">0.00 kg/m²</div><div class="s" id="kLai">LAI 0.30 · 幼苗期</div></div>
         <div class="kpi"><div class="k">累计供热能耗</div><div class="v" id="kHeat" style="color:var(--orange)">0.0 MJ/m²</div><div class="s" id="kGas">折天然气 0.00 m³/m²</div></div>
-        <div class="kpi"><div class="k">累计 LED 补光电耗</div><div class="v" id="kLed" style="color:var(--purple)">0.0 kWh/m²</div><div class="s" id="kCo2Use">CO₂ 施用 0.00 kg/m²</div></div>
+        <div class="kpi"><div class="k">累计总电耗（补光+设备）</div><div class="v" id="kLed" style="color:var(--purple)">0.0 kWh/m²</div><div class="s" id="kCo2Use">补光 0.0 · 设备 0.0 · CO₂ 0.00</div></div>
         <div class="kpi"><div class="k">温湿舒适达标率</div><div class="v" id="kComfort">100.0%</div><div class="s" id="kVpd">当前 VPD 0.56 kPa</div></div>
       </div>
 
@@ -742,13 +742,14 @@ import {
   IDEAS_CLIMATE_PROFILES,
   createInitialState,
   outdoorWeatherAt,
+  applyWeatherMode,
   computeStrategyAction,
   stepGreenhouse,
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=14";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=28";
+} from "./js/climate_crop_engine.js?v=15";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=32";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
@@ -999,7 +1000,7 @@ function resetSimulation() {
   const startDate = new Date(app.startDateStr + "T00:00:00Z");
   const initDens = app.densityPlan[0]?.density ?? 42;
   app.st = createInitialState(startDate, app.region, initDens, app.cropKey);
-  app.wth = applyWeatherOverride(outdoorWeatherAt(app.region, startDate, 0));
+  app.wth = applyWeatherMode(outdoorWeatherAt(app.region, startDate, 0), app.weatherMode);
   app.hist = {
     hours: [0],
     tIn: [app.st.t], tOut: [app.wth.tOut],
@@ -1011,6 +1012,12 @@ function resetSimulation() {
   scene3D.setCropType(app.cropKey);
   updateStratDescBox();
   renderDensityPlanUI();
+  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
+    // Re-sync Baseline A to the new shared environment (duration, region, crop, weather) so A vs A is always 0!
+    app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
+    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
+    recomputeInstantDiff();
+  }
   refreshUI();
 }
 
@@ -1030,10 +1037,10 @@ document.getElementById("selCrop").addEventListener("change", (e) => {
 function jumpToHours(targetHours) {
   const res = runFullSimulation(
     app.region, app.startDateStr, app.durationDays,
-    currentStrategyObj(), currentCropOpts(), currentHwOpts(), targetHours
+    currentStrategyObj(), currentCropOpts(), currentHwOpts(), targetHours, app.weatherMode
   );
   app.st = res.finalState;
-  app.wth = applyWeatherOverride(res.lastWth);
+  app.wth = res.lastWth;
   app.hist = {
     hours: res.history.hours.slice(-160),
     tIn: res.history.tIn.slice(-160),
@@ -1044,6 +1051,7 @@ function jumpToHours(targetHours) {
     parOut: res.history.parOut.slice(-160),
     co2: res.history.co2.slice(-160),
   };
+  if (app.diffMode) recomputeInstantDiff();
   refreshUI();
 }
 
@@ -1057,7 +1065,7 @@ function stepSimulationOnce() {
   const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
   const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
   const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
-  const wth = applyWeatherOverride(outdoorWeatherAt(app.region, curDate, localHour));
+  const wth = applyWeatherMode(outdoorWeatherAt(app.region, curDate, localHour), app.weatherMode);
   const hwOpts = currentHwOpts();
   const cropOpts = currentCropOpts();
   const prevSt = app.st;
@@ -1195,8 +1203,10 @@ function refreshUI() {
   document.getElementById("kLai").textContent = `LAI ${st.lai.toFixed(2)} · ${st.stage}`;
   document.getElementById("kHeat").textContent = `${st.heatMjM2.toFixed(1)} MJ/m²`;
   document.getElementById("kGas").textContent = `折天然气 ${gasM3.toFixed(2)} m³/m²`;
-  document.getElementById("kLed").textContent = `${st.ledKwhM2.toFixed(1)} kWh/m²`;
-  document.getElementById("kCo2Use").textContent = `CO₂ 施用 ${st.co2KgM2.toFixed(2)} kg/m²`;
+  const equipKwh = st.equipKwhM2 || 0;
+  const totalElec = st.ledKwhM2 + equipKwh;
+  document.getElementById("kLed").textContent = `${totalElec.toFixed(1)} kWh/m²`;
+  document.getElementById("kCo2Use").textContent = `补光 ${st.ledKwhM2.toFixed(1)} · 设备 ${equipKwh.toFixed(1)} · CO₂ ${st.co2KgM2.toFixed(2)}kg`;
   document.getElementById("kComfort").textContent = `${comfort.toFixed(1)}%`;
   document.getElementById("kVpd").textContent = `当前 VPD ${vpdKpa(st.t, st.w).toFixed(2)} kPa`;
 
@@ -1246,7 +1256,7 @@ function runComparison() {
   }
   const results = list.map(item => ({
     name: item.obj.name,
-    ...runFullSimulation(app.region, app.startDateStr, app.durationDays, item.obj, currentCropOpts(), currentHwOpts()).summary,
+    ...runFullSimulation(app.region, app.startDateStr, app.durationDays, item.obj, currentCropOpts(), currentHwOpts(), null, app.weatherMode).summary,
   }));
   const maxNet = Math.max(...results.map(r => r.netReturnEurM2));
   document.getElementById("cmpBody").innerHTML = results.map(r => `
@@ -1254,7 +1264,7 @@ function runComparison() {
       <td>${r.name}</td>
       <td>${r.yieldKgM2.toFixed(2)}</td>
       <td>${r.heatMjM2.toFixed(1)}</td>
-      <td>${r.ledKwhM2.toFixed(1)}</td>
+      <td>${(r.totalElecKwhM2 ?? r.ledKwhM2).toFixed(1)}</td>
       <td>${r.co2KgM2.toFixed(2)}</td>
       <td style="font-weight:700; color:${r.netReturnEurM2 >= 0 ? "var(--accent)" : "var(--danger)"}">${r.netReturnEurM2 >= 0 ? "+" : ""}${r.netReturnEurM2.toFixed(2)}</td>
     </tr>
@@ -1337,7 +1347,14 @@ document.getElementById("btnAddDensRow").addEventListener("click", () => {
   document.getElementById(id).addEventListener("change", () => {
     app.weatherMode = document.getElementById("selWeatherMode").value;
     if (id === "selWeatherMode") {
-      app.wth = applyWeatherOverride(app.wth);
+      const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
+      const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
+      const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
+      app.wth = applyWeatherMode(outdoorWeatherAt(app.region, curDate, localHour), app.weatherMode);
+      app.cumCurCache = null;
+      if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
+        app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
+      }
       refreshUI();
       recomputeInstantDiff();
     } else {
@@ -1608,7 +1625,7 @@ app.cumCurCache = null;
 app.cumBaseCache = null;
 
 function computeCycleSummary(stratObj, hwOpts) {
-  return runFullSimulation(app.region, app.startDateStr, app.durationDays, stratObj, currentCropOpts(), hwOpts).summary;
+  return runFullSimulation(app.region, app.startDateStr, app.durationDays, stratObj, currentCropOpts(), hwOpts, null, app.weatherMode).summary;
 }
 
 function describeSetupShort() {

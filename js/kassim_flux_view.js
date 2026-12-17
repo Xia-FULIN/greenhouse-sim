@@ -314,13 +314,15 @@ export function render3DFluxOverlay(container, st, wth, baseline = null, diffMod
   const isDiff = Boolean(diffMode && bf);
   const cDiff = Boolean(diffMode && cumBase && cumCur);
 
+  const curElec = cumCur ? (cumCur.totalElecKwhM2 ?? cumCur.ledKwhM2) : 0;
+  const baseElec = cumBase ? (cumBase.totalElecKwhM2 ?? cumBase.ledKwhM2) : null;
   const cumHtml = cumCur ? `
     <div class="flux-cum-bar">
       <span class="fc-tag">${cDiff ? "全周期累计 Δ" : "全周期预计累计"}</span>
       <span>供热 <b>${fmtVal(cumCur.heatKwhM2, cumBase?.heatKwhM2, cDiff, 1, "kWh/m²")}</b></span>
-      <span>电耗 <b>${fmtVal(cumCur.ledKwhM2, cumBase?.ledKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>总电耗 <b>${fmtVal(curElec, baseElec, cDiff, 1, "kWh/m²")}</b></span>
       <span>产量 <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
-      <span>净收益 <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
+      <span>毛收益 <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
     </div>
   ` : "";
 
