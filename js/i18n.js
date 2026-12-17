@@ -305,13 +305,19 @@ const EXACT_MAP = {
   "条件闭环模拟": "Conditional Closed-Loop",
 };
 
+let sessionLanguage;
+
 export function getLang() {
-  try {
-    const u = new URLSearchParams(window.location.search).get("lang");
-    if (u === "en" || u === "zh") {
-      localStorage.setItem("gh_lang", u);
-      return u;
+  const fromUrl = new URLSearchParams(window.location.search).get("lang");
+  if (fromUrl === "en" || fromUrl === "zh") {
+    if (fromUrl !== sessionLanguage) {
+      sessionLanguage = fromUrl;
+      try { localStorage.setItem("gh_lang", fromUrl); } catch (_) {}
     }
+    return fromUrl;
+  }
+  if (sessionLanguage) return sessionLanguage;
+  try {
     const saved = localStorage.getItem("gh_lang");
     if (saved === "en" || saved === "zh") return saved;
   } catch (_) {}
@@ -320,11 +326,12 @@ export function getLang() {
 
 export function setLang(lang) {
   const next = lang === "en" ? "en" : "zh";
+  sessionLanguage = next;
+  try { localStorage.setItem("gh_lang", next); } catch (_) {}
   try {
-    localStorage.setItem("gh_lang", next);
     const url = new URL(window.location.href);
     url.searchParams.set("lang", next);
-    window.history.replaceState({}, "", url.toString());
+    window.history.replaceState(window.history.state, "", url.toString());
   } catch (_) {}
   return next;
 }
@@ -334,8 +341,8 @@ export function isEn() {
 }
 
 /** Translate exact phrases or common dynamic patterns when EN mode is active. */
-export function tr(text) {
-  if (!isEn() || text == null) return String(text ?? "");
+export function tr(text, lang = getLang()) {
+  if (lang !== "en" || text == null) return String(text ?? "");
   const s = String(text);
   const trimmed = s.trim();
   if (EXACT_MAP[trimmed]) return s.replace(trimmed, EXACT_MAP[trimmed]);
@@ -347,6 +354,7 @@ export function tr(text) {
   out = out.replace(/第\s*(\d+)\s*天/g, "Day $1");
   out = out.replace(/(\d+)\s*天/g, "$1d");
   out = out.replace(/全生育周期（([^）]+)）/g, "Full Cycle ($1)");
+  out = out.replace(/(\d)[~～](?=\d)/g, "$1–");
   out = out.replace(/按队采收\s*/g, "by team ");
   out = out.replace(/有效种植\s*([\d.]+)%/g, "Growing Area $1%");
   out = out.replace(/底层轨管/g, "Rail Pipes").replace(/轨管\+生长管/g, "Rail + Grow Pipes");
@@ -387,7 +395,9 @@ export function tr(text) {
   return out;
 }
 
-/** Walk static DOM nodes & options, caching original ZH text so switching ZH <-> EN is 100% lossless. */
+const translatedNodes = new WeakMap();
+
+/** Translate text nodes, keeping the latest source string for reversible toggling. */
 export function applyDomI18n(lang) {
   const en = lang === "en";
   document.documentElement.lang = en ? "en" : "zh-CN";
@@ -398,7 +408,8 @@ export function applyDomI18n(lang) {
     try {
       const u = new URL(a.getAttribute("href"), window.location.href);
       u.searchParams.set("lang", lang);
-      a.setAttribute("href", u.pathname.split("/").pop() + u.search);
+      const next = u.pathname.split("/").pop() + u.search + u.hash;
+      if (a.getAttribute("href") !== next) a.setAttribute("href", next);
     } catch (_) {}
   });
 
@@ -408,7 +419,7 @@ export function applyDomI18n(lang) {
       const p = node.parentElement;
       if (!p) return NodeFilter.FILTER_REJECT;
       const tag = p.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE" || p.closest("svg")) return NodeFilter.FILTER_REJECT;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || p.closest("svg, #btnLangToggle")) return NodeFilter.FILTER_REJECT;
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     },
@@ -417,17 +428,15 @@ export function applyDomI18n(lang) {
   let cur;
   while ((cur = walker.nextNode())) nodes.push(cur);
   for (const n of nodes) {
-    if (n._origZh === undefined || /[\u4e00-\u9fff]/.test(n.nodeValue)) n._origZh = n.nodeValue;
-    n.nodeValue = en ? tr(n._origZh) : n._origZh;
+    const previous = translatedNodes.get(n);
+    const source = previous && n.nodeValue === previous.rendered ? previous.source : n.nodeValue;
+    const rendered = en ? tr(source, lang) : source;
+    translatedNodes.set(n, { source, rendered });
+    if (n.nodeValue !== rendered) n.nodeValue = rendered;
   }
-
-  // Translate <option> elements explicitly
-  document.querySelectorAll("option").forEach((opt) => {
-    if (opt.dataset.origZh === undefined) opt.dataset.origZh = opt.textContent;
-    opt.textContent = en ? tr(opt.dataset.origZh) : opt.dataset.origZh;
-  });
 
   // Update language toggle button label if present
   const btn = document.getElementById("btnLangToggle");
-  if (btn) btn.textContent = en ? "中文" : "EN";
+  const toggleLabel = en ? "中文" : "EN";
+  if (btn && btn.textContent !== toggleLabel) btn.textContent = toggleLabel;
 }

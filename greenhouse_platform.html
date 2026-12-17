@@ -750,10 +750,10 @@ import {
   harvestCurrentCrop,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=16";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=33";
+} from "./js/climate_crop_engine.js?v=17";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=34";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=5";
-import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=2";
+import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=6";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -854,7 +854,7 @@ function currentHwOpts() {
     pipeDensityScale: lay.pipeDensityScale,
     pipeDiameterMm: parseInt(document.getElementById("selPipeSpec")?.value, 10) || 51,
     maxPipeTempC: parseFloat(document.getElementById("inMaxPipe")?.value) || 75,
-    ledMaxPar: document.getElementById("inLedPar")?.value === "0" ? 0 : (parseFloat(document.getElementById("inLedPar")?.value) ?? 200),
+    ledMaxPar: document.getElementById("inLedPar")?.value === "0" ? 0 : (parseFloat(document.getElementById("inLedPar")?.value) || 200),
     ledEfficacy: parseFloat(document.getElementById("inLedEff")?.value) || 3.2,
     ventAreaScale: parseFloat(document.getElementById("selVentSpec")?.value) || 1.0,
     esTransmittancePct: parseFloat(document.getElementById("inEsTrans")?.value) || 68,
@@ -1032,7 +1032,7 @@ function submitSimJob(channel, runs, summaries, delay = 0) {
     simJobs.set(channel, job);
     timer = setTimeout(() => {
       try {
-        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=1", import.meta.url), { type: "module" });
+        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=2", import.meta.url), { type: "module" });
         worker.onmessage = ({ data }) => job.finish(data);
         worker.onerror = e => job.finish({ error: e.message || "后台计算不可用" });
         worker.onmessageerror = () => job.finish({ error: "后台计算结果无法读取" });
@@ -1040,6 +1040,11 @@ function submitSimJob(channel, runs, summaries, delay = 0) {
       } catch (e) { job.finish({ error: e.message }); }
     }, delay);
   });
+}
+
+function setPlaying(playing) {
+  app.playing = playing;
+  document.getElementById("btnPlay").textContent = tr(playing ? "⏸ 暂停" : "▶ 运行");
 }
 
 function setStatus(id, message = "") {
@@ -1061,8 +1066,7 @@ async function jumpToHours(targetHours, delay = 0) {
   if (!result) return false; // Superseded by a newer replay or reset.
   app.replayTarget = null;
   if (result.error) {
-    app.playing = false;
-    document.getElementById("btnPlay").textContent = "▶ 播放";
+    setPlaying(false);
     setStatus("simStatus", "重算失败，请重新跳转或重置");
     return false;
   }
@@ -1101,8 +1105,7 @@ function replaySharedScenario() {
 function stepSimulationOnce(render = true, inputs = null) {
   if (app.replayTarget != null || app.scenarioDirty) return;
   if (Math.round(app.st.elapsedHours * 3600) >= app.durationDays * 86400) {
-    app.playing = false;
-    document.getElementById("btnPlay").textContent = "▶ 播放";
+    setPlaying(false);
     return;
   }
   const input = currentSimulationInput();
@@ -1331,38 +1334,32 @@ function loop(now) {
 }
 
 // Event Bindings
-document.getElementById("btnPlay").addEventListener("click", (e) => {
-  app.playing = !app.playing;
+document.getElementById("btnPlay").addEventListener("click", () => {
+  setPlaying(!app.playing);
   if (app.playing && app.scenarioDirty && app.replayTarget == null) jumpToHours(app.st.elapsedHours);
-  e.target.textContent = app.playing ? "⏸ 暂停" : "▶ 运行";
 });
 document.getElementById("btnStep").addEventListener("click", () => {
-  app.playing = false;
-  document.getElementById("btnPlay").textContent = "▶ 运行";
+  setPlaying(false);
   if (app.scenarioDirty && app.replayTarget == null) {
     jumpToHours(app.st.elapsedHours).then(ok => { if (ok) stepSimulationOnce(); });
   } else stepSimulationOnce();
 });
 document.getElementById("btnReset").addEventListener("click", () => {
   resetSimulation();
-  app.playing = true;
-  document.getElementById("btnPlay").textContent = "⏸ 暂停";
+  setPlaying(true);
 });
 document.getElementById("btnRunAll").addEventListener("click", async () => {
-  app.playing = false;
-  document.getElementById("btnPlay").textContent = "▶ 播放";
+  setPlaying(false);
   if (await jumpToHours(app.durationDays * 24)) runComparison();
 });
 
 // Top-right interactive day scrubber & direct day jump
 document.getElementById("scrubDay").addEventListener("input", (e) => {
-  app.playing = false;
-  document.getElementById("btnPlay").textContent = "▶ 运行";
+  setPlaying(false);
   jumpToHours(parseFloat(e.target.value) * 24, 80);
 });
 document.getElementById("inpDayJump").addEventListener("change", (e) => {
-  app.playing = false;
-  document.getElementById("btnPlay").textContent = "▶ 运行";
+  setPlaying(false);
   const d = Math.max(1, Math.min(app.durationDays, parseInt(e.target.value, 10) || 1));
   e.target.value = String(d);
   jumpToHours((d - 0.5) * 24);
@@ -1487,9 +1484,8 @@ document.getElementById("btnCompare").addEventListener("click", runComparison);
 
 document.getElementById("fileGlb").addEventListener("change", (ev) => {
   const f = ev.target.files?.[0];
-  if (f) {
-    scene3D.loadBlenderGLB(f, () => {});
-  }
+  ev.target.value = ""; // Allow retrying or reopening the same file.
+  if (f) scene3D.loadBlenderGLB(f);
 });
 
 // Collapsible Greenhouse Retrofit & Hardware Parameter Controls (Default = Official AGC #4 Bleiswijk)
@@ -1518,6 +1514,15 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     benchLengthM: parseFloat(document.getElementById("inBl").value) || 6.12,
     ledCount: rawLedCntVal === "0" ? 0 : (parseInt(rawLedCntVal, 10) || 8),
   };
+  const presetInput = document.getElementById("selLedPreset");
+  const parInput = document.getElementById("inLedPar");
+  // Both direct LED inputs must be reversible after the user removes the lamps.
+  if (changedField === "inLedPar" && Number(parInput.value) > 0 && raw.ledCount === 0) {
+    raw.ledCount = AGC4_GEOM_DEFAULT.ledCount;
+  }
+  if (changedField === "inLedCnt" && raw.ledCount > 0 && presetInput.value === "none") {
+    presetInput.value = AGC4_GEOM_DEFAULT.ledPreset;
+  }
   const lay = resolveGreenhouseLayout(raw, changedField);
   app.layout = lay;
 
@@ -1539,8 +1544,9 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
   // Couple installed LED PPFD physically with fixture count & greenhouse area (0 = no top LED!)
   const preset = document.getElementById("selLedPreset").value;
   if (changedField === "inLedPar") {
-    const parVal = parseFloat(document.getElementById("inLedPar").value) || 0;
-    if (parVal <= 0) {
+    const parVal = parseFloat(parInput.value);
+    if (!Number.isFinite(parVal)) parInput.value = String(AGC4_GEOM_DEFAULT.ledMaxPar);
+    if (parVal <= 0 || lay.ledCount === 0) {
       document.getElementById("inLedPar").value = "0";
       document.getElementById("inLedCnt").value = "0";
       document.getElementById("selLedPreset").value = "none";
@@ -1571,12 +1577,7 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     dehumSpec: hw.dehumSpec, extShadePct: hw.extShadePct, sideVentSpec: hw.sideVentSpec,
   });
 
-  const ratioPct = Math.round(lay.benchAreaRatio * 100);
-  document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
-  const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
-  document.getElementById("lblGeomSummary").innerHTML =
-    tr(`面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管`) + noteHtml;
-
+  refreshGeometrySummary(lay);
   document.getElementById("lblHwTag").textContent = "▸";
   if (resetCam) scene3D.setCameraPreset("iso");
   // In normal mode, modifying greenhouse hardware/dimensions cleanly restarts from Day 1 so history & totals stay 100% pure;
@@ -1586,6 +1587,15 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
   } else {
     recomputeInstantDiff();
   }
+}
+
+function refreshGeometrySummary(lay) {
+  if (!lay) return;
+  const ratioPct = Math.round(lay.benchAreaRatio * 100);
+  document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
+  const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
+  document.getElementById("lblGeomSummary").innerHTML =
+    tr(`面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管`) + noteHtml;
 }
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
@@ -1602,6 +1612,9 @@ document.getElementById("selLedPreset").addEventListener("change", (e) => {
     document.getElementById("inLedPar").value = "0";
   } else {
     if (parseInt(document.getElementById("inLedCnt").value, 10) <= 0) document.getElementById("inLedCnt").value = "8";
+    if (v === "custom" && !(Number(document.getElementById("inLedPar").value) > 0)) {
+      document.getElementById("inLedPar").value = String(AGC4_GEOM_DEFAULT.ledMaxPar);
+    }
     if (v === "agc") { document.getElementById("inLedEff").value = "3.2"; }
     else if (v === "high") { document.getElementById("inLedEff").value = "3.4"; }
     else if (v === "eco") { document.getElementById("inLedEff").value = "2.8"; }
@@ -1783,7 +1796,7 @@ function applyPageLanguage(lang) {
   document.getElementById("btnDiffToggle").textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
   if (app.st && app.wth) {
     renderCalendar();
-    applyGeometryFromUI(false, "");
+    refreshGeometrySummary(app.layout);
     refreshUI();
     refreshFluxOverlay();
   }

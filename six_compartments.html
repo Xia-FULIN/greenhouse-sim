@@ -186,7 +186,7 @@
 </div>
 
 <script type="module">
-import { getLang, setLang, tr, applyDomI18n } from "./js/i18n.js?v=5";
+import { getLang, setLang, tr, applyDomI18n } from "./js/i18n.js?v=6";
 
 let language = getLang();
 const en = () => language === "en";
@@ -279,6 +279,7 @@ const EDITIONS = {
 const EDITION_CACHE = {};
 let activeEdition = "agc4";
 let TEAM_ORDER = ["agrifusion", "ideas", "mugrow", "reference", "tomatonuts", "trigger"];
+let CARD_REFS = {};
 let DATA = null;
 let playing = true;
 let metric = "t";
@@ -360,13 +361,21 @@ function rebuildWindow() {
 function drawGreenhouseAnim(svgEl, row, progress) {
   const ed = EDITIONS[activeEdition];
   const isDay = (row.par_out ?? 0) > 25;
+  const ventPct = Math.round(row.vent ?? row.vl_act ?? 0);
+  const sePct = Math.round(row.se ?? 0);
+  const sbPct = Math.round(row.sb ?? 0);
+  const ledPct = Math.round(row.led ?? 0);
+  const pipeInt = row.pipe > 15 ? Math.round(row.pipe) : 0;
+  const progBucket = Math.round(progress * 25);
+  const animSig = `${language}|${ed.cropType}|${isDay?1:0}|${row.rain?1:0}|${row.dens}|${ventPct}|${sePct}|${sbPct}|${ledPct}|${pipeInt}|${progBucket}`;
+  if (svgEl._animSig === animSig) return;
+  svgEl._animSig = animSig;
+
   const sky = row.rain ? "#6b7f92" : isDay ? "#89c4ea" : "#182436";
-  const ventPct = row.vent ?? row.vl_act ?? 0;
   svgEl.setAttribute("aria-label", msg("记录设备状态", "Recorded actuator state"));
   const ventAng = (ventPct / 100) * 32;
-  const esW = ((row.se ?? 0) / 100) * 212;
-  const bsW = ((row.sb ?? 0) / 100) * 212;
-  const ledPct = row.led ?? 0;
+  const esW = (sePct / 100) * 212;
+  const bsW = (sbPct / 100) * 212;
   const ledAlpha = (ledPct / 100) * 0.42;
   const pipeGlow = row.pipe > 26 ? Math.min(1, (row.pipe - 24) / 35) : 0;
   const pipeColor = pipeGlow > 0.1 ? `rgb(${Math.round(140 + 115*pipeGlow)},${Math.round(70 - 20*pipeGlow)},50)` : "#64748b";
@@ -442,9 +451,9 @@ function drawGreenhouseAnim(svgEl, row, progress) {
     <rect x="38" y="123" width="204" height="4" fill="#cbd5e1"/>
     <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
     ${cropsHtml}
-    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">${document.documentElement.lang === "en"
-      ? `D${row.dens} · V${Math.round(ventPct)}% · E${Math.round(row.se ?? 0)}% · B${Math.round(row.sb ?? 0)}% · P:${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : 'Off'}`
-      : `密${row.dens} · 窗${Math.round(ventPct)}% · 保${Math.round(row.se ?? 0)}% · 遮${Math.round(row.sb ?? 0)}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}`}</text>
+    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">${en()
+      ? `D${row.dens} · V${ventPct}% · E${sePct}% · B${sbPct}% · P:${pipeInt > 15 ? pipeInt + '°C' : 'Off'}`
+      : `密${row.dens} · 窗${ventPct}% · 保${sePct}% · 遮${sbPct}% · 管${pipeInt > 15 ? pipeInt + '°C' : '关'}`}</text>
   `;
 }
 
@@ -491,6 +500,21 @@ function drawMetricChart(svgEl, slice, curI, color) {
   const arr = agg.data;
   const n = arr.length;
   const curPlotI = curI == null ? null : (agg.isDaily ? agg.indices[curI] : curI);
+  const xMap = idx => padL + (idx / Math.max(1, n - 1)) * (W - padL - padR);
+
+  // Fast path: reuse rendered SVG polylines and only move the time cursor during playback/scrubbing!
+  const chartKey = `${activeEdition}|${metric}|${errMode?1:0}|${simMode}|${winStartDate}|${winHours}|${n}|${color}`;
+  if (svgEl._chartKey === chartKey && svgEl._cursorEl) {
+    if (curPlotI != null) {
+      const cx = xMap(Math.min(curPlotI, n - 1)).toFixed(1);
+      svgEl._cursorEl.setAttribute("x1", cx);
+      svgEl._cursorEl.setAttribute("x2", cx);
+      svgEl._cursorEl.setAttribute("opacity", "0.8");
+    } else {
+      svgEl._cursorEl.setAttribute("opacity", "0");
+    }
+    return;
+  }
 
   let lines = [];
   let gapPair = null;
@@ -593,7 +617,6 @@ function drawMetricChart(svgEl, slice, curI, color) {
     ];
   }
 
-  const xMap = idx => padL + (idx / Math.max(1, n - 1)) * (W - padL - padR);
   const yMap = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / Math.max(1e-6, yMax - yMin)) * (H - padT - padB);
 
   let out = "";
@@ -612,12 +635,12 @@ function drawMetricChart(svgEl, slice, curI, color) {
     const poly = arr.map((r, i) => `${xMap(i).toFixed(1)},${yMap(ln.fn(r)).toFixed(1)}`).join(" ");
     out += `<polyline fill="none" stroke="${ln.color}" stroke-width="${ln.w}" ${ln.dash ? 'stroke-dasharray="5 3"' : ""} points="${poly}"/>`;
   }
-  if (curPlotI != null) {
-    const cx = xMap(Math.min(curPlotI, n - 1));
-    out += `<line class="time-cursor" x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#dc2626" stroke-width="1.3" opacity="0.8"/>`;
-  }
+  const cxInit = curPlotI != null ? xMap(Math.min(curPlotI, n - 1)).toFixed(1) : "0";
+  out += `<line class="time-cursor" x1="${cxInit}" y1="${padT}" x2="${cxInit}" y2="${H - padB}" stroke="#dc2626" stroke-width="1.3" opacity="${curPlotI != null ? "0.8" : "0"}"/>`;
   out += `<line class="hover-line" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2 2" opacity="0"/>`;
   svgEl.innerHTML = out;
+  svgEl._chartKey = chartKey;
+  svgEl._cursorEl = svgEl.querySelector(".time-cursor");
   svgEl._plotArr = arr;
   svgEl._plotDaily = agg.isDaily;
 }
@@ -720,7 +743,20 @@ function buildCards() {
       </div>
     `;
   }).join("");
-  TEAM_ORDER.forEach(bindChartHover);
+  CARD_REFS = {};
+  TEAM_ORDER.forEach(tid => {
+    CARD_REFS[tid] = {
+      bd: document.getElementById(`bd_${tid}`),
+      br: document.getElementById(`br_${tid}`),
+      kt: document.getElementById(`kt_${tid}`),
+      krh: document.getElementById(`krh_${tid}`),
+      kpar: document.getElementById(`kpar_${tid}`),
+      ky: document.getElementById(`ky_${tid}`),
+      anim: document.getElementById(`anim_${tid}`),
+      chart: document.getElementById(`chart_${tid}`),
+    };
+    bindChartHover(tid);
+  });
 }
 
 function renderSummaryTable() {
@@ -787,38 +823,46 @@ function renderFrame() {
   for (const tid of TEAM_ORDER) {
     const t = DATA.teams[tid];
     const slice = teamSlices[tid];
+    const refs = CARD_REFS[tid];
     const i = byTime[tid].get(curTs);
     if (i === undefined) {
-      for (const id of ["kt","krh","kpar","ky","bd"]) document.getElementById(`${id}_${tid}`).textContent = "—";
-      document.getElementById(`br_${tid}`).textContent = translate("此时无记录");
-      document.getElementById(`anim_${tid}`).innerHTML = "";
-      const chart = document.getElementById(`chart_${tid}`);
+      refs.kt.textContent = "—";
+      refs.krh.textContent = "—";
+      refs.kpar.textContent = "—";
+      refs.ky.textContent = "—";
+      refs.bd.textContent = "—";
+      refs.br.textContent = translate("此时无记录");
+      refs.anim.innerHTML = "";
+      refs.anim._animSig = "";
+      const chart = refs.chart;
       if (slice.length) {
         // Preserve useful historical context after a team's last recorded timestamp.
         drawMetricChart(chart, slice, null, t.color);
       } else {
         chart.replaceChildren();
+        chart._chartKey = "";
+        chart._cursorEl = null;
         chart._plotArr = [];
         chart._plotDaily = false;
       }
       continue;
     }
     const r = slice[i];
-    const totalIdx = t.series.indexOf(r);
-    const progress = Math.max(0.02, Math.min(1.0, (totalIdx >= 0 ? totalIdx : i) / Math.max(1, t.series.length - 1)));
+    const totalIdx = r._origIdx ?? i;
+    const progress = Math.max(0.02, Math.min(1.0, totalIdx / Math.max(1, t.series.length - 1)));
 
-    document.getElementById(`bd_${tid}`).textContent = `${r.dens} ${translate(ed.densUnit)}`;
-    document.getElementById(`br_${tid}`).textContent = translate(metricBadgeText(t));
-    document.getElementById(`kt_${tid}`).textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
-    document.getElementById(`krh_${tid}`).textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
-    document.getElementById(`kpar_${tid}`).textContent = ed.hasPar
+    refs.bd.textContent = `${r.dens} ${translate(ed.densUnit)}`;
+    refs.br.textContent = translate(metricBadgeText(t));
+    refs.kt.textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
+    refs.krh.textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
+    refs.kpar.textContent = ed.hasPar
       ? `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`
       : "—";
     const yNow = displayYield(r);
-    document.getElementById(`ky_${tid}`).textContent = `${yNow.toFixed(ed.yieldUnit === "kg/m²" ? 2 : 0)} ${translate(ed.yieldUnit)}`;
+    refs.ky.textContent = `${yNow.toFixed(ed.yieldUnit === "kg/m²" ? 2 : 0)} ${translate(ed.yieldUnit)}`;
 
-    drawGreenhouseAnim(document.getElementById(`anim_${tid}`), r, progress);
-    drawMetricChart(document.getElementById(`chart_${tid}`), slice, i, t.color);
+    drawGreenhouseAnim(refs.anim, r, progress);
+    drawMetricChart(refs.chart, slice, i, t.color);
   }
 }
 
@@ -1004,6 +1048,10 @@ function loadEdition(edKey) {
     inpStart.max = allTeams.map(t=>fmtTs(t.series.at(-1).ts).slice(0,10)).sort().at(-1);
     inpStart.value = winStartDate = inpStart.min;
     TEAM_ORDER = Object.keys(json.teams);
+    for (const tid of TEAM_ORDER) {
+      const s = json.teams[tid].series;
+      for (let idx = 0; idx < s.length; idx++) s[idx]._origIdx = idx;
+    }
     curIdx = 0;
     acc = 0;
     buildCards();
