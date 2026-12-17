@@ -341,6 +341,7 @@ export function tr(text) {
   if (EXACT_MAP[trimmed]) return s.replace(trimmed, EXACT_MAP[trimmed]);
   // Dynamic patterns
   let out = s;
+  out = out.replace(/\(对照\)/g, "(Control)");
   out = out.replace(/第\s*(\d+)\s*届/g, "AGC #$1");
   out = out.replace(/第\s*(\d+)\s*\/\s*(\d+)\s*天/g, "Day $1/$2");
   out = out.replace(/第\s*(\d+)\s*天/g, "Day $1");

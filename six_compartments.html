@@ -427,7 +427,9 @@ function drawGreenhouseAnim(svgEl, row, progress) {
     <rect x="38" y="123" width="204" height="4" fill="#cbd5e1"/>
     <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
     ${cropsHtml}
-    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">密${row.dens} · 窗${Math.round(ventPct)}% · 保${Math.round(row.se ?? 0)}% · 遮${Math.round(row.sb ?? 0)}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}</text>
+    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">${document.documentElement.lang === "en"
+      ? `D${row.dens} · V${Math.round(ventPct)}% · E${Math.round(row.se ?? 0)}% · B${Math.round(row.sb ?? 0)}% · P:${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : 'Off'}`
+      : `密${row.dens} · 窗${Math.round(ventPct)}% · 保${Math.round(row.se ?? 0)}% · 遮${Math.round(row.sb ?? 0)}% · 管${row.pipe > 15 ? row.pipe.toFixed(0) + '°C' : '关'}`}</text>
   `;
 }
 
@@ -917,7 +919,7 @@ document.querySelectorAll("#agc3SeasonBtns .btn").forEach(btn => {
 loadEdition("agc4");
 </script>
 <script type="module">
-import { getLang, setLang, isEn, applyDomI18n } from "./js/i18n.js?v=3";
+import { getLang, setLang, isEn, applyDomI18n } from "./js/i18n.js?v=4";
 let _i18nBusy = false;
 function syncSixLang(lang) {
   if (_i18nBusy) return;
