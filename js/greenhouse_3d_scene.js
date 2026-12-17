@@ -715,7 +715,7 @@ function createCropPrototype(spec, detail) {
 // Use the same deformation in the sun depth pass. Growth is a uniform change, never a
 // per-frame rewrite of tens of thousands of instance matrices. Hardware stays fixed.
 function cropShaders(mat, uniforms, depth) {
-  mat.customProgramCacheKey = () => depth ? "gh-crop-depth-3" : "gh-crop-leaf-3";
+  mat.customProgramCacheKey = () => depth ? "gh-crop-depth-4" : "gh-crop-leaf-4";
   mat.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader = `
@@ -729,7 +729,11 @@ function cropShaders(mat, uniforms, depth) {
       vOrgan = botany;
       float kind = botany.x;
       if (kind < -1.5 && uCropScale.z <= .18) transformed = vec3(0.);
-      if (kind >= 0.) {
+      // Clear every living organ, in both the color and shadow passes,
+      // without disturbing plugs, pots, stakes or trellis (negative IDs).
+      if (kind >= 0. && uCropScale.y == 0.) {
+        transformed = vec3(0.);
+      } else if (kind >= 0.) {
         vec2 site = instanceMatrix[3].xz;
         float seed = fract(dot(site,vec2(2.891,1.577)) + instanceMatrix[0].x);
         float phase = dot(site,vec2(1.31,1.04)) + seed*2.;
@@ -783,7 +787,7 @@ function cropShaders(mat, uniforms, depth) {
         float sway=uCropTime.x+phase;
         vec2 gust=vec2(sin(sway+flex),.48*cos(sway*1.43));
         transformed.xz+=gust*(uCropTime.y*flex*uCropScale.x);
-        if (uCropScale.y == 0. || (kind > 1.5 && kind < 2.5 && uCropTime.z == 0.) ||
+        if ((kind > 1.5 && kind < 2.5 && uCropTime.z == 0.) ||
             (kind > 2.5 && (uCropScale.w == 0. || setMask == 0.))) transformed=vec3(0.);
         #ifdef USE_COLOR
           if (kind > 3.99 && kind < 4.99) {
@@ -2996,16 +3000,18 @@ export class Greenhouse3DScene {
     if (!crop) return;
     const { vine, lettuce, height, radius, socket, uniforms } = crop;
     const p = state.growthProgress ?? 0;
-    const cleared = lettuce && state.stage === "已清园采收";
+    // A once-over harvest clears the crop regardless of species. A batch
+    // harvest can set the on-plant fruit mass to zero without clearing vines.
+    const cleared = state.stage === "已清园采收";
     // The instanced shader consumes the original canopy scaling and phase
     // thresholds; wind and material variation do not alter crop state.
     const h = cleared ? 0 : lettuce ? .28 + .92*Math.pow(p,.75) :
       vine ? .12 + .92*Math.pow(p,.78) : .24 + .96*p;
-    const width = lettuce ? .24 + 1.05*Math.pow(p,.72) :
+    const width = cleared ? 0 : lettuce ? .24 + 1.05*Math.pow(p,.72) :
       vine ? .45 + .65*Math.pow(p,.65) : .28 + .92*Math.pow(p,.72);
-    const mass = state.onPlantFruitKgM2 ?? 0;
+    const mass = cleared ? 0 : (state.onPlantFruitKgM2 ?? 0);
     const fruit = p > .28 && mass > .02 ? Math.min(1.18,Math.max(.35,mass/1.6)) : 0;
-    const blooming = p > .20 && (vine || p < .78);
+    const blooming = !cleared && p > .20 && (vine || p < .78);
     this._cropHeight = socket + height*h;
     // High-wire cherry's hanging load controls retained fruit, not berry
     // diameter. Once berries ripen, a simulated pick never miniaturizes them.

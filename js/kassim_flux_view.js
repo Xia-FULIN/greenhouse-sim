@@ -3,34 +3,39 @@
  * 3D Floating Flux Overlay, and A/B Difference (Diff) Comparator.
  */
 
+// Missing telemetry is different from zero, especially in difference mode.
+const hasNumber = value => value != null && value !== "" && Number.isFinite(Number(value));
+
+function diffValue(val, baseVal, digits) {
+  if (!hasNumber(val) || !hasNumber(baseVal)) return null;
+  // Round once at display precision so sign and color agree, including zero.
+  return Number((Number(val) - Number(baseVal)).toFixed(digits));
+}
+
 function fmtVal(val, baseVal, diffMode, digits = 1, unit = "") {
-  const num = Number(val);
-  if (!Number.isFinite(num)) return "-";
-  if (diffMode && baseVal != null && Number.isFinite(Number(baseVal))) {
-    const d = num - Number(baseVal);
-    const sign = d > 0.0005 ? "+" : "";
-    const cls = Math.abs(d) < Math.pow(10, -digits) * 0.5 ? "diff-zero" : d > 0 ? "diff-pos" : "diff-neg";
-    return `<span class="${cls}">${sign}${d.toFixed(digits)}</span>${unit ? ` <small>${unit}</small>` : ""}`;
-  }
-  return `${num.toFixed(digits)}${unit ? ` <small>${unit}</small>` : ""}`;
+  if (!hasNumber(val)) return "—";
+  const suffix = unit ? ` <small>${unit}</small>` : "";
+  if (!diffMode) return Number(val).toFixed(digits) + suffix;
+  const delta = diffValue(val, baseVal, digits);
+  if (delta === null) return "—";
+  const sign = delta > 0 ? "+" : "";
+  const cls = delta === 0 ? "diff-zero" : delta > 0 ? "diff-pos" : "diff-neg";
+  return `<span class="${cls}">${sign}${delta.toFixed(digits)}</span>${suffix}`;
 }
 
 function fmtSvg(val, baseVal, diffMode, digits = 1) {
-  const num = Number(val);
-  if (!Number.isFinite(num)) return "-";
-  if (diffMode && baseVal != null && Number.isFinite(Number(baseVal))) {
-    const d = num - Number(baseVal);
-    const sign = d > 0.0005 ? "+" : "";
-    return `${sign}${d.toFixed(digits)}`;
-  }
-  return num.toFixed(digits);
+  if (!hasNumber(val)) return "—";
+  if (!diffMode) return Number(val).toFixed(digits);
+  const delta = diffValue(val, baseVal, digits);
+  return delta === null ? "—" : (delta > 0 ? "+" : "") + delta.toFixed(digits);
 }
 
 function diffColor(val, baseVal, diffMode, fallback = "#0f172a") {
-  if (!diffMode || baseVal == null) return fallback;
-  const d = Number(val) - Number(baseVal);
-  if (Math.abs(d) < 0.05) return "#64748b";
-  return d > 0 ? "#dc2626" : "#0284c7";
+  if (!diffMode) return fallback;
+  if (!hasNumber(val) || !hasNumber(baseVal)) return "#64748b";
+  const delta = Number(val) - Number(baseVal);
+  if (Math.abs(delta) < 0.05) return "#64748b";
+  return delta > 0 ? "#dc2626" : "#0284c7";
 }
 
 export function renderKassim2DSchematic(container, st, wth, hwCfg, baseline = null, diffMode = false) {
@@ -39,7 +44,7 @@ export function renderKassim2DSchematic(container, st, wth, hwCfg, baseline = nu
   const bf = baseline?.fluxes || null;
   const bs = baseline?.st || null;
   const bw = baseline?.wth || null;
-  const isDiff = Boolean(diffMode && bf);
+  const isDiff = Boolean(diffMode);
 
   const sunElev = wth?.sun?.elevationDeg ?? 0;
   const isNight = sunElev < 0;
@@ -227,33 +232,41 @@ export function renderKassim2DSchematic(container, st, wth, hwCfg, baseline = nu
 
     <!-- ========= CROP SUMMARY CARD (LEFT INSIDE) ========= -->
     <g transform="translate(14, 300)">
-      <rect width="224" height="156" rx="8" fill="rgba(255,255,255,0.94)" stroke="${f.leafWet ? "#dc2626" : "#86efac"}" stroke-width="${f.leafWet ? 2 : 1.2}"/>
+      <rect width="224" height="138" rx="8" fill="rgba(255,255,255,0.94)" stroke="${f.leafWet ? "#dc2626" : "#86efac"}" stroke-width="${f.leafWet ? 2 : 1.2}"/>
       <text x="10" y="18" font-size="11.5" font-weight="800" fill="#15803d">🌿 作物冠层 (LAI ${st.lai.toFixed(2)})</text>
       <text x="10" y="38" font-size="11" fill="#475569">冠层叶温 T_leaf</text>
       <text x="214" y="38" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.tLeafC, bf?.tLeafC, isDiff)}" text-anchor="end">${fmtSvg(f.tLeafC, bf?.tLeafC, isDiff, 1)} °C</text>
       <text x="10" y="56" font-size="11" fill="#475569">吸收短波 / LED 热</text>
       <text x="214" y="56" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.cropSwrAbsWm2, bf?.cropSwrAbsWm2, isDiff)}" text-anchor="end">${fmtSvg(f.cropSwrAbsWm2, bf?.cropSwrAbsWm2, isDiff, 1)} / ${fmtSvg(f.qLedWm2, bf?.qLedWm2, isDiff, 0)} W</text>
-      <text x="10" y="74" font-size="11" fill="#475569">冠层蒸腾速率</text>
+      <text x="10" y="74" font-size="11" fill="#475569">作物蒸腾</text>
       <text x="214" y="74" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.trGm2h, bf?.trGm2h, isDiff)}" text-anchor="end">${fmtSvg(f.trGm2h, bf?.trGm2h, isDiff, 1)} g/m²h</text>
-      <text x="10" y="92" font-size="11" fill="#475569">蒸腾潜热制冷</text>
-      <text x="214" y="92" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.qLatCropWm2, bf?.qLatCropWm2, isDiff)}" text-anchor="end">${fmtSvg(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 1)} W/m²</text>
-      <text x="10" y="110" font-size="11" fill="#475569">总光合 / 净光合</text>
-      <text x="214" y="110" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, "#15803d")}" text-anchor="end">${fmtSvg(f.grossPhotGm2h, bf?.grossPhotGm2h, isDiff, 2)} / ${fmtSvg(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2)} g</text>
-      <text x="10" y="130" font-size="11" font-weight="700" fill="${f.leafWet ? "#dc2626" : "#15803d"}">叶片结露风险</text>
-      <text x="214" y="130" font-size="11.5" font-weight="800" fill="${f.leafWet ? "#dc2626" : "#15803d"}" text-anchor="end">${f.leafWet ? "⚠️ 易结露(防灰霉)" : "✓ 干燥安全"}</text>
+      <text x="10" y="92" font-size="11" fill="#475569">总光合 / 净光合</text>
+      <text x="214" y="92" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, "#15803d")}" text-anchor="end">${fmtSvg(f.grossPhotGm2h, bf?.grossPhotGm2h, isDiff, 2)} / ${fmtSvg(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2)} g</text>
+      <text x="10" y="112" font-size="11" font-weight="700" fill="${f.leafWet ? "#dc2626" : "#15803d"}">叶片结露风险</text>
+      <text x="214" y="112" font-size="11.5" font-weight="800" fill="${f.leafWet ? "#dc2626" : "#15803d"}" text-anchor="end">${f.leafWet ? "⚠️ 易结露(防灰霉)" : "✓ 干燥安全"}</text>
+    </g>
+
+    <!-- Non-plant evaporation is a separate source, not a canopy layer. -->
+    <g transform="translate(14, 464)">
+      <rect width="224" height="63" rx="8" fill="rgba(255,255,255,0.94)" stroke="#bae6fd"/>
+      <text x="10" y="17" font-size="11.5" font-weight="800" fill="#0369a1">非作物水汽来源</text>
+      <text x="10" y="37" font-size="11" fill="#475569">水培水面蒸发</text>
+      <text x="214" y="37" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.hydroEvapGm2h, bf?.hydroEvapGm2h, isDiff)}" text-anchor="end">${fmtSvg(f.hydroEvapGm2h, bf?.hydroEvapGm2h, isDiff, 1)} g/(m²·h)</text>
+      <text x="10" y="53" font-size="10.5" fill="#475569">蒸腾＋蒸发合计潜热</text>
+      <text x="214" y="53" font-size="11.5" font-family="monospace" font-weight="700" fill="${diffColor(f.qLatCropWm2, bf?.qLatCropWm2, isDiff)}" text-anchor="end">${fmtSvg(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 1)} W/m²</text>
     </g>
 
     <!-- ========= 3-LAYER CANOPY TABLE (CENTER) ========= -->
     <g>
       <rect x="302" y="346" width="400" height="122" rx="8" fill="rgba(255,255,255,0.88)" stroke="#94a3b8"/>
-      <text x="502" y="364" font-size="11.5" font-weight="800" fill="#14532d" text-anchor="middle">冠层垂直分层剖面 (PAR ${fmtSvg(st.par, bs?.par, isDiff, 0)} μmol${f.interParNow > 0 ? ` · 株间+${f.interParNow}` : ""})</text>
+      <text x="502" y="364" font-size="11.5" font-weight="800" fill="#14532d" text-anchor="middle">冠层垂直分层估算 (PAR ${fmtSvg(st.par, bs?.par, isDiff, 0)} μmol${f.interParNow > 0 ? ` · 株间+${f.interParNow}` : ""})</text>
       <text x="368" y="378" font-size="9.5" fill="#64748b" text-anchor="end">叶温°C</text>
       <text x="430" y="378" font-size="9.5" fill="#64748b" text-anchor="end">PAR</text>
-      <text x="492" y="378" font-size="9.5" fill="#64748b" text-anchor="end">蒸腾g/h</text>
-      <text x="554" y="378" font-size="9.5" fill="#64748b" text-anchor="end">潜热W</text>
+      <text x="492" y="378" font-size="9.5" fill="#64748b" text-anchor="end">蒸腾 g/(m²·h)</text>
+      <text x="554" y="378" font-size="9.5" fill="#64748b" text-anchor="end">潜热 W/m²</text>
       <text x="614" y="378" font-size="9.5" fill="#64748b" text-anchor="end">VPD</text>
       <text x="646" y="378" font-size="9.5" fill="#64748b" text-anchor="middle">叶面</text>
-      <text x="690" y="378" font-size="9.5" fill="#64748b" text-anchor="end">光合g/h</text>
+      <text x="690" y="378" font-size="9.5" fill="#64748b" text-anchor="end">光合 g/(m²·h)</text>
       ${layerRows}
     </g>
 
@@ -300,7 +313,7 @@ export function renderKassim2DSchematic(container, st, wth, hwCfg, baseline = nu
 
     ${isDiff ? `
       <rect x="255" y="12" width="286" height="32" rx="16" fill="#0f172a" opacity="0.92"/>
-      <text x="398" y="32" font-size="11.5" font-weight="700" fill="#fde047" text-anchor="middle">Δ 差值模式（相对已锁定基准 A：红升 / 蓝降）</text>
+      <text x="398" y="32" font-size="11.5" font-weight="700" fill="#fde047" text-anchor="middle">同一时刻单步 Δ（B − A）；图形为 B</text>
     ` : ""}
   </svg>`;
 }
@@ -311,25 +324,26 @@ export function render3DFluxOverlay(container, st, wth, baseline = null, diffMod
   if (!container || !st || !st.fluxes) return;
   const f = st.fluxes;
   const bf = baseline?.fluxes || null;
-  const isDiff = Boolean(diffMode && bf);
+  const isDiff = Boolean(diffMode);
   const cDiff = Boolean(diffMode && cumBase && cumCur);
 
-  const curElec = cumCur ? (cumCur.totalElecKwhM2 ?? cumCur.ledKwhM2) : 0;
-  const baseElec = cumBase ? (cumBase.totalElecKwhM2 ?? cumBase.ledKwhM2) : null;
-  const cumHtml = cumCur ? `
-    <div class="flux-cum-bar">
-      <span class="fc-tag">${cDiff ? "全周期累计 Δ" : "全周期预计累计"}</span>
+  const cumHtml = diffMode && !cDiff ? `
+    <div class="flux-cum-bar" style="max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;gap:4px 14px;">
+      <span class="fc-tag">全周期 A/B</span><span>暂无同条件结果</span>
+    </div>` : cumCur ? `
+    <div class="flux-cum-bar" style="max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;gap:4px 14px;">
+      <span class="fc-tag">${cDiff ? "全周期 Δ (B−A)" : "全周期预测"}</span>
       <span>供热 <b>${fmtVal(cumCur.heatKwhM2, cumBase?.heatKwhM2, cDiff, 1, "kWh/m²")}</b></span>
-      <span>总电耗 <b>${fmtVal(curElec, baseElec, cDiff, 1, "kWh/m²")}</b></span>
-      <span>产量 <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
-      <span>毛收益 <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
+      <span>总电耗 <b>${fmtVal(cumCur.totalElecKwhM2, cumBase?.totalElecKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>估算产量 <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
+      <span title="模型估算产值减供热、电力与 CO₂ 成本；未扣人工、种苗、折旧等，不是利润">产值减能源与 CO₂ 成本 <small>（非利润）</small> <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
     </div>
   ` : "";
 
   container.innerHTML = `
     <div class="flux-badge" style="top:13%; left:44%; transform:translateX(-50%); border-color:${f.roofWet ? "#0284c7" : "#94a3b8"};">
       <div class="fb-title">${ROOF_ICON_SVG}屋面 ${fmtVal(f.tCoverC, bf?.tCoverC, isDiff, 1, "°C")} · U=${fmtVal(f.uEffWm2K, bf?.uEffWm2K, isDiff, 2)}</div>
-      <div class="fb-sub">长波 ${fmtVal(f.qCovLwWm2, bf?.qCovLwWm2, isDiff, 0, "W")} · 对流 ${fmtVal(f.qCovConvWm2, bf?.qCovConvWm2, isDiff, 0, "W")} · 结露 ${fmtVal(f.roofCondGm2h, bf?.roofCondGm2h, isDiff, 1, "g/h")} ${f.roofWet ? "💧" : ""}</div>
+      <div class="fb-sub">长波 ${fmtVal(f.qCovLwWm2, bf?.qCovLwWm2, isDiff, 0, "W/m²")} · 对流 ${fmtVal(f.qCovConvWm2, bf?.qCovConvWm2, isDiff, 0, "W/m²")} · 结露 ${fmtVal(f.roofCondGm2h, bf?.roofCondGm2h, isDiff, 1, "g/(m²·h)")} ${f.roofWet ? "💧" : ""}</div>
     </div>
     <div class="flux-badge" style="top:34%; left:18%;">
       <div class="fb-title">☀️ 太阳得热 ${fmtVal(f.qSunWm2, bf?.qSunWm2, isDiff, 0, "W/m²")}</div>
@@ -337,11 +351,16 @@ export function render3DFluxOverlay(container, st, wth, baseline = null, diffMod
     </div>
     <div class="flux-badge" style="top:34%; right:20%;">
       <div class="fb-title">💨 通风 ${fmtVal(f.ventFlowM3M2h, bf?.ventFlowM3M2h, isDiff, 1, "m³/m²h")}</div>
-      <div class="fb-sub">显热 ${fmtVal(f.qVentSensWm2, bf?.qVentSensWm2, isDiff, 0, "W")} · 潜热 ${fmtVal(f.qVentLatWm2, bf?.qVentLatWm2, isDiff, 0, "W")}</div>
+      <div class="fb-sub">显热 ${fmtVal(f.qVentSensWm2, bf?.qVentSensWm2, isDiff, 0, "W/m²")} · 潜热 ${fmtVal(f.qVentLatWm2, bf?.qVentLatWm2, isDiff, 0, "W/m²")}</div>
     </div>
-    <div class="flux-badge" style="bottom:23%; left:22%; border-color:${f.leafWet ? "#dc2626" : "#22c55e"};">
+    <div class="flux-badge" style="bottom:23%; left:clamp(9%, calc(40% - 168px), 22%); border-color:${f.leafWet ? "#dc2626" : "#22c55e"};">
       <div class="fb-title">🌿 叶温 ${fmtVal(f.tLeafC, bf?.tLeafC, isDiff, 1, "°C")} · 露点 ${fmtVal(f.tDewC, bf?.tDewC, isDiff, 1, "°C")} ${f.leafWet ? "⚠️" : ""}</div>
-      <div class="fb-sub">蒸腾 ${fmtVal(f.trGm2h, bf?.trGm2h, isDiff, 1, "g/h")} · 潜热 ${fmtVal(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 0, "W")} · 光合 ${fmtVal(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2, "g/h")}</div>
+      <div class="fb-sub">作物蒸腾 ${fmtVal(f.trGm2h, bf?.trGm2h, isDiff, 1, "g/(m²·h)")}</div>
+      <div class="fb-sub">CO₂ 吸收 ${fmtVal(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2, "g/(m²·h)")}</div>
+    </div>
+    <div class="flux-badge" style="bottom:23%; right:clamp(4%, calc(13% - 51px), 9%); border-color:#7dd3fc;">
+      <div class="fb-title">水培水面蒸发 ${fmtVal(f.hydroEvapGm2h, bf?.hydroEvapGm2h, isDiff, 1, "g/(m²·h)")}</div>
+      <div class="fb-sub">蒸腾＋蒸发潜热 ${fmtVal(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 0, "W/m²")}</div>
     </div>
     <div class="flux-badge" style="bottom:14%; left:50%; transform:translateX(-50%); border-color:#f97316;">
       <div class="fb-title">🔥 管温 ${fmtVal(f.pipeSupplyC, bf?.pipeSupplyC, isDiff, 1)}/${fmtVal(f.pipeReturnC, bf?.pipeReturnC, isDiff, 1, "°C")} · 供热 ${fmtVal(f.qPipeWm2, bf?.qPipeWm2, isDiff, 1, "W/m²")}</div>

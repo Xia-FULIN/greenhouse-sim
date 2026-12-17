@@ -330,6 +330,7 @@ export function outdoorWeatherAt(regionKey, dateObj, localHour) {
 const AIR_RHO = 1.2, AIR_CP = 1005.0, LV = 2450000.0, P_ATM = 101325.0;
 const G_ACC = 9.81, CD = 0.75, CW = 0.09, HEAT_MAX = 250.0 * 0.95, HEAT_TAU = 900.0;
 const CO2_CAP_KG_M2_PPM = 1.8e-6;
+export const SIM_STEP_S = 300; // Same integration step for every cycle length.
 
 export function satPa(t) { return 610.78 * Math.exp((17.2694 * t) / (t + 237.29)); }
 export function wFromRh(t, rh) {
@@ -466,6 +467,21 @@ export function applyWeatherMode(wth, weatherMode = "auto") {
   return wth;
 }
 
+// The physical lower limit for an evaporative pad is isenthalpic saturation.
+export function evaporativePadSupply(tOut, rhOut, effectiveness) {
+  const inletW = wFromRh(tOut, rhOut);
+  const h = 1.006 * tOut + inletW * (2501 + 1.86 * tOut);
+  let lo = -60, hi = tOut;
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2;
+    if (1.006 * mid + wFromRh(mid, 100) * (2501 + 1.86 * mid) > h) hi = mid;
+    else lo = mid;
+  }
+  const t = tOut - Math.max(0, Math.min(1, effectiveness)) * Math.max(0, tOut - hi);
+  const w = Math.max(inletW, (h - 1.006 * t) / (2501 + 1.86 * t));
+  return { t, w, rh: rhFromW(t, w) };
+}
+
 export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, cropKey = "dwarf_tomato") {
   const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
   const w0 = outdoorWeatherAt(regionKey, startDate, 0);
@@ -509,6 +525,7 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
     harvestedYieldKgM2: 0.0,
     yieldFreshKgM2: 0.0,
     harvestCount: 0,
+    cropCleared: false,
     // Cumulative resources & quality
     heatMjM2: 0.0,
     ledKwhM2: 0.0,
@@ -1049,26 +1066,19 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const qHeat = HEAT_MAX * 0.55 * pipeScale * growPipeMult * hReq;
   const heatJ = qHeat * dt_s;
 
-  // Modular Pad & Fan Evaporative Cooling (auto-engages on hot summer hours when installed)
-  const padFanActive = padFanSpec !== "none" && t > 24.5 && wth.tOut > 19.0;
-  let gPad = 0.0, tPadAir = wth.tOut, ahPadAir = absHum(wth.tOut, wth.rhOut), padElecW = 0.0;
-  if (padFanActive) {
-    const padEta = padFanSpec === "high" ? 0.85 : 0.72;
-    const padFlowM3M2H = padFanSpec === "high" ? 36.0 : 25.0;
-    padElecW = padFanSpec === "high" ? 5.2 : 3.5;
-    gPad = padFlowM3M2H / 3600.0;
-    // Stull wet-bulb approximation
-    const rhO = Math.max(10, Math.min(99, wth.rhOut));
-    const tWb = wth.tOut * Math.atan(0.151977 * Math.sqrt(rhO + 8.313659))
-      + Math.atan(wth.tOut + rhO) - Math.atan(rhO - 1.676331)
-      + 0.00391838 * Math.pow(rhO, 1.5) * Math.atan(0.023101 * rhO) - 4.686035;
-    tPadAir = wth.tOut - padEta * Math.max(0, wth.tOut - tWb);
-    // Exact adiabatic constant-enthalpy evaporation: humidity ratio ALWAYS increases (wPad >= wOut)
-    const wOutPad = wFromRh(wth.tOut, rhO);
-    const wPadMax = wFromRh(tPadAir, 99.0);
-    const wPad = Math.min(wPadMax, wOutPad + (1.006 * Math.max(0.0, wth.tOut - tPadAir)) / 2501.0);
-    const padRh = rhFromW(tPadAir, wPad);
-    ahPadAir = absHum(tPadAir, padRh);
+  // Enable the cooling module only if evaporating water can supply meaningfully cooler air.
+  let padFanActive = false;
+  let gPad = 0, tPadAir = wth.tOut, ahPadAir = absHum(wth.tOut, wth.rhOut), padElecW = 0;
+  if (padFanSpec !== "none" && t > 24.5 && wth.tOut > 19.0) {
+    const high = padFanSpec === "high";
+    const pad = evaporativePadSupply(wth.tOut, wth.rhOut, high ? 0.85 : 0.72);
+    padFanActive = wth.tOut - pad.t >= 0.5 && t - pad.t >= 0.5;
+    if (padFanActive) {
+      gPad = (high ? 36.0 : 25.0) / 3600.0;
+      padElecW = high ? 5.2 : 3.5;
+      tPadAir = pad.t;
+      ahPadAir = absHum(pad.t, pad.rh);
+    }
   }
 
   // Modular Active Heat-Recovery Dehumidifier (removes moisture without opening vents & recovers latent heat!)
@@ -1088,7 +1098,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const hafElecW = hafFanSpec === "high" ? 2.2 : hafFanSpec === "std" ? 1.2 : 0.0;
   const hafYieldMult = hafFanSpec === "high" ? 1.05 : hafFanSpec === "std" ? 1.03 : 1.0;
 
-  const isClearedOnce = harvestMode === "once" && (st.harvestCount > 0);
+  const isClearedOnce = st.cropCleared || (harvestMode === "once" && st.harvestCount > 0);
   const ahSat = absHum(t, 100.0);
   const hd = Math.max(0.0, ahSat - ah);
   const laiEff = isClearedOnce ? 0.0 : Math.max(cropPhys.lai0, st.lai || cropPhys.lai0);
@@ -1149,9 +1159,9 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const dtDays = dt_s / 86400.0;
   const dtHours = dt_s / 3600.0;
   const gddInc = Math.max(0, t - cropSpec.tBase) * dtDays;
-  const newGdd = st.gdd + gddInc;
+  const newGdd = st.gdd + (isClearedOnce ? 0 : gddInc);
   const progress = Math.min(1.0, 0.02 + newGdd / cropSpec.gddMature);
-  const nextElapsedHours = st.elapsedHours + dtHours;
+  const nextElapsedHours = (Math.round(st.elapsedHours * 3600) + dt_s) / 3600;
   const curDay = nextElapsedHours / 24.0;
 
   let newDry = st.dryBiomassKgM2;
@@ -1244,7 +1254,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     newHeight = 0.09 + 0.33 * Math.pow(progress, 0.75) * (1.0 + 0.08 * Math.max(0, densityNorm - 1.0));
   }
 
-  if (harvestMode === "batch" && progress >= 0.48 && onPlant >= (cropKey === "cucumber" ? 0.8 : 0.35)) {
+  let cropCleared = isClearedOnce;
+  if (!cropCleared && harvestMode === "batch" && progress >= 0.48 && onPlant >= (cropKey === "cucumber" ? 0.8 : 0.35)) {
     const pick = onPlant * 0.65;
     harvested += pick;
     onPlant -= pick;
@@ -1252,12 +1263,17 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   } else if (harvestMode === "once" && harvestCount === 0 && curDay >= harvestDay && onPlant > 0.01) {
     harvested += onPlant;
     onPlant = 0.0;
-    newLai = 0.0;
+    cropCleared = true;
     harvestCount += 1;
   }
 
   let stage = cropSpec.stages[0];
-  if (harvestCount > 0 && harvestMode === "once") stage = "已清园采收";
+  if (cropCleared) {
+    stage = "已清园采收";
+    newLai = 0;
+    newHeight = 0;
+    newDry = 0;
+  }
   else if (progress >= 0.62) stage = cropSpec.stages[3];
   else if (progress >= 0.36) stage = cropSpec.stages[2];
   else if (progress >= 0.14) stage = cropSpec.stages[1];
@@ -1292,9 +1308,10 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const hafDewMargin = hafFanSpec === "high" ? 0.9 : hafFanSpec === "std" ? 0.5 : 0.0;
   const tLeafC = t + growPipeLeafBoost + Math.max(-2.2, Math.min(3.2, (cropSwrAbsWm2 + qLed * 0.45 - 2450.0 * mTrCrop) / Math.max(18.0, 28.0 * Math.max(0.6, laiEff))));
   const roofWet = tCoverC < tDewC + 0.1;
-  const leafWet = tLeafC < tDewC + 0.4 - hafDewMargin;
+  const leafWet = !isClearedOnce && tLeafC < tDewC + 0.4 - hafDewMargin;
   const roofCondGm2h = mCondLewis * 3600.0;
-  const trGm2h = mTrTotal * 3600.0;
+  const trGm2h = mTrCrop * 3600.0;
+  const hydroEvapGm2h = mEvapHydro * 3600.0;
   const co2SupplyGm2h = (act.co2DoseRate || 0) * 3600.0 * 1000.0;
   const co2VentLossGm2h = gC * ((co2 - 420.0) / 545.0) * 3600.0;
   const co2UptakeGm2h = (co2Upt / 545.0) * 3600.0;
@@ -1349,6 +1366,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     qFloorWm2: +qFloorWm2.toFixed(1),
     cropSwrAbsWm2: +cropSwrAbsWm2.toFixed(1),
     trGm2h: +trGm2h.toFixed(1),
+    hydroEvapGm2h: +hydroEvapGm2h.toFixed(1),
     ventFlowM3M2h: +(gAirTot * 3600.0).toFixed(1),
     ventMoistGm2h: +(ventMoistGm2s * 3600.0).toFixed(1),
     co2SupplyGm2h: +co2SupplyGm2h.toFixed(2),
@@ -1410,6 +1428,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     harvestedYieldKgM2: harvested,
     yieldFreshKgM2: harvested + onPlant,
     harvestCount,
+    cropCleared,
     heatMjM2: st.heatMjM2 + heatJ / 1e6,
     ledKwhM2: st.ledKwhM2 + ((ledElecMaxW * ledFrac + interElecW) * dt_s) / 3600000.0,
     equipKwhM2: (st.equipKwhM2 || 0) + (fanElecW * dt_s) / 3600000.0,
@@ -1423,28 +1442,58 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   };
 }
 
-export function runFullSimulation(regionKey, startDateStr, durationDays, stratObj, cropOpts = {}, hwOpts = {}, stopAtHours = null, weatherMode = "auto") {
+// Live stepping, replay and instant A/B use the same clock and input boundary.
+export function simulationInputAt(state, regionKey, startMs, weatherMode = "auto", dtS = SIM_STEP_S) {
+  const date = new Date(startMs + Math.round(state.elapsedHours * 3600) * 1000);
+  const localHour = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  const weather = applyWeatherMode(outdoorWeatherAt(regionKey, date, localHour), weatherMode);
+  return { state, weather, localHour, dtS };
+}
+
+export function harvestCurrentCrop(state, harvestMode) {
+  if (state.cropCleared || !(state.onPlantFruitKgM2 > 0.001)) return state;
+  const harvestedYieldKgM2 = state.harvestedYieldKgM2 + state.onPlantFruitKgM2;
+  return {
+    ...state, onPlantFruitKgM2: 0, harvestedYieldKgM2, yieldFreshKgM2: harvestedYieldKgM2,
+    harvestCount: state.harvestCount + 1,
+    ...(harvestMode === "once" ? { cropCleared: true, stage: "已清园采收", lai: 0, plantHeightM: 0, dryBiomassKgM2: 0 } : {}),
+  };
+}
+
+export function simulateTransition(input, stratObj, cropOpts = {}, hwOpts = {}) {
+  const { state, weather, localHour, dtS } = input;
+  const act = computeStrategyAction(state, weather, localHour, stratObj, hwOpts);
+  let next = stepGreenhouse(state, weather, act, dtS, cropOpts, hwOpts);
+  if (cropOpts.manualHarvestSeconds?.includes(Math.round(next.elapsedHours * 3600))) {
+    next = harvestCurrentCrop(next, cropOpts.harvestMode);
+  }
+  return { state: next, action: act };
+}
+
+export function initializeScenario(regionKey, startDateStr, cropOpts = {}) {
   const startDate = new Date(startDateStr + "T00:00:00Z");
   const cropKey = cropOpts.cropKey || "dwarf_tomato";
-  const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
-  const initDens = resolveDensityAtDay(0, { ...cropOpts, cropKey });
-  let st = createInitialState(startDate, regionKey, initDens, cropKey);
-  const dtMin = durationDays <= 7 ? 5 : durationDays <= 21 ? 15 : 30;
-  const dtS = dtMin * 60;
-  const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;
-  const totalSteps = Math.round((maxHours * 60) / dtMin);
-  const stride = Math.max(1, Math.floor(Math.max(1, totalSteps) / 240));
+  return createInitialState(startDate, regionKey, resolveDensityAtDay(0, { ...cropOpts, cropKey }), cropKey);
+}
 
-  const history = { hours: [], tIn: [], tOut: [], rh: [], rhOut: [], par: [], parOut: [], co2: [], heat: [], vent: [] };
-  let lastWth = applyWeatherMode(outdoorWeatherAt(regionKey, startDate, 0), weatherMode);
+export function runFullSimulation(regionKey, startDateStr, durationDays, stratObj, cropOpts = {}, hwOpts = {}, stopAtHours = null, weatherMode = "auto", dtS = SIM_STEP_S) {
+  if (!Number.isInteger(dtS) || dtS <= 0 || 86400 % dtS !== 0) throw new RangeError("Invalid simulation step");
+  const startMs = Date.parse(startDateStr + "T00:00:00Z");
+  const cropSpec = CROPS[cropOpts.cropKey] || CROPS.dwarf_tomato;
+  let st = initializeScenario(regionKey, startDateStr, cropOpts);
+  const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;
+  const totalSteps = Math.round((maxHours * 3600) / dtS);
+  const stride = Math.max(1, Math.floor(Math.max(1, totalSteps) / 240));
+  const initialWth = simulationInputAt(st, regionKey, startMs, weatherMode, dtS).weather;
+  const history = { hours: [0], tIn: [st.t], tOut: [initialWth.tOut], rh: [st.rh], rhOut: [initialWth.rhOut],
+    par: [st.par], parOut: [initialWth.parOut], co2: [st.co2], heat: [0], vent: [0] };
+  let lastWth = initialWth, lastInput = null;
   let lastAct = { heat: 0, ventLee: 0, ventWind: 0, es: 0, bs: 0, led: 0, co2DoseRate: 0, fogRate: 0 };
   for (let i = 0; i < totalSteps; i++) {
-    const curMs = startDate.getTime() + i * dtS * 1000;
-    const curDate = new Date(curMs);
-    const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
-    const wth = applyWeatherMode(outdoorWeatherAt(regionKey, curDate, localHour), weatherMode);
-    const act = computeStrategyAction(st, wth, localHour, stratObj, hwOpts);
-    st = stepGreenhouse(st, wth, act, dtS, cropOpts, hwOpts);
+    lastInput = simulationInputAt(st, regionKey, startMs, weatherMode, dtS);
+    const { state, action: act } = simulateTransition(lastInput, stratObj, cropOpts, hwOpts);
+    st = state;
+    const wth = lastInput.weather;
     lastWth = wth;
     lastAct = act;
     if (i % stride === 0 || i === totalSteps - 1) {
@@ -1468,6 +1517,7 @@ export function runFullSimulation(regionKey, startDateStr, durationDays, stratOb
   const energyCost = heatKwh * 0.09 + totalElecKwh * 0.26 + st.co2KgM2 * 0.30;
   return {
     finalState: st,
+    lastInput,
     lastWth,
     lastAct,
     history,

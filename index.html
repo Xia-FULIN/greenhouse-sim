@@ -349,6 +349,7 @@
     </select>
     <div class="clock-pill">
       <span class="clock-text" id="lblClock">第1/60天 00:00</span>
+      <span id="simStatus" role="status" hidden style="font-size:11px;color:var(--muted)"></span>
       <input type="range" id="scrubDay" min="0" max="60" step="0.25" value="0" style="width:116px; accent-color:var(--accent);" title="拖动跳转天数" />
       <span style="font-size:11px; color:var(--muted); white-space:nowrap;">第
         <input type="number" id="inpDayJump" min="1" max="60" value="1" style="width:40px; padding:2px 4px; border:1px solid var(--border); border-radius:5px; font-family:monospace; font-size:11.5px; text-align:center;" />天
@@ -401,8 +402,8 @@
         </div>
       </div>
       <div class="field">
-        <label>室外天气</label>
-        <select id="selWeatherMode">
+        <label>全周期天气（更改后重算）</label>
+        <select id="selWeatherMode" title="更改天气将从周期起点重算，再返回当前时间">
           <option value="auto" selected>自动演变</option>
           <option value="sunny">晴天</option>
           <option value="partly_cloudy">多云</option>
@@ -643,6 +644,7 @@
       </div>
     </div>
     <div class="diff-banner" id="diffBanner"></div>
+    <div id="forecastStatus" role="status" hidden style="position:absolute;bottom:13px;left:14px;font-size:11px;color:#f8fafc;background:#0b1220cc;padding:4px 8px;border-radius:5px;pointer-events:none;z-index:8"></div>
 
     <div class="cam-col" id="camColWrap">
       <button class="btn active" data-cam="iso">全景视角</button>
@@ -723,7 +725,7 @@
       <div id="cmpResultWrap">
         <table class="cmp">
           <thead>
-            <tr><th>策略名称</th><th>产量<br>(kg/m²)</th><th>供热<br>(MJ/m²)</th><th>电耗<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th>净收益<br>(€/m²)</th></tr>
+            <tr><th>策略名称</th><th>产量<br>(kg/m²)</th><th>供热<br>(MJ/m²)</th><th>电耗<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th title="仅扣除供热、用电及 CO₂ 成本；不含人工、设备和其他成本">产值减能源与 CO₂<br>(€/m²)</th></tr>
           </thead>
           <tbody id="cmpBody">
             <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">点击上方按钮运行多策略对比</td></tr>
@@ -740,17 +742,16 @@ import {
   REGIONS,
   STRATEGIES,
   IDEAS_CLIMATE_PROFILES,
-  createInitialState,
-  outdoorWeatherAt,
-  applyWeatherMode,
-  computeStrategyAction,
-  stepGreenhouse,
-  runFullSimulation,
+  SIM_STEP_S,
+  initializeScenario,
+  simulationInputAt,
+  simulateTransition,
+  harvestCurrentCrop,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=15";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=32";
-import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
+} from "./js/climate_crop_engine.js?v=16";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=33";
+import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=4";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -769,7 +770,11 @@ const app = {
   st: null,
   wth: null,
   hist: { hours: [], tIn: [], tOut: [], rh: [], rhOut: [], par: [], parOut: [], co2: [] },
-  stepMin: 30,
+  lastInput: null,
+  instantB: null,
+  manualHarvestSeconds: [],
+  replayTarget: null,
+  scenarioDirty: false,
   densityPlan: [
     { offsetDays: 0, density: 48 },
     { offsetDays: 20, density: 32 },
@@ -806,6 +811,7 @@ function renderDensityPlanUI() {
       app.densityPlan[idx].offsetDays = diffDays(app.startDateStr, e.target.value);
       app.densityPlan.sort((a, b) => a.offsetDays - b.offsetDays);
       renderDensityPlanUI();
+      replaySharedScenario();
     });
   });
   wrap.querySelectorAll(".dens-val").forEach(el => {
@@ -814,6 +820,7 @@ function renderDensityPlanUI() {
       const sp = CROPS[app.cropKey] || CROPS.dwarf_tomato;
       app.densityPlan[idx].density = Math.max(sp.minDens, Math.min(sp.maxDens, parseInt(e.target.value, 10) || sp.defaultDensityPlan[0].density));
       e.target.value = String(app.densityPlan[idx].density);
+      replaySharedScenario();
     });
   });
   wrap.querySelectorAll(".dens-del").forEach(el => {
@@ -821,6 +828,7 @@ function renderDensityPlanUI() {
       if (app.densityPlan.length <= 1) return;
       app.densityPlan.splice(parseInt(e.target.dataset.idx, 10), 1);
       renderDensityPlanUI();
+      replaySharedScenario();
     });
   });
 }
@@ -831,6 +839,7 @@ function currentCropOpts() {
     densitySchedule: app.densityPlan.map(item => ({ day: item.offsetDays + 1, density: item.density })),
     harvestMode: document.getElementById("selHarvestMode").value,
     harvestDay: parseInt(document.getElementById("sHDay").value, 10),
+    manualHarvestSeconds: [...app.manualHarvestSeconds],
   };
 }
 
@@ -863,37 +872,6 @@ function currentHwOpts() {
     extShadePct: parseFloat(document.getElementById("selExtShade")?.value) || 0,
     sideVentSpec: document.getElementById("selSideVent")?.value || "none",
   };
-}
-
-function applyWeatherOverride(wth) {
-  if (app.weatherMode === "sunny") {
-    const rad = Math.max(wth.rad, wth.sun.elevation > 0 ? 860 * Math.sin(wth.sun.elevation) : 0);
-    return { ...wth, cloud: 0.08, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "sunny", weatherLabel: "☀️ 晴天", rad, parOut: rad * 2.05 };
-  }
-  if (app.weatherMode === "partly_cloudy") {
-    const rad = wth.rad * 0.78;
-    return { ...wth, cloud: 0.42, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "partly_cloudy", weatherLabel: "⛅ 多云", rad, parOut: rad * 2.05 };
-  }
-  if (app.weatherMode === "overcast") {
-    const rad = wth.rad * 0.45;
-    return { ...wth, cloud: 0.74, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "overcast", weatherLabel: "☁️ 阴天", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 80) };
-  }
-  if (app.weatherMode === "rainy") {
-    const rad = wth.rad * 0.25;
-    return { ...wth, cloud: 0.90, rainIntensity: 0.85, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "rainy", weatherLabel: "🌧️ 雨天", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 90) };
-  }
-  if (app.weatherMode === "snowy") {
-    const rad = wth.rad * 0.30;
-    return { ...wth, tOut: Math.min(wth.tOut, -2.5), cloud: 0.85, rainIntensity: 0.0, snowIntensity: 0.92, fogDensity: 0.011, weatherType: "snowy", weatherLabel: "❄️ 下雪", rad, parOut: rad * 2.05, rhOut: Math.max(wth.rhOut, 88) };
-  }
-  if (app.weatherMode === "windy") {
-    return { ...wth, wind: Math.max(wth.wind, 11.5), cloud: Math.max(0.35, wth.cloud), rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.0, weatherType: "windy", weatherLabel: "💨 大风" };
-  }
-  if (app.weatherMode === "foggy") {
-    const rad = wth.rad * 0.32;
-    return { ...wth, cloud: 0.80, wind: 0.6, rainIntensity: 0.0, snowIntensity: 0.0, fogDensity: 0.022, weatherType: "foggy", weatherLabel: "🌫️ 雾天", rad, parOut: rad * 2.05, rhOut: 96 };
-  }
-  return wth;
 }
 
 function renderCalendar() {
@@ -986,38 +964,26 @@ function applyStrategySliders(key) {
 }
 
 function resetSimulation() {
-  app.cumCurCache = null;
+  cancelSimJob("replay");
+  app.replayTarget = null;
+  app.scenarioDirty = false;
+  setStatus("simStatus");
+  app.manualHarvestSeconds = [];
   app.region = document.getElementById("selRegion").value;
   app.weatherMode = document.getElementById("selWeatherMode").value;
   app.durationDays = parseInt(document.getElementById("selDuration").value, 10);
-  app.stepMin = app.durationDays <= 7 ? 5 : app.durationDays <= 21 ? 15 : 30;
   const scrub = document.getElementById("scrubDay");
   const jump = document.getElementById("inpDayJump");
   scrub.max = String(app.durationDays);
   scrub.value = "0";
   jump.max = String(app.durationDays);
   jump.value = "1";
-  const startDate = new Date(app.startDateStr + "T00:00:00Z");
-  const initDens = app.densityPlan[0]?.density ?? 42;
-  app.st = createInitialState(startDate, app.region, initDens, app.cropKey);
-  app.wth = applyWeatherMode(outdoorWeatherAt(app.region, startDate, 0), app.weatherMode);
-  app.hist = {
-    hours: [0],
-    tIn: [app.st.t], tOut: [app.wth.tOut],
-    rh: [app.st.rh], rhOut: [app.wth.rhOut],
-    par: [0], parOut: [app.wth.parOut ?? 0],
-    co2: [app.st.co2],
-  };
+  resetScenarioState();
   scene3D.setRegion(app.region);
   scene3D.setCropType(app.cropKey);
   updateStratDescBox();
   renderDensityPlanUI();
-  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
-    // Re-sync Baseline A to the new shared environment (duration, region, crop, weather) so A vs A is always 0!
-    app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
-    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
-    recomputeInstantDiff();
-  }
+  recomputeInstantDiff();
   refreshUI();
 }
 
@@ -1034,66 +1000,130 @@ document.getElementById("selCrop").addEventListener("change", (e) => {
   resetSimulation();
 });
 
-function jumpToHours(targetHours) {
-  const res = runFullSimulation(
-    app.region, app.startDateStr, app.durationDays,
-    currentStrategyObj(), currentCropOpts(), currentHwOpts(), targetHours, app.weatherMode
-  );
+function resetScenarioState() {
+  app.st = initializeScenario(app.region, app.startDateStr, currentCropOpts());
+  app.lastInput = null;
+  app.wth = currentSimulationInput().weather;
+  app.hist = { hours: [0], tIn: [app.st.t], tOut: [app.wth.tOut],
+    rh: [app.st.rh], rhOut: [app.wth.rhOut], par: [0], parOut: [app.wth.parOut], co2: [app.st.co2] };
+}
+
+function currentSimulationInput() {
+  return simulationInputAt(app.st, app.region, Date.parse(app.startDateStr + "T00:00:00Z"), app.weatherMode, SIM_STEP_S);
+}
+
+const simJobs = new Map();
+function cancelSimJob(channel) {
+  simJobs.get(channel)?.finish(null);
+}
+
+function submitSimJob(channel, runs, summaries, delay = 0) {
+  cancelSimJob(channel);
+  return new Promise(resolve => {
+    let worker, timer;
+    const job = { finish(value) {
+      clearTimeout(timer);
+      worker?.terminate();
+      if (simJobs.get(channel) === job) simJobs.delete(channel);
+      resolve(value);
+    } };
+    simJobs.set(channel, job);
+    timer = setTimeout(() => {
+      try {
+        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=1", import.meta.url), { type: "module" });
+        worker.onmessage = ({ data }) => job.finish(data);
+        worker.onerror = e => job.finish({ error: e.message || "后台计算不可用" });
+        worker.onmessageerror = () => job.finish({ error: "后台计算结果无法读取" });
+        worker.postMessage({ runs, summaries });
+      } catch (e) { job.finish({ error: e.message }); }
+    }, delay);
+  });
+}
+
+function setStatus(id, message = "") {
+  const el = document.getElementById(id);
+  el.hidden = !message;
+  el.textContent = message;
+}
+
+function simulationArgs(stratObj, hwOpts, targetHours = null) {
+  const strat = stratObj.isIdeasChampion ? { ...stratObj, regionKey: app.region } : stratObj;
+  return [app.region, app.startDateStr, app.durationDays, strat, currentCropOpts(), hwOpts, targetHours, app.weatherMode];
+}
+
+async function jumpToHours(targetHours, delay = 0) {
+  app.replayTarget = targetHours;
+  setStatus("simStatus", "正在重算…");
+  refreshFluxOverlay();
+  const result = await submitSimJob("replay", [simulationArgs(currentStrategyObj(), currentHwOpts(), targetHours)], false, delay);
+  if (!result) return false; // Superseded by a newer replay or reset.
+  app.replayTarget = null;
+  if (result.error) {
+    app.playing = false;
+    document.getElementById("btnPlay").textContent = "▶ 播放";
+    setStatus("simStatus", "重算失败，请重新跳转或重置");
+    return false;
+  }
+  const [res] = result.response;
+  app.scenarioDirty = false;
   app.st = res.finalState;
+  app.lastInput = res.lastInput;
   app.wth = res.lastWth;
-  app.hist = {
-    hours: res.history.hours.slice(-160),
-    tIn: res.history.tIn.slice(-160),
-    tOut: res.history.tOut.slice(-160),
-    rh: res.history.rh.slice(-160),
-    rhOut: res.history.rhOut.slice(-160),
-    par: res.history.par.slice(-160),
-    parOut: res.history.parOut.slice(-160),
-    co2: res.history.co2.slice(-160),
-  };
-  if (app.diffMode) recomputeInstantDiff();
+  app.hist = Object.fromEntries(Object.entries(res.history).filter(([key]) => key !== "heat" && key !== "vent").map(([key, values]) => [key, values.slice(-160)]));
+  setStatus("simStatus");
+  recomputeInstantDiff();
+  refreshUI();
+  return true;
+}
+
+function replaySharedScenario() {
+  invalidateComparison();
+  const target = app.replayTarget ?? app.st.elapsedHours;
+  if (target > 0) {
+    // No mixed-weather or mixed-density history. Keep the prior frame while replaying.
+    app.scenarioDirty = true;
+    app.lastInput = null;
+    app.instantB = null;
+    app.baseline = null;
+    const replay = jumpToHours(target, 45);
+    scheduleForecast();
+    refreshFluxOverlay();
+    return replay;
+  }
+  app.scenarioDirty = false;
+  resetScenarioState();
+  recomputeInstantDiff();
   refreshUI();
 }
 
-function stepSimulationOnce() {
-  const totalHours = app.durationDays * 24;
-  if (app.st.elapsedHours >= totalHours) {
+function stepSimulationOnce(render = true, inputs = null) {
+  if (app.replayTarget != null || app.scenarioDirty) return;
+  if (Math.round(app.st.elapsedHours * 3600) >= app.durationDays * 86400) {
     app.playing = false;
-    document.getElementById("btnPlay").textContent = "▶ 运行";
+    document.getElementById("btnPlay").textContent = "▶ 播放";
     return;
   }
-  const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
-  const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
-  const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
-  const wth = applyWeatherMode(outdoorWeatherAt(app.region, curDate, localHour), app.weatherMode);
-  const hwOpts = currentHwOpts();
-  const cropOpts = currentCropOpts();
-  const prevSt = app.st;
-  const act = computeStrategyAction(prevSt, wth, localHour, currentStrategyObj(), hwOpts);
-  app.st = stepGreenhouse(prevSt, wth, act, app.stepMin * 60, cropOpts, hwOpts);
-  app.wth = wth;
-  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
-    const actA = computeStrategyAction(prevSt, wth, localHour, app.diffBaseStrat, app.diffBaseHw);
-    const stA = stepGreenhouse(prevSt, wth, actA, app.stepMin * 60, cropOpts, app.diffBaseHw);
-    app.baseline = { st: stA, wth, fluxes: stA.fluxes };
-  }
-
-  app.hist.hours.push(app.st.elapsedHours);
-  app.hist.tIn.push(app.st.t);
+  const input = currentSimulationInput();
+  const [strategy, crop, hardware] = inputs || [currentStrategyObj(), currentCropOpts(), currentHwOpts()];
+  const { state } = simulateTransition(input, strategy, crop, hardware);
+  app.lastInput = input;
+  app.st = state;
+  const wth = app.wth = input.weather;
+  app.hist.hours.push(state.elapsedHours);
+  app.hist.tIn.push(state.t);
   app.hist.tOut.push(wth.tOut);
-  app.hist.rh.push(app.st.rh);
+  app.hist.rh.push(state.rh);
   app.hist.rhOut.push(wth.rhOut);
-  app.hist.par.push(app.st.par);
-  app.hist.parOut.push(wth.parOut ?? wth.rad * 2.05);
-  app.hist.co2.push(app.st.co2);
+  app.hist.par.push(state.par);
+  app.hist.parOut.push(wth.parOut);
+  app.hist.co2.push(state.co2);
   if (app.hist.tIn.length > 160) {
-    app.hist.hours.shift();
-    app.hist.tIn.shift(); app.hist.tOut.shift();
-    app.hist.rh.shift(); app.hist.rhOut.shift();
-    app.hist.par.shift(); app.hist.parOut.shift();
-    app.hist.co2.shift();
+    for (const values of Object.values(app.hist)) values.shift();
   }
-  refreshUI();
+  if (render) {
+    updateInstantPair();
+    refreshUI();
+  }
 }
 
 const plotMeta = {};
@@ -1163,10 +1193,11 @@ function refreshUI() {
   const st = app.st, wth = app.wth;
   const totalH = app.durationDays * 24;
   const dayNum = Math.min(app.durationDays, Math.floor(st.elapsedHours / 24) + 1);
-  const curHr = Math.floor(st.elapsedHours % 24);
-  const curMin = Math.floor((st.elapsedHours * 60) % 60);
+  const clockMinutes = Math.round(st.elapsedHours * 60);
+  const curHr = Math.floor((clockMinutes % 1440) / 60);
+  const curMin = clockMinutes % 60;
   document.getElementById("lblClock").textContent = `第${dayNum}/${app.durationDays}天 ${String(curHr).padStart(2, "0")}:${String(curMin).padStart(2, "0")}`;
-  document.getElementById("scrubDay").value = (st.elapsedHours / 24).toFixed(2);
+  if (app.replayTarget == null) document.getElementById("scrubDay").value = (st.elapsedHours / 24).toFixed(2);
   if (document.activeElement !== document.getElementById("inpDayJump")) {
     document.getElementById("inpDayJump").value = String(dayNum);
   }
@@ -1183,11 +1214,8 @@ function refreshUI() {
       dewEl.textContent = `${f.tDewC.toFixed(1)}° · ${f.leafWet ? "⚠️叶面易结露" : f.roofWet ? "💧屋面结露" : "干燥"}`;
       dewEl.style.color = f.leafWet ? "#dc2626" : f.roofWet ? "#0284c7" : "#15803d";
     }
-    if (app.show3dFlux) {
-      if (!app.cumCurCache) app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
-      render3DFluxOverlay(document.getElementById("flux3dOverlay"), st, wth, app.baseline, app.diffMode, app.cumCurCache, app.cumBaseCache);
-    }
   }
+  refreshFluxOverlay();
   document.getElementById("hudPar").textContent = `${st.par.toFixed(0)} μmol`;
   document.getElementById("hudCo2").textContent = `${st.co2.toFixed(0)} ppm`;
   document.getElementById("hudOut").textContent = `${wth.weatherLabel || "☀️"} ${wth.tOut.toFixed(1)}° / ${wth.rhOut.toFixed(0)}%`;
@@ -1197,7 +1225,6 @@ function refreshUI() {
   // KPI cards
   const gasM3 = st.heatMjM2 / 31.65;
   const comfort = st.totalSteps > 0 ? (100 * st.inBandSteps) / st.totalSteps : 100.0;
-  const netEur = st.yieldFreshKgM2 * 2.4 - (gasM3 * 0.85 + st.ledKwhM2 * 0.18 + st.co2KgM2 * 0.25);
 
   document.getElementById("kYield").textContent = `${st.yieldFreshKgM2.toFixed(2)} kg/m²`;
   document.getElementById("kLai").textContent = `LAI ${st.lai.toFixed(2)} · ${st.stage}`;
@@ -1244,7 +1271,7 @@ function refreshUI() {
 }
 
 // Run full strategy comparison
-function runComparison() {
+async function runComparison() {
   const list = [
     { key: "ideas_champion", obj: { ...STRATEGIES.ideas_champion, regionKey: app.region } },
     { key: "balanced", obj: STRATEGIES.balanced },
@@ -1254,10 +1281,18 @@ function runComparison() {
   if (app.strategyKey === "custom") {
     list.push({ key: "custom", obj: { ...currentStrategyObj(), name: "当前自定义" } });
   }
-  const results = list.map(item => ({
-    name: item.obj.name,
-    ...runFullSimulation(app.region, app.startDateStr, app.durationDays, item.obj, currentCropOpts(), currentHwOpts(), null, app.weatherMode).summary,
-  }));
+  const body = document.getElementById("cmpBody");
+  const args = list.map(item => simulationArgs(item.obj, currentHwOpts()));
+  const key = comparisonKey = comparisonContext();
+  body.innerHTML = '<tr><td colspan="6">正在后台计算各策略…</td></tr>';
+  const result = await submitSimJob("comparison", args, true);
+  if (!result) return;
+  if (result.error) {
+    body.innerHTML = '<tr><td colspan="6">计算失败，请重试。</td></tr>';
+    return;
+  }
+  if (key !== comparisonContext()) return;
+  const results = result.response.map((summary, i) => ({ name: list[i].obj.name, ...summary }));
   const maxNet = Math.max(...results.map(r => r.netReturnEurM2));
   document.getElementById("cmpBody").innerHTML = results.map(r => `
     <tr class="${r.netReturnEurM2 === maxNet ? "best" : ""}">
@@ -1277,13 +1312,17 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (now - lastT) / 1000.0);
   lastT = now;
-  if (app.playing) {
+  if (app.playing && app.replayTarget == null && !app.scenarioDirty) {
     const rate = parseFloat(document.getElementById("selSpeed").value);
-    accum += dt * rate;
+    // UI speed is simulated time per wall-clock second, not a physics step count.
+    accum += dt * rate * (1800 / SIM_STEP_S);
     const capSteps = Math.min(12, Math.floor(accum));
     if (capSteps > 0) {
-      for (let i = 0; i < capSteps; i++) stepSimulationOnce();
+      const inputs = [currentStrategyObj(), currentCropOpts(), currentHwOpts()];
+      for (let i = 0; i < capSteps && app.playing; i++) stepSimulationOnce(false, inputs);
       accum -= capSteps;
+      updateInstantPair();
+      refreshUI();
     }
   }
   scene3D.updateAndRender(app.st, app.wth, dt, now);
@@ -1292,30 +1331,32 @@ function loop(now) {
 // Event Bindings
 document.getElementById("btnPlay").addEventListener("click", (e) => {
   app.playing = !app.playing;
+  if (app.playing && app.scenarioDirty && app.replayTarget == null) jumpToHours(app.st.elapsedHours);
   e.target.textContent = app.playing ? "⏸ 暂停" : "▶ 运行";
 });
 document.getElementById("btnStep").addEventListener("click", () => {
   app.playing = false;
   document.getElementById("btnPlay").textContent = "▶ 运行";
-  stepSimulationOnce();
+  if (app.scenarioDirty && app.replayTarget == null) {
+    jumpToHours(app.st.elapsedHours).then(ok => { if (ok) stepSimulationOnce(); });
+  } else stepSimulationOnce();
 });
 document.getElementById("btnReset").addEventListener("click", () => {
   resetSimulation();
   app.playing = true;
   document.getElementById("btnPlay").textContent = "⏸ 暂停";
 });
-document.getElementById("btnRunAll").addEventListener("click", () => {
-  jumpToHours(app.durationDays * 24);
+document.getElementById("btnRunAll").addEventListener("click", async () => {
   app.playing = false;
-  document.getElementById("btnPlay").textContent = "▶ 运行";
-  runComparison();
+  document.getElementById("btnPlay").textContent = "▶ 播放";
+  if (await jumpToHours(app.durationDays * 24)) runComparison();
 });
 
 // Top-right interactive day scrubber & direct day jump
 document.getElementById("scrubDay").addEventListener("input", (e) => {
   app.playing = false;
   document.getElementById("btnPlay").textContent = "▶ 运行";
-  jumpToHours(parseFloat(e.target.value) * 24);
+  jumpToHours(parseFloat(e.target.value) * 24, 80);
 });
 document.getElementById("inpDayJump").addEventListener("change", (e) => {
   app.playing = false;
@@ -1341,26 +1382,15 @@ document.getElementById("btnAddDensRow").addEventListener("click", () => {
     density: Math.max(12, last.density - 10),
   });
   renderDensityPlanUI();
+  replaySharedScenario();
 });
 
-["selRegion", "selDuration", "selWeatherMode"].forEach(id => {
-  document.getElementById(id).addEventListener("change", () => {
-    app.weatherMode = document.getElementById("selWeatherMode").value;
-    if (id === "selWeatherMode") {
-      const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
-      const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
-      const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
-      app.wth = applyWeatherMode(outdoorWeatherAt(app.region, curDate, localHour), app.weatherMode);
-      app.cumCurCache = null;
-      if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
-        app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
-      }
-      refreshUI();
-      recomputeInstantDiff();
-    } else {
-      resetSimulation();
-    }
-  });
+["selRegion", "selDuration"].forEach(id => {
+  document.getElementById(id).addEventListener("change", resetSimulation);
+});
+document.getElementById("selWeatherMode").addEventListener("change", e => {
+  app.weatherMode = e.target.value;
+  replaySharedScenario();
 });
 
 document.getElementById("calPrevM").addEventListener("click", () => { app.calMonth--; if (app.calMonth < 1) { app.calMonth = 12; app.calYear--; } renderCalendar(); });
@@ -1370,18 +1400,21 @@ document.getElementById("calNextY").addEventListener("click", () => { app.calYea
 
 document.getElementById("selHarvestMode").addEventListener("change", (e) => {
   document.getElementById("harvestDayRow").style.display = e.target.value === "once" ? "block" : "none";
+  replaySharedScenario();
 });
 document.getElementById("sHDay").addEventListener("input", (e) => {
   document.getElementById("vHDay").textContent = `第 ${e.target.value} 天`;
 });
+document.getElementById("sHDay").addEventListener("change", replaySharedScenario);
 document.getElementById("btnHarvestNow").addEventListener("click", () => {
-  if (app.st && app.st.onPlantFruitKgM2 > 0.001) {
-    app.st.harvestedYieldKgM2 += app.st.onPlantFruitKgM2;
-    app.st.onPlantFruitKgM2 = 0.0;
-    app.st.harvestCount += 1;
-    app.st.yieldFreshKgM2 = app.st.harvestedYieldKgM2;
-    refreshUI();
-  }
+  if (app.replayTarget != null || app.scenarioDirty) return;
+  const next = harvestCurrentCrop(app.st, currentCropOpts().harvestMode);
+  if (next === app.st) return;
+  const second = Math.round(app.st.elapsedHours * 3600);
+  if (!app.manualHarvestSeconds.includes(second)) app.manualHarvestSeconds.push(second);
+  app.st = next;
+  recomputeInstantDiff();
+  refreshUI();
 });
 
 document.querySelectorAll("#stratBtns .btn").forEach(btn => {
@@ -1624,8 +1657,58 @@ app.diffBaseLabel = "";
 app.cumCurCache = null;
 app.cumBaseCache = null;
 
-function computeCycleSummary(stratObj, hwOpts) {
-  return runFullSimulation(app.region, app.startDateStr, app.durationDays, stratObj, currentCropOpts(), hwOpts, null, app.weatherMode).summary;
+let forecastKey = "", comparisonKey = "";
+
+function refreshFluxOverlay() {
+  if (!app.show3dFlux) return;
+  const overlay = document.getElementById("flux3dOverlay");
+  const state = app.diffMode ? app.instantB : app.st;
+  if (!state?.fluxes || app.replayTarget != null || app.scenarioDirty) {
+    overlay.replaceChildren();
+    return;
+  }
+  render3DFluxOverlay(overlay, state, app.wth, app.baseline, app.diffMode, app.cumCurCache, app.cumBaseCache);
+}
+
+function invalidateComparison() {
+  if (!comparisonKey || comparisonKey === comparisonContext()) return;
+  cancelSimJob("comparison");
+  comparisonKey = "";
+  document.getElementById("cmpBody").innerHTML = '<tr><td colspan="6">条件已变化，请重新运行策略对比。</td></tr>';
+}
+
+function comparisonContext() {
+  return JSON.stringify(simulationArgs(currentStrategyObj(), currentHwOpts()));
+}
+
+function scheduleForecast() {
+  if (!app.show3dFlux) {
+    cancelSimJob("forecast");
+    forecastKey = "";
+    app.cumCurCache = app.cumBaseCache = null;
+    setStatus("forecastStatus");
+    return;
+  }
+  const runs = [simulationArgs(currentStrategyObj(), currentHwOpts())];
+  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
+    runs.push(simulationArgs(app.diffBaseStrat, app.diffBaseHw));
+  }
+  const key = JSON.stringify(runs);
+  if (forecastKey === key) return;
+  forecastKey = key;
+  app.cumCurCache = app.cumBaseCache = null;
+  setStatus("forecastStatus", "正在计算全周期预计值…");
+  submitSimJob("forecast", runs, true, 100).then(result => {
+    if (!result || key !== forecastKey) return;
+    if (result.error) {
+      forecastKey = "";
+      setStatus("forecastStatus", "全周期计算失败");
+      return;
+    }
+    [app.cumCurCache, app.cumBaseCache = null] = result.response;
+    setStatus("forecastStatus");
+    refreshFluxOverlay();
+  });
 }
 
 function describeSetupShort() {
@@ -1639,37 +1722,28 @@ function describeSetupShort() {
   return parts.join("·");
 }
 
-function recomputeInstantDiff() {
-  if (app.show3dFlux) {
-    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
-  }
-  if (!app.diffMode || !app.st || !app.wth || !app.diffBaseStrat || !app.diffBaseHw) {
-    if (app.show3dFlux && app.st && app.wth) {
-      render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false, app.cumCurCache, null);
-    }
-    return;
-  }
-  const startMs = new Date(app.startDateStr + "T00:00:00Z").getTime();
-  const curDate = new Date(startMs + app.st.elapsedHours * 3600000);
-  const localHour = curDate.getUTCHours() + curDate.getUTCMinutes() / 60.0;
-  const wth = app.wth;
+function updateInstantPair() {
+  app.baseline = app.instantB = null;
+  if (!app.diffMode || app.replayTarget != null || app.scenarioDirty || !app.diffBaseStrat || !app.diffBaseHw) return;
+  // A and B both describe the last displayed transition (or the first
+  // pending transition at hour 0), never one historical and one future step.
+  const input = app.lastInput || currentSimulationInput();
   const cropOpts = currentCropOpts();
-  const dtS = app.stepMin * 60;
-  // Evaluate BOTH Baseline A and Current B from the exact same instant state & weather!
-  const actA = computeStrategyAction(app.st, wth, localHour, app.diffBaseStrat, app.diffBaseHw);
-  const stA = stepGreenhouse(app.st, wth, actA, dtS, cropOpts, app.diffBaseHw);
-  const hwB = currentHwOpts();
-  const actB = computeStrategyAction(app.st, wth, localHour, currentStrategyObj(), hwB);
-  const stB = stepGreenhouse(app.st, wth, actB, dtS, cropOpts, hwB);
-  app.baseline = { st: stA, wth, fluxes: stA.fluxes };
-  const banner = document.getElementById("diffBanner");
-  if (banner) {
-    banner.style.display = "block";
-    banner.innerHTML = `基准 A：<b>${app.diffBaseLabel}</b> &nbsp;⇄&nbsp; 当前 B：<b>${describeSetupShort()}</b>`;
-  }
-  if (app.show3dFlux) {
-    render3DFluxOverlay(document.getElementById("flux3dOverlay"), stB, wth, app.baseline, true, app.cumCurCache, app.cumBaseCache);
-  }
+  const stratA = app.diffBaseStrat.isIdeasChampion ? { ...app.diffBaseStrat, regionKey: app.region } : app.diffBaseStrat;
+  const { state: stA } = simulateTransition(input, stratA, cropOpts, app.diffBaseHw);
+  const { state: stB } = simulateTransition(input, currentStrategyObj(), cropOpts, currentHwOpts());
+  app.baseline = { st: stA, wth: input.weather, fluxes: stA.fluxes };
+  app.instantB = stB;
+  document.getElementById("diffBanner").innerHTML =
+    `基准 A：<b>${app.diffBaseLabel}</b> · 当前 B：<b>${describeSetupShort()}</b> · 同一步输入`;
+}
+
+function recomputeInstantDiff() {
+  invalidateComparison();
+  if (app.replayTarget != null) jumpToHours(app.replayTarget, 60);
+  updateInstantPair();
+  scheduleForecast();
+  refreshFluxOverlay();
 }
 
 function syncViewModeUI() {
@@ -1678,16 +1752,8 @@ function syncViewModeUI() {
   const btnDiff = document.getElementById("btnDiffToggle");
   btnDiff.classList.toggle("diff-on", app.diffMode);
   btnDiff.textContent = app.diffMode ? "Δ 对比中（点击退出）" : "对比差异";
-  const banner = document.getElementById("diffBanner");
-  if (banner) banner.style.display = app.diffMode ? "block" : "none";
-  if (app.show3dFlux) {
-    app.cumCurCache = computeCycleSummary(currentStrategyObj(), currentHwOpts());
-  }
-  if (app.diffMode) {
-    recomputeInstantDiff();
-  } else if (app.st && app.wth && app.show3dFlux) {
-    render3DFluxOverlay(document.getElementById("flux3dOverlay"), app.st, app.wth, null, false, app.cumCurCache, null);
-  }
+  document.getElementById("diffBanner").style.display = app.diffMode ? "block" : "none";
+  recomputeInstantDiff();
 }
 
 document.getElementById("btn3DFlux").addEventListener("click", () => {
@@ -1700,7 +1766,6 @@ document.getElementById("btnDiffToggle").addEventListener("click", () => {
       app.diffBaseStrat = { ...currentStrategyObj() };
       app.diffBaseHw = { ...currentHwOpts() };
       app.diffBaseLabel = describeSetupShort();
-      app.cumBaseCache = computeCycleSummary(app.diffBaseStrat, app.diffBaseHw);
       app.diffMode = true;
       app.show3dFlux = true;
     }
