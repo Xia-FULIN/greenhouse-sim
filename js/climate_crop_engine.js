@@ -4,6 +4,23 @@
  * multi-strategy climate control, and full-cycle tomato growth & resource accounting.
  */
 
+// Single-source calibrated physical constants kept in sync with Python MicroclimateParams
+// (enforced automatically by tests/test_python_js_physics_parity.py in CI).
+export const SHARED_PHYSICS_PARAMS = Object.freeze({
+  capTh: 84000.0,
+  capMass: 197500.0,
+  hMass: 1.80,
+  hMean: 4.20,
+  uCov: 3.875,
+  uCovScale: 1.28,
+  uAdj: 2.85,
+  kVent: 0.0060,
+  tauSol: 0.466,
+  kCo2V: 0.835,
+  luxousSaving: 0.47,
+  obscuraSaving: 0.50,
+});
+
 export const COVER_MATERIALS = {
   single_glass: { name: "单层浮法玻璃", uMult: 1.00, tauMult: 1.00, eps: 0.85, haze: 0.04 },
   double_glass: { name: "双层中空玻璃", uMult: 0.62, tauMult: 0.88, eps: 0.85, haze: 0.08 },
@@ -999,22 +1016,22 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
 
   const standalone = hwOpts.standalone !== false;
   const regSpec = REGIONS[st.regionKey] || REGIONS.wageningen;
-  const capTh = 84000.0 * (gutterH / 4.5);
-  const capMass = 197500.0;
-  const hMass = 1.80;
-  const hMean = 4.20 * (gutterH / 4.5);
+  const capTh = SHARED_PHYSICS_PARAMS.capTh * (gutterH / 4.5);
+  const capMass = SHARED_PHYSICS_PARAMS.capMass;
+  const hMass = SHARED_PHYSICS_PARAMS.hMass;
+  const hMean = SHARED_PHYSICS_PARAMS.hMean * (gutterH / 4.5);
   // Standalone single Venlo glasshouse: all 4 walls + roof face outdoor air (no 20.7 C heated neighbor block!)
   // Research compartment block (standalone=false): 3 interior walls face heated neighbor compartments (uAdj=2.85).
-  const uCov = (standalone ? 5.45 : 3.875) * coverRatioScale * coverSpec.uMult;
-  const uCovScale = (standalone ? 1.80 : 1.28) * coverRatioScale * coverSpec.uMult;
-  const uAdj = standalone ? 0.0 : 2.85;
+  const uCov = (standalone ? 5.45 : SHARED_PHYSICS_PARAMS.uCov) * coverRatioScale * coverSpec.uMult;
+  const uCovScale = (standalone ? 1.80 : SHARED_PHYSICS_PARAMS.uCovScale) * coverRatioScale * coverSpec.uMult;
+  const uAdj = standalone ? 0.0 : SHARED_PHYSICS_PARAMS.uAdj;
   const sideVentOpen = sideVentSpec !== "none" && st.t > 21.5 && (wth.rainIntensity || 0) < 0.2;
   const sideVentPct = sideVentOpen ? Math.min(100, Math.max(act.ventLee, act.ventWind, (st.t - 21.5) * 18.0)) : 0.0;
-  const kVent = 0.0060 * ventAreaMult;
+  const kVent = SHARED_PHYSICS_PARAMS.kVent * ventAreaMult;
   const kVentSide = sideVentSpec === "large" ? 0.0042 : sideVentSpec === "std" ? 0.0026 : 0.0;
   const optCoverMult = coverSpec.tauMult * arSpec.tauBonus * whitewashMult;
-  const tauSol = 0.466 * optCoverMult;
-  const kCo2V = 0.835;
+  const tauSol = SHARED_PHYSICS_PARAMS.tauSol * optCoverMult;
+  const kCo2V = SHARED_PHYSICS_PARAMS.kCo2V;
 
   const cropPhys = {
     cucumber:      { growRatio: 0.650, tAdj: 22.0, kTr: 0.70, aHd: 0.00095, aPar: 0.000020, hydro: 0.0,     lai0: 0.35 },
