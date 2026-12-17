@@ -1,3 +1,5 @@
+import { isEn } from "./i18n.js?v=1";
+
 /**
  * Kassim-style Real-Time 2D Energy/Mass Balance Schematic,
  * 3D Floating Flux Overlay, and A/B Difference (Diff) Comparator.
@@ -322,6 +324,7 @@ const ROOF_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" style="ve
 
 export function render3DFluxOverlay(container, st, wth, baseline = null, diffMode = false, cumCur = null, cumBase = null) {
   if (!container || !st || !st.fluxes) return;
+  const en = isEn();
   const f = st.fluxes;
   const bf = baseline?.fluxes || null;
   const isDiff = Boolean(diffMode);
@@ -329,42 +332,42 @@ export function render3DFluxOverlay(container, st, wth, baseline = null, diffMod
 
   const cumHtml = diffMode && !cDiff ? `
     <div class="flux-cum-bar" style="max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;gap:4px 14px;">
-      <span class="fc-tag">全周期 A/B</span><span>暂无同条件结果</span>
+      <span class="fc-tag">${en ? "Cycle A/B" : "全周期 A/B"}</span><span>${en ? "Pending matched run" : "暂无同条件结果"}</span>
     </div>` : cumCur ? `
     <div class="flux-cum-bar" style="max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;gap:4px 14px;">
-      <span class="fc-tag">${cDiff ? "全周期 Δ (B−A)" : "全周期预测"}</span>
-      <span>供热 <b>${fmtVal(cumCur.heatKwhM2, cumBase?.heatKwhM2, cDiff, 1, "kWh/m²")}</b></span>
-      <span>总电耗 <b>${fmtVal(cumCur.totalElecKwhM2, cumBase?.totalElecKwhM2, cDiff, 1, "kWh/m²")}</b></span>
-      <span>估算产量 <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
-      <span title="模型估算产值减供热、电力与 CO₂ 成本；未扣人工、种苗、折旧等，不是利润">产值减能源与 CO₂ 成本 <small>（非利润）</small> <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
+      <span class="fc-tag">${cDiff ? (en ? "Cycle Δ (B−A)" : "全周期 Δ (B−A)") : (en ? "Full-Cycle Est." : "全周期预测")}</span>
+      <span>${en ? "Heat" : "供热"} <b>${fmtVal(cumCur.heatKwhM2, cumBase?.heatKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>${en ? "Total Elec" : "总电耗"} <b>${fmtVal(cumCur.totalElecKwhM2, cumBase?.totalElecKwhM2, cDiff, 1, "kWh/m²")}</b></span>
+      <span>${en ? "Est. Yield" : "估算产量"} <b>${fmtVal(cumCur.yieldKgM2, cumBase?.yieldKgM2, cDiff, 2, "kg/m²")}</b></span>
+      <span title="${en ? "Est. revenue minus heating, electricity & CO₂ cost (excludes labor/CapEx)" : "模型估算产值减供热、电力与 CO₂ 成本；未扣人工、种苗、折旧等，不是利润"}">${en ? "Rev − Energy/CO₂" : "产值减能源与 CO₂ 成本"} <small>${en ? "(gross)" : "（非利润）"}</small> <b>${fmtVal(cumCur.netReturnEurM2, cumBase?.netReturnEurM2, cDiff, 2, "€/m²")}</b></span>
     </div>
   ` : "";
 
   container.innerHTML = `
     <div class="flux-badge" style="top:13%; left:44%; transform:translateX(-50%); border-color:${f.roofWet ? "#0284c7" : "#94a3b8"};">
-      <div class="fb-title">${ROOF_ICON_SVG}屋面 ${fmtVal(f.tCoverC, bf?.tCoverC, isDiff, 1, "°C")} · U=${fmtVal(f.uEffWm2K, bf?.uEffWm2K, isDiff, 2)}</div>
-      <div class="fb-sub">长波 ${fmtVal(f.qCovLwWm2, bf?.qCovLwWm2, isDiff, 0, "W/m²")} · 对流 ${fmtVal(f.qCovConvWm2, bf?.qCovConvWm2, isDiff, 0, "W/m²")} · 结露 ${fmtVal(f.roofCondGm2h, bf?.roofCondGm2h, isDiff, 1, "g/(m²·h)")} ${f.roofWet ? "💧" : ""}</div>
+      <div class="fb-title">${ROOF_ICON_SVG}${en ? "Cover" : "屋面"} ${fmtVal(f.tCoverC, bf?.tCoverC, isDiff, 1, "°C")} · U=${fmtVal(f.uEffWm2K, bf?.uEffWm2K, isDiff, 2)}</div>
+      <div class="fb-sub">${en ? "LW" : "长波"} ${fmtVal(f.qCovLwWm2, bf?.qCovLwWm2, isDiff, 0, "W/m²")} · ${en ? "Conv" : "对流"} ${fmtVal(f.qCovConvWm2, bf?.qCovConvWm2, isDiff, 0, "W/m²")} · ${en ? "Cond" : "结露"} ${fmtVal(f.roofCondGm2h, bf?.roofCondGm2h, isDiff, 1, "g/(m²·h)")} ${f.roofWet ? "💧" : ""}</div>
     </div>
     <div class="flux-badge" style="top:34%; left:18%;">
-      <div class="fb-title">☀️ 太阳得热 ${fmtVal(f.qSunWm2, bf?.qSunWm2, isDiff, 0, "W/m²")}</div>
-      <div class="fb-sub">LED 显热 ${fmtVal(f.qLedWm2, bf?.qLedWm2, isDiff, 0, "W/m²")} · 透光 ${fmtVal(f.trParPct, bf?.trParPct, isDiff, 1, "%")}</div>
+      <div class="fb-title">☀️ ${en ? "Solar Gain" : "太阳得热"} ${fmtVal(f.qSunWm2, bf?.qSunWm2, isDiff, 0, "W/m²")}</div>
+      <div class="fb-sub">${en ? "LED Heat" : "LED 显热"} ${fmtVal(f.qLedWm2, bf?.qLedWm2, isDiff, 0, "W/m²")} · ${en ? "PAR τ" : "透光"} ${fmtVal(f.trParPct, bf?.trParPct, isDiff, 1, "%")}</div>
     </div>
     <div class="flux-badge" style="top:34%; right:20%;">
-      <div class="fb-title">💨 通风 ${fmtVal(f.ventFlowM3M2h, bf?.ventFlowM3M2h, isDiff, 1, "m³/m²h")}</div>
-      <div class="fb-sub">显热 ${fmtVal(f.qVentSensWm2, bf?.qVentSensWm2, isDiff, 0, "W/m²")} · 潜热 ${fmtVal(f.qVentLatWm2, bf?.qVentLatWm2, isDiff, 0, "W/m²")}</div>
+      <div class="fb-title">💨 ${en ? "Ventilation" : "通风"} ${fmtVal(f.ventFlowM3M2h, bf?.ventFlowM3M2h, isDiff, 1, "m³/m²h")}</div>
+      <div class="fb-sub">${en ? "Sens" : "显热"} ${fmtVal(f.qVentSensWm2, bf?.qVentSensWm2, isDiff, 0, "W/m²")} · ${en ? "Lat" : "潜热"} ${fmtVal(f.qVentLatWm2, bf?.qVentLatWm2, isDiff, 0, "W/m²")}</div>
     </div>
     <div class="flux-badge" style="bottom:23%; left:clamp(9%, calc(40% - 168px), 22%); border-color:${f.leafWet ? "#dc2626" : "#22c55e"};">
-      <div class="fb-title">🌿 叶温 ${fmtVal(f.tLeafC, bf?.tLeafC, isDiff, 1, "°C")} · 露点 ${fmtVal(f.tDewC, bf?.tDewC, isDiff, 1, "°C")} ${f.leafWet ? "⚠️" : ""}</div>
-      <div class="fb-sub">作物蒸腾 ${fmtVal(f.trGm2h, bf?.trGm2h, isDiff, 1, "g/(m²·h)")}</div>
-      <div class="fb-sub">CO₂ 吸收 ${fmtVal(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2, "g/(m²·h)")}</div>
+      <div class="fb-title">🌿 ${en ? "Leaf" : "叶温"} ${fmtVal(f.tLeafC, bf?.tLeafC, isDiff, 1, "°C")} · ${en ? "Dew" : "露点"} ${fmtVal(f.tDewC, bf?.tDewC, isDiff, 1, "°C")} ${f.leafWet ? "⚠️" : ""}</div>
+      <div class="fb-sub">${en ? "Transpiration" : "作物蒸腾"} ${fmtVal(f.trGm2h, bf?.trGm2h, isDiff, 1, "g/(m²·h)")}</div>
+      <div class="fb-sub">${en ? "CO₂ Uptake" : "CO₂ 吸收"} ${fmtVal(f.co2UptakeGm2h, bf?.co2UptakeGm2h, isDiff, 2, "g/(m²·h)")}</div>
     </div>
     <div class="flux-badge" style="bottom:23%; right:clamp(4%, calc(13% - 51px), 9%); border-color:#7dd3fc;">
-      <div class="fb-title">水培水面蒸发 ${fmtVal(f.hydroEvapGm2h, bf?.hydroEvapGm2h, isDiff, 1, "g/(m²·h)")}</div>
-      <div class="fb-sub">蒸腾＋蒸发潜热 ${fmtVal(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 0, "W/m²")}</div>
+      <div class="fb-title">${en ? "Hydro Evap" : "水培水面蒸发"} ${fmtVal(f.hydroEvapGm2h, bf?.hydroEvapGm2h, isDiff, 1, "g/(m²·h)")}</div>
+      <div class="fb-sub">${en ? "Total Latent" : "蒸腾＋蒸发潜热"} ${fmtVal(f.qLatCropWm2, bf?.qLatCropWm2, isDiff, 0, "W/m²")}</div>
     </div>
     <div class="flux-badge" style="bottom:14%; left:50%; transform:translateX(-50%); border-color:#f97316;">
-      <div class="fb-title">🔥 管温 ${fmtVal(f.pipeSupplyC, bf?.pipeSupplyC, isDiff, 1)}/${fmtVal(f.pipeReturnC, bf?.pipeReturnC, isDiff, 1, "°C")} · 供热 ${fmtVal(f.qPipeWm2, bf?.qPipeWm2, isDiff, 1, "W/m²")}</div>
-      <div class="fb-sub">地坪 ${fmtVal(f.tFloorC, bf?.tFloorC, isDiff, 1, "°C")} · 焓值 ${fmtVal(f.enthalpyInKjKg, bf?.enthalpyInKjKg, isDiff, 1, "kJ/kg")}</div>
+      <div class="fb-title">🔥 ${en ? "Pipe" : "管温"} ${fmtVal(f.pipeSupplyC, bf?.pipeSupplyC, isDiff, 1)}/${fmtVal(f.pipeReturnC, bf?.pipeReturnC, isDiff, 1, "°C")} · ${en ? "Heat" : "供热"} ${fmtVal(f.qPipeWm2, bf?.qPipeWm2, isDiff, 1, "W/m²")}</div>
+      <div class="fb-sub">${en ? "Floor" : "地坪"} ${fmtVal(f.tFloorC, bf?.tFloorC, isDiff, 1, "°C")} · ${en ? "Enthalpy" : "焓值"} ${fmtVal(f.enthalpyInKjKg, bf?.enthalpyInKjKg, isDiff, 1, "kJ/kg")}</div>
     </div>
     ${cumHtml}
   `;

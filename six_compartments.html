@@ -112,6 +112,7 @@
     </select>
     <span class="clock" id="lblTime">加载中...</span>
     <input type="range" id="sliderTime" min="0" max="100" value="0" style="width:clamp(160px, 14vw, 280px); accent-color:var(--accent);" title="拖动查看全周期任意时刻" />
+    <button type="button" class="btn" id="btnLangToggle" style="font-weight:800; min-width:48px;" title="Switch Language / 切换中英文">EN</button>
   </div>
 </div>
 
@@ -914,6 +915,30 @@ document.querySelectorAll("#agc3SeasonBtns .btn").forEach(btn => {
 });
 
 loadEdition("agc4");
+</script>
+<script type="module">
+import { getLang, setLang, isEn, applyDomI18n } from "./js/i18n.js?v=1";
+function syncSixLang(lang) {
+  applyDomI18n(lang);
+  const en = lang === "en";
+  document.title = en ? "4 AGC Editions Benchmark · Greenhouse Digital Twin" : "四届自主温室挑战赛 · 全周期对比";
+  const scope = document.getElementById("scopeNote");
+  if (scope && en && scope.textContent) {
+    scope.dataset.origZh = scope.dataset.origZh || scope.textContent;
+    scope.textContent = "Note: Reference-only calibration with cross-compartment validation across 4 AGC editions (30 compartments). Conditional replay uses observed weather, VIP setpoints, and historical CO₂ dosing where metered.";
+  } else if (scope && !en && scope.dataset.origZh) {
+    scope.textContent = scope.dataset.origZh;
+  }
+}
+document.getElementById("btnLangToggle").addEventListener("click", () => {
+  syncSixLang(setLang(isEn() ? "zh" : "en"));
+});
+// Re-apply after initial JSON renders cards & summary table
+setTimeout(() => syncSixLang(getLang()), 400);
+const observer = new MutationObserver(() => {
+  if (isEn()) syncSixLang("en");
+});
+observer.observe(document.getElementById("summaryBody"), { childList: true });
 </script>
 </body>
 </html>

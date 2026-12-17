@@ -358,6 +358,7 @@
   </div>
 
   <div class="transport">
+    <button type="button" class="btn" id="btnLangToggle" style="font-weight:800; min-width:48px;" title="Switch Language / 切换中英文">EN</button>
     <label class="btn" style="cursor:pointer;">
       导入 .glb
       <input type="file" id="fileGlb" accept=".glb,.gltf" style="display:none;" />
@@ -751,7 +752,8 @@ import {
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=16";
 import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=33";
-import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=4";
+import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=5";
+import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=1";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -1196,29 +1198,29 @@ function refreshUI() {
   const clockMinutes = Math.round(st.elapsedHours * 60);
   const curHr = Math.floor((clockMinutes % 1440) / 60);
   const curMin = clockMinutes % 60;
-  document.getElementById("lblClock").textContent = `第${dayNum}/${app.durationDays}天 ${String(curHr).padStart(2, "0")}:${String(curMin).padStart(2, "0")}`;
+  document.getElementById("lblClock").textContent = tr(`第${dayNum}/${app.durationDays}天 ${String(curHr).padStart(2, "0")}:${String(curMin).padStart(2, "0")}`);
   if (app.replayTarget == null) document.getElementById("scrubDay").value = (st.elapsedHours / 24).toFixed(2);
   if (document.activeElement !== document.getElementById("inpDayJump")) {
     document.getElementById("inpDayJump").value = String(dayNum);
   }
 
   // HUD
-  document.getElementById("hudStage").textContent = st.stage;
-  document.getElementById("hudHeight").textContent = `株高 ${st.plantHeightM.toFixed(2)}m`;
+  document.getElementById("hudStage").textContent = tr(st.stage);
+  document.getElementById("hudHeight").textContent = tr(`株高 ${st.plantHeightM.toFixed(2)}m`);
   document.getElementById("hudTin").textContent = `${st.t.toFixed(1)} °C`;
   document.getElementById("hudRhin").textContent = `${st.rh.toFixed(1)} %`;
   if (st.fluxes) {
     const f = st.fluxes;
     const dewEl = document.getElementById("hudDew");
     if (dewEl) {
-      dewEl.textContent = `${f.tDewC.toFixed(1)}° · ${f.leafWet ? "⚠️叶面易结露" : f.roofWet ? "💧屋面结露" : "干燥"}`;
+      dewEl.textContent = tr(`${f.tDewC.toFixed(1)}° · ${f.leafWet ? "⚠️叶面易结露" : f.roofWet ? "💧屋面结露" : "干燥"}`);
       dewEl.style.color = f.leafWet ? "#dc2626" : f.roofWet ? "#0284c7" : "#15803d";
     }
   }
   refreshFluxOverlay();
   document.getElementById("hudPar").textContent = `${st.par.toFixed(0)} μmol`;
   document.getElementById("hudCo2").textContent = `${st.co2.toFixed(0)} ppm`;
-  document.getElementById("hudOut").textContent = `${wth.weatherLabel || "☀️"} ${wth.tOut.toFixed(1)}° / ${wth.rhOut.toFixed(0)}%`;
+  document.getElementById("hudOut").textContent = `${tr(wth.weatherLabel || "☀️")} ${wth.tOut.toFixed(1)}° / ${wth.rhOut.toFixed(0)}%`;
   document.getElementById("hudSun").textContent = `${Math.max(0, wth.sun.elevationDeg).toFixed(0)}° / ${wth.rad.toFixed(0)}W`;
   document.getElementById("hudYield").textContent = `${(st.onPlantFruitKgM2 || 0).toFixed(2)} / ${(st.harvestedYieldKgM2 || 0).toFixed(2)} kg/m²`;
 
@@ -1227,15 +1229,15 @@ function refreshUI() {
   const comfort = st.totalSteps > 0 ? (100 * st.inBandSteps) / st.totalSteps : 100.0;
 
   document.getElementById("kYield").textContent = `${st.yieldFreshKgM2.toFixed(2)} kg/m²`;
-  document.getElementById("kLai").textContent = `LAI ${st.lai.toFixed(2)} · ${st.stage}`;
+  document.getElementById("kLai").textContent = `LAI ${st.lai.toFixed(2)} · ${tr(st.stage)}`;
   document.getElementById("kHeat").textContent = `${st.heatMjM2.toFixed(1)} MJ/m²`;
-  document.getElementById("kGas").textContent = `折天然气 ${gasM3.toFixed(2)} m³/m²`;
+  document.getElementById("kGas").textContent = tr(`折天然气 ${gasM3.toFixed(2)} m³/m²`);
   const equipKwh = st.equipKwhM2 || 0;
   const totalElec = st.ledKwhM2 + equipKwh;
   document.getElementById("kLed").textContent = `${totalElec.toFixed(1)} kWh/m²`;
-  document.getElementById("kCo2Use").textContent = `补光 ${st.ledKwhM2.toFixed(1)} · 设备 ${equipKwh.toFixed(1)} · CO₂ ${st.co2KgM2.toFixed(2)}kg`;
+  document.getElementById("kCo2Use").textContent = tr(`补光 ${st.ledKwhM2.toFixed(1)} · 设备 ${equipKwh.toFixed(1)} · CO₂ ${st.co2KgM2.toFixed(2)}kg`);
   document.getElementById("kComfort").textContent = `${comfort.toFixed(1)}%`;
-  document.getElementById("kVpd").textContent = `当前 VPD ${vpdKpa(st.t, st.w).toFixed(2)} kPa`;
+  document.getElementById("kVpd").textContent = tr(`当前 VPD ${vpdKpa(st.t, st.w).toFixed(2)} kPa`);
 
   // Actuator bars
   const bar = (f, v, pct) => {
@@ -1751,10 +1753,44 @@ function syncViewModeUI() {
   document.getElementById("flux3dOverlay").style.display = app.show3dFlux ? "block" : "none";
   const btnDiff = document.getElementById("btnDiffToggle");
   btnDiff.classList.toggle("diff-on", app.diffMode);
-  btnDiff.textContent = app.diffMode ? "Δ 对比中（点击退出）" : "对比差异";
+  btnDiff.textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
   document.getElementById("diffBanner").style.display = app.diffMode ? "block" : "none";
   recomputeInstantDiff();
 }
+
+function applyPageLanguage(lang) {
+  applyDomI18n(lang);
+  const en = lang === "en";
+  const tipFlux = document.querySelector("#btn3DFlux + .vm-tip");
+  if (tipFlux) {
+    tipFlux.innerHTML = en
+      ? "<b>Live Energy & Moisture Fluxes</b><br>Overlays cover temp, sky LW/convective heat loss, roof condensation, solar/LED gain, ventilation sensible/latent heat, leaf temp/dew point & pipe heat directly on the 3D greenhouse."
+      : "<b>实时能量与湿空气通量</b><br>在 3D 温室上悬浮显示屋面温度、长波/对流散热、屋面结露、太阳/LED得热、通风显潜热、叶温露点与管道供热量，直观查看热量和水汽去向。";
+  }
+  const tipDiff = document.querySelector("#btnDiffToggle + .vm-tip");
+  if (tipDiff) {
+    tipDiff.innerHTML = en
+      ? "<b>Instant A/B Comparison (Diff)</b><br>Click to lock the current setup as Baseline A; then change any strategy, setpoint, glazing, whitewash or HVAC module to see real-time <b>+Δ / -Δ</b> (red up / blue down) on both instant fluxes and full-cycle totals."
+      : "<b>一键实时对比差异（A vs B）</b><br>点一下把当前方案记为「基准 A」；接着任意<b>切换策略、拖设定点、换玻璃/刷白/开风机</b>，3D 能量流标签会立刻显示同一时刻的 <b>+Δ / -Δ 变化量</b>（红升 / 蓝降），无论暂停或运行都能一秒看清差异。";
+  }
+  const cmpHead = document.querySelector("table.cmp thead tr");
+  if (cmpHead) {
+    cmpHead.innerHTML = en
+      ? "<th>Strategy</th><th>Yield<br>(kg/m²)</th><th>Heat<br>(MJ/m²)</th><th>Elec<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th>Rev−Cost<br>(€/m²)</th>"
+      : "<th>策略名称</th><th>产量<br>(kg/m²)</th><th>供热<br>(MJ/m²)</th><th>电耗<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th>毛收益<br>(€/m²)</th>";
+  }
+  document.getElementById("btnPlay").textContent = tr(app.playing ? "⏸ 暂停" : "▶ 运行");
+  document.getElementById("btnDiffToggle").textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
+  if (app.st && app.wth) {
+    refreshUI();
+    refreshFluxOverlay();
+  }
+}
+
+document.getElementById("btnLangToggle").addEventListener("click", () => {
+  const next = setLang(isEn() ? "zh" : "en");
+  applyPageLanguage(next);
+});
 
 document.getElementById("btn3DFlux").addEventListener("click", () => {
   app.show3dFlux = !app.show3dFlux;
@@ -1783,6 +1819,7 @@ applyStrategySliders("balanced");
 renderCalendar();
 resetSimulation();
 applyGeometryFromUI(true);
+applyPageLanguage(getLang());
 requestAnimationFrame(loop);
 </script>
 </body>
