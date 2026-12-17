@@ -1540,21 +1540,40 @@ export class Greenhouse3DScene {
       this.refs.extShadeWidth = W;
     }
 
-    // 13. Side-Wall Ventilation Panels (侧边通风窗 on both -X and +X walls)
+    // 13. Side-Wall Ventilation Panels (侧边通风窗 on both -X and +X walls with clear aluminum frame & push-out arms)
     if (cfg.sideVentSpec && cfg.sideVentSpec !== "none") {
-      const svH = cfg.sideVentSpec === "large" ? 1.55 : 1.05;
-      const svY = Math.min(H - 0.35, 2.75);
-      const svLen = L - 1.2;
-      const svFrameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.30 });
+      const svH = cfg.sideVentSpec === "large" ? 1.55 : 1.10;
+      const svY = Math.min(H - 0.35, 2.85);
+      const svLen = L - 1.0;
+      const svFrameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.30 });
+      const svArmMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.28 });
+      const svPaneMat = new THREE.MeshPhysicalMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.08,
+        clearcoat: 1.0, side: THREE.DoubleSide,
+      });
+      const nBays = Math.max(2, Math.round(svLen / 2.2));
       for (const side of [-1, 1]) {
         const pivot = new THREE.Group();
-        pivot.position.set(side * (halfW + 0.03), svY, 0);
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, svH, svLen), matVentGlass);
+        pivot.position.set(side * (halfW + 0.05), svY, 0);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.035, svH, svLen), svPaneMat);
         panel.position.y = -svH / 2;
-        const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, svLen + 0.08), svFrameMat);
-        const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, svLen + 0.08), svFrameMat);
+        const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.065, svLen + 0.12), svFrameMat);
+        const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.065, svLen + 0.12), svFrameMat);
         barBot.position.y = -svH;
         pivot.add(panel, barTop, barBot);
+        // Vertical mullions + drive push arms so the side vent sash is unmistakable
+        for (let bi = 0; bi <= nBays; bi++) {
+          const vz = -svLen / 2 + (bi / nBays) * svLen;
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.065, svH, 0.055), svFrameMat);
+          mullion.position.set(0, -svH / 2, vz);
+          pivot.add(mullion);
+          if (bi > 0 && bi < nBays) {
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.03), svArmMat);
+            arm.position.set(-side * 0.18, -svH * 0.75, vz);
+            pivot.add(arm);
+          }
+        }
+        pivot.rotation.z = side * 0.14; // slight visible crack when installed so user sees it immediately
         pivot.userData = { side };
         this.ghRoot.add(pivot);
         this.refs.sideVents.push(pivot);
@@ -2289,7 +2308,7 @@ export class Greenhouse3DScene {
       this.refs.extShadeCurtain.visible = true;
     }
     if (this.refs.sideVents && this.refs.sideVents.length > 0) {
-      const svRad = ((simState.fluxes?.sideVentPct || 0) / 100.0) * 0.62;
+      const svRad = 0.10 + ((simState.fluxes?.sideVentPct || 0) / 100.0) * 0.58;
       for (const sv of this.refs.sideVents) {
         const targetZ = sv.userData.side * svRad;
         sv.rotation.z += (targetZ - sv.rotation.z) * 0.14;
