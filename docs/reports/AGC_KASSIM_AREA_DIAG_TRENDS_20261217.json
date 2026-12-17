@@ -1,0 +1,1436 @@
+{
+  "scope": "Directional cross-model diagnostic, not independent greenhouse validation, common Dutch geometry nominal only.",
+  "method": "All suffix perturbations pair each model with its own baseline, holding a prescribed outdoor snapshot. Kassim feedback openings and heating response can change, so these are realized-regime differences, not pure fixed-actuator derivatives.",
+  "airflow": "Imposed-flow branch uses Kassim flow by construction; flow trend there is not a validation metric.",
+  "humidity": "Kassim AH is derived from displayed T/RH (rounded); native AH is raw gas phase.",
+  "transpiration": "Native comparison uses plant-only model transpiration, derived by subtracting model NFT evaporation; not a crop measurement. Both display in g/m2 greenhouse floor/h as an assumed interpretation; denominators and LAI may differ.",
+  "CO2": "No paired comparison: no common known CO2 injection boundary.",
+  "thresholds_inclusive_flat": {
+    "temperature_C": 0.1,
+    "RH_pp": 0.25,
+    "AH_gm3": 0.1,
+    "vent_m3_m2_h": 0.5,
+    "transp_g_m2_h": 5.0
+  },
+  "absolute": {
+    "Kassim": {
+      "bleiswijk_spring": {
+        "temperature_C": 23.6,
+        "RH_pp": 94,
+        "AH_gm3": 19.99217620003887,
+        "vent_m3_m2_h": 18,
+        "transp_g_m2_h": 292
+      },
+      "bleiswijk_summer": {
+        "temperature_C": 26.2,
+        "RH_pp": 92,
+        "AH_gm3": 22.648594437349203,
+        "vent_m3_m2_h": 22.3,
+        "transp_g_m2_h": 326
+      },
+      "bleiswijk_autumn": {
+        "temperature_C": 24.7,
+        "RH_pp": 94,
+        "AH_gm3": 21.27616900011956,
+        "vent_m3_m2_h": 16.2,
+        "transp_g_m2_h": 253
+      },
+      "bleiswijk_winter": {
+        "temperature_C": 18,
+        "RH_pp": 91,
+        "AH_gm3": 13.97707349266573,
+        "vent_m3_m2_h": 4.4,
+        "transp_g_m2_h": 70
+      },
+      "shanghai_spring": {
+        "temperature_C": 17.2,
+        "RH_pp": 84,
+        "AH_gm3": 12.300865227473247,
+        "vent_m3_m2_h": 2.1,
+        "transp_g_m2_h": 43
+      },
+      "shanghai_summer": {
+        "temperature_C": 34.2,
+        "RH_pp": 91,
+        "AH_gm3": 34.50339515322529,
+        "vent_m3_m2_h": 33,
+        "transp_g_m2_h": 503
+      },
+      "shanghai_autumn": {
+        "temperature_C": 27.7,
+        "RH_pp": 89,
+        "AH_gm3": 23.806986243306387,
+        "vent_m3_m2_h": 26.4,
+        "transp_g_m2_h": 304
+      },
+      "shanghai_winter": {
+        "temperature_C": 20.6,
+        "RH_pp": 93,
+        "AH_gm3": 16.644720992511036,
+        "vent_m3_m2_h": 16.2,
+        "transp_g_m2_h": 256
+      },
+      "riyadh_spring": {
+        "temperature_C": 31.3,
+        "RH_pp": 73,
+        "AH_gm3": 23.740249670940063,
+        "vent_m3_m2_h": 31.4,
+        "transp_g_m2_h": 652
+      },
+      "riyadh_summer": {
+        "temperature_C": 41.1,
+        "RH_pp": 49,
+        "AH_gm3": 26.414537336378125,
+        "vent_m3_m2_h": 49.3,
+        "transp_g_m2_h": 1020
+      },
+      "riyadh_autumn": {
+        "temperature_C": 38.5,
+        "RH_pp": 80,
+        "AH_gm3": 37.85118812216525,
+        "vent_m3_m2_h": 23.8,
+        "transp_g_m2_h": 715
+      },
+      "riyadh_winter": {
+        "temperature_C": 27.1,
+        "RH_pp": 85,
+        "AH_gm3": 21.99680977612808,
+        "vent_m3_m2_h": 26,
+        "transp_g_m2_h": 440
+      },
+      "bleiswijk_summer_humidity_plus10": {
+        "temperature_C": 26.4,
+        "RH_pp": 94,
+        "AH_gm3": 23.39989536329722,
+        "vent_m3_m2_h": 23.3,
+        "transp_g_m2_h": 317
+      },
+      "bleiswijk_summer_wind_plus2": {
+        "temperature_C": 25.8,
+        "RH_pp": 92,
+        "AH_gm3": 22.148953127087946,
+        "vent_m3_m2_h": 23.4,
+        "transp_g_m2_h": 327
+      },
+      "shanghai_summer_humidity_plus10": {
+        "temperature_C": 34.7,
+        "RH_pp": 93,
+        "AH_gm3": 36.19491369105255,
+        "vent_m3_m2_h": 33.9,
+        "transp_g_m2_h": 485
+      },
+      "shanghai_summer_wind_plus2": {
+        "temperature_C": 33.4,
+        "RH_pp": 89,
+        "AH_gm3": 32.357100424372085,
+        "vent_m3_m2_h": 39.5,
+        "transp_g_m2_h": 512
+      },
+      "riyadh_summer_humidity_plus10": {
+        "temperature_C": 41.1,
+        "RH_pp": 61,
+        "AH_gm3": 32.883403622838074,
+        "vent_m3_m2_h": 49.2,
+        "transp_g_m2_h": 1017
+      },
+      "riyadh_summer_wind_plus2": {
+        "temperature_C": 41.1,
+        "RH_pp": 44,
+        "AH_gm3": 23.719176383686477,
+        "vent_m3_m2_h": 58.9,
+        "transp_g_m2_h": 1038
+      }
+    },
+    "native_fixed_openings": {
+      "bleiswijk_spring": {
+        "temperature_C": 26.357254741370717,
+        "RH_pp": 56.65646263007671,
+        "AH_gm3": 14.07029792260403,
+        "vent_m3_m2_h": 18.437400000000004,
+        "transp_g_m2_h": 151.1009945920311
+      },
+      "bleiswijk_summer": {
+        "temperature_C": 29.319220577705778,
+        "RH_pp": 60.535829392825256,
+        "AH_gm3": 17.692260458434326,
+        "vent_m3_m2_h": 20.0146806,
+        "transp_g_m2_h": 155.92569560272955
+      },
+      "bleiswijk_autumn": {
+        "temperature_C": 27.65972579249626,
+        "RH_pp": 63.773613248893454,
+        "AH_gm3": 17.021300278545848,
+        "vent_m3_m2_h": 14.031712800000005,
+        "transp_g_m2_h": 131.3877741500457
+      },
+      "bleiswijk_winter": {
+        "temperature_C": 22.00990043183224,
+        "RH_pp": 65.12036071194795,
+        "AH_gm3": 12.645969762056788,
+        "vent_m3_m2_h": 5.9842008,
+        "transp_g_m2_h": 66.51923226810067
+      },
+      "shanghai_spring": {
+        "temperature_C": 22.298231219763345,
+        "RH_pp": 66.36265288200303,
+        "AH_gm3": 13.102618734128248,
+        "vent_m3_m2_h": 1.8,
+        "transp_g_m2_h": 54.70243391726321
+      },
+      "shanghai_summer": {
+        "temperature_C": 36.24438675402712,
+        "RH_pp": 60.72162546779817,
+        "AH_gm3": 25.60215747654511,
+        "vent_m3_m2_h": 41.4576,
+        "transp_g_m2_h": 212.60533032546795
+      },
+      "shanghai_autumn": {
+        "temperature_C": 28.55404834162095,
+        "RH_pp": 59.78815665879253,
+        "AH_gm3": 16.759981908349925,
+        "vent_m3_m2_h": 37.225375920000005,
+        "transp_g_m2_h": 139.12497144076937
+      },
+      "shanghai_winter": {
+        "temperature_C": 21.242736134366602,
+        "RH_pp": 47.61789916953723,
+        "AH_gm3": 8.846475581773685,
+        "vent_m3_m2_h": 27.327355200000007,
+        "transp_g_m2_h": 138.5121103090254
+      },
+      "riyadh_spring": {
+        "temperature_C": 33.892862153176814,
+        "RH_pp": 26.622980705586297,
+        "AH_gm3": 9.933155088710176,
+        "vent_m3_m2_h": 50.5296,
+        "transp_g_m2_h": 291.95219471314385
+      },
+      "riyadh_summer": {
+        "temperature_C": 44.654592440817524,
+        "RH_pp": 21.485603965086383,
+        "AH_gm3": 13.788062406018241,
+        "vent_m3_m2_h": 72.83160000000001,
+        "transp_g_m2_h": 469.07505880406916
+      },
+      "riyadh_autumn": {
+        "temperature_C": 40.33657159431254,
+        "RH_pp": 35.854615033184665,
+        "AH_gm3": 18.60672077431991,
+        "vent_m3_m2_h": 37.980000000000004,
+        "transp_g_m2_h": 340.6145030174674
+      },
+      "riyadh_winter": {
+        "temperature_C": 29.30429029501592,
+        "RH_pp": 41.40374434347743,
+        "AH_gm3": 12.090884097695572,
+        "vent_m3_m2_h": 33.75848844,
+        "transp_g_m2_h": 204.8869101014297
+      },
+      "bleiswijk_summer_humidity_plus10": {
+        "temperature_C": 29.59941287815349,
+        "RH_pp": 63.1773325744454,
+        "AH_gm3": 18.747255800579016,
+        "vent_m3_m2_h": 20.317987799999997,
+        "transp_g_m2_h": 151.72962514277083
+      },
+      "bleiswijk_summer_wind_plus2": {
+        "temperature_C": 27.20829853142731,
+        "RH_pp": 56.86314555568886,
+        "AH_gm3": 14.803726279147241,
+        "vent_m3_m2_h": 31.043916000000003,
+        "transp_g_m2_h": 153.82717526011544
+      },
+      "shanghai_summer_humidity_plus10": {
+        "temperature_C": 36.697515393746215,
+        "RH_pp": 65.33438394795328,
+        "AH_gm3": 28.1967622474704,
+        "vent_m3_m2_h": 41.4576,
+        "transp_g_m2_h": 201.54508214212407
+      },
+      "shanghai_summer_wind_plus2": {
+        "temperature_C": 35.115451911902426,
+        "RH_pp": 60.35246794031055,
+        "AH_gm3": 24.002294442618414,
+        "vent_m3_m2_h": 56.577600000000004,
+        "transp_g_m2_h": 207.12340954495303
+      },
+      "riyadh_summer_humidity_plus10": {
+        "temperature_C": 45.35403292446765,
+        "RH_pp": 30.043832271517807,
+        "AH_gm3": 19.942336689601827,
+        "vent_m3_m2_h": 72.83160000000001,
+        "transp_g_m2_h": 441.77062923865265
+      },
+      "riyadh_summer_wind_plus2": {
+        "temperature_C": 44.60305543060712,
+        "RH_pp": 19.746348911856536,
+        "AH_gm3": 12.640345090780817,
+        "vent_m3_m2_h": 87.9516,
+        "transp_g_m2_h": 475.90278336640887
+      }
+    },
+    "native_imposed_flow": {
+      "bleiswijk_spring": {
+        "temperature_C": 26.496606352585935,
+        "RH_pp": 56.87934982957462,
+        "AH_gm3": 14.235485660023212,
+        "vent_m3_m2_h": 18.0,
+        "transp_g_m2_h": 151.29393552565642
+      },
+      "bleiswijk_summer": {
+        "temperature_C": 28.76372859326982,
+        "RH_pp": 59.68649283706658,
+        "AH_gm3": 16.924214183772595,
+        "vent_m3_m2_h": 22.3,
+        "transp_g_m2_h": 155.214673150742
+      },
+      "bleiswijk_autumn": {
+        "temperature_C": 26.936546452416792,
+        "RH_pp": 62.33392975191514,
+        "AH_gm3": 15.985929031155733,
+        "vent_m3_m2_h": 16.2,
+        "transp_g_m2_h": 131.3242460492053
+      },
+      "bleiswijk_winter": {
+        "temperature_C": 22.68264289929055,
+        "RH_pp": 65.91240764263567,
+        "AH_gm3": 13.303743094545082,
+        "vent_m3_m2_h": 4.4,
+        "transp_g_m2_h": 67.25757853175833
+      },
+      "shanghai_spring": {
+        "temperature_C": 22.154299562214163,
+        "RH_pp": 66.17097239168413,
+        "AH_gm3": 12.957173437547457,
+        "vent_m3_m2_h": 2.1,
+        "transp_g_m2_h": 54.58379921031578
+      },
+      "shanghai_summer": {
+        "temperature_C": 37.16961908140222,
+        "RH_pp": 61.4065772730435,
+        "AH_gm3": 27.150870419704255,
+        "vent_m3_m2_h": 33.0,
+        "transp_g_m2_h": 216.08238309482095
+      },
+      "shanghai_autumn": {
+        "temperature_C": 29.560700495694057,
+        "RH_pp": 62.164209955775746,
+        "AH_gm3": 18.40793362569856,
+        "vent_m3_m2_h": 26.4,
+        "transp_g_m2_h": 138.65189206547203
+      },
+      "shanghai_winter": {
+        "temperature_C": 24.015267956799793,
+        "RH_pp": 54.04159790817155,
+        "AH_gm3": 11.767753605549508,
+        "vent_m3_m2_h": 16.2,
+        "transp_g_m2_h": 140.42006292787397
+      },
+      "riyadh_spring": {
+        "temperature_C": 35.533950953213754,
+        "RH_pp": 33.71672984830241,
+        "AH_gm3": 13.70361868776503,
+        "vent_m3_m2_h": 31.4,
+        "transp_g_m2_h": 288.92791573965593
+      },
+      "riyadh_summer": {
+        "temperature_C": 44.9700335201197,
+        "RH_pp": 25.908699227166498,
+        "AH_gm3": 16.88201968978516,
+        "vent_m3_m2_h": 49.3,
+        "transp_g_m2_h": 454.50598357904704
+      },
+      "riyadh_autumn": {
+        "temperature_C": 41.89217227410659,
+        "RH_pp": 42.95581107075297,
+        "AH_gm3": 24.083198082171936,
+        "vent_m3_m2_h": 23.8,
+        "transp_g_m2_h": 331.5850912680595
+      },
+      "riyadh_winter": {
+        "temperature_C": 30.460940389630252,
+        "RH_pp": 45.18229387181452,
+        "AH_gm3": 14.046426131219722,
+        "vent_m3_m2_h": 26.0,
+        "transp_g_m2_h": 204.40587705389268
+      },
+      "bleiswijk_summer_humidity_plus10": {
+        "temperature_C": 28.898591403544206,
+        "RH_pp": 62.36076394488655,
+        "AH_gm3": 17.813072535412072,
+        "vent_m3_m2_h": 23.3,
+        "transp_g_m2_h": 150.5180410281618
+      },
+      "bleiswijk_summer_wind_plus2": {
+        "temperature_C": 28.543733517943867,
+        "RH_pp": 59.006442936824556,
+        "AH_gm3": 16.531524967029938,
+        "vent_m3_m2_h": 23.4,
+        "transp_g_m2_h": 155.5877893103642
+      },
+      "shanghai_summer_humidity_plus10": {
+        "temperature_C": 37.54920648853091,
+        "RH_pp": 65.46529525539616,
+        "AH_gm3": 29.512393405452176,
+        "vent_m3_m2_h": 33.9,
+        "transp_g_m2_h": 205.74569237117356
+      },
+      "shanghai_summer_wind_plus2": {
+        "temperature_C": 36.46409960519381,
+        "RH_pp": 60.76604107558483,
+        "AH_gm3": 25.912391780873257,
+        "vent_m3_m2_h": 39.5,
+        "transp_g_m2_h": 213.77681900837686
+      },
+      "riyadh_summer_humidity_plus10": {
+        "temperature_C": 45.783962605914546,
+        "RH_pp": 33.83941119035582,
+        "AH_gm3": 22.930868646662166,
+        "vent_m3_m2_h": 49.2,
+        "transp_g_m2_h": 430.6961244858762
+      },
+      "riyadh_summer_wind_plus2": {
+        "temperature_C": 44.812058340683436,
+        "RH_pp": 23.73158584776403,
+        "AH_gm3": 15.345836477614881,
+        "vent_m3_m2_h": 58.9,
+        "transp_g_m2_h": 461.69938007838215
+      }
+    }
+  },
+  "paired": {
+    "bleiswijk_summer_humidity_plus10": {
+      "base": "bleiswijk_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": 0.1999999999999993,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 2,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 0.7513009259480157,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 1.0,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -9,
+            "direction": "down"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": 0.2801923004477125,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 2.641503181620145,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 1.0549953421446894,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 0.303307199999999,
+            "direction": "flat"
+          },
+          "transp_g_m2_h": {
+            "delta": -4.196070459958719,
+            "direction": "flat"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": 0.13486281027438451,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 2.674271107819969,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 0.8888583516394775,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 1.0,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -4.6966321225801835,
+            "direction": "flat"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": false,
+          "transp_g_m2_h": false
+        },
+        "native_imposed_flow": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": false
+        }
+      }
+    },
+    "bleiswijk_summer_wind_plus2": {
+      "base": "bleiswijk_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": -0.3999999999999986,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": 0,
+            "direction": "flat"
+          },
+          "AH_gm3": {
+            "delta": -0.49964131026125713,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 1.0999999999999979,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 1,
+            "direction": "flat"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": -2.1109220462784677,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -3.672683837136397,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -2.8885341792870847,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 11.029235400000005,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -2.0985203426141084,
+            "direction": "flat"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": -0.2199950753259543,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -0.6800499002420253,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -0.39268921674265655,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 1.0999999999999979,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 0.3731161596222137,
+            "direction": "flat"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": true,
+          "RH_pp": false,
+          "AH_gm3": true,
+          "vent_m3_m2_h": true,
+          "transp_g_m2_h": true
+        },
+        "native_imposed_flow": {
+          "temperature_C": true,
+          "RH_pp": false,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": true
+        }
+      }
+    },
+    "shanghai_summer_humidity_plus10": {
+      "base": "shanghai_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": 0.5,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 2,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 1.6915185378272568,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 0.8999999999999986,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -18,
+            "direction": "down"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": 0.4531286397190968,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 4.612758480155115,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 2.59460477092529,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 0.0,
+            "direction": "flat"
+          },
+          "transp_g_m2_h": {
+            "delta": -11.060248183343873,
+            "direction": "down"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": 0.379587407128696,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 4.058717982352654,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 2.3615229857479214,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 0.8999999999999986,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -10.336690723647393,
+            "direction": "down"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": false,
+          "transp_g_m2_h": true
+        },
+        "native_imposed_flow": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": true
+        }
+      }
+    },
+    "shanghai_summer_wind_plus2": {
+      "base": "shanghai_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": -0.8000000000000043,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -2,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -2.1462947288532064,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 6.5,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 9,
+            "direction": "up"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": -1.1289348421246928,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -0.36915752748762287,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -1.5998630339266953,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 15.120000000000005,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -5.481920780514912,
+            "direction": "down"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": -0.7055194762084085,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -0.6405361974586725,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -1.2384786388309976,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 6.5,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": -2.305564086444093,
+            "direction": "flat"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": true,
+          "transp_g_m2_h": false
+        },
+        "native_imposed_flow": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": false
+        }
+      }
+    },
+    "riyadh_summer_humidity_plus10": {
+      "base": "riyadh_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": 0.0,
+            "direction": "flat"
+          },
+          "RH_pp": {
+            "delta": 12,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 6.468866286459949,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": -0.09999999999999432,
+            "direction": "flat"
+          },
+          "transp_g_m2_h": {
+            "delta": -3,
+            "direction": "flat"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": 0.6994404836501289,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 8.558228306431424,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 6.154274283583586,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": 0.0,
+            "direction": "flat"
+          },
+          "transp_g_m2_h": {
+            "delta": -27.304429565416513,
+            "direction": "down"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": 0.8139290857948467,
+            "direction": "up"
+          },
+          "RH_pp": {
+            "delta": 7.930711963189321,
+            "direction": "up"
+          },
+          "AH_gm3": {
+            "delta": 6.048848956877006,
+            "direction": "up"
+          },
+          "vent_m3_m2_h": {
+            "delta": -0.09999999999999432,
+            "direction": "flat"
+          },
+          "transp_g_m2_h": {
+            "delta": -23.809859093170815,
+            "direction": "down"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": false,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": true,
+          "transp_g_m2_h": false
+        },
+        "native_imposed_flow": {
+          "temperature_C": false,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": false
+        }
+      }
+    },
+    "riyadh_summer_wind_plus2": {
+      "base": "riyadh_summer",
+      "paired_delta": {
+        "Kassim": {
+          "temperature_C": {
+            "delta": 0.0,
+            "direction": "flat"
+          },
+          "RH_pp": {
+            "delta": -5,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -2.6953609526916473,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 9.600000000000001,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 18,
+            "direction": "up"
+          }
+        },
+        "native_fixed_openings": {
+          "temperature_C": {
+            "delta": -0.05153701021040291,
+            "direction": "flat"
+          },
+          "RH_pp": {
+            "delta": -1.7392550532298472,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -1.1477173152374238,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 15.11999999999999,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 6.827724562339711,
+            "direction": "up"
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "delta": -0.1579751794362636,
+            "direction": "down"
+          },
+          "RH_pp": {
+            "delta": -2.177113379402467,
+            "direction": "down"
+          },
+          "AH_gm3": {
+            "delta": -1.536183212170279,
+            "direction": "down"
+          },
+          "vent_m3_m2_h": {
+            "delta": 9.600000000000001,
+            "direction": "up"
+          },
+          "transp_g_m2_h": {
+            "delta": 7.193396499335108,
+            "direction": "up"
+          }
+        }
+      },
+      "native_pair_passes_steady_and_sky": {
+        "native_fixed_openings": true,
+        "native_imposed_flow": true
+      },
+      "matches_direction": {
+        "native_fixed_openings": {
+          "temperature_C": true,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": true,
+          "transp_g_m2_h": true
+        },
+        "native_imposed_flow": {
+          "temperature_C": false,
+          "RH_pp": true,
+          "AH_gm3": true,
+          "vent_m3_m2_h": null,
+          "transp_g_m2_h": true
+        }
+      }
+    }
+  },
+  "direction_counts": {
+    "native_fixed_openings": {
+      "temperature_C": {
+        "comparable": 6,
+        "agree": 5
+      },
+      "RH_pp": {
+        "comparable": 6,
+        "agree": 5
+      },
+      "AH_gm3": {
+        "comparable": 6,
+        "agree": 6
+      },
+      "vent_m3_m2_h": {
+        "comparable": 6,
+        "agree": 4
+      },
+      "transp_g_m2_h": {
+        "comparable": 6,
+        "agree": 3
+      }
+    },
+    "native_imposed_flow": {
+      "temperature_C": {
+        "comparable": 6,
+        "agree": 4
+      },
+      "RH_pp": {
+        "comparable": 6,
+        "agree": 5
+      },
+      "AH_gm3": {
+        "comparable": 6,
+        "agree": 6
+      },
+      "vent_m3_m2_h": {
+        "comparable": 0,
+        "agree": 0
+      },
+      "transp_g_m2_h": {
+        "comparable": 6,
+        "agree": 3
+      }
+    }
+  },
+  "seasonal_comparison_limit": "Six pairwise order comparisons across four selected midday snapshots in each city; neither full seasons nor independently repeated effects.",
+  "seasonal_order": {
+    "bleiswijk": {
+      "low_to_high": {
+        "Kassim": {
+          "temperature_C": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "RH_pp": [
+            "bleiswijk_winter",
+            "bleiswijk_summer",
+            "bleiswijk_spring",
+            "bleiswijk_autumn"
+          ],
+          "AH_gm3": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "vent_m3_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ],
+          "transp_g_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ]
+        },
+        "native_fixed_openings": {
+          "temperature_C": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "RH_pp": [
+            "bleiswijk_spring",
+            "bleiswijk_summer",
+            "bleiswijk_autumn",
+            "bleiswijk_winter"
+          ],
+          "AH_gm3": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "vent_m3_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ],
+          "transp_g_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ]
+        },
+        "native_imposed_flow": {
+          "temperature_C": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "RH_pp": [
+            "bleiswijk_spring",
+            "bleiswijk_summer",
+            "bleiswijk_autumn",
+            "bleiswijk_winter"
+          ],
+          "AH_gm3": [
+            "bleiswijk_winter",
+            "bleiswijk_spring",
+            "bleiswijk_autumn",
+            "bleiswijk_summer"
+          ],
+          "vent_m3_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ],
+          "transp_g_m2_h": [
+            "bleiswijk_winter",
+            "bleiswijk_autumn",
+            "bleiswijk_spring",
+            "bleiswijk_summer"
+          ]
+        }
+      },
+      "six_season_snapshot_pairs": {
+        "native_fixed_openings": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 1
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "vent_m3_m2_h": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 5
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 1
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "vent_m3_m2_h": {
+            "comparable": 0,
+            "agree": 0
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 5
+          }
+        }
+      }
+    },
+    "riyadh": {
+      "low_to_high": {
+        "Kassim": {
+          "temperature_C": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ],
+          "RH_pp": [
+            "riyadh_summer",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_winter"
+          ],
+          "AH_gm3": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_summer",
+            "riyadh_autumn"
+          ],
+          "vent_m3_m2_h": [
+            "riyadh_autumn",
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_summer"
+          ],
+          "transp_g_m2_h": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ]
+        },
+        "native_fixed_openings": {
+          "temperature_C": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ],
+          "RH_pp": [
+            "riyadh_summer",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_winter"
+          ],
+          "AH_gm3": [
+            "riyadh_spring",
+            "riyadh_winter",
+            "riyadh_summer",
+            "riyadh_autumn"
+          ],
+          "vent_m3_m2_h": [
+            "riyadh_winter",
+            "riyadh_autumn",
+            "riyadh_spring",
+            "riyadh_summer"
+          ],
+          "transp_g_m2_h": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ]
+        },
+        "native_imposed_flow": {
+          "temperature_C": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ],
+          "RH_pp": [
+            "riyadh_summer",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_winter"
+          ],
+          "AH_gm3": [
+            "riyadh_spring",
+            "riyadh_winter",
+            "riyadh_summer",
+            "riyadh_autumn"
+          ],
+          "vent_m3_m2_h": [
+            "riyadh_autumn",
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_summer"
+          ],
+          "transp_g_m2_h": [
+            "riyadh_winter",
+            "riyadh_spring",
+            "riyadh_autumn",
+            "riyadh_summer"
+          ]
+        }
+      },
+      "six_season_snapshot_pairs": {
+        "native_fixed_openings": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "vent_m3_m2_h": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 6
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "vent_m3_m2_h": {
+            "comparable": 0,
+            "agree": 0
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 6
+          }
+        }
+      }
+    },
+    "shanghai": {
+      "low_to_high": {
+        "Kassim": {
+          "temperature_C": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "RH_pp": [
+            "shanghai_spring",
+            "shanghai_autumn",
+            "shanghai_summer",
+            "shanghai_winter"
+          ],
+          "AH_gm3": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "vent_m3_m2_h": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "transp_g_m2_h": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ]
+        },
+        "native_fixed_openings": {
+          "temperature_C": [
+            "shanghai_winter",
+            "shanghai_spring",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "RH_pp": [
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer",
+            "shanghai_spring"
+          ],
+          "AH_gm3": [
+            "shanghai_winter",
+            "shanghai_spring",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "vent_m3_m2_h": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "transp_g_m2_h": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ]
+        },
+        "native_imposed_flow": {
+          "temperature_C": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "RH_pp": [
+            "shanghai_winter",
+            "shanghai_summer",
+            "shanghai_autumn",
+            "shanghai_spring"
+          ],
+          "AH_gm3": [
+            "shanghai_winter",
+            "shanghai_spring",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "vent_m3_m2_h": [
+            "shanghai_spring",
+            "shanghai_winter",
+            "shanghai_autumn",
+            "shanghai_summer"
+          ],
+          "transp_g_m2_h": [
+            "shanghai_spring",
+            "shanghai_autumn",
+            "shanghai_winter",
+            "shanghai_summer"
+          ]
+        }
+      },
+      "six_season_snapshot_pairs": {
+        "native_fixed_openings": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 1
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "vent_m3_m2_h": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 5
+          }
+        },
+        "native_imposed_flow": {
+          "temperature_C": {
+            "comparable": 6,
+            "agree": 6
+          },
+          "RH_pp": {
+            "comparable": 6,
+            "agree": 0
+          },
+          "AH_gm3": {
+            "comparable": 6,
+            "agree": 5
+          },
+          "vent_m3_m2_h": {
+            "comparable": 0,
+            "agree": 0
+          },
+          "transp_g_m2_h": {
+            "comparable": 6,
+            "agree": 5
+          }
+        }
+      }
+    }
+  }
+}

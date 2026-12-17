@@ -1,0 +1,2704 @@
+{
+  "protocol": "Exploratory composition after separate screening; no new parameter fitted; same warmup and verified endpoint support; not a deployment approval",
+  "campaigns": {
+    "agc3_exp2": {
+      "1": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.110650742918944,
+                "bias": 0.6825433898024845
+              },
+              "RH_pp": {
+                "rmse": 11.61812658935794,
+                "bias": -9.534560632944444
+              },
+              "AH_g_m3": {
+                "rmse": 1.655375633696355,
+                "bias": -1.1110280084372819
+              },
+              "mean_airflow_m3_m2_h": 8.039426253123665,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.489272363107635e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0375789704829421,
+                "bias": 0.5561178913696755
+              },
+              "RH_pp": {
+                "rmse": 10.889920117671624,
+                "bias": -8.715267235912973
+              },
+              "AH_g_m3": {
+                "rmse": 1.629248250456885,
+                "bias": -1.0860270480566077
+              },
+              "mean_airflow_m3_m2_h": 10.10900008041725,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.9032394707859825e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.39341982226830396,
+                "bias": 0.35730978393795976
+              },
+              "RH_pp": {
+                "rmse": 13.424440495228616,
+                "bias": -13.228733122902817
+              },
+              "AH_g_m3": {
+                "rmse": 1.9488178789587398,
+                "bias": -1.8998115010961603
+              },
+              "mean_airflow_m3_m2_h": 1.8,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.3971336878028628,
+                "bias": 0.3583092671610393
+              },
+              "RH_pp": {
+                "rmse": 11.041449111497506,
+                "bias": -10.017905377148502
+              },
+              "AH_g_m3": {
+                "rmse": 1.5815133884917785,
+                "bias": -1.3825477284137135
+              },
+              "mean_airflow_m3_m2_h": 1.8,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.881784197001252e-16
+            }
+          }
+        },
+        "bright": {
+          "n": 6,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.49874279520175,
+                "bias": 1.975520964731204
+              },
+              "RH_pp": {
+                "rmse": 11.046579999894545,
+                "bias": -8.301750256575898
+              },
+              "AH_g_m3": {
+                "rmse": 1.7020088246203562,
+                "bias": -0.25936915596776294
+              },
+              "mean_airflow_m3_m2_h": 18.89955685403196,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.1842378929335002e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.2903361707199443,
+                "bias": 1.3805884455116175
+              },
+              "RH_pp": {
+                "rmse": 11.389768400895688,
+                "bias": -9.515856693803586
+              },
+              "AH_g_m3": {
+                "rmse": 2.248394116259285,
+                "bias": -1.0796700107320227
+              },
+              "mean_airflow_m3_m2_h": 26.255442178225994,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -2.9605947323337506e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 16,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.4752343510673019,
+                "bias": 0.4353662630547709
+              },
+              "RH_pp": {
+                "rmse": 11.49579562884651,
+                "bias": -10.657952992596384
+              },
+              "AH_g_m3": {
+                "rmse": 1.4294283820919826,
+                "bias": -1.2623283317217293
+              },
+              "mean_airflow_m3_m2_h": 5.280570909136382,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.1102230246251565e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.44844833515513766,
+                "bias": 0.3944557704467405
+              },
+              "RH_pp": {
+                "rmse": 10.033837741804941,
+                "bias": -8.95276655496161
+              },
+              "AH_g_m3": {
+                "rmse": 1.254884572440099,
+                "bias": -1.0360713994734936
+              },
+              "mean_airflow_m3_m2_h": 6.317262745901312,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 3.3306690738754696e-16
+            }
+          }
+        }
+      },
+      "6": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.2188456953389206,
+                "bias": 1.775110019352055
+              },
+              "RH_pp": {
+                "rmse": 12.926781731406765,
+                "bias": -10.098376377984435
+              },
+              "AH_g_m3": {
+                "rmse": 1.8069994045191484,
+                "bias": -0.3996963471242098
+              },
+              "mean_airflow_m3_m2_h": 9.828434850145152,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.9032394707859825e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.8393092842077114,
+                "bias": 1.374909296419526
+              },
+              "RH_pp": {
+                "rmse": 11.967769601320095,
+                "bias": -9.067344736641777
+              },
+              "AH_g_m3": {
+                "rmse": 1.7327623612084913,
+                "bias": -0.5951636335089849
+              },
+              "mean_airflow_m3_m2_h": 13.105176929200004,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.075305255429287e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 3,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.994804700537927,
+                "bias": 0.9372288411724968
+              },
+              "RH_pp": {
+                "rmse": 12.398340335944035,
+                "bias": -11.97288228125631
+              },
+              "AH_g_m3": {
+                "rmse": 1.4777273238009176,
+                "bias": -1.3941548960142782
+              },
+              "mean_airflow_m3_m2_h": 1.8380208353909018,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.9976016865612148,
+                "bias": 0.9282386938626827
+              },
+              "RH_pp": {
+                "rmse": 9.94731770598499,
+                "bias": -9.1476155424975
+              },
+              "AH_g_m3": {
+                "rmse": 1.185436194446418,
+                "bias": -0.8941793708104347
+              },
+              "mean_airflow_m3_m2_h": 1.8541753868953945,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.7763568394002505e-15
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 2,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3775827802987544,
+                "bias": 0.972509954093761
+              },
+              "RH_pp": {
+                "rmse": 7.181490362163912,
+                "bias": -7.021703455607387
+              },
+              "AH_g_m3": {
+                "rmse": 0.9046393086493703,
+                "bias": -0.4916000628519477
+              },
+              "mean_airflow_m3_m2_h": 30.9814047731155,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -8.881784197001252e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0608733186072965,
+                "bias": 0.6308913622586463
+              },
+              "RH_pp": {
+                "rmse": 6.573754387233696,
+                "bias": -6.412190582655217
+              },
+              "AH_g_m3": {
+                "rmse": 0.9224723864434509,
+                "bias": -0.6102137477702918
+              },
+              "mean_airflow_m3_m2_h": 40.85786414025901,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        },
+        "bright": {
+          "n": 19,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 3.0443373188006704,
+                "bias": 2.543871717376079
+              },
+              "RH_pp": {
+                "rmse": 13.00828035584681,
+                "bias": -7.966295528900605
+              },
+              "AH_g_m3": {
+                "rmse": 2.374305853766245,
+                "bias": 0.30174064753890223
+              },
+              "mean_airflow_m3_m2_h": 17.905688408980815,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.8698493046318425e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.305641994721147,
+                "bias": 1.615785600364159
+              },
+              "RH_pp": {
+                "rmse": 13.919872656787383,
+                "bias": -9.53540898326563
+              },
+              "AH_g_m3": {
+                "rmse": 2.3680742637117635,
+                "bias": -0.8575448035375788
+              },
+              "mean_airflow_m3_m2_h": 24.92502563065722,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.609547913895527e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 13,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3082831687249916,
+                "bias": 1.0535544945778577
+              },
+              "RH_pp": {
+                "rmse": 11.22584439312074,
+                "bias": -10.688410199282671
+              },
+              "AH_g_m3": {
+                "rmse": 1.136249138550662,
+                "bias": -0.9526961711268849
+              },
+              "mean_airflow_m3_m2_h": 9.853500056940339,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -5.465713352000771e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.1460697729326976,
+                "bias": 0.820529103751948
+              },
+              "RH_pp": {
+                "rmse": 10.163415446327225,
+                "bias": -9.493222767827692
+              },
+              "AH_g_m3": {
+                "rmse": 1.1632717068648848,
+                "bias": -0.9152277047047677
+              },
+              "mean_airflow_m3_m2_h": 13.1923007593574,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.198570028001156e-16
+            }
+          }
+        }
+      },
+      "24": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.182594282006621,
+                "bias": 1.6594657048841472
+              },
+              "RH_pp": {
+                "rmse": 13.018765377153303,
+                "bias": -9.672886962827873
+              },
+              "AH_g_m3": {
+                "rmse": 2.087471880783704,
+                "bias": -0.34988637422737706
+              },
+              "mean_airflow_m3_m2_h": 9.822015470949731,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 9.516197353929913e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.7861509232893378,
+                "bias": 1.1897623796531152
+              },
+              "RH_pp": {
+                "rmse": 11.403234036726877,
+                "bias": -8.50738134282876
+              },
+              "AH_g_m3": {
+                "rmse": 1.744337163266351,
+                "bias": -0.6102185935338329
+              },
+              "mean_airflow_m3_m2_h": 13.107721682493198,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.489272363107635e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.5730610847998998,
+                "bias": 1.5002581127942927
+              },
+              "RH_pp": {
+                "rmse": 15.870203276515353,
+                "bias": -15.543156572313592
+              },
+              "AH_g_m3": {
+                "rmse": 1.6230460109227114,
+                "bias": -1.569736417452932
+              },
+              "mean_airflow_m3_m2_h": 1.8249548003979292,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.3322676295501878e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.5130256533612612,
+                "bias": 1.423095437401396
+              },
+              "RH_pp": {
+                "rmse": 14.134238851698795,
+                "bias": -13.860999822493394
+              },
+              "AH_g_m3": {
+                "rmse": 1.3388836514220854,
+                "bias": -1.3285343828035723
+              },
+              "mean_airflow_m3_m2_h": 1.8258629366693326,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.881784197001252e-16
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 7,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.1852317883895216,
+                "bias": 0.5027095121419681
+              },
+              "RH_pp": {
+                "rmse": 6.974574421768081,
+                "bias": -5.997043564206322
+              },
+              "AH_g_m3": {
+                "rmse": 0.751014519912001,
+                "bias": -0.6041590107809911
+              },
+              "mean_airflow_m3_m2_h": 5.94445284369569,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.075305255429287e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0309035385206093,
+                "bias": 0.19231729526255034
+              },
+              "RH_pp": {
+                "rmse": 5.766085473125314,
+                "bias": -4.5492961522304824
+              },
+              "AH_g_m3": {
+                "rmse": 0.7057983175992784,
+                "bias": -0.5916506422169855
+              },
+              "mean_airflow_m3_m2_h": 7.140413896838538,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        },
+        "bright": {
+          "n": 17,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.922626528113876,
+                "bias": 2.401955439623354
+              },
+              "RH_pp": {
+                "rmse": 10.281977307208024,
+                "bias": -2.9978878781816167
+              },
+              "AH_g_m3": {
+                "rmse": 2.937449089474494,
+                "bias": 1.3494075265195131
+              },
+              "mean_airflow_m3_m2_h": 19.811659461061527,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 2.0898315757650005e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.0420514082859644,
+                "bias": 1.2750115657020735
+              },
+              "RH_pp": {
+                "rmse": 10.883744711678846,
+                "bias": -5.228846000889416
+              },
+              "AH_g_m3": {
+                "rmse": 2.240516756058468,
+                "bias": -0.1389965803656255
+              },
+              "mean_airflow_m3_m2_h": 27.74950111715855,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -8.359326303060002e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 16,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.051759955864547,
+                "bias": 1.4356808537579142
+              },
+              "RH_pp": {
+                "rmse": 12.4777327264535,
+                "bias": -11.086898387667748
+              },
+              "AH_g_m3": {
+                "rmse": 1.1580061723755224,
+                "bias": -0.7784328192884641
+              },
+              "mean_airflow_m3_m2_h": 3.884221205964296,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 6.661338147750939e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.9715994177663503,
+                "bias": 1.2248897802257757
+              },
+              "RH_pp": {
+                "rmse": 10.520596993474914,
+                "bias": -9.023872331649505
+              },
+              "AH_g_m3": {
+                "rmse": 1.1252871177160115,
+                "bias": -0.586995320264454
+              },
+              "mean_airflow_m3_m2_h": 4.345701386811911,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.1102230246251565e-16
+            }
+          }
+        },
+        "wet_observed_RH_ge_90": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.8048178686179067,
+                "bias": 0.6581546041843764
+              },
+              "RH_pp": {
+                "rmse": 17.282685240135205,
+                "bias": -15.962140552127043
+              },
+              "AH_g_m3": {
+                "rmse": 1.7982737742075616,
+                "bias": -1.6872670260556792
+              },
+              "mean_airflow_m3_m2_h": 3.8864395452938587,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.7792294987902016,
+                "bias": 0.5995133064146114
+              },
+              "RH_pp": {
+                "rmse": 16.81304505966063,
+                "bias": -15.381300974768859
+              },
+              "AH_g_m3": {
+                "rmse": 1.7778580161313122,
+                "bias": -1.6424170718096058
+              },
+              "mean_airflow_m3_m2_h": 4.6043193997411,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            }
+          }
+        }
+      }
+    }
+  },
+  "per_origin_24h": {
+    "agc3_exp2": [
+      {
+        "h": 24,
+        "origin": 12876191,
+        "target": 12876479,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.091,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.1,
+          "RH_pp": 88.9,
+          "AH_g_m3": 11.469036460994056,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 464.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.901768210135945,
+            "RH_pp": 72.84831014715668,
+            "AH_g_m3": 10.478949999928087,
+            "internal_AH_g_m3": 10.478949999928087,
+            "CO2_ppm": 418.9368943157844,
+            "end_airflow_m3_m2_h": 2.144518250324362,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.533898639454744,
+            "RH_pp": 76.35314833079728,
+            "AH_g_m3": 10.743101837218113,
+            "internal_AH_g_m3": 10.743101837218111,
+            "CO2_ppm": 419.2069411353184,
+            "end_airflow_m3_m2_h": 2.1736553785586405,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876551,
+        "target": 12876839,
+        "aligned_rad": 17.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 14.0,
+          "RH_pp": 90.5,
+          "AH_g_m3": 10.916136871968568,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 558.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 14.992881714978994,
+            "RH_pp": 65.07283732301816,
+            "AH_g_m3": 8.340507874059679,
+            "internal_AH_g_m3": 8.340507874059679,
+            "CO2_ppm": 419.31701441617685,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 15.066241138918604,
+            "RH_pp": 65.81316135167907,
+            "AH_g_m3": 8.47316262700037,
+            "internal_AH_g_m3": 8.473162627000372,
+            "CO2_ppm": 419.344870570902,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876911,
+        "target": 12877199,
+        "aligned_rad": 781.000001,
+        "measured_lee_open": 0.998,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 25.8,
+          "RH_pp": 69.8,
+          "AH_g_m3": 16.80431443772542,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 701.000001
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 25.039524352446307,
+            "RH_pp": 60.648814632860606,
+            "AH_g_m3": 13.9921567620583,
+            "internal_AH_g_m3": 13.992156762058299,
+            "CO2_ppm": 411.9304039745941,
+            "end_airflow_m3_m2_h": 11.99659302072461,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 24.333413720748464,
+            "RH_pp": 58.92634573336507,
+            "AH_g_m3": 13.064477284099517,
+            "internal_AH_g_m3": 13.064477284099517,
+            "CO2_ppm": 413.8692113659584,
+            "end_airflow_m3_m2_h": 15.750080937044661,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877271,
+        "target": 12877559,
+        "aligned_rad": 555.999998,
+        "measured_lee_open": 0.687,
+        "measured_wind_open": 0.401,
+        "actual": {
+          "T_C": 21.0,
+          "RH_pp": 54.3,
+          "AH_g_m3": 9.946931367826885,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 465.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 22.37858214488539,
+            "RH_pp": 54.38360018018333,
+            "AH_g_m3": 10.78712157697651,
+            "internal_AH_g_m3": 10.78712157697651,
+            "CO2_ppm": 417.37888007336653,
+            "end_airflow_m3_m2_h": 37.22920699029942,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 20.76619779285229,
+            "RH_pp": 52.938563244105424,
+            "AH_g_m3": 9.566748629364033,
+            "internal_AH_g_m3": 9.566748629364033,
+            "CO2_ppm": 418.1010226429914,
+            "end_airflow_m3_m2_h": 52.339795869151686,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877631,
+        "target": 12877919,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.068,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.8,
+          "RH_pp": 88.9,
+          "AH_g_m3": 11.966727509288342,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 464.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.249174436497707,
+            "RH_pp": 70.14998591677391,
+            "AH_g_m3": 9.702503924744912,
+            "internal_AH_g_m3": 9.702503924744914,
+            "CO2_ppm": 419.87621057800146,
+            "end_airflow_m3_m2_h": 2.2629984294856595,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.041201883603314,
+            "RH_pp": 70.70801266615406,
+            "AH_g_m3": 9.65772339452798,
+            "internal_AH_g_m3": 9.657723394527979,
+            "CO2_ppm": 419.8900876408226,
+            "end_airflow_m3_m2_h": 1.902461559527995,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877991,
+        "target": 12878279,
+        "aligned_rad": 36.0,
+        "measured_lee_open": 0.076,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.3,
+          "RH_pp": 93.7,
+          "AH_g_m3": 12.236198756097254,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 477.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.292001848311937,
+            "RH_pp": 74.77471809488365,
+            "AH_g_m3": 10.368888594253367,
+            "internal_AH_g_m3": 10.368888594253367,
+            "CO2_ppm": 419.1828608734006,
+            "end_airflow_m3_m2_h": 3.5871346292760595,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.160827219978827,
+            "RH_pp": 74.84969246792839,
+            "AH_g_m3": 10.297508735864232,
+            "internal_AH_g_m3": 10.297508735864232,
+            "CO2_ppm": 419.19695002630573,
+            "end_airflow_m3_m2_h": 3.8816072030654367,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878351,
+        "target": 12878639,
+        "aligned_rad": 340.0,
+        "measured_lee_open": 0.998,
+        "measured_wind_open": 0.965,
+        "actual": {
+          "T_C": 25.2,
+          "RH_pp": 68.4,
+          "AH_g_m3": 15.923267163978295,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 657.000003
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 24.302691190023456,
+            "RH_pp": 64.85056305766716,
+            "AH_g_m3": 14.352985791418304,
+            "internal_AH_g_m3": 14.352985791418305,
+            "CO2_ppm": 413.61137720010026,
+            "end_airflow_m3_m2_h": 14.716840084908696,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 23.929892287612862,
+            "RH_pp": 63.99374870164479,
+            "AH_g_m3": 13.867616611841079,
+            "internal_AH_g_m3": 13.867616611841079,
+            "CO2_ppm": 415.1460690449487,
+            "end_airflow_m3_m2_h": 20.093469601513434,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878711,
+        "target": 12878999,
+        "aligned_rad": 156.999998,
+        "measured_lee_open": 0.23600000000000002,
+        "measured_wind_open": 0.056000009999999996,
+        "actual": {
+          "T_C": 19.5,
+          "RH_pp": 81.9,
+          "AH_g_m3": 13.745063120498548,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 806.999998
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 20.209090534131192,
+            "RH_pp": 68.25713418659444,
+            "AH_g_m3": 11.941091891607387,
+            "internal_AH_g_m3": 11.941091891607389,
+            "CO2_ppm": 413.59508073319313,
+            "end_airflow_m3_m2_h": 14.989742810231983,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.515593414218337,
+            "RH_pp": 68.56693230871497,
+            "AH_g_m3": 11.517950939520027,
+            "internal_AH_g_m3": 11.517950939520029,
+            "CO2_ppm": 415.1861961111408,
+            "end_airflow_m3_m2_h": 20.89252942867714,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879071,
+        "target": 12879359,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.998,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.5,
+          "RH_pp": 83.6,
+          "AH_g_m3": 13.227027228901214,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 430.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 17.783793970027826,
+            "RH_pp": 80.63046631505877,
+            "AH_g_m3": 12.226099664899996,
+            "internal_AH_g_m3": 12.226099664899996,
+            "CO2_ppm": 419.9904577303566,
+            "end_airflow_m3_m2_h": 6.60812438113735,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 17.543273429723598,
+            "RH_pp": 80.92211517641333,
+            "AH_g_m3": 12.09567696324939,
+            "internal_AH_g_m3": 12.09567696324939,
+            "CO2_ppm": 419.9920811829042,
+            "end_airflow_m3_m2_h": 7.862677604211316,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879431,
+        "target": 12879719,
+        "aligned_rad": 35.0,
+        "measured_lee_open": 0.846,
+        "measured_wind_open": 0.6759999999999999,
+        "actual": {
+          "T_C": 16.3,
+          "RH_pp": 91.6,
+          "AH_g_m3": 12.708147270505705,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 423.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.170400107389234,
+            "RH_pp": 81.91766103584963,
+            "AH_g_m3": 11.276401135476771,
+            "internal_AH_g_m3": 11.276401135476773,
+            "CO2_ppm": 419.86755132790864,
+            "end_airflow_m3_m2_h": 7.935108523331712,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.06645757017658,
+            "RH_pp": 81.16466444784926,
+            "AH_g_m3": 11.102875494228625,
+            "internal_AH_g_m3": 11.102875494228627,
+            "CO2_ppm": 419.87902993076386,
+            "end_airflow_m3_m2_h": 10.416140695412976,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879791,
+        "target": 12880079,
+        "aligned_rad": 545.0,
+        "measured_lee_open": 0.502,
+        "measured_wind_open": 0.502,
+        "actual": {
+          "T_C": 25.2,
+          "RH_pp": 70.7,
+          "AH_g_m3": 16.458698662182243,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 563.000002
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 24.67806218926174,
+            "RH_pp": 64.54750031677519,
+            "AH_g_m3": 14.59177618519373,
+            "internal_AH_g_m3": 14.591776185193725,
+            "CO2_ppm": 414.74890748163443,
+            "end_airflow_m3_m2_h": 15.676315861651283,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 23.875849987136494,
+            "RH_pp": 62.56885243760868,
+            "AH_g_m3": 13.517355663930157,
+            "internal_AH_g_m3": 13.517355663930157,
+            "CO2_ppm": 416.4117309962105,
+            "end_airflow_m3_m2_h": 26.199113850294783,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880151,
+        "target": 12880439,
+        "aligned_rad": 552.0,
+        "measured_lee_open": 0.998,
+        "measured_wind_open": 0.8059999999999999,
+        "actual": {
+          "T_C": 22.9,
+          "RH_pp": 53.6,
+          "AH_g_m3": 10.953955774663358,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 444.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 24.660791656747577,
+            "RH_pp": 46.921399074503256,
+            "AH_g_m3": 10.596854883008724,
+            "internal_AH_g_m3": 10.596854883008724,
+            "CO2_ppm": 418.2400109989187,
+            "end_airflow_m3_m2_h": 57.98930970620326,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 23.16554065521741,
+            "RH_pp": 43.86306294102779,
+            "AH_g_m3": 9.100997495730724,
+            "internal_AH_g_m3": 9.100997495730724,
+            "CO2_ppm": 418.81841244372237,
+            "end_airflow_m3_m2_h": 86.98508684553593,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880511,
+        "target": 12880799,
+        "aligned_rad": 1.0,
+        "measured_lee_open": 0.998,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.1,
+          "RH_pp": 83.1,
+          "AH_g_m3": 12.839741162433569,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 453.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 17.907959393032932,
+            "RH_pp": 75.74808997165097,
+            "AH_g_m3": 11.570967991625663,
+            "internal_AH_g_m3": 11.570967991625665,
+            "CO2_ppm": 419.9771923756311,
+            "end_airflow_m3_m2_h": 3.767882130676467,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 17.668172773596098,
+            "RH_pp": 77.09284226037123,
+            "AH_g_m3": 11.609446358438033,
+            "internal_AH_g_m3": 11.609446358438033,
+            "CO2_ppm": 419.98013587865586,
+            "end_airflow_m3_m2_h": 3.8342111719189003,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "cva",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876191,
+        "target": 12876479,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 18.0,
+          "RH_pp": 82.4,
+          "AH_g_m3": 12.656163250501717,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 934.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 20.181318604231436,
+            "RH_pp": 63.572948508540634,
+            "AH_g_m3": 11.10360480144364,
+            "internal_AH_g_m3": 11.10360480144364,
+            "CO2_ppm": 414.41358586763755,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 20.184006947498474,
+            "RH_pp": 64.07198594486576,
+            "AH_g_m3": 11.192523509649003,
+            "internal_AH_g_m3": 11.192523509649005,
+            "CO2_ppm": 414.97820863702964,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876551,
+        "target": 12876839,
+        "aligned_rad": 17.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 18.5,
+          "RH_pp": 78.2,
+          "AH_g_m3": 12.372649872010467,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 960.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.19009782903311,
+            "RH_pp": 62.24029776488219,
+            "AH_g_m3": 9.668297265546286,
+            "internal_AH_g_m3": 9.668297265546286,
+            "CO2_ppm": 418.9610081384195,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.311305718537447,
+            "RH_pp": 70.13763484266438,
+            "AH_g_m3": 10.973672994722573,
+            "internal_AH_g_m3": 10.973672994722573,
+            "CO2_ppm": 418.99482983567094,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876911,
+        "target": 12877199,
+        "aligned_rad": 781.000001,
+        "measured_lee_open": 0.713,
+        "measured_wind_open": 0.8239999899999999,
+        "actual": {
+          "T_C": 24.6,
+          "RH_pp": 65.9,
+          "AH_g_m3": 14.832115887754254,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 583.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 28.05905234134376,
+            "RH_pp": 45.08303504830061,
+            "AH_g_m3": 12.29976762610427,
+            "internal_AH_g_m3": 12.29976762610427,
+            "CO2_ppm": 413.4463665044827,
+            "end_airflow_m3_m2_h": 15.12841770015974,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 27.36046002511097,
+            "RH_pp": 41.39367667104627,
+            "AH_g_m3": 10.86732486070056,
+            "internal_AH_g_m3": 10.86732486070056,
+            "CO2_ppm": 415.85563743471903,
+            "end_airflow_m3_m2_h": 21.462452724092497,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877271,
+        "target": 12877559,
+        "aligned_rad": 555.999998,
+        "measured_lee_open": 0.055,
+        "measured_wind_open": 0.031,
+        "actual": {
+          "T_C": 24.2,
+          "RH_pp": 78.5,
+          "AH_g_m3": 17.273346152861834,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 573.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 28.79213623019641,
+            "RH_pp": 69.92306642243226,
+            "AH_g_m3": 19.8575738040204,
+            "internal_AH_g_m3": 19.8575738040204,
+            "CO2_ppm": 410.42400871257195,
+            "end_airflow_m3_m2_h": 3.8708100029184123,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 27.204320480402497,
+            "RH_pp": 69.08426869176554,
+            "AH_g_m3": 17.98141597856104,
+            "internal_AH_g_m3": 17.981415978561035,
+            "CO2_ppm": 413.1476470986838,
+            "end_airflow_m3_m2_h": 5.35235239218675,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877631,
+        "target": 12877919,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 19.3,
+          "RH_pp": 82.7,
+          "AH_g_m3": 13.71713648987301,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 908.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 20.527533989176856,
+            "RH_pp": 64.3782886058464,
+            "AH_g_m3": 11.473622198124497,
+            "internal_AH_g_m3": 11.473622198124497,
+            "CO2_ppm": 415.03978546679895,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 20.516831818166477,
+            "RH_pp": 69.11644486413232,
+            "AH_g_m3": 12.310389450860184,
+            "internal_AH_g_m3": 12.310389450860182,
+            "CO2_ppm": 415.44200283926756,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877991,
+        "target": 12878279,
+        "aligned_rad": 36.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 18.6,
+          "RH_pp": 84.3,
+          "AH_g_m3": 13.416941648623713,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 880.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 19.71122761154582,
+            "RH_pp": 69.38354932774263,
+            "AH_g_m3": 11.789676973568584,
+            "internal_AH_g_m3": 11.789676973568584,
+            "CO2_ppm": 419.07760483359954,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.712167529532437,
+            "RH_pp": 73.5932030485459,
+            "AH_g_m3": 12.505671884220247,
+            "internal_AH_g_m3": 12.505671884220249,
+            "CO2_ppm": 419.1004235766343,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878351,
+        "target": 12878639,
+        "aligned_rad": 340.0,
+        "measured_lee_open": 0.373,
+        "measured_wind_open": 0.222,
+        "actual": {
+          "T_C": 25.3,
+          "RH_pp": 73.3,
+          "AH_g_m3": 17.15996465812824,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 589.000001
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 26.92604235297274,
+            "RH_pp": 57.99434102250255,
+            "AH_g_m3": 14.86436739771007,
+            "internal_AH_g_m3": 14.86436739771007,
+            "CO2_ppm": 412.2988551395292,
+            "end_airflow_m3_m2_h": 9.078838254094848,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 26.727873051322195,
+            "RH_pp": 57.88496498545399,
+            "AH_g_m3": 14.67431771330553,
+            "internal_AH_g_m3": 14.67431771330553,
+            "CO2_ppm": 413.54211816693265,
+            "end_airflow_m3_m2_h": 11.269406829597411,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878711,
+        "target": 12878999,
+        "aligned_rad": 156.999998,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 22.2,
+          "RH_pp": 82.2,
+          "AH_g_m3": 16.138211699392308,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 603.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 23.886324239794597,
+            "RH_pp": 70.58943045338047,
+            "AH_g_m3": 15.259179744887124,
+            "internal_AH_g_m3": 15.259179744887124,
+            "CO2_ppm": 396.7967616034482,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 24.06617053981379,
+            "RH_pp": 77.14458445060981,
+            "AH_g_m3": 16.8470116043264,
+            "internal_AH_g_m3": 16.847011604326404,
+            "CO2_ppm": 397.64487773069146,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879071,
+        "target": 12879359,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.006,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 21.5,
+          "RH_pp": 85.6,
+          "AH_g_m3": 16.141258082175305,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 915.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 22.426363035904377,
+            "RH_pp": 74.53954376419696,
+            "AH_g_m3": 14.825692310129176,
+            "internal_AH_g_m3": 14.825692310129178,
+            "CO2_ppm": 415.68907366619953,
+            "end_airflow_m3_m2_h": 1.8998192015917172,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 22.271047682432293,
+            "RH_pp": 74.77986347570051,
+            "AH_g_m3": 14.7414777627138,
+            "internal_AH_g_m3": 14.741477762713801,
+            "CO2_ppm": 416.25464604880204,
+            "end_airflow_m3_m2_h": 1.9034517466773302,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879431,
+        "target": 12879719,
+        "aligned_rad": 35.0,
+        "measured_lee_open": 0.053,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 18.5,
+          "RH_pp": 89.3,
+          "AH_g_m3": 14.128869994508113,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 810.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.62059428992784,
+            "RH_pp": 78.18968398955185,
+            "AH_g_m3": 12.459609384516982,
+            "internal_AH_g_m3": 12.459609384516982,
+            "CO2_ppm": 418.5494691803369,
+            "end_airflow_m3_m2_h": 2.8528357854025734,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.74569619347341,
+            "RH_pp": 81.0952306738299,
+            "AH_g_m3": 13.018529517298434,
+            "internal_AH_g_m3": 13.018529517298434,
+            "CO2_ppm": 418.66271709036556,
+            "end_airflow_m3_m2_h": 3.103362012676289,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879791,
+        "target": 12880079,
+        "aligned_rad": 545.0,
+        "measured_lee_open": 0.268,
+        "measured_wind_open": 0.055,
+        "actual": {
+          "T_C": 24.5,
+          "RH_pp": 75.8,
+          "AH_g_m3": 16.964344624793444,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 572.999998
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 27.545653308664868,
+            "RH_pp": 68.33965688259303,
+            "AH_g_m3": 18.125754782517237,
+            "internal_AH_g_m3": 18.12575478251724,
+            "CO2_ppm": 412.5994447376148,
+            "end_airflow_m3_m2_h": 10.719474273397807,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 26.75127542309509,
+            "RH_pp": 67.51503307566219,
+            "AH_g_m3": 17.137842946394628,
+            "internal_AH_g_m3": 17.137842946394624,
+            "CO2_ppm": 414.7509262869076,
+            "end_airflow_m3_m2_h": 13.901040550287762,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880151,
+        "target": 12880439,
+        "aligned_rad": 552.0,
+        "measured_lee_open": 0.428,
+        "measured_wind_open": 0.201,
+        "actual": {
+          "T_C": 25.4,
+          "RH_pp": 54.2,
+          "AH_g_m3": 12.759866140160401,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 460.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 27.20355796183938,
+            "RH_pp": 61.63040532775145,
+            "AH_g_m3": 16.040631150789284,
+            "internal_AH_g_m3": 16.040631150789284,
+            "CO2_ppm": 414.56991275241455,
+            "end_airflow_m3_m2_h": 17.288858938137615,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 25.559132088258995,
+            "RH_pp": 58.112057592343234,
+            "AH_g_m3": 13.80330477269481,
+            "internal_AH_g_m3": 13.80330477269481,
+            "CO2_ppm": 416.1290804930876,
+            "end_airflow_m3_m2_h": 24.210231296215145,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880511,
+        "target": 12880799,
+        "aligned_rad": 1.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 20.0,
+          "RH_pp": 84.9,
+          "AH_g_m3": 14.672255798606537,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 924.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 21.665816821864503,
+            "RH_pp": 70.93659283216165,
+            "AH_g_m3": 13.504948641647529,
+            "internal_AH_g_m3": 13.504948641647532,
+            "CO2_ppm": 414.87439469829593,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 21.52049530150834,
+            "RH_pp": 72.18770642532785,
+            "AH_g_m3": 13.628285366719293,
+            "internal_AH_g_m3": 13.628285366719295,
+            "CO2_ppm": 415.55706522615003,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880871,
+        "target": 12881159,
+        "aligned_rad": 14.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 17.6,
+          "RH_pp": 82.1,
+          "AH_g_m3": 12.313331031029827,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 918.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 19.47875777620847,
+            "RH_pp": 65.07355916492213,
+            "AH_g_m3": 10.907509295873817,
+            "internal_AH_g_m3": 10.907509295873817,
+            "CO2_ppm": 418.64993599588917,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.583368480944564,
+            "RH_pp": 73.62546242871466,
+            "AH_g_m3": 12.416991433348038,
+            "internal_AH_g_m3": 12.416991433348036,
+            "CO2_ppm": 418.7184569091577,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "digital-cucumbers",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876191,
+        "target": 12876479,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.05,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.1,
+          "RH_pp": 82.5,
+          "AH_g_m3": 10.643369044229578,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 435.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 19.68898515726545,
+            "RH_pp": 64.44602283989055,
+            "AH_g_m3": 10.936419405435878,
+            "internal_AH_g_m3": 10.936419405435876,
+            "CO2_ppm": 416.9091655691825,
+            "end_airflow_m3_m2_h": 2.041490529948821,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.899096640523737,
+            "RH_pp": 71.17340744336357,
+            "AH_g_m3": 12.227644615362967,
+            "internal_AH_g_m3": 12.227644615362966,
+            "CO2_ppm": 417.3735747481883,
+            "end_airflow_m3_m2_h": 2.069151163343164,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876551,
+        "target": 12876839,
+        "aligned_rad": 17.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 14.5,
+          "RH_pp": 85.7,
+          "AH_g_m3": 10.65881091937349,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 471.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.579934313302363,
+            "RH_pp": 64.990672922141,
+            "AH_g_m3": 9.169721527708694,
+            "internal_AH_g_m3": 9.169721527708692,
+            "CO2_ppm": 419.2166314808026,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.746417076060474,
+            "RH_pp": 73.81341647819583,
+            "AH_g_m3": 10.519252979411485,
+            "internal_AH_g_m3": 10.519252979411485,
+            "CO2_ppm": 419.22969514133905,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876911,
+        "target": 12877199,
+        "aligned_rad": 781.000001,
+        "measured_lee_open": 0.496,
+        "measured_wind_open": 0.496,
+        "actual": {
+          "T_C": 24.3,
+          "RH_pp": 70.4,
+          "AH_g_m3": 15.578839540544934,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 457.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 28.311611902104517,
+            "RH_pp": 52.120658731858455,
+            "AH_g_m3": 14.418066938689412,
+            "internal_AH_g_m3": 14.41806693868941,
+            "CO2_ppm": 410.54345545942505,
+            "end_airflow_m3_m2_h": 11.387679549194756,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 27.74684161168794,
+            "RH_pp": 49.75608217581209,
+            "AH_g_m3": 13.34381157133212,
+            "internal_AH_g_m3": 13.343811571332118,
+            "CO2_ppm": 413.02639938947743,
+            "end_airflow_m3_m2_h": 14.905984724405254,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877271,
+        "target": 12877559,
+        "aligned_rad": 555.999998,
+        "measured_lee_open": 0.40599999,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 22.4,
+          "RH_pp": 75.7,
+          "AH_g_m3": 15.033747705978875,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 663.999995
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 27.296921359871018,
+            "RH_pp": 61.84223931550346,
+            "AH_g_m3": 16.178970050143494,
+            "internal_AH_g_m3": 16.178970050143498,
+            "CO2_ppm": 414.27866657381554,
+            "end_airflow_m3_m2_h": 17.731761347434894,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 26.105157545012315,
+            "RH_pp": 60.9829943509732,
+            "AH_g_m3": 14.933713900932633,
+            "internal_AH_g_m3": 14.933713900932636,
+            "CO2_ppm": 415.47690745098754,
+            "end_airflow_m3_m2_h": 19.050791528173136,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877631,
+        "target": 12877919,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.214,
+        "measured_wind_open": 0.209,
+        "actual": {
+          "T_C": 15.5,
+          "RH_pp": 72.3,
+          "AH_g_m3": 9.556929086768811,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 425.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 19.600670473967167,
+            "RH_pp": 61.76189154401607,
+            "AH_g_m3": 10.426771983828624,
+            "internal_AH_g_m3": 10.426771983828626,
+            "CO2_ppm": 419.2618676354683,
+            "end_airflow_m3_m2_h": 4.023473910608242,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.526869163382525,
+            "RH_pp": 62.60560969952061,
+            "AH_g_m3": 10.523526056371258,
+            "internal_AH_g_m3": 10.523526056371258,
+            "CO2_ppm": 419.47560731727964,
+            "end_airflow_m3_m2_h": 3.3245983375079553,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877991,
+        "target": 12878279,
+        "aligned_rad": 36.0,
+        "measured_lee_open": 0.07200000000000001,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 16.2,
+          "RH_pp": 89.7,
+          "AH_g_m3": 12.369748080436024,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 445.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.497181516575477,
+            "RH_pp": 71.36801842627932,
+            "AH_g_m3": 11.289823279445763,
+            "internal_AH_g_m3": 11.289823279445763,
+            "CO2_ppm": 419.40473545224194,
+            "end_airflow_m3_m2_h": 2.203071819295714,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.269798936937008,
+            "RH_pp": 75.63177972419146,
+            "AH_g_m3": 11.804191925625638,
+            "internal_AH_g_m3": 11.804191925625638,
+            "CO2_ppm": 419.40555355587384,
+            "end_airflow_m3_m2_h": 2.271145294598268,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878351,
+        "target": 12878639,
+        "aligned_rad": 340.0,
+        "measured_lee_open": 0.268,
+        "measured_wind_open": 0.10800000000000001,
+        "actual": {
+          "T_C": 25.4,
+          "RH_pp": 87.7,
+          "AH_g_m3": 20.646499271071352,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 556.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 26.937174871656524,
+            "RH_pp": 62.074370073463626,
+            "AH_g_m3": 15.919917158148545,
+            "internal_AH_g_m3": 15.919917158148541,
+            "CO2_ppm": 408.78821784604054,
+            "end_airflow_m3_m2_h": 8.348087872840038,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 26.68017905809961,
+            "RH_pp": 61.462025014830864,
+            "AH_g_m3": 15.539971318785648,
+            "internal_AH_g_m3": 15.539971318785646,
+            "CO2_ppm": 410.58532524026293,
+            "end_airflow_m3_m2_h": 9.883340912283318,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878711,
+        "target": 12878999,
+        "aligned_rad": 156.999998,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 20.8,
+          "RH_pp": 85.5,
+          "AH_g_m3": 15.481448278833359,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 677.000002
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 22.666358011778392,
+            "RH_pp": 68.67626235996613,
+            "AH_g_m3": 13.848680794748566,
+            "internal_AH_g_m3": 13.848680794748564,
+            "CO2_ppm": 399.21862733925616,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 22.505624537789807,
+            "RH_pp": 68.83501687244183,
+            "AH_g_m3": 13.753453520105483,
+            "internal_AH_g_m3": 13.75345352010548,
+            "CO2_ppm": 401.248942571802,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879071,
+        "target": 12879359,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.995,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.2,
+          "RH_pp": 79.6,
+          "AH_g_m3": 12.372191001679592,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 422.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 19.70678948692395,
+            "RH_pp": 72.3983829037738,
+            "AH_g_m3": 12.298758108164574,
+            "internal_AH_g_m3": 12.298758108164574,
+            "CO2_ppm": 419.9380595687087,
+            "end_airflow_m3_m2_h": 10.130041778313466,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 19.339140612067723,
+            "RH_pp": 72.60512458132273,
+            "AH_g_m3": 12.070490371203585,
+            "internal_AH_g_m3": 12.070490371203583,
+            "CO2_ppm": 419.9698367835195,
+            "end_airflow_m3_m2_h": 12.704182156026315,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879431,
+        "target": 12879719,
+        "aligned_rad": 35.0,
+        "measured_lee_open": 0.066,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 17.2,
+          "RH_pp": 90.8,
+          "AH_g_m3": 13.29664955541156,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 430.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 17.97733474605734,
+            "RH_pp": 80.98622133774037,
+            "AH_g_m3": 12.422266745970555,
+            "internal_AH_g_m3": 12.422266745970555,
+            "CO2_ppm": 419.25084215827485,
+            "end_airflow_m3_m2_h": 2.2235150285676633,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 17.904527296584433,
+            "RH_pp": 83.24727783346783,
+            "AH_g_m3": 12.713917309651437,
+            "internal_AH_g_m3": 12.713917309651436,
+            "CO2_ppm": 419.25379374868595,
+            "end_airflow_m3_m2_h": 2.3195297004859885,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879791,
+        "target": 12880079,
+        "aligned_rad": 545.0,
+        "measured_lee_open": 0.38099998999999996,
+        "measured_wind_open": 0.15399999,
+        "actual": {
+          "T_C": 25.1,
+          "RH_pp": 67.2,
+          "AH_g_m3": 15.556328296096678,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 448.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 26.325452633645455,
+            "RH_pp": 64.65615719320535,
+            "AH_g_m3": 16.028597969488242,
+            "internal_AH_g_m3": 16.028597969488242,
+            "CO2_ppm": 415.20333148385646,
+            "end_airflow_m3_m2_h": 20.688107714203564,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 25.776581484045554,
+            "RH_pp": 63.01894181999334,
+            "AH_g_m3": 15.151943429057638,
+            "internal_AH_g_m3": 15.15194342905764,
+            "CO2_ppm": 416.17019544780226,
+            "end_airflow_m3_m2_h": 28.909144759300524,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880151,
+        "target": 12880439,
+        "aligned_rad": 552.0,
+        "measured_lee_open": 0.442,
+        "measured_wind_open": 0.225,
+        "actual": {
+          "T_C": 25.7,
+          "RH_pp": 68.1,
+          "AH_g_m3": 16.303682780244966,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 414.000002
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 29.28553685923009,
+            "RH_pp": 66.36415493660097,
+            "AH_g_m3": 19.360177212212438,
+            "internal_AH_g_m3": 19.36017721221244,
+            "CO2_ppm": 410.6586617232977,
+            "end_airflow_m3_m2_h": 11.577086617423703,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 27.639872047338812,
+            "RH_pp": 63.44158867302418,
+            "AH_g_m3": 16.914184714917543,
+            "internal_AH_g_m3": 16.914184714917543,
+            "CO2_ppm": 413.19564714449064,
+            "end_airflow_m3_m2_h": 16.17009181450406,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880511,
+        "target": 12880799,
+        "aligned_rad": 1.0,
+        "measured_lee_open": 0.996,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.3,
+          "RH_pp": 79.8,
+          "AH_g_m3": 12.47707138745136,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 442.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 20.938127380490553,
+            "RH_pp": 67.0668618665114,
+            "AH_g_m3": 12.241588246686552,
+            "internal_AH_g_m3": 12.24158824668655,
+            "CO2_ppm": 419.5335439699272,
+            "end_airflow_m3_m2_h": 5.211475222592466,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 20.508858864850893,
+            "RH_pp": 68.42516995434639,
+            "AH_g_m3": 12.181607190070002,
+            "internal_AH_g_m3": 12.181607190070004,
+            "CO2_ppm": 419.80342874060483,
+            "end_airflow_m3_m2_h": 6.853788765526274,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880871,
+        "target": 12881159,
+        "aligned_rad": 14.0,
+        "measured_lee_open": 0.0,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.9,
+          "RH_pp": 89.4,
+          "AH_g_m3": 12.107042339409793,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 526.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 17.899472258674123,
+            "RH_pp": 69.04223664500424,
+            "AH_g_m3": 10.541286025738954,
+            "internal_AH_g_m3": 10.541286025738955,
+            "CO2_ppm": 419.35040947659013,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.096878275408542,
+            "RH_pp": 80.51457784467142,
+            "AH_g_m3": 12.437962530043261,
+            "internal_AH_g_m3": 12.43796253004326,
+            "CO2_ppm": 419.3712462239481,
+            "end_airflow_m3_m2_h": 1.8,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12881231,
+        "target": 12881519,
+        "aligned_rad": 847.0,
+        "measured_lee_open": 0.35800001000000004,
+        "measured_wind_open": 0.322,
+        "actual": {
+          "T_C": 23.9,
+          "RH_pp": 54.9,
+          "AH_g_m3": 11.876832447757664,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 432.999999
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 28.251124022619393,
+            "RH_pp": 65.72693478706731,
+            "AH_g_m3": 18.12180263837824,
+            "internal_AH_g_m3": 18.121802638378238,
+            "CO2_ppm": 414.84323118148814,
+            "end_airflow_m3_m2_h": 14.818139083233534,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 27.03348807282014,
+            "RH_pp": 62.45024680690367,
+            "AH_g_m3": 16.101910742926208,
+            "internal_AH_g_m3": 16.101910742926204,
+            "CO2_ppm": 416.24099551508755,
+            "end_airflow_m3_m2_h": 21.97380318517514,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12881591,
+        "target": 12881879,
+        "aligned_rad": 316.0,
+        "measured_lee_open": 0.995,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 27.3,
+          "RH_pp": 72.7,
+          "AH_g_m3": 19.022775625138948,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 407.000001
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 29.99800278754352,
+            "RH_pp": 68.64653953809196,
+            "AH_g_m3": 20.814560051004,
+            "internal_AH_g_m3": 20.814560051003994,
+            "CO2_ppm": 412.5128183683238,
+            "end_airflow_m3_m2_h": 11.420438273387825,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 28.97828500539086,
+            "RH_pp": 67.4773816702445,
+            "AH_g_m3": 19.35851477107225,
+            "internal_AH_g_m3": 19.358514771072247,
+            "CO2_ppm": 414.2156714557169,
+            "end_airflow_m3_m2_h": 14.007326970643684,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "koala",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876191,
+        "target": 12876479,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 0.213,
+        "measured_wind_open": 0.0,
+        "actual": {
+          "T_C": 15.6,
+          "RH_pp": 77.1,
+          "AH_g_m3": 10.253397246281752,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 437.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.110296346089413,
+            "RH_pp": 67.25534658817743,
+            "AH_g_m3": 10.397947670288278,
+            "internal_AH_g_m3": 10.397947670288278,
+            "CO2_ppm": 419.58278034222275,
+            "end_airflow_m3_m2_h": 2.764069067600106,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 17.65856734020465,
+            "RH_pp": 71.76693690935934,
+            "AH_g_m3": 10.801230346584143,
+            "internal_AH_g_m3": 10.801230346584143,
+            "CO2_ppm": 419.79225143013093,
+            "end_airflow_m3_m2_h": 2.7750067255057256,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876551,
+        "target": 12876839,
+        "aligned_rad": 17.0,
+        "measured_lee_open": 0.055999999999999994,
+        "measured_wind_open": 0.002,
+        "actual": {
+          "T_C": 15.0,
+          "RH_pp": 79.3,
+          "AH_g_m3": 10.168437864525542,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 489.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 16.78350756031825,
+            "RH_pp": 65.46096045694642,
+            "AH_g_m3": 9.349729923496154,
+            "internal_AH_g_m3": 9.349729923496154,
+            "CO2_ppm": 419.38907502744263,
+            "end_airflow_m3_m2_h": 1.9710806785364945,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 16.900339566784613,
+            "RH_pp": 78.40445706832472,
+            "AH_g_m3": 11.27721417489764,
+            "internal_AH_g_m3": 11.27721417489764,
+            "CO2_ppm": 419.4033091150506,
+            "end_airflow_m3_m2_h": 1.8545246881797974,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12876911,
+        "target": 12877199,
+        "aligned_rad": 781.000001,
+        "measured_lee_open": 0.43200000000000005,
+        "measured_wind_open": 0.43200000000000005,
+        "actual": {
+          "T_C": 25.8,
+          "RH_pp": 57.8,
+          "AH_g_m3": 13.915320551583516,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 567.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 26.768758724134035,
+            "RH_pp": 62.11745168065039,
+            "AH_g_m3": 15.783024714720158,
+            "internal_AH_g_m3": 15.783024714720156,
+            "CO2_ppm": 410.236293567503,
+            "end_airflow_m3_m2_h": 12.203746191214602,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 25.9768878482877,
+            "RH_pp": 59.80107926244042,
+            "AH_g_m3": 14.539932737691506,
+            "internal_AH_g_m3": 14.539932737691505,
+            "CO2_ppm": 412.5323184978314,
+            "end_airflow_m3_m2_h": 15.775877488452162,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877271,
+        "target": 12877559,
+        "aligned_rad": 555.999998,
+        "measured_lee_open": 0.24399999,
+        "measured_wind_open": 0.14400000000000002,
+        "actual": {
+          "T_C": 23.2,
+          "RH_pp": 56.2,
+          "AH_g_m3": 11.68368199601448,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 553.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 26.947764589168912,
+            "RH_pp": 61.46745615716038,
+            "AH_g_m3": 15.773509046078603,
+            "internal_AH_g_m3": 15.773509046078605,
+            "CO2_ppm": 410.51890941656336,
+            "end_airflow_m3_m2_h": 14.417090531720032,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 25.37467770493672,
+            "RH_pp": 57.761263780920274,
+            "AH_g_m3": 13.578983148040605,
+            "internal_AH_g_m3": 13.578983148040603,
+            "CO2_ppm": 413.83439177277825,
+            "end_airflow_m3_m2_h": 22.231140901369585,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877631,
+        "target": 12877919,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 1.0,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 17.8,
+          "RH_pp": 72.3,
+          "AH_g_m3": 10.973523808832502,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 443.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.022768655453824,
+            "RH_pp": 65.76906553278249,
+            "AH_g_m3": 10.115427250354857,
+            "internal_AH_g_m3": 10.115427250354859,
+            "CO2_ppm": 419.8685594597227,
+            "end_airflow_m3_m2_h": 4.161679118643986,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 17.748954548067697,
+            "RH_pp": 69.59256023035451,
+            "AH_g_m3": 10.530536951970216,
+            "internal_AH_g_m3": 10.530536951970216,
+            "CO2_ppm": 419.91294022026835,
+            "end_airflow_m3_m2_h": 4.922866297161636,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12877991,
+        "target": 12878279,
+        "aligned_rad": 36.0,
+        "measured_lee_open": 0.187,
+        "measured_wind_open": 0.10300000000000001,
+        "actual": {
+          "T_C": 16.7,
+          "RH_pp": 80.6,
+          "AH_g_m3": 11.454442080718659,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 440.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.323889737361867,
+            "RH_pp": 71.48644881522974,
+            "AH_g_m3": 11.193054961294527,
+            "internal_AH_g_m3": 11.193054961294527,
+            "CO2_ppm": 419.2430957938495,
+            "end_airflow_m3_m2_h": 4.309899548173721,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.097764110050043,
+            "RH_pp": 75.33329901859935,
+            "AH_g_m3": 11.638166331877917,
+            "internal_AH_g_m3": 11.638166331877917,
+            "CO2_ppm": 419.2643456796841,
+            "end_airflow_m3_m2_h": 5.371431877380932,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878351,
+        "target": 12878639,
+        "aligned_rad": 340.0,
+        "measured_lee_open": 1.0,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 22.6,
+          "RH_pp": 63.9,
+          "AH_g_m3": 12.836661640551597,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 465.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 24.401151553539588,
+            "RH_pp": 62.449662118962685,
+            "AH_g_m3": 13.898709207570622,
+            "internal_AH_g_m3": 13.898709207570624,
+            "CO2_ppm": 416.9251082640594,
+            "end_airflow_m3_m2_h": 32.68639149110795,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 23.74078042558224,
+            "RH_pp": 61.33084916838437,
+            "AH_g_m3": 13.148739492235938,
+            "internal_AH_g_m3": 13.148739492235938,
+            "CO2_ppm": 417.89056297719185,
+            "end_airflow_m3_m2_h": 46.18241767785889,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12878711,
+        "target": 12878999,
+        "aligned_rad": 156.999998,
+        "measured_lee_open": 0.141,
+        "measured_wind_open": 0.016,
+        "actual": {
+          "T_C": 19.9,
+          "RH_pp": 76.8,
+          "AH_g_m3": 13.194995151706454,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 492.000001
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 21.352522271668555,
+            "RH_pp": 66.66792432452361,
+            "AH_g_m3": 12.464558665547708,
+            "internal_AH_g_m3": 12.464558665547708,
+            "CO2_ppm": 410.8708646620084,
+            "end_airflow_m3_m2_h": 9.214731853819005,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 20.81398110483691,
+            "RH_pp": 66.61640871434054,
+            "AH_g_m3": 12.072008735558601,
+            "internal_AH_g_m3": 12.072008735558601,
+            "CO2_ppm": 413.0619010128656,
+            "end_airflow_m3_m2_h": 12.362118229087976,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879071,
+        "target": 12879359,
+        "aligned_rad": 0.0,
+        "measured_lee_open": 1.0,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.8,
+          "RH_pp": 77.7,
+          "AH_g_m3": 12.513555692411005,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 431.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.861871422168967,
+            "RH_pp": 77.04241674443588,
+            "AH_g_m3": 12.45306047522726,
+            "internal_AH_g_m3": 12.453060475227261,
+            "CO2_ppm": 419.93609390008197,
+            "end_airflow_m3_m2_h": 7.5702881558621105,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.52908623750734,
+            "RH_pp": 77.57034249103761,
+            "AH_g_m3": 12.294175413255893,
+            "internal_AH_g_m3": 12.294175413255893,
+            "CO2_ppm": 419.95767594801805,
+            "end_airflow_m3_m2_h": 9.216266730703802,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879431,
+        "target": 12879719,
+        "aligned_rad": 35.0,
+        "measured_lee_open": 0.593,
+        "measured_wind_open": 0.36200000000000004,
+        "actual": {
+          "T_C": 17.0,
+          "RH_pp": 78.5,
+          "AH_g_m3": 11.35861506592341,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 415.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.429304216995217,
+            "RH_pp": 72.57970577406664,
+            "AH_g_m3": 11.43544447129935,
+            "internal_AH_g_m3": 11.435444471299347,
+            "CO2_ppm": 419.4641554607745,
+            "end_airflow_m3_m2_h": 11.149399586736001,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.233091621973198,
+            "RH_pp": 72.42321500777373,
+            "AH_g_m3": 11.278831067452623,
+            "internal_AH_g_m3": 11.278831067452622,
+            "CO2_ppm": 419.52022932238907,
+            "end_airflow_m3_m2_h": 14.451321917471628,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12879791,
+        "target": 12880079,
+        "aligned_rad": 545.0,
+        "measured_lee_open": 0.9999999900000001,
+        "measured_wind_open": 0.57799999,
+        "actual": {
+          "T_C": 22.7,
+          "RH_pp": 60.6,
+          "AH_g_m3": 12.243647585727535,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 466.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 24.240740532565315,
+            "RH_pp": 59.29239905920312,
+            "AH_g_m3": 13.076951455819863,
+            "internal_AH_g_m3": 13.076951455819865,
+            "CO2_ppm": 418.0810025083158,
+            "end_airflow_m3_m2_h": 55.18529116162339,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 23.523637429897644,
+            "RH_pp": 58.686192404974605,
+            "AH_g_m3": 12.427470307682954,
+            "internal_AH_g_m3": 12.427470307682952,
+            "CO2_ppm": 418.5766240374308,
+            "end_airflow_m3_m2_h": 73.25026887014441,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880151,
+        "target": 12880439,
+        "aligned_rad": 552.0,
+        "measured_lee_open": 0.14300000000000002,
+        "measured_wind_open": 0.07,
+        "actual": {
+          "T_C": 26.5,
+          "RH_pp": 48.2,
+          "AH_g_m3": 12.06553480731095,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 548.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 28.247971664872846,
+            "RH_pp": 65.87097632426338,
+            "AH_g_m3": 18.15837991386025,
+            "internal_AH_g_m3": 18.158379913860255,
+            "CO2_ppm": 412.05558937547664,
+            "end_airflow_m3_m2_h": 8.890322148505323,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 26.68186270008621,
+            "RH_pp": 62.70936832291396,
+            "AH_g_m3": 15.85682870895513,
+            "internal_AH_g_m3": 15.856828708955128,
+            "CO2_ppm": 414.41470304634197,
+            "end_airflow_m3_m2_h": 13.274261255361862,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      },
+      {
+        "h": 24,
+        "origin": 12880511,
+        "target": 12880799,
+        "aligned_rad": 1.0,
+        "measured_lee_open": 1.0,
+        "measured_wind_open": 1.0,
+        "actual": {
+          "T_C": 18.8,
+          "RH_pp": 76.8,
+          "AH_g_m3": 12.368611031881148,
+          "internal_AH_g_m3": null,
+          "CO2_ppm": 457.0
+        },
+        "predictions": {
+          "native_1p8": {
+            "T_C": 18.79765627689573,
+            "RH_pp": 72.26541171634241,
+            "AH_g_m3": 11.636706501164552,
+            "internal_AH_g_m3": 11.636706501164552,
+            "CO2_ppm": 419.93416434090716,
+            "end_airflow_m3_m2_h": 4.161679118643986,
+            "n_below_native_water_guard": 0
+          },
+          "open_geometry_plus_condensate_routing": {
+            "T_C": 18.508734601024507,
+            "RH_pp": 74.84677224054082,
+            "AH_g_m3": 11.848233569884373,
+            "internal_AH_g_m3": 11.848233569884373,
+            "CO2_ppm": 419.9430878099613,
+            "end_airflow_m3_m2_h": 4.588904552321525,
+            "n_below_native_water_guard": 0
+          }
+        },
+        "team": "veggie-might",
+        "campaign": "agc3_exp2"
+      }
+    ]
+  }
+}

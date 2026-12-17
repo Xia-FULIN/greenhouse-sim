@@ -1,0 +1,231 @@
+{
+  "schema": "agc-b1-independent-expected-edge-spec-v1",
+  "specification_status": "candidate_architecture_contract_not_AGC_truth",
+  "profile_id": "b7_multinode_base_led",
+  "profile_scope": "Base six-team B7 multi-node composition used in the 2024-09-11 morning/midday/evening edge-graph audit; actual fogging, irrigation and CO2 commands are not guaranteed active.",
+  "area_basis": "floor_area",
+  "source_pins": {
+    "greenlight": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f",
+    "greenhouses_library": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+  },
+  "contract_semantics": {
+    "direction": "endpoint pairs are unordered where a signed gradient can reverse source/target; air_transport pairs explicitly list both gross directions.",
+    "activation": "Conditional absence is not a failure unless the enabling actuator, nonzero driver and gradient were independently recorded for that run.",
+    "coverage": "This spec defines expected modeled pathway families from the target topology and pinned references. It does not claim the references prove AGC geometry, coefficients, or exact control-volume boundaries.",
+    "not_an_oracle": "Runtime component declarations and this candidate spec are both review inputs; neither alone is ground truth."
+  },
+  "contracts": [
+    {
+      "id": "shared_roof_ventilation",
+      "component_id": "shared_airflow",
+      "mechanism_id": "ventilation.shared_airflow.exchange",
+      "physical_domain_id": "air_exchange.outdoor_indoor",
+      "category_endpoints": {
+        "air_transport": [["outdoor_air", "top_air"], ["top_air", "outdoor_air"]],
+        "sensible_heat": [["outdoor_air", "top_air"]],
+        "water_mass": [["outdoor_air", "top_air"]],
+        "co2_mass": [["outdoor_air", "top_air"]]
+      },
+      "activation_policy": "structural; species/heat edges may be zero or omitted at zero flow/equal gradients",
+      "reference_basis": ["Greenhouses-Library NaturalVentilationRate_2 and Ventilation", "GreenLight Vanthoor 2011 Ch. 8 roof ventilation, heat/vapor/CO2 equations"],
+      "local_limit": "Roof flow is routed to top_air in this profile; effective area, pressure coefficients, leakage and screen partition mapping remain candidate inputs."
+    },
+    {
+      "id": "screen_interzone_exchange",
+      "component_id": "multinode_thermal",
+      "mechanism_id": "screen.interzone_air_exchange",
+      "physical_domain_id": "air_exchange.indoor_top",
+      "category_endpoints": {
+        "air_transport": [["indoor_air", "top_air"], ["top_air", "indoor_air"]],
+        "sensible_heat": [["indoor_air", "top_air"]],
+        "water_mass": [["indoor_air", "top_air"]],
+        "co2_mass": [["indoor_air", "top_air"]]
+      },
+      "activation_policy": "structural; net heat, vapor and CO2 directions depend on node gradients",
+      "reference_basis": ["Greenhouses-Library AirThroughScreen", "GreenLight Vanthoor 2011 Eq. 8.41, 8.42, 8.43, 8.47, 8.48"],
+      "local_limit": "Both screens are represented through candidate closure/serial resistance; screen flow coefficients and effective width are not AGC-identified."
+    },
+    {
+      "id": "multinode_free_convection",
+      "component_id": "multinode_thermal",
+      "category": "sensible_heat",
+      "mechanism_domain_endpoint_rows": [
+        ["thermal.convection.top_air_glass", "thermal.edge.convection.top_air_glass", "top_air", "glass"],
+        ["thermal.convection.indoor_air_glass", "thermal.edge.convection.indoor_air_glass", "indoor_air", "glass"],
+        ["thermal.convection.canopy_air", "thermal.edge.convection.canopy_air", "canopy", "indoor_air"],
+        ["thermal.convection.floor_air", "thermal.edge.convection.floor_air", "floor", "indoor_air"],
+        ["thermal.convection.floor_soil", "thermal.edge.convection.floor_soil", "floor", "soil"],
+        ["thermal.convection.soil_deep_boundary", "thermal.edge.convection.soil_deep_boundary", "soil", "soil_boundary"],
+        ["thermal.convection.screen_air", "thermal.edge.convection.screen_air", "thermal_screen", "indoor_air"],
+        ["thermal.convection.screen_top_air", "thermal.edge.convection.screen_top_air", "thermal_screen", "top_air"],
+        ["thermal.convection.blackout_screen_air", "thermal.edge.convection.blackout_screen_air", "blackout_screen", "indoor_air"],
+        ["thermal.convection.blackout_screen_top_air", "thermal.edge.convection.blackout_screen_top_air", "blackout_screen", "top_air"],
+        ["thermal.convection.glass_outdoor", "thermal.edge.convection.glass_outdoor", "glass", "outdoor_air"]
+      ],
+      "activation_policy": "structural; realized flux can be zero at equal temperature or a screen-dependent conductance can be zero",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 sensible heat equations", "Greenhouses-Library Greenhouse_2 and HeatTransfer components"],
+      "local_limit": "Conductances and effective areas remain literature/analyst priors, not measured AGC coefficients."
+    },
+    {
+      "id": "multinode_longwave_network",
+      "component_id": "multinode_thermal",
+      "category": "longwave_radiative",
+      "mechanism_domain_endpoint_rows": [
+        ["thermal.longwave.canopy|glass", "thermal.edge.longwave.canopy|glass", "canopy", "glass"],
+        ["thermal.longwave.canopy|thermal_screen", "thermal.edge.longwave.canopy|thermal_screen", "canopy", "thermal_screen"],
+        ["thermal.longwave.canopy|floor", "thermal.edge.longwave.canopy|floor", "canopy", "floor"],
+        ["thermal.longwave.floor|glass", "thermal.edge.longwave.floor|glass", "floor", "glass"],
+        ["thermal.longwave.floor|thermal_screen", "thermal.edge.longwave.floor|thermal_screen", "floor", "thermal_screen"],
+        ["thermal.longwave.thermal_screen|glass", "thermal.edge.longwave.thermal_screen|glass", "thermal_screen", "glass"],
+        ["thermal.longwave.glass|sky", "thermal.edge.longwave.glass|sky", "glass", "sky"],
+        ["thermal.longwave.floor|sky", "thermal.edge.longwave.floor|sky", "floor", "sky"],
+        ["thermal.longwave.thermal_screen|sky", "thermal.edge.longwave.thermal_screen|sky", "thermal_screen", "sky"],
+        ["thermal.longwave.canopy|blackout_screen", "thermal.edge.longwave.canopy|blackout_screen", "canopy", "blackout_screen"],
+        ["thermal.longwave.floor|blackout_screen", "thermal.edge.longwave.floor|blackout_screen", "floor", "blackout_screen"],
+        ["thermal.longwave.blackout_screen|glass", "thermal.edge.longwave.blackout_screen|glass", "blackout_screen", "glass"],
+        ["thermal.longwave.blackout_screen|thermal_screen", "thermal.edge.longwave.blackout_screen|thermal_screen", "blackout_screen", "thermal_screen"],
+        ["thermal.longwave.blackout_screen|sky", "thermal.edge.longwave.blackout_screen|sky", "blackout_screen", "sky"]
+      ],
+      "activation_policy": "structural; zero flux possible at equal radiative temperatures or zero effective view/transmission factor",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 FIR equations", "Greenhouses-Library Radiation_T4 and Greenhouse_2"],
+      "local_limit": "View factors, emissivities and screen FIR transmission are candidate priors."
+    },
+    {
+      "id": "hydronic_pipe_heat_network",
+      "component_id": "candidate_hydronic_pipe",
+      "category_endpoint_rows": [
+        ["sensible_heat", "heating.hydronic_supply_to_pipe", "heating.supply_to_pipe", "heating", "pipe"],
+        ["sensible_heat", "heating.pipe_to_air_convection", "heating.pipe_to_indoor_air", "pipe", "indoor_air"],
+        ["longwave_radiative", "heating.pipe_longwave.canopy", "heating.pipe_longwave.canopy", "pipe", "canopy"],
+        ["longwave_radiative", "heating.pipe_longwave.floor", "heating.pipe_longwave.floor", "pipe", "floor"],
+        ["longwave_radiative", "heating.pipe_longwave.glass", "heating.pipe_longwave.glass", "pipe", "glass"],
+        ["longwave_radiative", "heating.pipe_longwave.thermal_screen", "heating.pipe_longwave.thermal_screen", "pipe", "thermal_screen"],
+        ["longwave_radiative", "heating.pipe_longwave.blackout_screen", "heating.pipe_longwave.blackout_screen", "pipe", "blackout_screen"],
+        ["longwave_radiative", "heating.pipe_longwave.sky", "heating.pipe_longwave.sky", "pipe", "sky"]
+      ],
+      "activation_policy": "supply edge only when valve and supply-to-pipe temperature head are positive; exchange edges depend on temperature differences and occlusion",
+      "reference_basis": ["GreenLight Vanthoor 2011 pipe capacity and FIR equations", "Greenhouses-Library HeatingPipe and PipeFreeConvection_N"],
+      "local_limit": "Pipe geometry, fluid flow and fitted thermal capacity are not fully measured; this is a candidate effective pipe network."
+    },
+    {
+      "id": "shortwave_energy_partition",
+      "component_id": "measured_global_radiation_partition",
+      "template": "radiation.shortwave.absorption.{band}.{node}",
+      "physical_domain_template": "solar.shortwave.absorption.{band}.{node}",
+      "category": "shortwave_energy",
+      "bands": ["par", "nir"],
+      "nodes": ["glass", "thermal_screen", "blackout_screen", "canopy", "floor"],
+      "source_node": "solar_and_led",
+      "target_node_template": "{node}",
+      "activation_policy": "conditional on incident band energy, screen position and nonzero node absorption; sparse zero absorption records may be omitted",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 shortwave equations", "Greenhouses-Library Solar_model and Radiation_T4"],
+      "local_limit": "Band partition and surface optics are candidate; the AGC LED is not assigned HPS parameters."
+    },
+    {
+      "id": "shortwave_reflection",
+      "component_id": "measured_global_radiation_partition",
+      "category": "shortwave_energy",
+      "mechanism_id": "radiation.shortwave.reflection.aggregate_bands",
+      "physical_domain_id": "solar.shortwave.reflection",
+      "endpoint_pairs": [["solar_and_led", "sky"]],
+      "activation_policy": "conditional on nonzero reflected shortwave; reflected amount is an outward boundary edge",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 shortwave equations", "Greenhouses-Library Solar_model"],
+      "local_limit": "Aggregate reflection is retained as an energy boundary, not a separate photon inventory."
+    },
+    {
+      "id": "par_photon_assignment",
+      "component_id": "measured_global_radiation_partition",
+      "category": "shortwave_photon",
+      "mechanism_id": "radiation.par.photon_flux_to_canopy",
+      "physical_domain_id": "solar.par.photon_delivery_to_canopy",
+      "endpoint_pairs": [["solar_and_led", "canopy"]],
+      "activation_policy": "structural when PAR forcing is available; may be zero at night",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 PAR state/driver", "local typed photon-flux contract"],
+      "local_limit": "Observed PAR forcing semantics remain preferred; this edge does not prove canopy absorption calibration."
+    },
+    {
+      "id": "led_effects",
+      "component_id": "measured_led_activation_effect",
+      "category_endpoint_rows": [
+        ["shortwave_photon", "lighting.led_par_photon_delivery", "lighting.led_par_photon_delivery", "solar_and_led", "canopy"],
+        ["sensible_heat", "lighting.led_heat_to_indoor_air", "lighting.led_heat_to_indoor_air", "solar_and_led", "indoor_air"]
+      ],
+      "activation_policy": "conditional on realized LED output > 0; spectral/electrical partition is not AGC-calibrated",
+      "reference_basis": ["Greenhouses-Library illumination component boundary design", "local AGC LED actuator/channel definitions"],
+      "local_limit": "Only local LED interface is in scope; external HPS defaults are not reused."
+    },
+    {
+      "id": "canopy_transpiration",
+      "component_id": "canopy_transpiration",
+      "category_endpoint_rows": [
+        ["water_mass", "crop.transpiration", "crop.transpiration_water_and_latent_heat", "root_zone", "indoor_air"],
+        ["latent_heat", "crop.transpiration", "crop.transpiration_water_and_latent_heat", "canopy", "evaporative_cooling"]
+      ],
+      "activation_policy": "conditional on positive transpiration; water and latent records share a phase_change_id and latent heat relation",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8/9 crop transpiration", "Greenhouses-Library MV_CanopyTranspiration"],
+      "local_limit": "Root-water availability and canopy parameters are scenario/prior values unless independently measured."
+    },
+    {
+      "id": "crop_net_co2_exchange",
+      "component_id": "vanthoor_crop_process",
+      "category": "co2_mass",
+      "mechanism_id": "crop.net_co2_exchange.vanthoor_ch9",
+      "physical_domain_id": "co2.crop_assimilation_respiration_exchange",
+      "endpoint_pairs": [["indoor_air", "co2_supply"]],
+      "activation_policy": "structural with initialized crop state; source direction reverses between uptake and respiration",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 9 carbon balance"],
+      "local_limit": "CO2 boundary endpoint is a bookkeeping sink/source for crop exchange; crop response and biomass are not AGC-identified by this edge audit."
+    },
+    {
+      "id": "co2_injection",
+      "component_id": "candidate_co2_dosing",
+      "category": "co2_mass",
+      "mechanism_id": "co2.injection.delivered_mass",
+      "physical_domain_id": "co2.indoor_injection",
+      "endpoint_pairs": [["co2_supply", "indoor_air"]],
+      "activation_policy": "conditional on positive realized CO2 actuator output; zero action is not a pathway validation",
+      "reference_basis": ["AGC published CO2 control/output channel semantics", "local V2 dose-to-mass interface"],
+      "local_limit": "No claim that the published actuator signal alone identifies physical gas mass without a verified conversion."
+    },
+    {
+      "id": "irrigation_to_root_zone",
+      "component_id": "candidate_irrigation_supply",
+      "category": "water_mass",
+      "mechanism_id": "irrigation.water_delivery_to_root_zone",
+      "physical_domain_id": "root_zone.irrigation_water_delivery",
+      "endpoint_pairs": [["irrigation", "root_zone"]],
+      "activation_policy": "conditional on explicit irrigation pulse and delivery efficiency; metered interval observations are not commands",
+      "reference_basis": ["AGC irrigation semantics crosswalk", "local V2 root-zone mass balance"],
+      "local_limit": "Pulse duration and flow capacity remain explicit analyst scenarios, not inferred from interval metering."
+    },
+    {
+      "id": "fogging_water_and_evaporation",
+      "component_id": "candidate_fogging_scenario",
+      "category_endpoint_rows": [
+        ["water_mass", "fogging.water_vapor_evaporation", "fogging.air_water_vapor_delivery", "fogging", "indoor_air"],
+        ["water_mass", "fogging.un_evaporated_liquid_drainage", "fogging.un_evaporated_liquid_outflow", "fogging", "drainage"],
+        ["latent_heat", "fogging.water_vapor_evaporation", "fogging.air_water_vapor_delivery", "indoor_air", "evaporative_cooling"]
+      ],
+      "activation_policy": "conditional on explicit fogging pulse; evaporation water/latent pairing shares a phase_change_id",
+      "reference_basis": ["AGC fogging upper-capacity documentation", "local V2 explicit pulse candidate"],
+      "local_limit": "Actual fogging output is not confirmed in the published dataset; this contract is scenario-only."
+    },
+    {
+      "id": "surface_condensation_families",
+      "component_id": "multinode_thermal",
+      "mechanism_prefix": "phase_change.",
+      "categories": ["water_mass", "latent_heat"],
+      "activation_policy": "conditional on local vapor pressure exceeding the candidate surface saturation threshold and a positive transfer coefficient",
+      "required_pair_invariant": "For every active phase_change_id, one air-to-surface/condensate water edge and one condensate-to-surface latent edge must be present and satisfy latent_heat = water_rate * latent_heat_vaporization.",
+      "reference_basis": ["GreenLight Vanthoor 2011 Ch. 8 condensation relations", "Greenhouses-Library Convection_Condensation"],
+      "local_limit": "No glass/screen/canopy/floor surface temperature is directly observed in the AGC release; parameter values and activation remain candidate."
+    }
+  ],
+  "global_guards": [
+    "Every paired air exchange uses the same dry-air mass-flow basis for heat, water and CO2 transport; gradients may produce different signed species fluxes.",
+    "Internal source-target edges must cancel at the aggregate inventory boundary; external boundary edges update only the internal node.",
+    "PAR photon flux is not interchangeable with shortwave energy; resources and crop_process records are not state-edge fluxes.",
+    "A zero-only or unobserved conditional edge cannot be called action validation.",
+    "No equation or parameter is promoted by this structural audit; model_status remains experimental and promotion_status remains hold."
+  ]
+}

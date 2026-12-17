@@ -1,0 +1,326 @@
+{
+  "schema": "agc-v2-thermal-state-reference-priors-v1",
+  "status": "partial_candidate_registry",
+  "date": "2026-09-17",
+  "purpose": "Traceable reference values and explicit sensitivity scenarios for initializing the AGC V2 multi-node thermal candidate. This file is not an AGC-calibrated parameter set and is not runtime default configuration.",
+  "model_status": "experimental",
+  "promotion_status": "hold",
+  "code_reuse": "No GreenLight or Modelica source code copied. Equations/values are separately recorded with attribution; license notices remain in the isolated reference archives.",
+  "references": [
+    {
+      "id": "GreenLight-Katzin-Vanthoor-Ch8",
+      "repository": "https://github.com/davkat1/GreenLight",
+      "commit": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f",
+      "license": "Clear BSD License",
+      "files": [
+        "greenlight/models/katzin_2021/definition/vanthoor_2011/greenhouse_vanthoor_2011_chapter_8.json",
+        "greenlight/models/katzin_2021/definition/extension_greenhouse_katzin_2021_vanthoor_2011.json"
+      ],
+      "equation_lineage": "Vanthoor 2011 Chapter 8 and Katzin 2021 extension; source-file equation/table labels retained per entry"
+    },
+    {
+      "id": "Greenhouses-Modelica-Library",
+      "repository": "https://github.com/queraltab/Greenhouses-Library",
+      "commit": "89ae0e8097eb0751abce2013d304fa5f9c09b885",
+      "license": "BSD 3-Clause",
+      "files": [
+        "Greenhouses/Components/Greenhouse/Cover.mo",
+        "Greenhouses/Components/Greenhouse/Air_Top.mo",
+        "Greenhouses/Components/Greenhouse/Canopy.mo",
+        "Greenhouses/Components/Greenhouse/Floor.mo",
+        "Greenhouses/Components/Greenhouse/ThermalScreen.mo",
+        "Greenhouses/Flows/HeatAndVapourTransfer/AirThroughScreen.mo"
+      ],
+      "equation_lineage": "Component parameter declarations, port balances and inline documentation"
+    }
+  ],
+  "parameter_entries": [
+    {
+      "parameter_name": "top_air_volume_m3_m2",
+      "local_model_field": "MultiNodeThermalParameters.top_air_volume_m3_m2",
+      "unit": "m3 air per m2 floor",
+      "area_basis": "floor_area",
+      "reference_values": [
+        {
+          "value": 0.4,
+          "unit": "m height above screen (equivalent per floor m2 only if plan area equals floor area)",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands: hGh=4.2 m and hAir=3.8 m; capTop=(hGh-hAir)*rhoAirCap*cPAir",
+          "source_kind": "reference_configuration_value"
+        },
+        {
+          "value": null,
+          "unit": "m height",
+          "source": "Greenhouses Library Air_Top requires caller-supplied h_Top; no default",
+          "source_kind": "required_unknown_input"
+        }
+      ],
+      "local_mapping": "V_top/A_floor = h_top * A_screen_plan/A_floor; AGC screen height and screen plan area are not established",
+      "local_sensitivity_scenarios": {
+        "values_m_height": [0.2, 0.4, 0.8],
+        "kind": "analyst_defined_half_nominal_nominal_double_sensitivity_grid",
+        "not_a_literature_confidence_interval": true
+      },
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "reference_point_plus_local_geometry_unknown",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "glass_areal_heat_capacity_per_cover_area",
+      "local_model_field": "MultiNodeThermalParameters.glass_capacity_j_m2_k",
+      "unit": "J m-2 cover K-1",
+      "area_basis": "cover_area",
+      "reference_values": [
+        {
+          "value": 2600,
+          "unit": "kg m-3",
+          "source": "Greenhouses Library Cover.mo rho default"
+        },
+        {
+          "value": 840,
+          "unit": "J kg-1 K-1",
+          "source": "Greenhouses Library Cover.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPRf=0.84e3"
+        },
+        {
+          "value": 0.001,
+          "unit": "m",
+          "source": "Greenhouses Library Cover.mo h_cov default"
+        },
+        {
+          "value": 0.004,
+          "unit": "m",
+          "source": "Greenhouses Library Cover.mo inline documentation says common cover thickness is 4 mm; GreenLight Vanthoor 2011 Table 8.2 hRf=4e-3"
+        }
+      ],
+      "derived_reference_span": {
+        "low": 2184,
+        "high": 8736,
+        "unit": "J m-2 cover K-1",
+        "formula": "rho_glass * cp_glass * thickness",
+        "interpretation": "span between the Modelica component default thickness and the stated common/GreenLight Netherlands thickness; not a statistical uncertainty interval"
+      },
+      "local_mapping": "C_glass/A_floor = rho*cp*h*A_cover/A_floor; AGC cover area to floor-area ratio and glazing build-up remain unknown",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "reference_material_properties_with_documented_model_default_disagreement",
+      "adoption_status": "candidate",
+      "default_allowed": false,
+      "note": "GreenLight uses separate external and internal cover heat-capacity states (capCovE and capCovIn are each 0.1*capCov), while the local candidate has one glass node. Do not sum or collapse those capacities without an explicit area/control-volume mapping."
+    },
+    {
+      "parameter_name": "canopy_heat_capacity_per_leaf_area",
+      "local_model_field": "MultiNodeThermalParameters.canopy_capacity_j_m2_k",
+      "unit": "J m-2 leaf K-1",
+      "area_basis": "leaf_area",
+      "reference_values": [
+        {
+          "value": 1200,
+          "unit": "J m-2 leaf K-1",
+          "source": "Greenhouses Library Canopy.mo Cap_leaf default; GreenLight Vanthoor 2011 Table 8.1 capLeaf=1.2e3"
+        }
+      ],
+      "local_mapping": "C_canopy/A_floor = 1200 * LAI_growing_area * 29.7432/96; local capacity field is per floor area, while reference value is per leaf area",
+      "local_sensitivity_scenarios": {
+        "values_j_m2_leaf_k": [600, 1200, 2400],
+        "kind": "analyst_defined_half_nominal_nominal_double_sensitivity_grid",
+        "not_a_literature_confidence_interval": true
+      },
+      "required_local_input": "time-varying LAI on the three-table growing-reference area; do not substitute 1.0 without an explicit crop initialization scenario",
+      "calibration_status": "literature_prior_not_AGC_calibrated",
+      "evidence_level": "cross_reference_agreement_with_basis_conversion_required",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "thermal_screen_heat_capacity_per_screen_area",
+      "local_model_field": "MultiNodeThermalParameters.screen_capacity_j_m2_k",
+      "unit": "J m-2 screen K-1",
+      "area_basis": "floor_area",
+      "reference_values": [
+        {
+          "value": 200,
+          "unit": "kg m-3",
+          "source": "Greenhouses Library ThermalScreen.mo rho default; GreenLight Vanthoor 2011 Table 8.2 rhoThScr=0.2e3"
+        },
+        {
+          "value": 1800,
+          "unit": "J kg-1 K-1",
+          "source": "Greenhouses Library ThermalScreen.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPThScr=1.8e3"
+        },
+        {
+          "value": 0.00035,
+          "unit": "m",
+          "source": "Greenhouses Library ThermalScreen.mo h default; GreenLight Vanthoor 2011 Table 8.2 hThScr=0.35e-3"
+        }
+      ],
+      "derived_reference_value": {
+        "value": 126,
+        "unit": "J m-2 screen K-1",
+        "formula": "rho * cp * thickness"
+      },
+      "local_sensitivity_scenarios": {
+        "values_j_m2_screen_k": [63, 126, 252],
+        "kind": "analyst_defined_half_nominal_nominal_double_sensitivity_grid",
+        "not_a_literature_confidence_interval": true
+      },
+      "local_mapping": "C_screen/A_floor = 126 * A_screen/A_floor; screen plan/effective area ratio is unknown",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "cross_reference_agreement_with_area_basis_unresolved",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "blackout_screen_heat_capacity_per_screen_area",
+      "local_model_field": "MultiNodeThermalParameters.blackout_screen_capacity_j_m2_k",
+      "unit": "J m-2 screen K-1",
+      "area_basis": "screen_area",
+      "reference_values": [
+        {
+          "value": 126,
+          "unit": "J m-2 screen K-1",
+          "source": "GreenLight Katzin 2021 extension: hBlScr=0.35e-3 m, rhoBlScr=0.2e3 kg m-3, cPBlScr=1.8e3 J kg-1 K-1"
+        }
+      ],
+      "local_mapping": "C_blackout/A_floor = 126 * A_blackout_screen/A_floor; AGC blackout fabric properties and area ratio unknown; Greenhouses Library source inspected has no dedicated blackout-screen component",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "single_reference_candidate",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "floor_heat_capacity_per_floor_area",
+      "local_model_field": "MultiNodeThermalParameters.floor_capacity_j_m2_k",
+      "unit": "J m-2 floor K-1",
+      "area_basis": "floor_area",
+      "reference_values": [
+        {
+          "value": 2300,
+          "unit": "kg m-3",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoFlr"
+        },
+        {
+          "value": 880,
+          "unit": "J kg-1 K-1",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands cPFlr"
+        },
+        {
+          "value": 0.02,
+          "unit": "m",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands hFlr"
+        }
+      ],
+      "derived_reference_value": {
+        "value": 40480,
+        "unit": "J m-2 floor K-1",
+        "formula": "rhoFlr * cpFlr * hFlr"
+      },
+      "local_sensitivity_scenarios": {
+        "values_j_m2_floor_k": [20240, 40480, 80960],
+        "kind": "analyst_defined_half_nominal_nominal_double_sensitivity_grid",
+        "not_a_literature_confidence_interval": true
+      },
+      "local_mapping": "Reference is a Netherlands GreenLight floor construction. AGC benches, pots, bare floor and substrate boundaries are not equivalent to a homogeneous 20-mm floor slab; Greenhouses Library Floor.mo requires caller-supplied rho, cp and V.",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "reference_configuration_not_local_material_identity",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "soil_volumetric_heat_capacity",
+      "local_model_field": "MultiNodeThermalParameters.soil_capacity_j_m2_k",
+      "unit": "J m-3 K-1",
+      "area_basis": "soil_volume",
+      "reference_values": [
+        {
+          "value": 1730000,
+          "unit": "J m-3 K-1",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoCpSo"
+        },
+        {
+          "value": [0.04, 0.08, 0.16, 0.32, 0.64],
+          "unit": "m layer thickness",
+          "source": "GreenLight Vanthoor 2011 Table 8.1 hSo1...hSo5"
+        }
+      ],
+      "local_sensitivity_scenarios": {
+        "effective_depth_m": [0.04, 0.12, 0.28],
+        "derived_capacity_j_m2_k": [69200, 207600, 484400],
+        "kind": "analyst_defined_lumping_of_first_1_2_or_3_reference_layers",
+        "not_a_literature_confidence_interval": true
+      },
+      "local_mapping": "C_soil/A_floor = rhoCpSo * effective_depth; local model uses one soil node, whereas GreenLight resolves five layers and inter-layer conduction",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "reference_soil_profile_requires_lumping_hypothesis",
+      "adoption_status": "candidate",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "screen_material_airflow_coefficient",
+      "local_model_fields": [
+        "MultiNodeThermalParameters.screen_flow_coefficient_m_s_k_066",
+        "MultiNodeThermalParameters.blackout_screen_flow_coefficient_m_s_k_066"
+      ],
+      "unit": "m3 m-2 floor s-1 K-0.66",
+      "area_basis": "floor_area",
+      "reference_values": [
+        {
+          "thermal_screen": 0.00005,
+          "blackout_screen": 0.00005,
+          "unit": "as defined by Greenhouses Library AirThroughScreen documentation",
+          "source": "GreenLight Vanthoor 2011 Table 8.2 kThScr=0.05e-3; Katzin 2021 extension kBlScr=5e-5"
+        }
+      ],
+      "equation": "f_screen = SC * K * abs(deltaT)^0.66 + buoyancy_term",
+      "source_unit_conflict": "GreenLight JSON lists K temperature exponent as +2/3, but the pinned Greenhouses Library AirThroughScreen documentation defines K in m3 m-2 s-1 K-0.66 and its equation multiplies by deltaT^0.66. Local Python equation follows the latter dimensional form; validate the unit metadata before parameter transfer.",
+      "local_mapping": "The reference airflow is normalized by greenhouse floor area; AGC material permeability, screen geometry, gap leakage and deployed geometry remain unknown, and reference values are not AGC defaults",
+      "calibration_status": "not_identified_from_AGC",
+      "evidence_level": "reference_equation_candidate_with_source_unit_metadata_conflict",
+      "adoption_status": "candidate_do_not_transfer_until_unit_audit",
+      "default_allowed": false
+    },
+    {
+      "parameter_name": "pipe_condensation_transfer_kg_m2_pipe_s_per_wratio",
+      "local_model_field": "HydronicPipeParameters.pipe_condensation_transfer_kg_m2_pipe_s_per_wratio",
+      "unit": "kg water m-2 pipe s-1 per (kg water kg-1 dry air)",
+      "area_basis": "pipe_surface_area; converted to floor_area using pi * diameter * pipe_length_per_floor_area",
+      "reference_values": [],
+      "local_equation": "m_cond = k_pipe * A_pipe_per_A_floor * max(0, w_indoor - w_sat(T_pipe_proxy))",
+      "source": "local analyst-defined linear humidity-ratio driving-force candidate; no matching pipe-condensation equation or AGC transfer coefficient identified in the pinned GreenLight or Greenhouses-Library sources",
+      "source_version": "local_candidate_v1; no upstream equation claimed",
+      "equation_source": "local analyst-defined linear humidity-ratio driving-force candidate; no matching pipe-condensation equation or AGC transfer coefficient identified in the pinned GreenLight or Greenhouses-Library sources",
+      "temperature_proxy": "equivalent hydronic pipe node; not measured pipe-wall temperature",
+      "calibration_status": "not_identified_from_AGC",
+      "identifiability_status": "not_identifiable_without pipe-wall temperature and condensate or surface-wetting evidence",
+      "evidence_level": "local_candidate_equation_no_upstream_pipe_condensation_reference",
+      "adoption_status": "candidate_disabled_by_default",
+      "default_value": null,
+      "default_allowed": false,
+      "prior_range": null,
+      "required_before_calibration": [
+        "pipe-wall temperature semantics or validated wall-temperature state",
+        "effective pipe surface area and area mapping",
+        "condensate or surface-wetting observation, or a declared non-identifiable sensitivity-only analysis"
+      ]
+    }
+  ],
+  "initialization_policy": {
+    "measured_main_air_temperature": "initialize indoor_air from the selected valid AGC row",
+    "hidden_temperature_nodes": {
+      "baseline_scenario": "initialize each hidden node at measured main-air temperature and retain provenance as a neutral start-state assumption",
+      "sensitivity_offsets_c": [-2, 0, 2],
+      "sensitivity_kind": "analyst_defined_initial_condition_scenarios_not_literature_uncertainty",
+      "greenlight_reference_initialization": "GreenLight chapter-8 file initializes most thermal nodes at 16.5 C and canopy at 20.5 C for a generic 16.5 C, approximately 70% RH, 390 ppm example; these are example initial conditions, not AGC priors"
+    },
+    "hidden_node_observability": "glass, top-air, canopy, floor/soil and screen temperatures are not direct AGC measurements; remain prior-initialized candidate states",
+    "promotion_status": "hold"
+  },
+  "unresolved_for_executable_agc_multinode_configuration": [
+    "AGC roof/screen plan area ratio and deployed screen geometry",
+    "AGC effective top-air volume and screen elevation",
+    "AGC glass construction and cover-area-to-floor-area ratio",
+    "floor, bench, pot and substrate thermal control-volume mapping",
+    "time-varying LAI basis and thermal screen crop-side area",
+    "AGC blackout-screen material properties",
+    "temperature-dependent convection/radiation mappings from source equations into the local topology",
+    "weather-side sky temperature or an explicitly approved derivation/scenario"
+  ]
+}

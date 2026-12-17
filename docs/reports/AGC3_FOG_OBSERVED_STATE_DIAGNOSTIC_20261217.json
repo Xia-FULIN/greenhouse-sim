@@ -1,0 +1,565 @@
+{
+  "warning": "Uses true historical indoor states only for diagnostic of simulated demand; no actual fog observed",
+  "data": [
+    {
+      "team": "cva",
+      "origin": 12876191,
+      "target": 12876479,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12876551,
+      "target": 12876839,
+      "aligned_rad": 17.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12876911,
+      "target": 12877199,
+      "aligned_rad": 781.000001,
+      "modeled": 56.2253942019775,
+      "from_indoor_actual": 22.771593953577643,
+      "from_reported_hd": 22.472999999999995,
+      "diagnostic_active": 9
+    },
+    {
+      "team": "cva",
+      "origin": 12877271,
+      "target": 12877559,
+      "aligned_rad": 555.999998,
+      "modeled": 65.5773917181834,
+      "from_indoor_actual": 11.781999165677682,
+      "from_reported_hd": 11.45099999999999,
+      "diagnostic_active": 9
+    },
+    {
+      "team": "cva",
+      "origin": 12877631,
+      "target": 12877919,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12877991,
+      "target": 12878279,
+      "aligned_rad": 36.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12878351,
+      "target": 12878639,
+      "aligned_rad": 340.0,
+      "modeled": 4.81543921825114,
+      "from_indoor_actual": 0.7684947686366651,
+      "from_reported_hd": 0.7259999999999992,
+      "diagnostic_active": 1
+    },
+    {
+      "team": "cva",
+      "origin": 12878711,
+      "target": 12878999,
+      "aligned_rad": 156.999998,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12879071,
+      "target": 12879359,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12879431,
+      "target": 12879719,
+      "aligned_rad": 35.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "cva",
+      "origin": 12879791,
+      "target": 12880079,
+      "aligned_rad": 545.0,
+      "modeled": 17.461228386615396,
+      "from_indoor_actual": 5.855686747185771,
+      "from_reported_hd": 5.675999999999996,
+      "diagnostic_active": 5
+    },
+    {
+      "team": "cva",
+      "origin": 12880151,
+      "target": 12880439,
+      "aligned_rad": 552.0,
+      "modeled": 170.80481422546706,
+      "from_indoor_actual": 72.97237016225037,
+      "from_reported_hd": 72.567,
+      "diagnostic_active": 11
+    },
+    {
+      "team": "cva",
+      "origin": 12880511,
+      "target": 12880799,
+      "aligned_rad": 1.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876191,
+      "target": 12876479,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876551,
+      "target": 12876839,
+      "aligned_rad": 17.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876911,
+      "target": 12877199,
+      "aligned_rad": 781.000001,
+      "modeled": 71.92533916676048,
+      "from_indoor_actual": 11.00957134567684,
+      "from_reported_hd": 10.857000000000001,
+      "diagnostic_active": 4
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877271,
+      "target": 12877559,
+      "aligned_rad": 555.999998,
+      "modeled": 62.666642916822305,
+      "from_indoor_actual": 5.4254700463377565,
+      "from_reported_hd": 5.346,
+      "diagnostic_active": 2
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877631,
+      "target": 12877919,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877991,
+      "target": 12878279,
+      "aligned_rad": 36.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12878351,
+      "target": 12878639,
+      "aligned_rad": 340.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12878711,
+      "target": 12878999,
+      "aligned_rad": 156.999998,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879071,
+      "target": 12879359,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879431,
+      "target": 12879719,
+      "aligned_rad": 35.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879791,
+      "target": 12880079,
+      "aligned_rad": 545.0,
+      "modeled": 51.463727363363326,
+      "from_indoor_actual": 2.6812833183495974,
+      "from_reported_hd": 2.607,
+      "diagnostic_active": 3
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880151,
+      "target": 12880439,
+      "aligned_rad": 552.0,
+      "modeled": 140.99548070120903,
+      "from_indoor_actual": 166.71704877287584,
+      "from_reported_hd": 166.22099999999998,
+      "diagnostic_active": 12
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880511,
+      "target": 12880799,
+      "aligned_rad": 1.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880871,
+      "target": 12881159,
+      "aligned_rad": 14.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12876191,
+      "target": 12876479,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12876551,
+      "target": 12876839,
+      "aligned_rad": 17.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12876911,
+      "target": 12877199,
+      "aligned_rad": 781.000001,
+      "modeled": 63.71800384854387,
+      "from_indoor_actual": 10.110452805238562,
+      "from_reported_hd": 9.998993400000002,
+      "diagnostic_active": 3
+    },
+    {
+      "team": "koala",
+      "origin": 12877271,
+      "target": 12877559,
+      "aligned_rad": 555.999998,
+      "modeled": 77.83921776911141,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12877631,
+      "target": 12877919,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12877991,
+      "target": 12878279,
+      "aligned_rad": 36.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12878351,
+      "target": 12878639,
+      "aligned_rad": 340.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12878711,
+      "target": 12878999,
+      "aligned_rad": 156.999998,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12879071,
+      "target": 12879359,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12879431,
+      "target": 12879719,
+      "aligned_rad": 35.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12879791,
+      "target": 12880079,
+      "aligned_rad": 545.0,
+      "modeled": 52.959721208151464,
+      "from_indoor_actual": 8.452567581903201,
+      "from_reported_hd": 8.349,
+      "diagnostic_active": 3
+    },
+    {
+      "team": "koala",
+      "origin": 12880151,
+      "target": 12880439,
+      "aligned_rad": 552.0,
+      "modeled": 108.52745069642744,
+      "from_indoor_actual": 52.334852988679,
+      "from_reported_hd": 51.90899999999999,
+      "diagnostic_active": 11
+    },
+    {
+      "team": "koala",
+      "origin": 12880511,
+      "target": 12880799,
+      "aligned_rad": 1.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12880871,
+      "target": 12881159,
+      "aligned_rad": 14.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "koala",
+      "origin": 12881231,
+      "target": 12881519,
+      "aligned_rad": 847.0,
+      "modeled": 154.76690056619194,
+      "from_indoor_actual": 84.2765081035194,
+      "from_reported_hd": 83.82000000000001,
+      "diagnostic_active": 12
+    },
+    {
+      "team": "koala",
+      "origin": 12881591,
+      "target": 12881879,
+      "aligned_rad": 316.0,
+      "modeled": 122.8460270416618,
+      "from_indoor_actual": 84.38775666813254,
+      "from_reported_hd": 83.9519967,
+      "diagnostic_active": 10
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876191,
+      "target": 12876479,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876551,
+      "target": 12876839,
+      "aligned_rad": 17.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876911,
+      "target": 12877199,
+      "aligned_rad": 781.000001,
+      "modeled": 62.634542816020804,
+      "from_indoor_actual": 69.50464794854933,
+      "from_reported_hd": 69.069,
+      "diagnostic_active": 12
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877271,
+      "target": 12877559,
+      "aligned_rad": 555.999998,
+      "modeled": 84.53048025268053,
+      "from_indoor_actual": 51.64460463975402,
+      "from_reported_hd": 51.21599999999999,
+      "diagnostic_active": 12
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877631,
+      "target": 12877919,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877991,
+      "target": 12878279,
+      "aligned_rad": 36.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12878351,
+      "target": 12878639,
+      "aligned_rad": 340.0,
+      "modeled": 29.402722525250397,
+      "from_indoor_actual": 9.051564331937312,
+      "from_reported_hd": 8.745000000000003,
+      "diagnostic_active": 9
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12878711,
+      "target": 12878999,
+      "aligned_rad": 156.999998,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879071,
+      "target": 12879359,
+      "aligned_rad": 0.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879431,
+      "target": 12879719,
+      "aligned_rad": 35.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879791,
+      "target": 12880079,
+      "aligned_rad": 545.0,
+      "modeled": 38.903724217202864,
+      "from_indoor_actual": 8.679293945013367,
+      "from_reported_hd": 8.349,
+      "diagnostic_active": 10
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12880151,
+      "target": 12880439,
+      "aligned_rad": 552.0,
+      "modeled": 122.6410005971621,
+      "from_indoor_actual": 218.79352325137953,
+      "from_reported_hd": 218.70900000000003,
+      "diagnostic_active": 12
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12880511,
+      "target": 12880799,
+      "aligned_rad": 1.0,
+      "modeled": 0.0,
+      "from_indoor_actual": 0.0,
+      "from_reported_hd": 0.0,
+      "diagnostic_active": 0
+    }
+  ]
+}

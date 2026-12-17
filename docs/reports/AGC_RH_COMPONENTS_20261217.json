@@ -1,0 +1,2742 @@
+{
+  "method": "Symmetric exact decomposition, two orders averaged; 2*E[T_component*water_component] is a raw cross term, not centered covariance. No target used to choose models. Paired bootstrap clusters on target date; exploratory after screening and only one site/season.",
+  "regimes": {
+    "all": {
+      "n": 56,
+      "days": 16,
+      "arms": {
+        "native_1p8": {
+          "T_error": {
+            "bias": 1.6594657048841472,
+            "rms": 2.182594282006621
+          },
+          "AH_error": {
+            "bias": -0.34988637422737706,
+            "rms": 2.087471880783704
+          },
+          "RH_error": {
+            "bias": -9.672886962827873,
+            "rms": 13.018765377153303
+          },
+          "T_component": {
+            "bias": -6.627903854378501,
+            "rms": 8.628756854477926
+          },
+          "water_component": {
+            "bias": -3.044983108449374,
+            "rms": 10.16282181735332
+          },
+          "RH_actual_T_model_water": {
+            "bias": -2.989224817193761,
+            "rms": 10.68857522604668
+          },
+          "RH_model_T_actual_water": {
+            "bias": -6.572145563122888,
+            "rms": 8.485448868116412
+          },
+          "interaction": {
+            "bias": -8.250140199606838,
+            "rms": 176.0591712718969
+          },
+          "nonlinear_order_interaction": {
+            "bias": -0.11151658251122651,
+            "rms": 1.3445019046072901
+          },
+          "joint_error_mse_identity": {
+            "thermal": 74.4554448536998,
+            "water": 103.28294729127263,
+            "joint": -8.250140199606838,
+            "total": 169.48825194536556
+          },
+          "n_opposite_sign": 26
+        },
+        "venlo_active_geometry": {
+          "T_error": {
+            "bias": 1.1215364692791678,
+            "rms": 1.712990910429826
+          },
+          "AH_error": {
+            "bias": -0.9846023478307883,
+            "rms": 1.8824178896418946
+          },
+          "RH_error": {
+            "bias": -10.467686328567432,
+            "rms": 13.2351508949664
+          },
+          "T_component": {
+            "bias": -4.581862731621117,
+            "rms": 6.9264141870512
+          },
+          "water_component": {
+            "bias": -5.885823596946317,
+            "rms": 9.834506203081908
+          },
+          "RH_actual_T_model_water": {
+            "bias": -5.983401141374537,
+            "rms": 10.09097791991888
+          },
+          "RH_model_T_actual_water": {
+            "bias": -4.679440276049337,
+            "rms": 7.07694689052268
+          },
+          "interaction": {
+            "bias": 30.476493463489327,
+            "rms": 116.08564189331584
+          },
+          "nonlinear_order_interaction": {
+            "bias": 0.1951550888564403,
+            "rms": 0.8773162879246448
+          },
+          "joint_error_mse_identity": {
+            "thermal": 47.97521349058413,
+            "water": 96.71751225845651,
+            "joint": 30.476493463489327,
+            "total": 175.16921921252992
+          },
+          "n_opposite_sign": 22
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": {
+            "bias": 1.1897623796531152,
+            "rms": 1.7861509232893378
+          },
+          "AH_error": {
+            "bias": -0.6102185935338329,
+            "rms": 1.744337163266351
+          },
+          "RH_error": {
+            "bias": -8.50738134282876,
+            "rms": 11.403234036726877
+          },
+          "T_component": {
+            "bias": -4.978373010459213,
+            "rms": 7.415191336854365
+          },
+          "water_component": {
+            "bias": -3.5290083323695476,
+            "rms": 8.812929655895267
+          },
+          "RH_actual_T_model_water": {
+            "bias": -3.5175178303479995,
+            "rms": 9.078876979328712
+          },
+          "RH_model_T_actual_water": {
+            "bias": -4.966882508437665,
+            "rms": 7.381548988816249
+          },
+          "interaction": {
+            "bias": -2.6190451855519625,
+            "rms": 122.8941967087063
+          },
+          "nonlinear_order_interaction": {
+            "bias": -0.02298100404309622,
+            "rms": 0.9084984541064319
+          },
+          "joint_error_mse_identity": {
+            "thermal": 54.985062562160024,
+            "water": 77.66772911975828,
+            "joint": -2.6190451855519625,
+            "total": 130.03374649636635
+          },
+          "n_opposite_sign": 30
+        }
+      },
+      "exploratory_paired_day_block_rmse_delta_95": {
+        "venlo_active_geometry": {
+          "T_error": [
+            -0.7277700606830559,
+            -0.24113751035572406
+          ],
+          "AH_error": [
+            -0.6740236982435164,
+            0.2199626814129081
+          ],
+          "RH_error": [
+            -0.2084518139567404,
+            0.7915470839002321
+          ]
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": [
+            -0.6710944357353443,
+            -0.15584223845270762
+          ],
+          "AH_error": [
+            -0.7951684132816936,
+            0.06776880073136438
+          ],
+          "RH_error": [
+            -2.967341021068183,
+            -0.3268116824127443
+          ]
+        }
+      }
+    },
+    "dark": {
+      "n": 16,
+      "days": 4,
+      "arms": {
+        "native_1p8": {
+          "T_error": {
+            "bias": 1.4356808537579142,
+            "rms": 2.051759955864547
+          },
+          "AH_error": {
+            "bias": -0.7784328192884641,
+            "rms": 1.1580061723755224
+          },
+          "RH_error": {
+            "bias": -11.086898387667748,
+            "rms": 12.4777327264535
+          },
+          "T_component": {
+            "bias": -6.218074680724593,
+            "rms": 8.832311231265123
+          },
+          "water_component": {
+            "bias": -4.8688237069431635,
+            "rms": 7.419234760646971
+          },
+          "RH_actual_T_model_water": {
+            "bias": -4.938247638611481,
+            "rms": 7.638754078689135
+          },
+          "RH_model_T_actual_water": {
+            "bias": -6.28749861239291,
+            "rms": 8.831751390375272
+          },
+          "interaction": {
+            "bias": 22.639047873284447,
+            "rms": 90.77766823294584
+          },
+          "nonlinear_order_interaction": {
+            "bias": 0.13884786333663346,
+            "rms": 0.6230840787220246
+          },
+          "joint_error_mse_identity": {
+            "thermal": 78.00972168593205,
+            "water": 55.04504443359231,
+            "joint": 22.639047873284447,
+            "total": 155.69381399280869
+          },
+          "n_opposite_sign": 6
+        },
+        "venlo_active_geometry": {
+          "T_error": {
+            "bias": 1.141161409656931,
+            "rms": 1.8612895969331344
+          },
+          "AH_error": {
+            "bias": -0.9358241634140243,
+            "rms": 1.2548836046260132
+          },
+          "RH_error": {
+            "bias": -10.825392465069156,
+            "rms": 12.231121861951321
+          },
+          "T_component": {
+            "bias": -4.920218479520532,
+            "rms": 8.027203712808706
+          },
+          "water_component": {
+            "bias": -5.905173985548626,
+            "rms": 8.06927429341851
+          },
+          "RH_actual_T_model_water": {
+            "bias": -5.967889738599469,
+            "rms": 8.246692179245912
+          },
+          "RH_model_T_actual_water": {
+            "bias": -4.982934232571375,
+            "rms": 8.049032950859905
+          },
+          "interaction": {
+            "bias": 20.051154932548897,
+            "rms": 87.4452076392983
+          },
+          "nonlinear_order_interaction": {
+            "bias": 0.12543150610168574,
+            "rms": 0.5974301508248141
+          },
+          "joint_error_mse_identity": {
+            "thermal": 64.43599944692987,
+            "water": 65.11318762242482,
+            "joint": 20.051154932548897,
+            "total": 149.60034200190353
+          },
+          "n_opposite_sign": 7
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": {
+            "bias": 1.2248897802257757,
+            "rms": 1.9715994177663503
+          },
+          "AH_error": {
+            "bias": -0.586995320264454,
+            "rms": 1.1252871177160115
+          },
+          "RH_error": {
+            "bias": -9.023872331649505,
+            "rms": 10.520596993474914
+          },
+          "T_component": {
+            "bias": -5.393532216867906,
+            "rms": 8.708865089133884
+          },
+          "water_component": {
+            "bias": -3.6303401147816015,
+            "rms": 7.385735657470597
+          },
+          "RH_actual_T_model_water": {
+            "bias": -3.562428484741023,
+            "rms": 7.681837626117506
+          },
+          "RH_model_T_actual_water": {
+            "bias": -5.325620586827329,
+            "rms": 8.468585091842622
+          },
+          "interaction": {
+            "bias": -19.710461243654162,
+            "rms": 144.79555683128484
+          },
+          "nonlinear_order_interaction": {
+            "bias": -0.13582326008115597,
+            "rms": 0.9560679952161212
+          },
+          "joint_error_mse_identity": {
+            "thermal": 75.84433114073494,
+            "water": 54.54909120203263,
+            "joint": -19.710461243654162,
+            "total": 110.68296109911341
+          },
+          "n_opposite_sign": 8
+        }
+      },
+      "exploratory_paired_day_block_rmse_delta_95": {
+        "venlo_active_geometry": {
+          "T_error": null,
+          "AH_error": null,
+          "RH_error": null
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": null,
+          "AH_error": null,
+          "RH_error": null
+        }
+      }
+    },
+    "bright": {
+      "n": 17,
+      "days": 5,
+      "arms": {
+        "native_1p8": {
+          "T_error": {
+            "bias": 2.401955439623354,
+            "rms": 2.922626528113876
+          },
+          "AH_error": {
+            "bias": 1.3494075265195131,
+            "rms": 2.937449089474494
+          },
+          "RH_error": {
+            "bias": -2.9978878781816167,
+            "rms": 10.281977307208024
+          },
+          "T_component": {
+            "bias": -8.475482357582031,
+            "rms": 10.577320624193218
+          },
+          "water_component": {
+            "bias": 5.477594479400413,
+            "rms": 11.939395067219632
+          },
+          "RH_actual_T_model_water": {
+            "bias": 6.049809664361993,
+            "rms": 12.898631860797096
+          },
+          "RH_model_T_actual_water": {
+            "bias": -7.903267172620453,
+            "rms": 9.933635472309962
+          },
+          "interaction": {
+            "bias": -148.70980881219094,
+            "rms": 272.2789628530396
+          },
+          "nonlinear_order_interaction": {
+            "bias": -1.1444303699231597,
+            "rms": 2.168615233817851
+          },
+          "joint_error_mse_identity": {
+            "thermal": 111.87971158698322,
+            "water": 142.54915457114848,
+            "joint": -148.70980881219094,
+            "total": 105.71905734594075
+          },
+          "n_opposite_sign": 14
+        },
+        "venlo_active_geometry": {
+          "T_error": {
+            "bias": 1.2413956460915612,
+            "rms": 2.006084598983226
+          },
+          "AH_error": {
+            "bias": -0.2441429608574003,
+            "rms": 2.2901735737401725
+          },
+          "RH_error": {
+            "bias": -5.534134424264454,
+            "rms": 11.24084373130455
+          },
+          "T_component": {
+            "bias": -4.354106951111151,
+            "rms": 7.16712536490615
+          },
+          "water_component": {
+            "bias": -1.1800274731533016,
+            "rms": 9.739970785754805
+          },
+          "RH_actual_T_model_water": {
+            "bias": -1.112102713948035,
+            "rms": 10.042875120648379
+          },
+          "RH_model_T_actual_water": {
+            "bias": -4.286182191905884,
+            "rms": 7.2491276762683
+          },
+          "interaction": {
+            "bias": -19.87814911202945,
+            "rms": 139.14463929938753
+          },
+          "nonlinear_order_interaction": {
+            "bias": -0.13584951841053208,
+            "rms": 1.1921829175701577
+          },
+          "joint_error_mse_identity": {
+            "thermal": 51.36768599628112,
+            "water": 94.86703090735708,
+            "joint": -19.87814911202945,
+            "total": 126.35656779160878
+          },
+          "n_opposite_sign": 11
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": {
+            "bias": 1.2750115657020735,
+            "rms": 2.0420514082859644
+          },
+          "AH_error": {
+            "bias": -0.1389965803656255,
+            "rms": 2.240516756058468
+          },
+          "RH_error": {
+            "bias": -5.228846000889416,
+            "rms": 10.883744711678846
+          },
+          "T_component": {
+            "bias": -4.491107261677315,
+            "rms": 7.324566391434821
+          },
+          "water_component": {
+            "bias": -0.7377387392121015,
+            "rms": 9.52180094323292
+          },
+          "RH_actual_T_model_water": {
+            "bias": -0.6473841808525717,
+            "rms": 9.827005143889645
+          },
+          "RH_model_T_actual_water": {
+            "bias": -4.400752703317785,
+            "rms": 7.368589626798163
+          },
+          "interaction": {
+            "bias": -25.858067076090585,
+            "rms": 138.10832730754177
+          },
+          "nonlinear_order_interaction": {
+            "bias": -0.18070911671906068,
+            "rms": 1.1771333573307763
+          },
+          "joint_error_mse_identity": {
+            "thermal": 53.649272822536524,
+            "water": 90.66469320255133,
+            "joint": -25.858067076090585,
+            "total": 118.45589894899723
+          },
+          "n_opposite_sign": 12
+        }
+      },
+      "exploratory_paired_day_block_rmse_delta_95": {
+        "venlo_active_geometry": {
+          "T_error": [
+            -1.2867174997057735,
+            -0.50162651297435
+          ],
+          "AH_error": [
+            -1.601985349906795,
+            0.3997262695730308
+          ],
+          "RH_error": [
+            -0.7822023522242549,
+            2.2565483213587303
+          ]
+        },
+        "open_geometry_plus_condensate_routing": {
+          "T_error": [
+            -1.2457232467165975,
+            -0.46830771547606664
+          ],
+          "AH_error": [
+            -1.579507473912427,
+            0.2369260699914646
+          ],
+          "RH_error": [
+            -0.9516849753837935,
+            1.6954981478823488
+          ]
+        }
+      }
+    }
+  },
+  "points": [
+    {
+      "team": "cva",
+      "origin": 12876191,
+      "target": 12876479,
+      "day": "2022-05-28",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 1.8017682101359451,
+        "AH_error": -0.9900864610659692,
+        "RH_error": -16.051689852843325,
+        "T_component": -8.772982019876835,
+        "water_component": -7.278707832966504,
+        "RH_actual_T_model_water": -7.67446216498783,
+        "RH_model_T_actual_water": -9.168736351898161,
+        "interaction": 127.71194589310363,
+        "nonlinear_order_interaction": 0.7915086640426523
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.406013318797596,
+        "AH_error": -1.1681832282325857,
+        "RH_error": -15.567077989743922,
+        "T_component": -6.881392436261486,
+        "water_component": -8.685685553482436,
+        "RH_actual_T_model_water": -9.054944532007852,
+        "RH_model_T_actual_water": -7.250651414786901,
+        "interaction": 119.53922174295938,
+        "nonlinear_order_interaction": 0.7385179570508313
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.4338986394547444,
+        "AH_error": -0.7259346237759434,
+        "RH_error": -12.546851669202724,
+        "T_component": -7.15370764353122,
+        "water_component": -5.3931440256715035,
+        "RH_actual_T_model_water": -5.626940700133403,
+        "RH_model_T_actual_water": -7.38750431799312,
+        "interaction": 77.16195127822193,
+        "nonlinear_order_interaction": 0.4675933489237991
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12876551,
+      "target": 12876839,
+      "day": "2022-05-30",
+      "rad": 17.0,
+      "native_1p8": {
+        "T_error": 0.9928817149789939,
+        "AH_error": -2.5756289979088898,
+        "RH_error": -25.427162676981837,
+        "T_component": -4.703005217462895,
+        "water_component": -20.724157459518928,
+        "RH_actual_T_model_water": -21.353197293569593,
+        "RH_model_T_actual_water": -5.3320450515135605,
+        "interaction": 194.93164131928017,
+        "nonlinear_order_interaction": 1.258079668101331
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.9368143941236742,
+        "AH_error": -2.5945011626746357,
+        "RH_error": -25.352243071254904,
+        "T_component": -4.441603054728304,
+        "water_component": -20.9106400165266,
+        "RH_actual_T_model_water": -21.50965657319678,
+        "RH_model_T_actual_water": -5.040619611398483,
+        "interaction": 185.75352514745694,
+        "nonlinear_order_interaction": 1.1980331133403581
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.0662411389186044,
+        "AH_error": -2.442974244968198,
+        "RH_error": -24.68683864832093,
+        "T_component": -5.072531444739688,
+        "water_component": -19.614307203581227,
+        "RH_actual_T_model_water": -20.253425892575095,
+        "RH_model_T_actual_water": -5.711650133733556,
+        "interaction": 198.98838011389992,
+        "nonlinear_order_interaction": 1.278237377987736
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12876911,
+      "target": 12877199,
+      "day": "2022-05-31",
+      "rad": 781.000001,
+      "native_1p8": {
+        "T_error": -0.7604756475536938,
+        "AH_error": -2.8121576756671196,
+        "RH_error": -9.15118536713939,
+        "T_component": 2.7838672787735526,
+        "water_component": -11.935052645912936,
+        "RH_actual_T_model_water": -11.680845802367287,
+        "RH_model_T_actual_water": 3.038074122319202,
+        "interaction": -66.45120506279346,
+        "nonlinear_order_interaction": -0.5084136870913056
+      },
+      "venlo_active_geometry": {
+        "T_error": -1.5107468634189694,
+        "AH_error": -3.9232469527884017,
+        "RH_error": -11.555728156602804,
+        "T_component": 5.462122941970527,
+        "water_component": -17.01785109857333,
+        "RH_actual_T_model_water": -16.2959719850194,
+        "RH_model_T_actual_water": 6.184002055524459,
+        "interaction": -185.90718981711146,
+        "nonlinear_order_interaction": -1.443758227107864
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -1.466586279251537,
+        "AH_error": -3.7398371536259027,
+        "RH_error": -10.87365426663493,
+        "T_component": 5.3275451342170825,
+        "water_component": -16.201199400852012,
+        "RH_actual_T_model_water": -15.53414358499839,
+        "RH_model_T_actual_water": 5.994600950070705,
+        "interaction": -172.6252420729797,
+        "nonlinear_order_interaction": -1.3341116317072448
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12877271,
+      "target": 12877559,
+      "day": "2022-06-01",
+      "rad": 555.999998,
+      "native_1p8": {
+        "T_error": 1.3785821448853888,
+        "AH_error": 0.8401902091496254,
+        "RH_error": 0.08360018018333193,
+        "T_component": -4.327608590538926,
+        "water_component": 4.411208770722251,
+        "RH_actual_T_model_water": 4.5865731520365145,
+        "RH_model_T_actual_water": -4.152244209224662,
+        "interaction": -38.17996994167653,
+        "nonlinear_order_interaction": -0.3507287626285276
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.24161207143626484,
+        "AH_error": -0.38434606582633,
+        "RH_error": -1.3604452087892867,
+        "T_component": 0.7525132797592846,
+        "water_component": -2.1129584885485784,
+        "RH_actual_T_model_water": -2.098133645706376,
+        "RH_model_T_actual_water": 0.7673381226014868,
+        "interaction": -3.180058644425823,
+        "nonlinear_order_interaction": -0.029649685684404403
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.23380220714771127,
+        "AH_error": -0.38018273846285133,
+        "RH_error": -1.361436755894573,
+        "T_component": 0.7281559883134996,
+        "water_component": -2.0895927442080797,
+        "RH_actual_T_model_water": -2.0754061664992633,
+        "RH_model_T_actual_water": 0.742342566022316,
+        "interaction": -3.0430989396631043,
+        "nonlinear_order_interaction": -0.028373155417632745
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12877631,
+      "target": 12877919,
+      "day": "2022-06-02",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 0.4491744364977066,
+        "AH_error": -2.26422358454343,
+        "RH_error": -18.75001408322609,
+        "T_component": -2.154361793209546,
+        "water_component": -16.595652290016545,
+        "RH_actual_T_model_water": -16.820762109747534,
+        "RH_model_T_actual_water": -2.3794716129405344,
+        "interaction": 71.5060784540043,
+        "nonlinear_order_interaction": 0.4502196394619773
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.23570137814242642,
+        "AH_error": -2.3125053912797764,
+        "RH_error": -18.19413723340614,
+        "T_component": -1.1362191315887031,
+        "water_component": -17.057918101817435,
+        "RH_actual_T_model_water": -17.17944434894197,
+        "RH_model_T_actual_water": -1.2577453787132384,
+        "interaction": 38.76306578471645,
+        "nonlinear_order_interaction": 0.2430524942490706
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.2412018836033134,
+        "AH_error": -2.309004114760361,
+        "RH_error": -18.191987333845944,
+        "T_component": -1.162704355802255,
+        "water_component": -17.029282978043675,
+        "RH_actual_T_model_water": -17.153433605208193,
+        "RH_model_T_actual_water": -1.2868549829667728,
+        "interaction": 39.60004298952116,
+        "nonlinear_order_interaction": 0.24830125432903571
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12877991,
+      "target": 12878279,
+      "day": "2022-06-04",
+      "rad": 36.0,
+      "native_1p8": {
+        "T_error": 0.9920018483119364,
+        "AH_error": -1.8673101618438874,
+        "RH_error": -18.92528190511635,
+        "T_component": -5.0427117041695695,
+        "water_component": -13.88257020094678,
+        "RH_actual_T_model_water": -14.299127176042873,
+        "RH_model_T_actual_water": -5.459268679265662,
+        "interaction": 140.01159847254004,
+        "nonlinear_order_interaction": 0.8331139501921854
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.8598210922428073,
+        "AH_error": -1.9389080871773263,
+        "RH_error": -18.847348914200083,
+        "T_component": -4.376534608762583,
+        "water_component": -14.4708143054375,
+        "RH_actual_T_model_water": -14.84739594295877,
+        "RH_model_T_actual_water": -4.753116246283852,
+        "interaction": 126.6640392494478,
+        "nonlinear_order_interaction": 0.7531632750425388
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.8608272199788267,
+        "AH_error": -1.9386900202330217,
+        "RH_error": -18.85030753207161,
+        "T_component": -4.381548467845043,
+        "water_component": -14.468759064226568,
+        "RH_actual_T_model_water": -14.845726072021833,
+        "RH_model_T_actual_water": -4.7585154756403085,
+        "interaction": 126.79113821896199,
+        "nonlinear_order_interaction": 0.7539340155905307
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12878351,
+      "target": 12878639,
+      "day": "2022-06-05",
+      "rad": 340.0,
+      "native_1p8": {
+        "T_error": -0.8973088099765434,
+        "AH_error": -1.5702813725599913,
+        "RH_error": -3.5494369423328465,
+        "T_component": 3.3706860847858877,
+        "water_component": -6.920123027118748,
+        "RH_actual_T_model_water": -6.745302002222303,
+        "RH_model_T_actual_water": 3.545507109682333,
+        "interaction": -46.65112478503112,
+        "nonlinear_order_interaction": -0.34964204979289093
+      },
+      "venlo_active_geometry": {
+        "T_error": -1.3063369020098925,
+        "AH_error": -2.119304335382221,
+        "RH_error": -4.569015682930932,
+        "T_component": 4.882770786198389,
+        "water_component": -9.45178646912932,
+        "RH_actual_T_model_water": -9.103685509219744,
+        "RH_model_T_actual_water": 5.230871746107965,
+        "interaction": -92.30181369769973,
+        "nonlinear_order_interaction": -0.6962019198191456
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -1.2701077123871372,
+        "AH_error": -2.055650552137216,
+        "RH_error": -4.406251298355215,
+        "T_component": 4.751896517346353,
+        "water_component": -9.158147815701568,
+        "RH_actual_T_model_water": -8.83025426366433,
+        "RH_model_T_actual_water": 5.079790069383591,
+        "interaction": -87.03714142155079,
+        "nonlinear_order_interaction": -0.6557871040744772
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12878711,
+      "target": 12878999,
+      "day": "2022-06-06",
+      "rad": 156.999998,
+      "native_1p8": {
+        "T_error": 0.7090905341311924,
+        "AH_error": -1.803971228891161,
+        "RH_error": -13.642865813405564,
+        "T_component": -3.1124920772707227,
+        "water_component": -10.53037373613487,
+        "RH_actual_T_model_water": -10.748968000434132,
+        "RH_model_T_actual_water": -3.3310863415699856,
+        "interaction": 65.55140964883897,
+        "nonlinear_order_interaction": 0.43718852859852575
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.014122201035473125,
+        "AH_error": -2.2273290381774498,
+        "RH_error": -13.32843524873951,
+        "T_component": -0.062389085622314155,
+        "water_component": -13.266046163117196,
+        "RH_actual_T_model_water": -13.271546782108686,
+        "RH_model_T_actual_water": -0.06788970461380472,
+        "interaction": 1.6553129798805817,
+        "nonlinear_order_interaction": 0.011001237982981138
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.015593414218336932,
+        "AH_error": -2.227112180978521,
+        "RH_error": -13.333067691285038,
+        "T_component": -0.06888582269429122,
+        "water_component": -13.264181868590775,
+        "RH_actual_T_model_water": -13.270254637835762,
+        "RH_model_T_actual_water": -0.07495859193927856,
+        "interaction": 1.8274281607691532,
+        "nonlinear_order_interaction": 0.012145538489974683
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12879071,
+      "target": 12879359,
+      "day": "2022-06-07",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": -0.7162060299721738,
+        "AH_error": -1.000927564001218,
+        "RH_error": -2.9695336849412257,
+        "T_component": 3.4941252954490167,
+        "water_component": -6.4636589803902424,
+        "RH_actual_T_model_water": -6.326254788957073,
+        "RH_model_T_actual_water": 3.6315294868821866,
+        "interaction": -45.16966868907549,
+        "nonlinear_order_interaction": -0.2748083828663397
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.9642862637474572,
+        "AH_error": -1.153631447502363,
+        "RH_error": -2.7905108851435187,
+        "T_component": 4.715925917486196,
+        "water_component": -7.506436802629715,
+        "RH_actual_T_model_water": -7.291403226302208,
+        "RH_model_T_actual_water": 4.9309594938137025,
+        "interaction": -70.79959973098737,
+        "nonlinear_order_interaction": -0.4300671526550133
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.9567265702764018,
+        "AH_error": -1.1313502656518235,
+        "RH_error": -2.677884823586666,
+        "T_component": 4.681865754661985,
+        "water_component": -7.359750578248651,
+        "RH_actual_T_model_water": -7.150577417866955,
+        "RH_model_T_actual_water": 4.89103891504368,
+        "interaction": -68.91472839031219,
+        "nonlinear_order_interaction": -0.4183463207633906
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12879431,
+      "target": 12879719,
+      "day": "2022-06-09",
+      "rad": 35.0,
+      "native_1p8": {
+        "T_error": -0.12959989261076643,
+        "AH_error": -1.4317461350289342,
+        "RH_error": -9.682338964150361,
+        "T_component": 0.6781312208014967,
+        "water_component": -10.360470184951872,
+        "RH_actual_T_model_water": -10.31998946636628,
+        "RH_model_T_actual_water": 0.7186119393870882,
+        "interaction": -14.051516589197842,
+        "nonlinear_order_interaction": -0.08096143717118309
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.2797984204465358,
+        "AH_error": -1.6315656905526517,
+        "RH_error": -10.401040509339708,
+        "T_component": 1.4593505494375663,
+        "water_component": -11.860391058777289,
+        "RH_actual_T_model_water": -11.76028370409935,
+        "RH_model_T_actual_water": 1.5594579041155043,
+        "interaction": -34.61693641634207,
+        "nonlinear_order_interaction": -0.20021470935587615
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.23354242982341944,
+        "AH_error": -1.60527177627708,
+        "RH_error": -10.435335552150732,
+        "T_component": 1.2175028911091843,
+        "water_component": -11.652838443259945,
+        "RH_actual_T_model_water": -11.570757843533343,
+        "RH_model_T_actual_water": 1.2995834908357864,
+        "interaction": -28.37472898859446,
+        "nonlinear_order_interaction": -0.16416119945320418
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12879791,
+      "target": 12880079,
+      "day": "2022-06-10",
+      "rad": 545.0,
+      "native_1p8": {
+        "T_error": -0.5219378107382582,
+        "AH_error": -1.8669224769885133,
+        "RH_error": -6.152499683224818,
+        "T_component": 1.9864927900017797,
+        "water_component": -8.138992473226597,
+        "RH_actual_T_model_water": -8.019553783214313,
+        "RH_model_T_actual_water": 2.105931480014064,
+        "interaction": -32.336099731886776,
+        "nonlinear_order_interaction": -0.2388773800245758
+      },
+      "venlo_active_geometry": {
+        "T_error": -1.32468344418362,
+        "AH_error": -2.94178106798441,
+        "RH_error": -8.131282542643902,
+        "T_component": 4.995709313767488,
+        "water_component": -13.126991856411404,
+        "RH_actual_T_model_water": -12.636717262731729,
+        "RH_model_T_actual_water": 5.485983907447164,
+        "interaction": -131.15727095764885,
+        "nonlinear_order_interaction": -0.9805491873593439
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -1.3241500128635053,
+        "AH_error": -2.941342998252086,
+        "RH_error": -8.13114756239132,
+        "T_component": 4.99368357772012,
+        "water_component": -13.124831140111453,
+        "RH_actual_T_model_water": -12.634835490016215,
+        "RH_model_T_actual_water": 5.483679227815358,
+        "interaction": -131.0825074494484,
+        "nonlinear_order_interaction": -0.979991300190477
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12880151,
+      "target": 12880439,
+      "day": "2022-06-11",
+      "rad": 552.0,
+      "native_1p8": {
+        "T_error": 1.7607916567475783,
+        "AH_error": -0.35710089165463366,
+        "RH_error": -6.678600925496745,
+        "T_component": -5.014319662948456,
+        "water_component": -1.6642812625482897,
+        "RH_actual_T_model_water": -1.747369460534145,
+        "RH_model_T_actual_water": -5.097407860934311,
+        "interaction": 16.69047651894514,
+        "nonlinear_order_interaction": 0.16617639597171063
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.25782782082763944,
+        "AH_error": -1.8565022572366487,
+        "RH_error": -9.734726373467737,
+        "T_component": -0.716842337617031,
+        "water_component": -9.017884035850692,
+        "RH_actual_T_model_water": -9.08425440406186,
+        "RH_model_T_actual_water": -0.7832127058281984,
+        "interaction": 12.92880214523703,
+        "nonlinear_order_interaction": 0.13274073642233475
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.26554065521741066,
+        "AH_error": -1.8529582789326344,
+        "RH_error": -9.73693705897221,
+        "T_component": -0.7382323576205039,
+        "water_component": -8.998704701351706,
+        "RH_actual_T_model_water": -9.066912975905417,
+        "RH_model_T_actual_water": -0.8064406321742155,
+        "interaction": 13.286269974419163,
+        "nonlinear_order_interaction": 0.13641654910742318
+      }
+    },
+    {
+      "team": "cva",
+      "origin": 12880511,
+      "target": 12880799,
+      "day": "2022-06-12",
+      "rad": 1.0,
+      "native_1p8": {
+        "T_error": -0.19204060696706904,
+        "AH_error": -1.268773170807906,
+        "RH_error": -7.351910028349025,
+        "T_component": 0.9068421450724387,
+        "water_component": -8.258752173421506,
+        "RH_actual_T_model_water": -8.21161806615062,
+        "RH_model_T_actual_water": 0.953976252343324,
+        "interaction": -14.978769073134446,
+        "nonlinear_order_interaction": -0.09426821454177059
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.4733565785093887,
+        "AH_error": -1.3810993247792087,
+        "RH_error": -6.819978109609579,
+        "T_component": 2.2463032373688776,
+        "water_component": -9.06628134697847,
+        "RH_actual_T_model_water": -8.938603390615356,
+        "RH_model_T_actual_water": 2.373981193731993,
+        "interaction": -40.73123428122962,
+        "nonlinear_order_interaction": -0.25535591272623037
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.4318272264039038,
+        "AH_error": -1.2302948039955357,
+        "RH_error": -6.0071577396287665,
+        "T_component": 2.0590364533826744,
+        "water_component": -8.06619419301147,
+        "RH_actual_T_model_water": -7.9625824943539385,
+        "RH_model_T_actual_water": 2.162648152040205,
+        "interaction": -33.21717576694852,
+        "nonlinear_order_interaction": -0.20722339731506167
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876191,
+      "target": 12876479,
+      "day": "2022-05-28",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 2.1813186042314356,
+        "AH_error": -1.5525584490580773,
+        "RH_error": -18.827051491459372,
+        "T_component": -9.32842500268935,
+        "water_component": -9.498626488770022,
+        "RH_actual_T_model_water": -10.108183157112336,
+        "RH_model_T_actual_water": -9.937981671031665,
+        "interaction": 177.21444965809926,
+        "nonlinear_order_interaction": 1.2191133366846287
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.03645866174109,
+        "AH_error": -1.616022652949498,
+        "RH_error": -18.653047164569266,
+        "T_component": -8.726814762030354,
+        "water_component": -9.926232402538911,
+        "RH_actual_T_model_water": -10.521377132027737,
+        "RH_model_T_actual_water": -9.32195949151918,
+        "interaction": 173.24878292364122,
+        "nonlinear_order_interaction": 1.1902894589776452
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.1840069474984745,
+        "AH_error": -1.463639740852713,
+        "RH_error": -18.328014055134247,
+        "T_component": -9.37405427105746,
+        "water_component": -8.953959784076787,
+        "RH_actual_T_model_water": -9.529263510525794,
+        "RH_model_T_actual_water": -9.949357997506468,
+        "interaction": 167.86980991360346,
+        "nonlinear_order_interaction": 1.150607452898015
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876551,
+      "target": 12876839,
+      "day": "2022-05-30",
+      "rad": 17.0,
+      "native_1p8": {
+        "T_error": -0.30990217096688966,
+        "AH_error": -2.7043526064641803,
+        "RH_error": -15.95970223511781,
+        "T_component": 1.291305990497996,
+        "water_component": -17.25100822561579,
+        "RH_actual_T_model_water": -17.092569175816713,
+        "RH_model_T_actual_water": 1.4497450402970742,
+        "interaction": -44.55266052773575,
+        "nonlinear_order_interaction": -0.3168780995981564
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.3300169150373584,
+        "AH_error": -2.710526725599779,
+        "RH_error": -15.925144526280476,
+        "T_component": 1.375670569938169,
+        "water_component": -17.300815096218624,
+        "RH_actual_T_model_water": -17.131592030370783,
+        "RH_model_T_actual_water": 1.5448936357860106,
+        "interaction": -47.60044432761991,
+        "nonlinear_order_interaction": -0.33844613169569016
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.18869428146255274,
+        "AH_error": -1.3989768772878932,
+        "RH_error": -8.06236515733562,
+        "T_component": 0.8294184872510826,
+        "water_component": -8.891783644586688,
+        "RH_actual_T_model_water": -8.842082572093048,
+        "RH_model_T_actual_water": 0.8791195597447228,
+        "interaction": -14.750019478914018,
+        "nonlinear_order_interaction": -0.0994021449872804
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12876911,
+      "target": 12877199,
+      "day": "2022-05-31",
+      "rad": 781.000001,
+      "native_1p8": {
+        "T_error": 3.45905234134376,
+        "AH_error": -2.532348261649984,
+        "RH_error": -20.816964951699397,
+        "T_component": -10.550295911247261,
+        "water_component": -10.266669040452122,
+        "RH_actual_T_model_water": -11.251378542728048,
+        "RH_model_T_actual_water": -11.535005413523187,
+        "interaction": 216.63279279922173,
+        "nonlinear_order_interaction": 1.9694190045518525
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.597100236245531,
+        "AH_error": -4.2370825046380975,
+        "RH_error": -25.17783643176164,
+        "T_component": -7.622383946502545,
+        "water_component": -17.555452485259075,
+        "RH_actual_T_model_water": -18.82561727327012,
+        "RH_model_T_actual_water": -8.89254873451359,
+        "interaction": 267.62879839445395,
+        "nonlinear_order_interaction": 2.5403295760220885
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.7604600251109694,
+        "AH_error": -3.9647910270536944,
+        "RH_error": -24.506323328953734,
+        "T_component": -8.147467426071714,
+        "water_component": -16.358855902882006,
+        "RH_actual_T_model_water": -17.615809548694074,
+        "RH_model_T_actual_water": -9.404421071883782,
+        "interaction": 266.5664911930642,
+        "nonlinear_order_interaction": 2.513907291624136
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877271,
+      "target": 12877559,
+      "day": "2022-06-01",
+      "rad": 555.999998,
+      "native_1p8": {
+        "T_error": 4.5921362301964095,
+        "AH_error": 2.5842276511585673,
+        "RH_error": -8.576933577567743,
+        "T_component": -18.9988692707145,
+        "water_component": 10.421935693146757,
+        "RH_actual_T_model_water": 11.744213820571048,
+        "RH_model_T_actual_water": -17.67659114329021,
+        "interaction": -396.0099875637771,
+        "nonlinear_order_interaction": -2.644556254848581
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.8976198419583064,
+        "AH_error": 0.24285905814213393,
+        "RH_error": -10.805029296505253,
+        "T_component": -11.826164120149926,
+        "water_component": 1.0211348236446725,
+        "RH_actual_T_model_water": 1.1036909638378773,
+        "RH_model_T_actual_water": -11.743607979956721,
+        "interaction": -24.152216026444496,
+        "nonlinear_order_interaction": -0.1651122803864098
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 3.004320480402498,
+        "AH_error": 0.7080698256992051,
+        "RH_error": -9.415731308234456,
+        "T_component": -12.384864780295295,
+        "water_component": 2.9691334720608396,
+        "RH_actual_T_model_water": 3.2178757274645733,
+        "RH_model_T_actual_water": -12.136122524891562,
+        "interaction": -73.54463313224436,
+        "nonlinear_order_interaction": -0.4974845108074675
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877631,
+      "target": 12877919,
+      "day": "2022-06-02",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 1.2275339891768553,
+        "AH_error": -2.2435142917485127,
+        "RH_error": -18.32171139415361,
+        "T_component": -5.2645286789836945,
+        "water_component": -13.057182715169915,
+        "RH_actual_T_model_water": -13.526046931484586,
+        "RH_model_T_actual_water": -5.7333928952983655,
+        "interaction": 137.4798257414844,
+        "nonlinear_order_interaction": 0.937728432629342
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.0731328291947015,
+        "AH_error": -2.315431769644192,
+        "RH_error": -18.1469784552731,
+        "T_component": -4.612522364334268,
+        "water_component": -13.534456090938832,
+        "RH_actual_T_model_water": -13.959634176633273,
+        "RH_model_T_actual_water": -5.037700450028709,
+        "interaction": 124.85596281711103,
+        "nonlinear_order_interaction": 0.8503561713888814
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.216831818166476,
+        "AH_error": -1.406747039012826,
+        "RH_error": -13.583555135867684,
+        "T_component": -5.393870667533129,
+        "water_component": -8.18968446833454,
+        "RH_actual_T_model_water": -8.481214735469749,
+        "RH_model_T_actual_water": -5.685400934668337,
+        "interaction": 88.34819766020266,
+        "nonlinear_order_interaction": 0.583060534270416
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12877991,
+      "target": 12878279,
+      "day": "2022-06-04",
+      "rad": 36.0,
+      "native_1p8": {
+        "T_error": 1.111227611545818,
+        "AH_error": -1.6272646750551285,
+        "RH_error": -14.916450672257369,
+        "T_component": -5.016000442098942,
+        "water_component": -9.900450230158441,
+        "RH_actual_T_model_water": -10.224268369030199,
+        "RH_model_T_actual_water": -5.3398185809707,
+        "interaction": 99.32132546290663,
+        "nonlinear_order_interaction": 0.6476362777435156
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.0541208251773817,
+        "AH_error": -1.6431615272467361,
+        "RH_error": -14.77758719915721,
+        "T_component": -4.764200572319432,
+        "water_component": -10.013386626837779,
+        "RH_actual_T_model_water": -10.324149897537112,
+        "RH_model_T_actual_water": -5.0749638430187645,
+        "interaction": 95.41156459687258,
+        "nonlinear_order_interaction": 0.6215265413986657
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.1121675295324351,
+        "AH_error": -0.9112697644034657,
+        "RH_error": -10.706796951454095,
+        "T_component": -5.162683166075546,
+        "water_component": -5.544113785378578,
+        "RH_actual_T_model_water": -5.7256000026721665,
+        "RH_model_T_actual_water": -5.344169383369135,
+        "interaction": 57.24500582116271,
+        "nonlinear_order_interaction": 0.3629724345871779
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12878351,
+      "target": 12878639,
+      "day": "2022-06-05",
+      "rad": 340.0,
+      "native_1p8": {
+        "T_error": 1.626042352972739,
+        "AH_error": -2.295597260418168,
+        "RH_error": -15.305658977497444,
+        "T_component": -5.9245416582838,
+        "water_component": -9.38111731921365,
+        "RH_actual_T_model_water": -9.805805696047734,
+        "RH_model_T_actual_water": -6.349230035117884,
+        "interaction": 111.15764071785784,
+        "nonlinear_order_interaction": 0.8493767536681673
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.4071990965091743,
+        "AH_error": -2.675028054861748,
+        "RH_error": -16.09653024106035,
+        "T_component": -5.101175090578579,
+        "water_component": -10.995355150481764,
+        "RH_actual_T_model_water": -11.426571110593066,
+        "RH_model_T_actual_water": -5.532391050689881,
+        "interaction": 112.17846361140491,
+        "nonlinear_order_interaction": 0.8624319202226047
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.4278730513221944,
+        "AH_error": -2.485646944822708,
+        "RH_error": -15.415035014546007,
+        "T_component": -5.20373021406434,
+        "water_component": -10.211304800481667,
+        "RH_actual_T_model_water": -10.617616334611846,
+        "RH_model_T_actual_water": -5.610041748194519,
+        "interaction": 106.27375063057337,
+        "nonlinear_order_interaction": 0.8126230682603506
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12878711,
+      "target": 12878999,
+      "day": "2022-06-06",
+      "rad": 156.999998,
+      "native_1p8": {
+        "T_error": 1.6863242397945974,
+        "AH_error": -0.8790319545051837,
+        "RH_error": -11.61056954661953,
+        "T_component": -7.3386801039449026,
+        "water_component": -4.271889442674642,
+        "RH_actual_T_model_water": -4.477350279340243,
+        "RH_model_T_actual_water": -7.544140940610504,
+        "interaction": 62.70006011841734,
+        "nonlinear_order_interaction": 0.41092167333120244
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.616075912850107,
+        "AH_error": -0.9140723740313774,
+        "RH_error": -11.491483925308145,
+        "T_component": -7.04086497694238,
+        "water_component": -4.450618948365765,
+        "RH_actual_T_model_water": -4.655828696819526,
+        "RH_model_T_actual_water": -7.2460747253961415,
+        "interaction": 62.672414158529286,
+        "nonlinear_order_interaction": 0.41041949690752233
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.8661705398137904,
+        "AH_error": 0.708799904934093,
+        "RH_error": -5.05541554939019,
+        "T_component": -8.483394062129463,
+        "water_component": 3.427978512739273,
+        "RH_actual_T_model_water": 3.610273137498652,
+        "RH_model_T_actual_water": -8.301099437370084,
+        "interaction": -58.16178512015947,
+        "nonlinear_order_interaction": -0.36458924951875815
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879071,
+      "target": 12879359,
+      "day": "2022-06-07",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 0.9263630359043766,
+        "AH_error": -1.3155657720461296,
+        "RH_error": -11.06045623580303,
+        "T_component": -4.2649618388754575,
+        "water_component": -6.795494396927573,
+        "RH_actual_T_model_water": -6.976682332556578,
+        "RH_model_T_actual_water": -4.4461497745044625,
+        "interaction": 57.96504855837618,
+        "nonlinear_order_interaction": 0.36237587125800985
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.7151822323737349,
+        "AH_error": -1.434702044471548,
+        "RH_error": -10.757465855789093,
+        "T_component": -3.3025823184280867,
+        "water_component": -7.454883537361006,
+        "RH_actual_T_model_water": -7.60848345163275,
+        "RH_model_T_actual_water": -3.456182232699831,
+        "interaction": 49.24073311285817,
+        "nonlinear_order_interaction": 0.3071998285434887
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.7710476824322932,
+        "AH_error": -1.399780319461506,
+        "RH_error": -10.820136524299485,
+        "T_component": -3.558123564096796,
+        "water_component": -7.2620129602027035,
+        "RH_actual_T_model_water": -7.423287251581883,
+        "RH_model_T_actual_water": -3.7193978554759752,
+        "interaction": 51.67827887294714,
+        "nonlinear_order_interaction": 0.3225485827583583
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879431,
+      "target": 12879719,
+      "day": "2022-06-09",
+      "rad": 35.0,
+      "native_1p8": {
+        "T_error": 0.12059428992784049,
+        "AH_error": -1.669260609991131,
+        "RH_error": -11.110316010448145,
+        "T_component": -0.5974424819226272,
+        "water_component": -10.512873528525503,
+        "RH_actual_T_model_water": -10.550381773641448,
+        "RH_model_T_actual_water": -0.6349507270385715,
+        "interaction": 12.561674506041927,
+        "nonlinear_order_interaction": 0.07501649023188861
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.09985160207277488,
+        "AH_error": -1.715465163804632,
+        "RH_error": -11.304638576233458,
+        "T_component": -0.4941644552551594,
+        "water_component": -10.810474120978284,
+        "RH_actual_T_model_water": -10.84241267612336,
+        "RH_model_T_actual_water": -0.5261030104002344,
+        "interaction": 10.684304110086464,
+        "nonlinear_order_interaction": 0.06387711029015009
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.24569619347341032,
+        "AH_error": -1.1103404772096788,
+        "RH_error": -8.204769326170094,
+        "T_component": -1.2376004080553002,
+        "water_component": -6.96716891811478,
+        "RH_actual_T_model_water": -7.017787314439531,
+        "RH_model_T_actual_water": -1.288218804380051,
+        "interaction": 17.24514219209811,
+        "nonlinear_order_interaction": 0.1012367926495017
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12879791,
+      "target": 12880079,
+      "day": "2022-06-10",
+      "rad": 545.0,
+      "native_1p8": {
+        "T_error": 3.0456533086648676,
+        "AH_error": 1.1614101577237932,
+        "RH_error": -7.460343117406964,
+        "T_component": -12.24448297255632,
+        "water_component": 4.7841398551493555,
+        "RH_actual_T_model_water": 5.189407071275852,
+        "RH_model_T_actual_water": -11.839215756429823,
+        "interaction": -117.15863798940867,
+        "nonlinear_order_interaction": -0.810534432252993
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.2053800626565554,
+        "AH_error": -0.04856842872603906,
+        "RH_error": -8.989992872805345,
+        "T_component": -8.785574113182598,
+        "water_component": -0.20441875962274736,
+        "RH_actual_T_model_water": -0.21701321087601855,
+        "RH_model_T_actual_water": -8.79816856443587,
+        "interaction": 3.5918723255810105,
+        "nonlinear_order_interaction": 0.025188902506542377
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.251275423095091,
+        "AH_error": 0.1734983216011834,
+        "RH_error": -8.284966924337809,
+        "T_component": -9.014329945635069,
+        "water_component": 0.7293630212972602,
+        "RH_actual_T_model_water": 0.7752243348174659,
+        "RH_model_T_actual_water": -8.968468632114863,
+        "interaction": -13.149437848237522,
+        "nonlinear_order_interaction": -0.09172262704041145
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880151,
+      "target": 12880439,
+      "day": "2022-06-11",
+      "rad": 552.0,
+      "native_1p8": {
+        "T_error": 1.803557961839381,
+        "AH_error": 3.2807650106288833,
+        "RH_error": 7.430405327751444,
+        "T_component": -5.8400215566387885,
+        "water_component": 13.270426884390233,
+        "RH_actual_T_model_water": 13.935684091263525,
+        "RH_model_T_actual_water": -5.174764349765496,
+        "interaction": -154.99915814127576,
+        "nonlinear_order_interaction": -1.3305144137465845
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.1566451592075211,
+        "AH_error": 1.031064481519815,
+        "RH_error": 3.8680433939160253,
+        "T_component": -0.4924777536076661,
+        "water_component": 4.360521147523691,
+        "RH_actual_T_model_water": 4.379645858704237,
+        "RH_model_T_actual_water": -0.47335304242712084,
+        "interaction": -4.29491931858238,
+        "nonlinear_order_interaction": -0.038249422361090524
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.15913208825899616,
+        "AH_error": 1.043438632534409,
+        "RH_error": 3.9120575923432312,
+        "T_component": -0.5004899202810371,
+        "water_component": 4.412547512624268,
+        "RH_actual_T_model_water": 4.4322074590865554,
+        "RH_model_T_actual_water": -0.48082997381875003,
+        "interaction": -4.416871105659218,
+        "nonlinear_order_interaction": -0.03931989292457416
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880511,
+      "target": 12880799,
+      "day": "2022-06-12",
+      "rad": 1.0,
+      "native_1p8": {
+        "T_error": 1.665816821864503,
+        "AH_error": -1.1673071569590086,
+        "RH_error": -13.963407167838355,
+        "T_component": -7.520415462926458,
+        "water_component": -6.442991704911911,
+        "RH_actual_T_model_water": -6.754542654254422,
+        "RH_model_T_actual_water": -7.831966412268969,
+        "interaction": 96.90794889025288,
+        "nonlinear_order_interaction": 0.6231018986850216
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.4075552384335595,
+        "AH_error": -1.3175506447108223,
+        "RH_error": -13.698070084072967,
+        "T_component": -6.373786232537235,
+        "water_component": -7.324283851535732,
+        "RH_actual_T_model_water": -7.623916272409346,
+        "RH_model_T_actual_water": -6.673418653410849,
+        "interaction": 93.36683915222648,
+        "nonlinear_order_interaction": 0.5992648417472282
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.5204953015083404,
+        "AH_error": -1.043970431887244,
+        "RH_error": -12.71229357467216,
+        "T_component": -6.926956903704166,
+        "water_component": -5.785336670968007,
+        "RH_actual_T_model_water": -6.040863169496049,
+        "RH_model_T_actual_water": -7.182483402232208,
+        "interaction": 80.14955558642943,
+        "nonlinear_order_interaction": 0.5110529970560833
+      }
+    },
+    {
+      "team": "digital-cucumbers",
+      "origin": 12880871,
+      "target": 12881159,
+      "day": "2022-06-14",
+      "rad": 14.0,
+      "native_1p8": {
+        "T_error": 1.8787577762084702,
+        "AH_error": -1.4058217351560103,
+        "RH_error": -17.026440835077864,
+        "T_component": -8.146208317507778,
+        "water_component": -8.880232517570086,
+        "RH_actual_T_model_water": -9.373415216845302,
+        "RH_model_T_actual_water": -8.639391016782994,
+        "interaction": 144.68044799206493,
+        "nonlinear_order_interaction": 0.9863653985504328
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.8168065730416778,
+        "AH_error": -1.4325357656255022,
+        "RH_error": -16.949122565854523,
+        "T_component": -7.884562892241661,
+        "water_component": -9.064559673612862,
+        "RH_actual_T_model_water": -9.551532892396978,
+        "RH_model_T_actual_water": -8.371536111025776,
+        "interaction": 142.94018167415632,
+        "nonlinear_order_interaction": 0.9739464375682303
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.9833684809445629,
+        "AH_error": 0.10366040231821039,
+        "RH_error": -8.474537571285339,
+        "T_component": -9.127441715177248,
+        "water_component": 0.6529041438919094,
+        "RH_actual_T_model_water": 0.6911630174546843,
+        "RH_model_T_actual_water": -9.089182841614473,
+        "interaction": -11.918689037942205,
+        "nonlinear_order_interaction": -0.07651774712554982
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12876191,
+      "target": 12876479,
+      "day": "2022-05-28",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 4.58898515726545,
+        "AH_error": 0.29305036120629957,
+        "RH_error": -18.053977160109454,
+        "T_component": -20.053180647512544,
+        "water_component": 1.9992034874031042,
+        "RH_actual_T_model_water": 2.271522738622636,
+        "RH_model_T_actual_water": -19.780861396293012,
+        "interaction": -80.18077736806303,
+        "nonlinear_order_interaction": -0.5446385024390707
+      },
+      "venlo_active_geometry": {
+        "T_error": 4.430400881294213,
+        "AH_error": 0.2384799711230805,
+        "RH_error": -17.776109775032538,
+        "T_component": -19.409599941028603,
+        "water_component": 1.633490165996065,
+        "RH_actual_T_model_water": 1.848530999526048,
+        "RH_model_T_actual_water": -19.19455910749862,
+        "interaction": -63.41078125917605,
+        "nonlinear_order_interaction": -0.43008166705996587
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 4.799096640523738,
+        "AH_error": 1.5842755711333893,
+        "RH_error": -11.326592556636427,
+        "T_component": -22.077487743626126,
+        "water_component": 10.750895186989727,
+        "RH_actual_T_model_water": 12.280203202139887,
+        "RH_model_T_actual_water": -20.548179728475965,
+        "interaction": -474.7055134475496,
+        "nonlinear_order_interaction": -3.058616030300314
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12876551,
+      "target": 12876839,
+      "day": "2022-05-30",
+      "rad": 17.0,
+      "native_1p8": {
+        "T_error": 2.0799343133023633,
+        "AH_error": -1.4890893916647965,
+        "RH_error": -20.709327077859,
+        "T_component": -9.445984390789967,
+        "water_component": -11.263342687069034,
+        "RH_actual_T_model_water": -11.972720205939652,
+        "RH_model_T_actual_water": -10.155361909660584,
+        "interaction": 212.78671842034484,
+        "nonlinear_order_interaction": 1.418755037741235
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.0651617601175296,
+        "AH_error": -1.4934352758917075,
+        "RH_error": -20.68239916989519,
+        "T_component": -9.381481279519726,
+        "water_component": -11.300917890375494,
+        "RH_actual_T_model_water": -12.007662403626,
+        "RH_model_T_actual_water": -10.088225792770231,
+        "interaction": 212.0386992598945,
+        "nonlinear_order_interaction": 1.4134890265010114
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.2464170760604745,
+        "AH_error": -0.13955793996200505,
+        "RH_error": -11.88658352180417,
+        "T_component": -10.835902087336144,
+        "water_component": -1.0506814344680393,
+        "RH_actual_T_model_water": -1.1220872145320726,
+        "RH_model_T_actual_water": -10.907307867400178,
+        "interaction": 22.770162297755125,
+        "nonlinear_order_interaction": 0.14281156012806662
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12876911,
+      "target": 12877199,
+      "day": "2022-05-31",
+      "rad": 781.000001,
+      "native_1p8": {
+        "T_error": 4.011611902104516,
+        "AH_error": -1.1607726018555216,
+        "RH_error": -18.27934126814155,
+        "T_component": -13.558534297826593,
+        "water_component": -4.72080697031495,
+        "RH_actual_T_model_water": -5.245473577024228,
+        "RH_model_T_actual_water": -14.083200904535872,
+        "interaction": 128.0144464408682,
+        "nonlinear_order_interaction": 1.0493332134185493
+      },
+      "venlo_active_geometry": {
+        "T_error": 3.4343042851787935,
+        "AH_error": -2.485778576368661,
+        "RH_error": -21.545225496800157,
+        "T_component": -11.291017517077812,
+        "water_component": -10.254207979722345,
+        "RH_actual_T_model_water": -11.233109585659967,
+        "RH_model_T_actual_water": -12.269919123015434,
+        "interaction": 231.56088384560815,
+        "nonlinear_order_interaction": 1.9578032118752446
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 3.4468416116879403,
+        "AH_error": -2.2350279692128137,
+        "RH_error": -20.643917824187916,
+        "T_component": -11.42696863949503,
+        "water_component": -9.216949184692886,
+        "RH_actual_T_model_water": -10.099980080228647,
+        "RH_model_T_actual_water": -12.30999953503079,
+        "interaction": 210.6435785706098,
+        "nonlinear_order_interaction": 1.7660617910715217
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12877271,
+      "target": 12877559,
+      "day": "2022-06-01",
+      "rad": 555.999998,
+      "native_1p8": {
+        "T_error": 4.896921359871019,
+        "AH_error": 1.145222344164619,
+        "RH_error": -13.85776068449654,
+        "T_component": -18.92979132703524,
+        "water_component": 5.072030642538671,
+        "RH_actual_T_model_water": 5.766581503744661,
+        "RH_model_T_actual_water": -18.23524046582925,
+        "interaction": -192.024963335171,
+        "nonlinear_order_interaction": -1.3891017224119793
+      },
+      "venlo_active_geometry": {
+        "T_error": 3.6740730711255303,
+        "AH_error": -0.1280428105882141,
+        "RH_error": -14.725846890264066,
+        "T_component": -14.141587754231313,
+        "water_component": -0.5842591360327596,
+        "RH_actual_T_model_water": -0.6447388203590094,
+        "RH_model_T_actual_water": -14.202067438557563,
+        "interaction": 16.52470368683728,
+        "nonlinear_order_interaction": 0.12095936865250678
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 3.705157545012316,
+        "AH_error": -0.10003380504624282,
+        "RH_error": -14.717005649026802,
+        "T_component": -14.260905690522655,
+        "water_component": -0.4560999585041756,
+        "RH_actual_T_model_water": -0.5037040124724825,
+        "RH_model_T_actual_water": -14.308509744490962,
+        "interaction": 13.00879698735869,
+        "nonlinear_order_interaction": 0.09520810793661383
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12877631,
+      "target": 12877919,
+      "day": "2022-06-02",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 4.100670473967167,
+        "AH_error": 0.8698428970598133,
+        "RH_error": -10.538108455983924,
+        "T_component": -16.40458419929942,
+        "water_component": 5.866475743315483,
+        "RH_actual_T_model_water": 6.5805282101017895,
+        "RH_model_T_actual_water": -15.690531732513115,
+        "interaction": -192.474190568733,
+        "nonlinear_order_interaction": -1.4281049335726124
+      },
+      "venlo_active_geometry": {
+        "T_error": 3.8545207947472164,
+        "AH_error": 0.8564961839802852,
+        "RH_error": -9.718894972371018,
+        "T_component": -15.532297628143617,
+        "water_component": 5.813402655772585,
+        "RH_actual_T_model_water": 6.479557767934779,
+        "RH_model_T_actual_water": -14.866142515981423,
+        "interaction": -180.59100056340063,
+        "nonlinear_order_interaction": -1.332310224324388
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 4.026869163382525,
+        "AH_error": 0.9665969696024472,
+        "RH_error": -9.694390300479384,
+        "T_component": -16.225831602688807,
+        "water_component": 6.531441302209423,
+        "RH_actual_T_model_water": 7.312491310520443,
+        "RH_model_T_actual_water": -15.444781594377787,
+        "interaction": -211.95613338499317,
+        "nonlinear_order_interaction": -1.5621000166220398
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12877991,
+      "target": 12878279,
+      "day": "2022-06-04",
+      "rad": 36.0,
+      "native_1p8": {
+        "T_error": 2.2971815165754776,
+        "AH_error": -1.079924800990261,
+        "RH_error": -18.331981573720682,
+        "T_component": -11.003066890910958,
+        "water_component": -7.32891468280971,
+        "RH_actual_T_model_water": -7.831142074916997,
+        "RH_model_T_actual_water": -11.505294283018245,
+        "interaction": 161.2810769854694,
+        "nonlinear_order_interaction": 1.0044547842145732
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.047774328007268,
+        "AH_error": -1.212701361098583,
+        "RH_error": -18.121157398799582,
+        "T_component": -9.834080828338735,
+        "water_component": -8.287076570460847,
+        "RH_actual_T_model_water": -8.793979584967303,
+        "RH_model_T_actual_water": -10.34098384284519,
+        "interaction": 162.99156164908825,
+        "nonlinear_order_interaction": 1.0138060290129118
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.0697989369370084,
+        "AH_error": -0.5655561548103858,
+        "RH_error": -14.068220275808542,
+        "T_component": -10.20582263541882,
+        "water_component": -3.862397640389709,
+        "RH_actual_T_model_water": -4.101165743765364,
+        "RH_model_T_actual_water": -10.444590738794474,
+        "interaction": 78.83789053055506,
+        "nonlinear_order_interaction": 0.47753620675131003
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12878351,
+      "target": 12878639,
+      "day": "2022-06-05",
+      "rad": 340.0,
+      "native_1p8": {
+        "T_error": 1.537174871656525,
+        "AH_error": -4.726582112922808,
+        "RH_error": -25.625629926536377,
+        "T_component": -6.372234216849247,
+        "water_component": -19.253395709687123,
+        "RH_actual_T_model_water": -20.077071946241887,
+        "RH_model_T_actual_water": -7.195910453404011,
+        "interaction": 245.37429386361353,
+        "nonlinear_order_interaction": 1.6473524731095353
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.2779326367910961,
+        "AH_error": -5.108886785014853,
+        "RH_error": -26.239645976411424,
+        "T_component": -5.284834334660644,
+        "water_component": -20.95481164175078,
+        "RH_actual_T_model_water": -21.7009850029919,
+        "RH_model_T_actual_water": -6.0310076959017636,
+        "interaction": 221.4854160813422,
+        "nonlinear_order_interaction": 1.4923467224822389
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.2801790580996126,
+        "AH_error": -5.106527952285704,
+        "RH_error": -26.23797498516914,
+        "T_component": -5.294096915712952,
+        "water_component": -20.943878069456172,
+        "RH_actual_T_model_water": -21.690965404626553,
+        "RH_model_T_actual_water": -6.041184250883333,
+        "interaction": 221.75784058115212,
+        "nonlinear_order_interaction": 1.4941746703407688
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12878711,
+      "target": 12878999,
+      "day": "2022-06-06",
+      "rad": 156.999998,
+      "native_1p8": {
+        "T_error": 1.8663580117783916,
+        "AH_error": -1.632767484084793,
+        "RH_error": -16.82373764003387,
+        "T_component": -8.266577665340044,
+        "water_component": -8.557159974693825,
+        "RH_actual_T_model_water": -9.017348853602854,
+        "RH_model_T_actual_water": -8.726766544249074,
+        "interaction": 141.4768550510915,
+        "nonlinear_order_interaction": 0.9203777578180592
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.7049640372942036,
+        "AH_error": -1.7270786823046027,
+        "RH_error": -16.657791455299787,
+        "T_component": -7.566574810141255,
+        "water_component": -9.091216645158546,
+        "RH_actual_T_model_water": -9.538204997198832,
+        "RH_model_T_actual_water": -8.01356316218154,
+        "interaction": 137.57874172158708,
+        "nonlinear_order_interaction": 0.893976704080572
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.7056245377898058,
+        "AH_error": -1.727994758727876,
+        "RH_error": -16.664983127558173,
+        "T_component": -7.569108070584548,
+        "water_component": -9.095875056973625,
+        "RH_actual_T_model_water": -9.543264248295955,
+        "RH_model_T_actual_water": -8.016497261906878,
+        "interaction": 137.6953226055355,
+        "nonlinear_order_interaction": 0.8947783826446596
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12879071,
+      "target": 12879359,
+      "day": "2022-06-07",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 1.5067894869239495,
+        "AH_error": -0.0734328935150188,
+        "RH_error": -7.201617096226201,
+        "T_component": -6.749254853681201,
+        "water_component": -0.452362242545,
+        "RH_actual_T_model_water": -0.47245134859315385,
+        "RH_model_T_actual_water": -6.769343959729355,
+        "interaction": 6.106216122237908,
+        "nonlinear_order_interaction": 0.040178212096307675
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.137235391827705,
+        "AH_error": -0.31120975597721134,
+        "RH_error": -7.043945722415245,
+        "T_component": -5.106734897861358,
+        "water_component": -1.937210824553901,
+        "RH_actual_T_model_water": -2.0022562351666835,
+        "RH_model_T_actual_water": -5.1717803084741405,
+        "interaction": 19.785644244528367,
+        "nonlinear_order_interaction": 0.13009082122556492
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.1391406120677239,
+        "AH_error": -0.3017006304760077,
+        "RH_error": -6.9948754186772675,
+        "T_component": -5.116958423345693,
+        "water_component": -1.8779169953315602,
+        "RH_actual_T_model_water": -1.9410765791305664,
+        "RH_model_T_actual_water": -5.180118007144699,
+        "interaction": 19.218446375211723,
+        "nonlinear_order_interaction": 0.12631916759801243
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12879431,
+      "target": 12879719,
+      "day": "2022-06-09",
+      "rad": 35.0,
+      "native_1p8": {
+        "T_error": 0.7773347460573419,
+        "AH_error": -0.8743828094410055,
+        "RH_error": -9.813778662259622,
+        "T_component": -3.9780481912462378,
+        "water_component": -5.835730471013385,
+        "RH_actual_T_model_water": -5.970974775741993,
+        "RH_model_T_actual_water": -4.1132924959748465,
+        "interaction": 46.4296340896307,
+        "nonlinear_order_interaction": 0.2704886094572174
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.6432323804838589,
+        "AH_error": -0.9561321960490154,
+        "RH_error": -9.702413827807248,
+        "T_component": -3.296117775703401,
+        "water_component": -6.406296052103848,
+        "RH_actual_T_model_water": -6.529224000336043,
+        "RH_model_T_actual_water": -3.4190457239355965,
+        "interaction": 42.231812587516025,
+        "nonlinear_order_interaction": 0.24585589646439132
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.704527296584434,
+        "AH_error": -0.5827322457601234,
+        "RH_error": -7.552722166532163,
+        "T_component": -3.655258456740995,
+        "water_component": -3.897463709791154,
+        "RH_actual_T_model_water": -3.979354926556269,
+        "RH_model_T_actual_water": -3.73714967350611,
+        "interaction": 28.492474370110493,
+        "nonlinear_order_interaction": 0.1637824335302298
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12879791,
+      "target": 12880079,
+      "day": "2022-06-10",
+      "rad": 545.0,
+      "native_1p8": {
+        "T_error": 1.2254526336454532,
+        "AH_error": 0.47226967339156367,
+        "RH_error": -2.5438428067946575,
+        "T_component": -4.51641531421383,
+        "water_component": 1.972572507419187,
+        "RH_actual_T_model_water": 2.0401036445005047,
+        "RH_model_T_actual_water": -4.448884177132513,
+        "interaction": -17.817913361810383,
+        "nonlinear_order_interaction": -0.13506227416263528
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.6758223595183779,
+        "AH_error": -0.4050233542295363,
+        "RH_error": -4.18104115569966,
+        "T_component": -2.463925528569966,
+        "water_component": -1.7171156271296795,
+        "RH_actual_T_model_water": -1.7496139761368994,
+        "RH_model_T_actual_water": -2.496423877577186,
+        "interaction": 8.461690058382489,
+        "nonlinear_order_interaction": 0.06499669801443986
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.6765814840455526,
+        "AH_error": -0.40438486703904,
+        "RH_error": -4.181058180006666,
+        "T_component": -2.466685114694638,
+        "water_component": -1.7143730653120137,
+        "RH_actual_T_model_water": -1.7468558484872005,
+        "RH_model_T_actual_water": -2.4991678978698246,
+        "interaction": 8.457637042477124,
+        "nonlinear_order_interaction": 0.06496556635036654
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12880151,
+      "target": 12880439,
+      "day": "2022-06-11",
+      "rad": 552.0,
+      "native_1p8": {
+        "T_error": 3.585536859230089,
+        "AH_error": 3.0564944319674723,
+        "RH_error": -1.735845063399026,
+        "T_component": -13.357919955496001,
+        "water_component": 11.622074892096947,
+        "RH_actual_T_model_water": 12.766886698089777,
+        "RH_model_T_actual_water": -12.21310814950317,
+        "interaction": -310.4934922508217,
+        "nonlinear_order_interaction": -2.289623611985661
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.8312062241173805,
+        "AH_error": 0.306081787589612,
+        "RH_error": -5.4262196324318595,
+        "T_component": -6.642937551577862,
+        "water_component": 1.2167179191459958,
+        "RH_actual_T_model_water": 1.2784945595303867,
+        "RH_model_T_actual_water": -6.5811609111934715,
+        "interaction": -16.165162309545227,
+        "nonlinear_order_interaction": -0.1235532807687747
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.9398720473388131,
+        "AH_error": 0.6105019346725769,
+        "RH_error": -4.658411326975816,
+        "T_component": -7.0783684604353745,
+        "water_component": 2.419957133459544,
+        "RH_actual_T_model_water": 2.5500484958882197,
+        "RH_model_T_actual_water": -6.948277098006699,
+        "interaction": -34.25869649817127,
+        "nonlinear_order_interaction": -0.2601827248573585
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12880511,
+      "target": 12880799,
+      "day": "2022-06-12",
+      "rad": 1.0,
+      "native_1p8": {
+        "T_error": 2.638127380490552,
+        "AH_error": -0.23548314076480814,
+        "RH_error": -12.733138133488595,
+        "T_component": -11.335034753151454,
+        "water_component": -1.3981033803371403,
+        "RH_actual_T_model_water": -1.5060869694094237,
+        "RH_model_T_actual_water": -11.443018342223738,
+        "interaction": 31.69510080924002,
+        "nonlinear_order_interaction": 0.21596717814456667
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.102307197068793,
+        "AH_error": -0.6933926063347116,
+        "RH_error": -13.197749364162803,
+        "T_component": -9.020818924319187,
+        "water_component": -4.176930439843616,
+        "RH_actual_T_model_water": -4.43475301753584,
+        "RH_model_T_actual_water": -9.27864150201141,
+        "interaction": 75.35866631461232,
+        "nonlinear_order_interaction": 0.5156451553844477
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.2088588648508924,
+        "AH_error": -0.2954641973813583,
+        "RH_error": -11.37483004565361,
+        "T_component": -9.600150866012015,
+        "water_component": -1.774679179641609,
+        "RH_actual_T_model_water": -1.8897097098238618,
+        "RH_model_T_actual_water": -9.715181396194268,
+        "interaction": 34.074375726659774,
+        "nonlinear_order_interaction": 0.23006106036450547
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12880871,
+      "target": 12881159,
+      "day": "2022-06-14",
+      "rad": 14.0,
+      "native_1p8": {
+        "T_error": 1.999472258674123,
+        "AH_error": -1.565756313670839,
+        "RH_error": -20.357763354995768,
+        "T_component": -9.449272376184418,
+        "water_component": -10.90849097881135,
+        "RH_actual_T_model_water": -11.561751459853,
+        "RH_model_T_actual_water": -10.102532857226066,
+        "interaction": 206.15460494387804,
+        "nonlinear_order_interaction": 1.3065209620832974
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.9415887482251915,
+        "AH_error": -1.5716289882752719,
+        "RH_error": -20.15815626249598,
+        "T_component": -9.190993615456712,
+        "water_component": -10.967162647039252,
+        "RH_actual_T_model_water": -11.6051160649248,
+        "RH_model_T_actual_water": -9.82894703334226,
+        "interaction": 201.5982437372262,
+        "nonlinear_order_interaction": 1.2759068357710959
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.196878275408542,
+        "AH_error": 0.3309201906334689,
+        "RH_error": -8.885422155328584,
+        "T_component": -11.178273061033714,
+        "water_component": 2.2928509057051585,
+        "RH_actual_T_model_water": 2.4435584028918385,
+        "RH_model_T_actual_water": -11.027565563847034,
+        "interaction": -51.260227024421454,
+        "nonlinear_order_interaction": -0.30141499437335995
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12881231,
+      "target": 12881519,
+      "day": "2022-06-15",
+      "rad": 847.0,
+      "native_1p8": {
+        "T_error": 4.351124022619395,
+        "AH_error": 6.2449701906205775,
+        "RH_error": 10.826934787067309,
+        "T_component": -14.931687698179427,
+        "water_component": 25.75862248524675,
+        "RH_actual_T_model_water": 28.867028727832157,
+        "RH_model_T_actual_water": -11.82328145559402,
+        "interaction": -769.2394129700137,
+        "nonlinear_order_interaction": -6.216812485170813
+      },
+      "venlo_active_geometry": {
+        "T_error": 3.107331093086394,
+        "AH_error": 4.1986615310616315,
+        "RH_error": 7.538081564323257,
+        "T_component": -10.319871981835135,
+        "water_component": 17.85795354615839,
+        "RH_actual_T_model_water": 19.40808031680222,
+        "RH_model_T_actual_water": -8.769745211191307,
+        "interaction": -368.58358890782677,
+        "nonlinear_order_interaction": -3.100253541287657
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 3.1334880728201426,
+        "AH_error": 4.225078295168544,
+        "RH_error": 7.550246806903672,
+        "T_component": -10.408198413621292,
+        "water_component": 17.958445220524972,
+        "RH_actual_T_model_water": 19.530190345368233,
+        "RH_model_T_actual_water": -8.836453288778031,
+        "interaction": -373.8301221107458,
+        "nonlinear_order_interaction": -3.143490249686522
+      }
+    },
+    {
+      "team": "koala",
+      "origin": 12881591,
+      "target": 12881879,
+      "day": "2022-06-16",
+      "rad": 316.0,
+      "native_1p8": {
+        "T_error": 2.698002787543519,
+        "AH_error": 1.7917844258650533,
+        "RH_error": -4.053460461908045,
+        "T_component": -10.431980443945058,
+        "water_component": 6.378519982036998,
+        "RH_actual_T_model_water": 6.847724555413706,
+        "RH_model_T_actual_water": -9.96277587056835,
+        "interaction": -133.08119142784548,
+        "nonlinear_order_interaction": -0.9384091467534148
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.5265199200115411,
+        "AH_error": -0.08361140472074169,
+        "RH_error": -6.135850430747212,
+        "T_component": -5.829148566843742,
+        "water_component": -0.3067018639035126,
+        "RH_actual_T_model_water": -0.3195405992785396,
+        "RH_model_T_actual_water": -5.841987302218769,
+        "interaction": 3.57562146084293,
+        "nonlinear_order_interaction": 0.025677470750054
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.6782850053908582,
+        "AH_error": 0.335739145933303,
+        "RH_error": -5.222618329755505,
+        "T_component": -6.449309112766549,
+        "water_component": 1.2266907830110156,
+        "RH_actual_T_model_water": 1.2831059142123848,
+        "RH_model_T_actual_water": -6.39289398156518,
+        "interaction": -15.822616090839354,
+        "nonlinear_order_interaction": -0.11283026240273841
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876191,
+      "target": 12876479,
+      "day": "2022-05-28",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 2.5102963460894134,
+        "AH_error": 0.1445504240065265,
+        "RH_error": -9.844653411822563,
+        "T_component": -10.855609852635098,
+        "water_component": 1.010956440812521,
+        "RH_actual_T_model_water": 1.0869409838719264,
+        "RH_model_T_actual_water": -10.779625309575692,
+        "interaction": -21.949097398938626,
+        "nonlinear_order_interaction": -0.151969086118811
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.0139929853352374,
+        "AH_error": -0.07850682278784049,
+        "RH_error": -9.314785838400624,
+        "T_component": -8.758114831630891,
+        "water_component": -0.5566710067697329,
+        "RH_actual_T_model_water": -0.590328833610485,
+        "RH_model_T_actual_water": -8.791772658471643,
+        "interaction": 9.750777201457796,
+        "nonlinear_order_interaction": 0.06731565368150427
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.058567340204652,
+        "AH_error": 0.5478331003023911,
+        "RH_error": -5.33306309064065,
+        "T_component": -9.212759256462377,
+        "water_component": 3.879696165821713,
+        "RH_actual_T_model_water": 4.119408525660248,
+        "RH_model_T_actual_water": -8.973046896623842,
+        "interaction": -71.48541352787116,
+        "nonlinear_order_interaction": -0.4794247196770698
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876551,
+      "target": 12876839,
+      "day": "2022-05-30",
+      "rad": 17.0,
+      "native_1p8": {
+        "T_error": 1.7835075603182489,
+        "AH_error": -0.8187079410293876,
+        "RH_error": -13.839039543053573,
+        "T_component": -7.78059430023373,
+        "water_component": -6.058445242819829,
+        "RH_actual_T_model_water": -6.384809602872039,
+        "RH_model_T_actual_water": -8.10695866028594,
+        "interaction": 94.27660904912423,
+        "nonlinear_order_interaction": 0.6527287201044203
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.740826119555141,
+        "AH_error": -0.8068387702522983,
+        "RH_error": -13.587763172508232,
+        "T_component": -7.60990268506751,
+        "water_component": -5.977860487440736,
+        "RH_actual_T_model_water": -6.292246196854009,
+        "RH_model_T_actual_water": -7.924288394480783,
+        "interaction": 90.98187314866847,
+        "nonlinear_order_interaction": 0.6287714188265454
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.9003395667846128,
+        "AH_error": 1.1087763103720985,
+        "RH_error": -0.8955429316752799,
+        "T_component": -9.073382562275107,
+        "water_component": 8.177839630599841,
+        "RH_actual_T_model_water": 8.646948782492274,
+        "RH_model_T_actual_water": -8.604273410382675,
+        "interaction": -148.40133500273382,
+        "nonlinear_order_interaction": -0.9382183037848648
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12876911,
+      "target": 12877199,
+      "day": "2022-05-31",
+      "rad": 781.000001,
+      "native_1p8": {
+        "T_error": 0.9687587241340339,
+        "AH_error": 1.8677041631366418,
+        "RH_error": 4.317451680650393,
+        "T_component": -3.236858764504394,
+        "water_component": 7.554310445154794,
+        "RH_actual_T_model_water": 7.75787379306999,
+        "RH_model_T_actual_water": -3.0332954165891977,
+        "interaction": -48.904471948372766,
+        "nonlinear_order_interaction": -0.4071266958303923
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.1654150207474494,
+        "AH_error": 0.6125006473531993,
+        "RH_error": 1.9895172398802288,
+        "T_component": -0.5429321352764624,
+        "water_component": 2.532449375156684,
+        "RH_actual_T_model_water": 2.544140990915679,
+        "RH_model_T_actual_water": -0.5312405195174676,
+        "interaction": -2.749896293466723,
+        "nonlinear_order_interaction": -0.0233832315179896
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.17688784828769855,
+        "AH_error": 0.6246121861079903,
+        "RH_error": 2.0010792624404203,
+        "T_component": -0.5806242705959228,
+        "water_component": 2.5817035330363574,
+        "RH_actual_T_model_water": 2.594448631148026,
+        "RH_model_T_actual_water": -0.567879172484254,
+        "interaction": -2.9979994615283037,
+        "nonlinear_order_interaction": -0.02549019622333759
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877271,
+      "target": 12877559,
+      "day": "2022-06-01",
+      "rad": 555.999998,
+      "native_1p8": {
+        "T_error": 3.747764589168913,
+        "AH_error": 4.089827050064123,
+        "RH_error": 5.267456157160375,
+        "T_component": -12.537619184824905,
+        "water_component": 17.80507534198528,
+        "RH_actual_T_model_water": 19.67258953915462,
+        "RH_model_T_actual_water": -10.670104987655563,
+        "interaction": -446.466508389855,
+        "nonlinear_order_interaction": -3.735028394338684
+      },
+      "venlo_active_geometry": {
+        "T_error": 2.1739737709536513,
+        "AH_error": 1.895180087510811,
+        "RH_error": 1.563027577836678,
+        "T_component": -7.025948083289602,
+        "water_component": 8.588975661126288,
+        "RH_actual_T_model_water": 9.116057844987544,
+        "RH_model_T_actual_water": -6.4988658994283455,
+        "interaction": -120.69139416742257,
+        "nonlinear_order_interaction": -1.0541643677225139
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 2.1746777049367196,
+        "AH_error": 1.895301152026125,
+        "RH_error": 1.561263780920271,
+        "T_component": -7.028101513385927,
+        "water_component": 8.589365294306212,
+        "RH_actual_T_model_water": 9.116640180741207,
+        "RH_model_T_actual_water": -6.500826626950932,
+        "interaction": -120.73386244787609,
+        "nonlinear_order_interaction": -1.05454977286999
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877631,
+      "target": 12877919,
+      "day": "2022-06-02",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 0.22276865545382307,
+        "AH_error": -0.8580965584776443,
+        "RH_error": -6.530934467217506,
+        "T_component": -0.91450246020176,
+        "water_component": -5.61643200701576,
+        "RH_actual_T_model_water": -5.653642554454379,
+        "RH_model_T_actual_water": -0.9517130076403788,
+        "interaction": 10.272481775943643,
+        "nonlinear_order_interaction": 0.07442109487723769
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.10896454335221506,
+        "AH_error": -1.0947242630498017,
+        "RH_error": -6.7888829999319995,
+        "T_component": 0.4472833074260265,
+        "water_component": -7.236166307358026,
+        "RH_actual_T_model_water": -7.212684420914513,
+        "RH_model_T_actual_water": 0.4707651938695392,
+        "interaction": -6.47323279807975,
+        "nonlinear_order_interaction": -0.04696377288702536
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.051045451932303365,
+        "AH_error": -0.44298685686228545,
+        "RH_error": -2.7074397696454895,
+        "T_component": 0.21565963889725026,
+        "water_component": -2.923099408542754,
+        "RH_actual_T_model_water": -2.918656787837307,
+        "RH_model_T_actual_water": 0.22010225960269736,
+        "interaction": -1.2607891258141923,
+        "nonlinear_order_interaction": -0.008885241410894196
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12877991,
+      "target": 12878279,
+      "day": "2022-06-04",
+      "rad": 36.0,
+      "native_1p8": {
+        "T_error": 1.6238897373618677,
+        "AH_error": -0.26138711942413195,
+        "RH_error": -9.113551184770259,
+        "T_component": -7.359218804873656,
+        "water_component": -1.754332379896617,
+        "RH_actual_T_model_water": -1.839269139179521,
+        "RH_model_T_actual_water": -7.44415556415656,
+        "interaction": 25.82103168026788,
+        "nonlinear_order_interaction": 0.169873518565808
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.367450218602258,
+        "AH_error": -0.477718771725522,
+        "RH_error": -9.420136010740137,
+        "T_component": -6.190472864988962,
+        "water_component": -3.2296631457511893,
+        "RH_actual_T_model_water": -3.3615022652121525,
+        "RH_model_T_actual_water": -6.322311984449925,
+        "interaction": 39.98628413365525,
+        "nonlinear_order_interaction": 0.2636782389219263
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.3977641100500442,
+        "AH_error": 0.1837242511592585,
+        "RH_error": -5.266700981400646,
+        "T_component": -6.507714575244833,
+        "water_component": 1.2410135938441726,
+        "RH_actual_T_model_water": 1.2927888184412666,
+        "RH_model_T_actual_water": -6.455939350647739,
+        "interaction": -16.152324505473388,
+        "nonlinear_order_interaction": -0.10355044919418788
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12878351,
+      "target": 12878639,
+      "day": "2022-06-05",
+      "rad": 340.0,
+      "native_1p8": {
+        "T_error": 1.8011515535395866,
+        "AH_error": 1.0620475670190253,
+        "RH_error": -1.4503378810373135,
+        "T_component": -6.479732349066136,
+        "water_component": 5.02939446802883,
+        "RH_actual_T_model_water": 5.286798190436649,
+        "RH_model_T_actual_water": -6.222328626658317,
+        "interaction": -65.17826006140136,
+        "nonlinear_order_interaction": -0.5148074448156379
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.1388493069346417,
+        "AH_error": 0.3108057200862149,
+        "RH_error": -2.568360979643863,
+        "T_component": -4.066884522283022,
+        "water_component": 1.4985235426391732,
+        "RH_actual_T_model_water": 1.5471690436062389,
+        "RH_model_T_actual_water": -4.0182390213159564,
+        "interaction": -12.188644403671951,
+        "nonlinear_order_interaction": -0.09729100193413132
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.1407804255822391,
+        "AH_error": 0.3120778516843412,
+        "RH_error": -2.56915083161563,
+        "T_component": -4.073728051594177,
+        "water_component": 1.5045772199785752,
+        "RH_actual_T_model_water": 1.5535016253472307,
+        "RH_model_T_actual_water": -4.0248036462255214,
+        "interaction": -12.258476853632608,
+        "nonlinear_order_interaction": -0.097848810737311
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12878711,
+      "target": 12878999,
+      "day": "2022-06-06",
+      "rad": 156.999998,
+      "native_1p8": {
+        "T_error": 1.4525222716685562,
+        "AH_error": -0.7304364861587462,
+        "RH_error": -10.132075675476386,
+        "T_component": -6.052957678963047,
+        "water_component": -4.079117996513354,
+        "RH_actual_T_model_water": -4.2514242325990494,
+        "RH_model_T_actual_water": -6.2252639150487425,
+        "interaction": 49.38145720078373,
+        "nonlinear_order_interaction": 0.34461247217139146
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.913596144398479,
+        "AH_error": -1.1228432817608738,
+        "RH_error": -10.1813112077335,
+        "T_component": -3.815482625560996,
+        "water_component": -6.3658285821725045,
+        "RH_actual_T_model_water": -6.535384291375266,
+        "RH_model_T_actual_water": -3.9850383347637575,
+        "interaction": 48.57741670515756,
+        "nonlinear_order_interaction": 0.3391114184055226
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.9139811048369104,
+        "AH_error": -1.122986416147853,
+        "RH_error": -10.18359128565946,
+        "T_component": -3.8170205323949133,
+        "water_component": -6.366570753264561,
+        "RH_actual_T_model_water": -6.536217389136468,
+        "RH_model_T_actual_water": -3.9866671682668198,
+        "interaction": 48.60266257231156,
+        "nonlinear_order_interaction": 0.33929327174381285
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879071,
+      "target": 12879359,
+      "day": "2022-06-07",
+      "rad": 0.0,
+      "native_1p8": {
+        "T_error": 0.06187142216896646,
+        "AH_error": -0.060495217183746064,
+        "RH_error": -0.6575832555641199,
+        "T_component": -0.28263718293874973,
+        "water_component": -0.3749460726253844,
+        "RH_actual_T_model_water": -0.37563091504260626,
+        "RH_model_T_actual_water": -0.2833220253559716,
+        "interaction": 0.211947403441573,
+        "nonlinear_order_interaction": 0.001369684834443774
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.27788422200227814,
+        "AH_error": -0.2826647649718055,
+        "RH_error": -0.4971075045020541,
+        "T_component": 1.2725703339222179,
+        "water_component": -1.7696778384242577,
+        "RH_actual_T_model_water": -1.7551408071511645,
+        "RH_model_T_actual_water": 1.287107365195311,
+        "interaction": -4.504079035556613,
+        "nonlinear_order_interaction": -0.029074062546186497
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.2709137624926612,
+        "AH_error": -0.2193802791551125,
+        "RH_error": -0.1296575089623957,
+        "T_component": 1.2435298824432053,
+        "water_component": -1.373187391405601,
+        "RH_actual_T_model_water": -1.362190580307228,
+        "RH_model_T_actual_water": 1.2545266935415782,
+        "interaction": -3.4151991108141972,
+        "nonlinear_order_interaction": -0.021993622196745832
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879431,
+      "target": 12879719,
+      "day": "2022-06-09",
+      "rad": 35.0,
+      "native_1p8": {
+        "T_error": 1.4293042169952166,
+        "AH_error": 0.07682940537594085,
+        "RH_error": -5.920294225933361,
+        "T_component": -6.42959485972969,
+        "water_component": 0.509300633796343,
+        "RH_actual_T_model_water": 0.5309721552326465,
+        "RH_model_T_actual_water": -6.4079233382933865,
+        "interaction": -6.549193474228081,
+        "nonlinear_order_interaction": -0.04334304287260693
+      },
+      "venlo_active_geometry": {
+        "T_error": 1.1871786815854648,
+        "AH_error": -0.1616468071826347,
+        "RH_error": -6.406293393732483,
+        "T_component": -5.327322390123449,
+        "water_component": -1.0789710036090483,
+        "RH_actual_T_model_water": -1.1171497836831747,
+        "RH_model_T_actual_water": -5.365501170197575,
+        "interaction": 11.496052771640903,
+        "nonlinear_order_interaction": 0.0763575601482529
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 1.2330916219731982,
+        "AH_error": -0.07978399847078599,
+        "RH_error": -6.076784992226266,
+        "T_component": -5.54493620113805,
+        "water_component": -0.5318487910882155,
+        "RH_actual_T_model_water": -0.5513915071165911,
+        "RH_model_T_actual_water": -5.564478917166426,
+        "interaction": 5.898135230473108,
+        "nonlinear_order_interaction": 0.0390854320567513
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12879791,
+      "target": 12880079,
+      "day": "2022-06-10",
+      "rad": 545.0,
+      "native_1p8": {
+        "T_error": 1.5407405325653158,
+        "AH_error": 0.8333038700923279,
+        "RH_error": -1.3076009407968812,
+        "T_component": -5.258969651365959,
+        "water_component": 3.9513687105690636,
+        "RH_actual_T_model_water": 4.124442015667043,
+        "RH_model_T_actual_water": -5.08589634626798,
+        "interaction": -41.56025626047949,
+        "nonlinear_order_interaction": -0.3461466101959587
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.8234376102495204,
+        "AH_error": 0.18373297674449063,
+        "RH_error": -1.9135645187276111,
+        "T_component": -2.8020838737278453,
+        "water_component": 0.888519355000227,
+        "RH_actual_T_model_water": 0.9093873629371103,
+        "RH_model_T_actual_water": -2.781215865790962,
+        "interaction": -4.979411512282406,
+        "nonlinear_order_interaction": -0.04173601587376652
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.8236374298976443,
+        "AH_error": 0.18382272195541915,
+        "RH_error": -1.9138075950253963,
+        "T_component": -2.8027560191995704,
+        "water_component": 0.8889484241741741,
+        "RH_actual_T_model_water": 0.9098315573443898,
+        "RH_model_T_actual_water": -2.7818728860293547,
+        "interaction": -4.983011093224278,
+        "nonlinear_order_interaction": -0.04176626634043146
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12880151,
+      "target": 12880439,
+      "day": "2022-06-11",
+      "rad": 552.0,
+      "native_1p8": {
+        "T_error": 1.7479716648728463,
+        "AH_error": 6.0928451065493014,
+        "RH_error": 17.67097632426338,
+        "T_component": -5.550165989579266,
+        "water_component": 23.221142313842638,
+        "RH_actual_T_model_water": 24.340001402816206,
+        "RH_model_T_actual_water": -4.431306900605698,
+        "interaction": -257.7623886189388,
+        "nonlinear_order_interaction": -2.237718177947137
+      },
+      "venlo_active_geometry": {
+        "T_error": 0.1806318067227437,
+        "AH_error": 3.78986111388884,
+        "RH_error": 14.507983588047416,
+        "T_component": -0.5564170077411035,
+        "water_component": 15.064400595788534,
+        "RH_actual_T_model_water": 15.139926128989728,
+        "RH_model_T_actual_water": -0.4808914745399093,
+        "interaction": -16.764177405843906,
+        "nonlinear_order_interaction": -0.1510510664023883
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": 0.18186270008621008,
+        "AH_error": 3.7912939016441793,
+        "RH_error": 14.509368322913957,
+        "T_component": -0.5602155969110214,
+        "water_component": 15.069583919824979,
+        "RH_actual_T_model_water": 15.145649900949302,
+        "RH_model_T_actual_water": -0.48414961578669846,
+        "interaction": -16.88443190169096,
+        "nonlinear_order_interaction": -0.1521319622486459
+      }
+    },
+    {
+      "team": "veggie-might",
+      "origin": 12880511,
+      "target": 12880799,
+      "day": "2022-06-12",
+      "rad": 1.0,
+      "native_1p8": {
+        "T_error": -0.0023437231042713336,
+        "AH_error": -0.7319045307165961,
+        "RH_error": -4.534588283657584,
+        "T_component": 0.010316413866625851,
+        "water_component": -4.544904697524224,
+        "RH_actual_T_model_water": -4.5445901576295,
+        "RH_model_T_actual_water": 0.010630953761349815,
+        "interaction": -0.09377423568806374,
+        "nonlinear_order_interaction": -0.0006290797894479283
+      },
+      "venlo_active_geometry": {
+        "T_error": -0.32942674683403794,
+        "AH_error": -0.9085380530363896,
+        "RH_error": -4.241537486682617,
+        "T_component": 1.455304999631963,
+        "water_component": -5.696842486314594,
+        "RH_actual_T_model_water": -5.641354740103154,
+        "RH_model_T_actual_water": 1.5107927458434034,
+        "interaction": -16.581286704898822,
+        "nonlinear_order_interaction": -0.11097549242288096
+      },
+      "open_geometry_plus_condensate_routing": {
+        "T_error": -0.29126539897549364,
+        "AH_error": -0.5203774619967749,
+        "RH_error": -1.9532277594591818,
+        "T_component": 1.3059980985884252,
+        "water_component": -3.259225858047621,
+        "RH_actual_T_model_water": -3.2311622524420187,
+        "RH_model_T_actual_water": 1.3340617041940277,
+        "interaction": -8.513085546960843,
+        "nonlinear_order_interaction": -0.05612721121120501
+      }
+    }
+  ]
+}

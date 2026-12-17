@@ -1,0 +1,42 @@
+name: Simulation checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test dependencies and Chromium
+        run: |
+          python -m pip install -e '.[test]' playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify Chromium can launch
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(headless=True)
+              browser.close()
+          PY
+      - name: Check JavaScript modules
+        run: |
+          for file in docs/site/js/*.js; do node --check "$file"; done
+      - name: Run simulation and browser regression tests
+        run: python -m pytest -q -ra
+

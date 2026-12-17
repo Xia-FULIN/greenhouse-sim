@@ -1,0 +1,328 @@
+{
+  "method": "past observed air temperature drives only air-to-floor term in mass state reconstruction, no future observations, same unchanged physical rollout equations; repeated prior day = no future drivers, not weather forecast",
+  "campaigns": {
+    "agc4": {
+      "1": {
+        "all": {
+          "n": 294,
+          "metrics": {
+            "replay": {
+              "T": 0.86335,
+              "RH": 8.42498,
+              "AH": 1.545737
+            },
+            "replay_warmup": {
+              "T": 0.85207,
+              "RH": 8.383067,
+              "AH": 1.549113
+            },
+            "forecast_repeated": {
+              "T": 1.399404,
+              "RH": 9.002527,
+              "AH": 1.99721
+            },
+            "forecast_warmup": {
+              "T": 1.391537,
+              "RH": 8.969269,
+              "AH": 1.99785
+            },
+            "persistence": {
+              "T": 1.33909,
+              "RH": 4.210236,
+              "AH": 1.146143
+            },
+            "yesterday": {
+              "T": 2.054926,
+              "RH": 5.947777,
+              "AH": 1.822681
+            }
+          }
+        },
+        "dark": {
+          "n": 192,
+          "metrics": {
+            "replay": {
+              "T": 0.766876,
+              "RH": 8.568418,
+              "AH": 1.468086
+            },
+            "replay_warmup": {
+              "T": 0.759149,
+              "RH": 8.522669,
+              "AH": 1.471127
+            },
+            "forecast_repeated": {
+              "T": 1.137713,
+              "RH": 8.664972,
+              "AH": 1.631997
+            },
+            "forecast_warmup": {
+              "T": 1.130457,
+              "RH": 8.624125,
+              "AH": 1.634228
+            },
+            "persistence": {
+              "T": 1.225893,
+              "RH": 3.60115,
+              "AH": 0.683396
+            },
+            "yesterday": {
+              "T": 1.762382,
+              "RH": 4.975733,
+              "AH": 1.347633
+            }
+          }
+        },
+        "bright": {
+          "n": 30,
+          "metrics": {
+            "replay": {
+              "T": 1.19715,
+              "RH": 7.73133,
+              "AH": 1.935029
+            },
+            "replay_warmup": {
+              "T": 1.184569,
+              "RH": 7.726847,
+              "AH": 1.938152
+            },
+            "forecast_repeated": {
+              "T": 2.472309,
+              "RH": 7.935843,
+              "AH": 2.966386
+            },
+            "forecast_warmup": {
+              "T": 2.468016,
+              "RH": 7.942303,
+              "AH": 2.961581
+            },
+            "persistence": {
+              "T": 2.000167,
+              "RH": 6.92789,
+              "AH": 2.40243
+            },
+            "yesterday": {
+              "T": 3.113358,
+              "RH": 6.709446,
+              "AH": 3.039636
+            }
+          }
+        }
+      },
+      "6": {
+        "all": {
+          "n": 294,
+          "metrics": {
+            "replay": {
+              "T": 1.31954,
+              "RH": 8.466315,
+              "AH": 1.691458
+            },
+            "replay_warmup": {
+              "T": 1.290146,
+              "RH": 8.407145,
+              "AH": 1.697309
+            },
+            "forecast_repeated": {
+              "T": 2.211343,
+              "RH": 9.433222,
+              "AH": 2.331834
+            },
+            "forecast_warmup": {
+              "T": 2.185512,
+              "RH": 9.389722,
+              "AH": 2.330895
+            },
+            "persistence": {
+              "T": 2.968164,
+              "RH": 10.275385,
+              "AH": 2.227577
+            },
+            "yesterday": {
+              "T": 1.953969,
+              "RH": 6.160078,
+              "AH": 1.77777
+            }
+          }
+        },
+        "dark": {
+          "n": 164,
+          "metrics": {
+            "replay": {
+              "T": 1.267303,
+              "RH": 9.08081,
+              "AH": 1.560998
+            },
+            "replay_warmup": {
+              "T": 1.234348,
+              "RH": 9.012299,
+              "AH": 1.567831
+            },
+            "forecast_repeated": {
+              "T": 2.22758,
+              "RH": 10.09394,
+              "AH": 2.237208
+            },
+            "forecast_warmup": {
+              "T": 2.204787,
+              "RH": 10.032773,
+              "AH": 2.239382
+            },
+            "persistence": {
+              "T": 2.977466,
+              "RH": 9.765863,
+              "AH": 2.128079
+            },
+            "yesterday": {
+              "T": 1.81815,
+              "RH": 5.765319,
+              "AH": 1.31031
+            }
+          }
+        },
+        "bright": {
+          "n": 15,
+          "metrics": {
+            "replay": {
+              "T": 1.831349,
+              "RH": 8.874611,
+              "AH": 2.271282
+            },
+            "replay_warmup": {
+              "T": 1.77845,
+              "RH": 8.835464,
+              "AH": 2.279356
+            },
+            "forecast_repeated": {
+              "T": 2.762366,
+              "RH": 9.608794,
+              "AH": 3.321481
+            },
+            "forecast_warmup": {
+              "T": 2.706583,
+              "RH": 9.551441,
+              "AH": 3.310995
+            },
+            "persistence": {
+              "T": 4.525999,
+              "RH": 16.452335,
+              "AH": 3.207498
+            },
+            "yesterday": {
+              "T": 2.603971,
+              "RH": 7.084537,
+              "AH": 3.535332
+            }
+          }
+        }
+      },
+      "24": {
+        "all": {
+          "n": 294,
+          "metrics": {
+            "replay": {
+              "T": 1.430687,
+              "RH": 8.988771,
+              "AH": 1.72085
+            },
+            "replay_warmup": {
+              "T": 1.4126,
+              "RH": 8.955632,
+              "AH": 1.723574
+            },
+            "forecast_repeated": {
+              "T": 2.086794,
+              "RH": 9.620712,
+              "AH": 2.290214
+            },
+            "forecast_warmup": {
+              "T": 2.07366,
+              "RH": 9.59554,
+              "AH": 2.290628
+            },
+            "persistence": {
+              "T": 1.958455,
+              "RH": 6.517089,
+              "AH": 1.821873
+            },
+            "yesterday": {
+              "T": 1.958455,
+              "RH": 6.517089,
+              "AH": 1.821873
+            }
+          }
+        },
+        "dark": {
+          "n": 172,
+          "metrics": {
+            "replay": {
+              "T": 1.43869,
+              "RH": 9.736267,
+              "AH": 1.70377
+            },
+            "replay_warmup": {
+              "T": 1.416128,
+              "RH": 9.696404,
+              "AH": 1.706706
+            },
+            "forecast_repeated": {
+              "T": 1.924028,
+              "RH": 9.947809,
+              "AH": 2.005729
+            },
+            "forecast_warmup": {
+              "T": 1.907464,
+              "RH": 9.911652,
+              "AH": 2.008157
+            },
+            "persistence": {
+              "T": 1.660345,
+              "RH": 5.562698,
+              "AH": 1.322137
+            },
+            "yesterday": {
+              "T": 1.660345,
+              "RH": 5.562698,
+              "AH": 1.322137
+            }
+          }
+        },
+        "bright": {
+          "n": 35,
+          "metrics": {
+            "replay": {
+              "T": 1.554092,
+              "RH": 7.927247,
+              "AH": 2.178418
+            },
+            "replay_warmup": {
+              "T": 1.552171,
+              "RH": 7.918019,
+              "AH": 2.184219
+            },
+            "forecast_repeated": {
+              "T": 1.925537,
+              "RH": 10.304176,
+              "AH": 2.624258
+            },
+            "forecast_warmup": {
+              "T": 1.930264,
+              "RH": 10.297586,
+              "AH": 2.632601
+            },
+            "persistence": {
+              "T": 1.510913,
+              "RH": 7.275045,
+              "AH": 1.512048
+            },
+            "yesterday": {
+              "T": 1.510913,
+              "RH": 7.275045,
+              "AH": 1.512048
+            }
+          }
+        }
+      }
+    }
+  }
+}

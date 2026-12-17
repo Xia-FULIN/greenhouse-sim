@@ -1,0 +1,520 @@
+{
+  "parameters": [
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 3.0,
+      "local_parameter_unit": "m2 leaf m-2 floor",
+      "numeric_match_exact": true,
+      "parameter_name": "lai_max",
+      "reference_value": 3.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 2.2.laiMax",
+      "upstream_definition": "3",
+      "upstream_reference": "Vanthoor 2011, Table 2.2 (NL Specific)",
+      "upstream_unit": "m**2{leaf} m**-2{floor}"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.385,
+      "local_parameter_unit": "umol electron umol-1 photon",
+      "numeric_match_exact": true,
+      "parameter_name": "alpha",
+      "reference_value": 0.385,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.alpha",
+      "upstream_definition": "0.385",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "umol{e-} umol**-1{photons}"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.7,
+      "local_parameter_unit": "1",
+      "numeric_match_exact": true,
+      "parameter_name": "theta",
+      "reference_value": 0.7,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.theta",
+      "upstream_definition": "0.7",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "-"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.67,
+      "local_parameter_unit": "ppm CO2 stomata ppm-1 CO2 air",
+      "numeric_match_exact": true,
+      "parameter_name": "eta_co2_air_stom",
+      "reference_value": 0.67,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.etaCo2AirStom",
+      "upstream_definition": "0.67",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "umol{co2} mol**-1{air}"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 1.7,
+      "local_parameter_unit": "ppm K-1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_gamma",
+      "reference_value": 1.7,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cGamma",
+      "upstream_definition": "1.7",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "umol{co2} mol**-1{air} K**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 1.16e-07,
+      "local_parameter_unit": "mg mg-1 s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_fruit_m_s_inv",
+      "reference_value": 1.16e-07,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cFruitM",
+      "upstream_definition": "1.16e-7",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg mg**-1 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.27,
+      "local_parameter_unit": "1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_fruit_growth",
+      "reference_value": 0.27,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cFruitG",
+      "upstream_definition": "0.27",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "-"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 3.47e-07,
+      "local_parameter_unit": "mg mg-1 s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_leaf_m_s_inv",
+      "reference_value": 3.47e-07,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cLeafM",
+      "upstream_definition": "3.47e-7",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg mg**-1 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.28,
+      "local_parameter_unit": "1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_leaf_growth",
+      "reference_value": 0.28,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cLeafG",
+      "upstream_definition": "0.28",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "-"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 1.47e-07,
+      "local_parameter_unit": "mg mg-1 s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_stem_m_s_inv",
+      "reference_value": 1.47e-07,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cStemM",
+      "upstream_definition": "1.47e-7",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg mg**-1 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.3,
+      "local_parameter_unit": "1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_stem_growth",
+      "reference_value": 0.3,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cStemG",
+      "upstream_definition": "0.3",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "-"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 2850000.0,
+      "local_parameter_unit": "s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "c_rgr",
+      "reference_value": 2850000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cRgr",
+      "upstream_definition": "2.85e6",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 20000.0,
+      "local_parameter_unit": "mg CH2O m-2 floor",
+      "numeric_match_exact": true,
+      "parameter_name": "c_buffer_max_mg_m2",
+      "reference_value": 20000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cBufMax",
+      "upstream_definition": "20e3",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg m**-2"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 1000.0,
+      "local_parameter_unit": "mg CH2O m-2 floor",
+      "numeric_match_exact": true,
+      "parameter_name": "c_buffer_min_mg_m2",
+      "reference_value": 1000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.cBufMin",
+      "upstream_definition": "1e3",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg m**-2"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 37000.0,
+      "local_parameter_unit": "J mol-1",
+      "numeric_match_exact": true,
+      "parameter_name": "activation_energy_j_mol",
+      "reference_value": 37000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.eJ",
+      "upstream_definition": "37e3",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "J mol**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 220000.0,
+      "local_parameter_unit": "J mol-1",
+      "numeric_match_exact": true,
+      "parameter_name": "deactivation_energy_j_mol",
+      "reference_value": 220000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.H",
+      "upstream_definition": "22e4",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "J mol**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "leaf_area",
+      "local_candidate_seed": 210.0,
+      "local_parameter_unit": "umol electron m-2 leaf s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "j25_leaf_max_umol_m2_s",
+      "reference_value": 210.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.j25LeafMax",
+      "upstream_definition": "210",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "umol{e-} m**-2{leaf} s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.03,
+      "local_parameter_unit": "mg CH2O umol-1",
+      "numeric_match_exact": true,
+      "parameter_name": "m_ch2o_mg_umol",
+      "reference_value": 0.03,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.mCh2o",
+      "upstream_definition": "30e-3",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg umol**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 0.044,
+      "local_parameter_unit": "mg CO2 umol-1",
+      "numeric_match_exact": true,
+      "parameter_name": "m_co2_mg_umol",
+      "reference_value": 0.044,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "mCo2",
+      "upstream_definition": "44e-3",
+      "upstream_reference": "https://github.com/davkat1/GreenLight/blob/4ec6018e0aad2775ad11085d34f3886a7b7dd052/Code/createGreenLightModel/setGlParams.m",
+      "upstream_unit": "mg µmol**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 0.328,
+      "local_parameter_unit": "mg CH2O m-2 floor s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "growth_rate_fruit_mg_m2_s",
+      "reference_value": 0.328,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.rgFruit",
+      "upstream_definition": "0.328",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg m**-2 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 0.095,
+      "local_parameter_unit": "mg CH2O m-2 floor s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "growth_rate_leaf_mg_m2_s",
+      "reference_value": 0.095,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.rgLeaf",
+      "upstream_definition": "0.095",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg m**-2 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 0.074,
+      "local_parameter_unit": "mg CH2O m-2 floor s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "growth_rate_stem_mg_m2_s",
+      "reference_value": 0.074,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.rgStem",
+      "upstream_definition": "0.074",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "mg m**-2 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 710.0,
+      "local_parameter_unit": "J mol-1 K-1",
+      "numeric_match_exact": true,
+      "parameter_name": "entropy_j_mol_k",
+      "reference_value": 710.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.S",
+      "upstream_definition": "710",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "J mol**-1 K**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "leaf_area",
+      "local_candidate_seed": 2.66e-05,
+      "local_parameter_unit": "m2 leaf mg-1 leaf",
+      "numeric_match_exact": true,
+      "parameter_name": "sla_m2_mg",
+      "reference_value": 2.66e-05,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.sla",
+      "upstream_definition": "2.66e-5",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "m**2{leaf} mg**-1{leaf}"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 298.15,
+      "local_parameter_unit": "K",
+      "numeric_match_exact": true,
+      "parameter_name": "reference_temperature_k",
+      "reference_value": 298.15,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.t25k",
+      "upstream_definition": "298.15",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "K"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 1035.0,
+      "local_parameter_unit": "degC day",
+      "numeric_match_exact": true,
+      "parameter_name": "temperature_sum_end_c_day",
+      "reference_value": 1035.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.tEndSum",
+      "upstream_definition": "1035",
+      "upstream_reference": "Vanthoor 2011, Table 9.1. Note that the unit there is different than the one used here",
+      "upstream_unit": "°C day"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 2.0,
+      "local_parameter_unit": "1",
+      "numeric_match_exact": true,
+      "parameter_name": "q10_maintenance",
+      "reference_value": 2.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Table 9.1.q10m",
+      "upstream_definition": "2",
+      "upstream_reference": "Vanthoor 2011, Table 9.1",
+      "upstream_unit": "-"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "not_applicable",
+      "local_candidate_seed": 3e-06,
+      "local_parameter_unit": "s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "relative_growth_rate_s_inv",
+      "reference_value": 3e-06,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "rgr",
+      "upstream_definition": "3e-6",
+      "upstream_reference": "https://github.com/davkat1/GreenLight/blob/4ec6018e0aad2775ad11085d34f3886a7b7dd052/Code/createGreenLightModel/setGlParams.m",
+      "upstream_unit": "{kg{dw grown} kg**-1{existing dw} s**-1}"
+    },
+    {
+      "extraction_method": "smooth_harvest_formula_argument",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 50000.0,
+      "local_parameter_unit": "mg CH2O m-2 floor s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "fruit_harvest_max_mg_m2_s",
+      "reference_value": 50000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Fruit harvesting.mcFruitHar",
+      "upstream_definition": "smoothHar(cFruit, cFruitMax, 1e4, 5e4)",
+      "upstream_reference": "Katzin 2021, Equation 7.45",
+      "upstream_unit": "mg{CH2O} m**-2 s**-1"
+    },
+    {
+      "extraction_method": "smooth_harvest_formula_argument",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 100000.0,
+      "local_parameter_unit": "mg CH2O m-2 floor s-1",
+      "numeric_match_exact": true,
+      "parameter_name": "leaf_harvest_max_mg_m2_s",
+      "reference_value": 100000.0,
+      "semantic_review": {
+        "status": "not_assessed_by_numeric_crosswalk"
+      },
+      "source_json_path": "Model flows.Differential representation of conditional model statements.mcLeafHar",
+      "upstream_definition": "smoothHar(cLeaf, cLeafMax, 1e4, 1e5)",
+      "upstream_reference": "Vanthoor 2011, Equation 9.47 and Section 9.7.2 Equation B.5. Note that in these references, the last value should be 5e4. But according to the dataset from Katzin 2021 (doi.org/10.4121/13096403), the value used there for the last argument is 1e5.",
+      "upstream_unit": "mg{CH2O} m**-2 s**-1"
+    },
+    {
+      "extraction_method": "direct_parameter_definition",
+      "local_area_basis": "floor_area",
+      "local_candidate_seed": 300000.0,
+      "local_parameter_unit": "mg fruit m-2 floor",
+      "numeric_match_exact": true,
+      "parameter_name": "fruit_carbohydrate_max_mg_m2",
+      "reference_value": 300000.0,
+      "semantic_review": {
+        "compared_fruit_state_unit_in_upstream_definition": "mg{CH2O} m**-2",
+        "cutoff_unit_in_upstream_definition": "mg{fruit} m**-2",
+        "local_compared_fruit_state_unit": "mg CH2O m-2 floor",
+        "local_parameter_unit": "mg fruit m-2 floor",
+        "note": "The pinned definition numerically compares cFruit to cFruitMax inside smoothHar, while its declared units distinguish mg{CH2O} for cFruit from mg{fruit} for cFruitMax. The local candidate mirrors the reference structure; no conversion or reinterpretation is inferred here. Keep this semantic mismatch unresolved pending crop-mass definition evidence.",
+        "status": "unresolved_unit_semantics_inherited_from_reference_model"
+      },
+      "source_json_path": "Fruit harvesting.cFruitMax",
+      "upstream_definition": "300e3",
+      "upstream_reference": "Katzin 2021, pg. 246",
+      "upstream_unit": "mg{fruit} m**-2"
+    }
+  ],
+  "schema": "agc-v2-vanthoor-parameter-numeric-crosswalk-v1",
+  "scope_boundary": "This compares numeric candidate seeds with the cited definitions in one pinned GreenLight JSON file. It does not establish local/upstream unit equivalence, AGC calibration, a statistical prior, crop-state initialization validity, or predictive validation. Formula constants are extracted only for the two smooth-harvest maximum-rate arguments; source citations and definitions are preserved verbatim.",
+  "source": {
+    "license": "Clear BSD License (source remains in isolated archive)",
+    "relative_path": "greenlight/models/katzin_2021/definition/vanthoor_2011/crop_vanthoor_2011_chapter_9_simplified.json",
+    "resolved_commit": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f",
+    "sha256": "11572afe8379573504592d290d55ba079f69208c87d2bdd51bff1879a68eeb23",
+    "source_id": "greenlight"
+  },
+  "status": "numeric_crosswalk_complete_units_and_calibration_not_assessed",
+  "summary": {
+    "numeric_exact_matches": 31,
+    "numeric_mismatches": [],
+    "parameter_count": 31
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "temperature_forecast_strict_4": {
+    "0min-1h": {
+      "persistence": 1.460602896255137,
+      "previous_day": 2.2680552186732306,
+      "equal_blend": 1.4432640617838621,
+      "winter_reference_ridge": 1.307465690884356
+    },
+    "0min-6h": {
+      "persistence": 4.931735588960019,
+      "previous_day": 2.2726224807174944,
+      "equal_blend": 2.885953360242043,
+      "winter_reference_ridge": 3.15128889469226
+    },
+    "0min-12h": {
+      "persistence": 6.540246168187952,
+      "previous_day": 2.272793072179209,
+      "equal_blend": 3.641355482288886,
+      "winter_reference_ridge": 3.19139906693689
+    },
+    "0min-24h": {
+      "persistence": 2.248868689908184,
+      "previous_day": 2.379507857348604,
+      "equal_blend": 2.0190536832987105,
+      "winter_reference_ridge": 3.2662128893083415
+    },
+    "0min-48h": {
+      "persistence": 2.399549189066234,
+      "previous_day": 2.4882802050084827,
+      "equal_blend": 2.1614061736830834,
+      "winter_reference_ridge": 3.5804263936380414
+    },
+    "10min-1h": {
+      "persistence": 1.5807274670853946,
+      "previous_day": 2.2691387997158783,
+      "equal_blend": 1.4754963023789727,
+      "winter_reference_ridge": 1.3939525652026643
+    },
+    "10min-6h": {
+      "persistence": 5.01754770600426,
+      "previous_day": 2.273229898233156,
+      "equal_blend": 2.921965591396799,
+      "winter_reference_ridge": 3.200881259409095
+    },
+    "10min-12h": {
+      "persistence": 6.556056368431879,
+      "previous_day": 2.269860190295319,
+      "equal_blend": 3.6506746020839924,
+      "winter_reference_ridge": 3.1096844439678515
+    },
+    "10min-24h": {
+      "persistence": 2.2679291019127383,
+      "previous_day": 2.3805135634596897,
+      "equal_blend": 2.025249400576723,
+      "winter_reference_ridge": 3.1956942512381605
+    },
+    "10min-48h": {
+      "persistence": 2.4099849324700573,
+      "previous_day": 2.4892510027978108,
+      "equal_blend": 2.1630769462954897,
+      "winter_reference_ridge": 3.6477209295291284
+    }
+  },
+  "yield_transfer_strict_9": {
+    "reference_fresh_constant": 31.08105808531702,
+    "ref_dry_bounded_dm": 38.99984982169547,
+    "stock_fit_ref_fresh": 38.200583956722866
+  },
+  "climate_gate": {
+    "gates": {
+      "summer_primary_improvement": true,
+      "summer_rh_and_co2": false,
+      "winter_transfer_not_worse": false
+    },
+    "status": "do_not_promote",
+    "published_default_changed": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "agc-greenhouse-v2b-unblock-data-spec-v1",
+  "join_key": ["compartment_id", "physical_time"],
+  "required_tables": {
+    "geometry": [
+      {"field":"compartment_id","unit":"identifier","required":true},
+      {"field":"effective_air_volume_m3","unit":"m3","required":true},
+      {"field":"vent_effective_area_m2","unit":"m2","required":true},
+      {"field":"vent_flow_coefficient","unit":"1","required":true},
+      {"field":"screen_state_and_gap_fraction","unit":"1","required":true}
+    ],
+    "actuator_and_meter": [
+      {"field":"physical_time","unit":"ISO-8601","required":true},
+      {"field":"command_time","unit":"ISO-8601","required":true},
+      {"field":"realized_time","unit":"ISO-8601","required":true},
+      {"field":"co2_mass_flow","unit":"kg CO2 s-1","required":true},
+      {"field":"heating_energy_or_pipe_heat","unit":"J or W","required":true},
+      {"field":"irrigation_volume","unit":"L","required":true},
+      {"field":"drainage_volume","unit":"L","required":true}
+    ],
+    "observation_timing": [
+      {"field":"sample_time","unit":"ISO-8601","required":true},
+      {"field":"available_time","unit":"ISO-8601","required":true},
+      {"field":"controller_read_time","unit":"ISO-8601","required":true},
+      {"field":"missing_reason","unit":"categorical","required":true}
+    ],
+    "root_zone": [
+      {"field":"substrate_water_content","unit":"m3 m-3 or kg kg-1","required":true},
+      {"field":"substrate_calibration_version","unit":"identifier","required":true},
+      {"field":"pot_count_or_density","unit":"pot or pot m-2","required":true},
+      {"field":"crop_lai_or_leaf_area","unit":"m2 m-2 or m2","required":true}
+    ],
+    "spatial_air": [
+      {"field":"above_screen_air_temperature","unit":"degC","required":false},
+      {"field":"above_screen_humidity","unit":"RH or humidity ratio","required":false},
+      {"field":"tracer_concentration","unit":"specified tracer","required":false}
+    ]
+  },
+  "acceptance_order": ["hash_and_provenance", "units_and_missingness", "time_join", "actuator_delay", "inventory_conservation", "fixed_event_replay", "temporal_holdout", "cross_compartment_holdout", "long_horizon_free_run"],
+  "prohibited": ["overwrite existing AGC fields", "infer retention from concentration alone and label it measured", "use unknown availability as zero delay", "promote geometry-derived values without local validation"]
+}

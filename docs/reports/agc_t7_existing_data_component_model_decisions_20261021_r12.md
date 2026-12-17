@@ -1,0 +1,126 @@
+# T7 现有数据约束下的子系统模型决策矩阵（r11）
+
+本版在保留 r5 既有组件裁决的基础上，补入当前来源绑定的全时段执行器共变、控制参数—实测输出对应和事件描述复核，并补齐独立的自然通风条目。没有改变物理默认、V1回放路径或模型晋级状态。
+
+## 全时段控制与执行器证据
+
+六队完整CSV共 129,966 行，manifest匹配；129,876 个完整五分钟区间中，单通道变化 38,233，多通道同区间变化 26,019，未检出阈值变化 65,624。
+
+17组设定值/ViP—实测输出字段按官方元数据逐队核对；事件分析历史汇总可由当前源码和数据复现。描述性严格事件片段为通风 245、幕 68、LED 85。这些计数不构成因果响应、独立预测或物理参数辨识。
+
+## 自然通风：结构可守恒，流量参数未辨识
+
+裁决：V1_legacy_for_reference; shared_airflow_candidate_scenario_for_conservation_only_not_calibrated。
+
+最小结构：Keep frozen V1 as the retrospective reference. If the candidate physical boundary is exercised, one shared air-mass flow must drive sensible heat, water-vapor and CO2 transport; effective opening geometry and flow coefficients remain explicit bounded scenarios, never three separately fitted climate gains.
+
+停止条件：Do not promote the tested fixed-geometry M1 scenario: existing exposed T6 conditional comparisons show RH degradation and no consistent joint multi-output gain; this is not independent prediction validation. Do not infer physical airflow from window position or contemporaneous setpoint/output changes. Retain the shared-flow structure only as a conservation candidate until a preregistered team/time-block evaluation gives stable joint T/RH/CO2 gain across plausible effective-flow values; otherwise keep it scenario-only and retain V1 for reference. These channel counts alone do not justify adding top-air or window-flow hidden states.
+
+## 组件裁决（状态不变）
+
+| 子系统 | 采纳状态 | 当前边界 |
+|---|---|---|
+| natural_ventilation | candidate | V1_legacy_for_reference; shared_airflow_candidate_scenario_for_conservation_only_not_calibrated |
+| screens_and_top_air | candidate | effective_single_zone_candidate; multi_node_scenario_only |
+| hydronic_heating | experimental | derived_interval_proxy_for_historical_replay; measured_pipe_temperature_UA_scenario; valve-driven_hydronic_state_chain_scenario_only_not_replayable_from_published_outputs |
+| co2_supply_and_crop_exchange | candidate | metered_interval_supply_plus_shared_ventilation_plus_aggregate_net_exchange |
+| led_and_radiation | candidate | measured_LED_and_PAR_with_derived_energy_proxy_and_fixed_radiant_scenarios |
+| crop_transpiration_and_canopy | experimental | low_order_paired_water_latent_heat_scenario |
+| irrigation_and_root_zone | candidate | observed_boundary_accounting_then_optional_single_inventory_candidate |
+| fogging | watch | unobserved_boundary_scenario_only |
+| control_sensor_and_delay | experimental | observed_output_replay_and_surrogate_virtual_control |
+
+## 子系统停止条件
+
+### natural_ventilation
+
+Do not promote the tested fixed-geometry M1 scenario: existing exposed T6 conditional comparisons show RH degradation and no consistent joint multi-output gain; this is not independent prediction validation. Do not infer physical airflow from window position or contemporaneous setpoint/output changes. Retain the shared-flow structure only as a conservation candidate until a preregistered team/time-block evaluation gives stable joint T/RH/CO2 gain across plausible effective-flow values; otherwise keep it scenario-only and retain V1 for reference. These channel counts alone do not justify adding top-air or window-flow hidden states.
+
+### screens_and_top_air
+
+Do not retain top-air/screen-temperature/liquid-film states unless multi-output main-zone held-window gains persist across initialization and permeability/condensation prior ranges; never fix RH failure by clipping or relaxing the state bound.
+
+### hydronic_heating
+
+不得用派生代理声称交付热量或 UA 已验证。不得从设定值、VIP、管温或派生能耗代理推断供热阀位，也不得将缺失阀位补为零。除非本地证据边界改变，否则阀位动态和管路热储能不得进入实测输出回放。没有未参与选参的时间窗上稳定的多输出增益，且没有独立观测到的供热输入边界时，不增加额外管路或辐射状态。
+
+### co2_supply_and_crop_exchange
+
+Do not infer valve delivery from VIP/binary actuation or fit per-window crop uptake. Do not split uptake and respiration unless existing measurements make the terms identifiable; exclude or explicitly flag unresolved reset-crossing intervals for mass closure.
+
+### led_and_radiation
+
+Do not treat the lighting-energy channel as independent validation of LED power or fit lamp efficiency from it; do not double-count it with LED-derived energy. Do not add a lamp-temperature state or freely fit heat partition from indoor temperature alone. Retain more radiation bands only if PAR and thermal outputs improve jointly across held conditions.
+
+### crop_transpiration_and_canopy
+
+If plausible priors change the sign or ranking of T/RH/CO2 response, keep the mechanism as a scenario. Do not add tCan, dynamic LAI or stomatal submodels without stable held-out multi-output gain and independent state constraints.
+
+### irrigation_and_root_zone
+
+Until duration, delivered volume, and denominator are reconciled, do not fit root-zone capacity or silently convert duration to mass. Do not add multi-compartment soil states unless held-out drainage/water prediction and ledger closure improve robustly.
+
+### fogging
+
+Do not calibrate or promote nonzero fogging without a realized output or independent water/mass-balance evidence.
+
+### control_sensor_and_delay
+
+Do not infer controller internals or causal actuator/sensor delays from cross-correlations. Keep 0/5/10/20/30-minute delays as scenarios; defer EKF/UKF until observability, timing, and boundary semantics are established.
+
+
+## 统一晋级门
+
+新增状态或自由参数必须同时满足观测可约束（或明确固定先验情景）、等价参数响应稳定、按连续时间块/隔间留出的联合多输出实际收益、初值/边界稳健和复杂度成本门。未通过时退回简单结构或保留情景；这不等于物理机制不存在。当前仍维持冻结 V1 回顾性参考，所有新候选 `experimental / hold`。
+
+机器矩阵及逐文件 SHA-256：`docs/results/agc_t7_existing_data_component_model_decisions_20261021_r3.json`。
+
+## 新增：慢热结构参数等价性与停止决定
+
+### 事实核验
+
+已对既有训练目标 0.1% 描述性容差内的67/375组P1参数，在固定的3个评估隔间×4个120分钟窗口上运行，共804个组合，失败0。使用当前源码重跑后，121个加载源码文件哈希和7个输入文件哈希全部匹配；与早期结果逐组合、逐输出、逐预测时距精确一致。窗口和数据有既往开发暴露，因此这不是独立验证。
+
+### 裁决
+
+聚合慢热结构只保留为有界先验情景，不在同一批窗口上继续加密参数网格，也不增添玻璃、顶部空气、冠层、地面、幕布等独立隐藏温度状态。参数网格在训练目标上存在大量近等价解；条件输出差异并非处处同向，多输出 RMSE 改变量小且混合。继续提高训练拟合不足以选择唯一物理解释。
+
+这里不是 Raue 意义上的正式剖面似然区间：当前残差似然假设未经验证。当前源码精确复现只补强可复现性，不消除数据暴露，不证明物理储能不存在，也不构成独立预测或决策效用验证。
+
+| 新增子系统 | 状态 | 推荐边界 |
+|---|---|---|
+| thermal_storage | candidate_scenario_only | V1回顾性参考；P1聚合结构仅有界情景；不设多节点默认 |
+
+机器结果和来源哈希见 `docs/results/agc_t7_existing_data_component_model_decisions_20261021_r6.json`。候选状态保持 `experimental / hold`，V1默认不变。
+
+## 自然通风：近等价流量尺度的当前源码复核
+
+原先训练目标5%描述性带选出的0.05和0.1两个面积倍率保持冻结；在原有3队×10个窗口上复跑60个组合，全部完成。当前输入manifest哈希及127个加载源码哈希通过，逐窗口/时距/输出误差对象及汇总与旧结果精确一致。窗口此前已暴露，因此这只是当前版本的可复现性检查，不是独立验证。
+
+最佳尺度0.05触及六点搜索网格下界；它不能解释为真实AGC窗面积或换气率。单一面积倍率无法区分有效开口面积、流量系数、防虫网阻力、泄漏和有效混合空气体积。M1保留为情景，V1仍作回顾性参考。共享空气质量流同时服务显热、水汽和CO₂的守恒结构仍有物理一致性，但当前实证不支持将M1参数化晋级为默认，也不否定共享流机理本身。候选保持 `experimental / hold`。
+
+机器矩阵：`docs/results/agc_t7_existing_data_component_model_decisions_20261021_r7.json`。
+
+## 供热边界：当前源码复核
+
+在同一批60个既有窗口、既有参数与互斥热输入下，当前源码复跑的基线逐窗与冻结 T6 r7 完全一致；UA候选的逐窗输出、汇总指标和窗口方向计数与此前 r2 完全一致。输入数据与manifest及冻结T6一致，129个本地加载源码哈希全部匹配。该证据只证明这批已暴露条件传播结果可复现，不是独立预测验证，也不说明UA参数或实际供热量正确。
+
+停止条件不变：发布能耗列是同刻管温—室温差公式的派生代理，不能与管温UA通量叠加；管长、管径、效率仍是分析者情景。没有实际阀位、泵状态或独立交付热量观测，不回放阀位驱动水力链，也不增加管路储能/辐射隐藏状态。若未来已有观测条件不变且候选没有稳定的未参与选择时段预测或决策收益，退回最简边界。
+
+机器矩阵：`docs/results/agc_t7_existing_data_component_model_decisions_20261021_r10.json`。模型仍为 `experimental / hold`，V1默认路径不变。
+
+## 幕间交换：当前源码复核与复杂度停止
+
+同一批六队已暴露的幕位事件窗口，幕间双向干空气交换启用/关闭两臂均完成；五个记录的分析源码哈希与工作区匹配，六队CSV均匹配manifest。与旧r2相比，代码更新后的逐窗数值记录不完全相同，因此本版仅报告当前源码的结果，不沿用旧r2的效应数字。
+
+差值定义为‘关闭交换 − 启用交换’的队内端点RMSE；正数表示关闭臂误差更高。下表是六队等权描述均值，不是跨队独立样本推断：
+
+| 输出 | 六队等权平均差值 | 关闭臂更差 | 关闭臂更好 |
+|---|---:|---:|---:|
+| 温度 | +0.1184 °C | 3/6 | 3/6 |
+| RH | -3.43 百分点 | 2/6 | 4/6 |
+| CO₂ | -24.29 ppm | 2/6 | 4/6 |
+
+方向在团队/输出间混合，不能证明物理交换不存在，也不识别顶部空气状态是否必要。现有数据没有顶部空气温湿度；事件窗口此前已参与开发，且设备共变。保持单区有效幕效应为最小默认候选，顶部空气/幕温/液膜状态只作先验情景；不据此拟合渗透率或增加状态。只有按连续时间块留出、跨先验范围和初始化仍有稳定联合多输出收益时才保留复杂状态，否则回退简单结构。
+
+机器矩阵：`docs/results/agc_t7_existing_data_component_model_decisions_20261021_r12.json`。模型仍为 `experimental / hold`，V1默认路径不变。

@@ -1,0 +1,353 @@
+{
+  "selection_rule": "Prefer Reference unless time-matched independent required settings unavailable or the known duplicate-channel case; then first eligible alphabetic named team. In that team choose earliest raw five-minute row after season start with outdoor global horizontal irradiance >=500 W/m², complete exterior T/RH/wind/rad, indoor T/RH/CO2 plus PAR where archive has that channel, actual two windows/two screens/rails and independent logged lights where available. No residual or model output is read.",
+  "interpretation": "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+  "kassim_input_warning": "Portal fixed building/crop options and no actual roof position/dose/thermal history mapping may prevent exact reproduction. Report which inputs can actually be set.",
+  "cases": [
+    {
+      "case": "agc1",
+      "agc_team": "Reference(Growers)",
+      "crop_key": "cucumber",
+      "crop": "高架黄瓜",
+      "indoor_history_time": "2018-08-16 10:10:00",
+      "raw_indoor_time_label": "43328.4236111111",
+      "weather_archive_time": "2018-08-16 10:10:00",
+      "raw_weather_time_label": "8/16/2018",
+      "weather_label_offset_hours": 0,
+      "outside": {
+        "t_C": 19.7,
+        "rh_pct": 70.50000012,
+        "wind_m_s": 5.0,
+        "global_solar_W_m2": 512.999996,
+        "par_umol_m2_s": 1123.999998,
+        "wind_from_deg": 16.0,
+        "rain_raw": 0.0,
+        "sky_longwave_W_m2": -77.0
+      },
+      "inside_observed_or_labeled": {
+        "t_C": 23.6000000268221,
+        "rh_pct": 67.2,
+        "co2_ppm": 579.000003620981,
+        "humidity_deficit_g_m3": 6.97000001072883
+      },
+      "realized_actuators_logged": {
+        "roof_lee_pct": 100.0,
+        "roof_wind_pct": 2.3,
+        "energy_screen_pct": 0.0,
+        "blackout_screen_pct": 0.0,
+        "rail_pipe_C": 0.0,
+        "grow_pipe_C": 0.0,
+        "lamp_operating_pct_logged": 0.0
+      },
+      "historic_setpoints_vip": {
+        "heating_C": 20.0,
+        "vent_lee_C": 21.0,
+        "vent_wind_C": 24.0,
+        "humidity_deficit_g_kg_raw": 2.0,
+        "min_lee_pct": 0.0,
+        "co2_ppm": 600.0,
+        "rail_pipe_min_C": 0.0,
+        "humidity_deficit_g_m3_approx": 2.4
+      },
+      "sources": {
+        "outdoor": [
+          "agc_editions_1_2_3\\agc1_2018\\extracted\\meteo.csv",
+          700
+        ],
+        "inside_and_actions": [
+          "agc_editions_1_2_3\\agc1_2018\\extracted\\Reference(Growers)\\Greenhouse_climate.csv",
+          700
+        ],
+        "controls": [
+          "agc_editions_1_2_3\\agc1_2018\\extracted\\Reference(Growers)\\vip.csv",
+          700
+        ]
+      },
+      "limitations": [
+        "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+        "No measured interior PAR in archive. CO2 dose (mass) has daily totals only; instantaneous dose unknown.",
+        "Weather time uses checked AGC1 meteofile row cadence/day label; all decimal-clock time labels are offsetless.",
+        "Humidity-deficit setpoint is g/kg (not g/m³); a separately marked estimate is provided if needed."
+      ]
+    },
+    {
+      "case": "agc2",
+      "agc_team": "Reference",
+      "crop_key": "cherry_tomato",
+      "crop": "高架樱桃番茄",
+      "indoor_history_time": "2020-02-25 13:50:00",
+      "raw_indoor_time_label": "43886.57639",
+      "weather_archive_time": "2020-02-25 13:50:00",
+      "raw_weather_time_label": "43886.57639",
+      "weather_label_offset_hours": 0,
+      "outside": {
+        "t_C": 8.399999997,
+        "rh_pct": 67.29999997,
+        "wind_m_s": 11.89999997,
+        "global_solar_W_m2": 524.9999988,
+        "par_umol_m2_s": 1049.000002,
+        "wind_from_deg": 64.0,
+        "rain_raw": 0.0,
+        "sky_longwave_W_m2": -91.99999913
+      },
+      "inside_observed_or_labeled": {
+        "t_C": 30.3,
+        "rh_pct": 80.7,
+        "co2_ppm": 591.0,
+        "humidity_deficit_g_m3": 5.9,
+        "par_umol_m2_s": 722.0
+      },
+      "realized_actuators_logged": {
+        "roof_lee_pct": 5.0,
+        "roof_wind_pct": 0.0,
+        "energy_screen_pct": 0.0,
+        "blackout_screen_pct": 0.0,
+        "rail_pipe_C": 44.5,
+        "grow_pipe_C": 41.7,
+        "lamp_activation_pct_raw": 100.0,
+        "lamp_par_computed_umol_m2_s": 197.0,
+        "co2_dosing_rate_processed_raw": 0.0029
+      },
+      "historic_setpoints_vip": {
+        "heating_C": 27.5,
+        "vent_lee_C": 30.0,
+        "vent_wind_C": 31.5,
+        "humidity_deficit_g_m3": 2.2,
+        "min_lee_pct": 0.4,
+        "co2_ppm": 600.0,
+        "lamp_pct_vip": 100.0,
+        "rail_pipe_min_C": 32.0,
+        "energy_screen_pct_vip": 100.0,
+        "blackout_screen_pct_vip": 96.0
+      },
+      "sources": {
+        "outdoor": [
+          "agc_editions_1_2_3\\agc2_2019\\extracted\\Weather\\Weather.csv",
+          20616
+        ],
+        "inside_and_actions": [
+          "agc_editions_1_2_3\\agc2_2019\\extracted\\Reference\\GreenhouseClimate.csv",
+          20616
+        ],
+        "controls": [
+          "agc_editions_1_2_3\\agc2_2019\\extracted\\Reference\\GreenhouseClimate.csv",
+          20616
+        ]
+      },
+      "limitations": [
+        "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+        "Interior Tot_PAR and lamp PAR are calculated channels, not independent sensor targets; AssimLight has separate status semantics.",
+        "CO2 rate is a processed series calibrated to monthly readings; published daily resources use that same series, not an independent interval dose.",
+        "Excel serial date/time is a recorded civil-clock label without explicit offset."
+      ]
+    },
+    {
+      "case": "agc3_winter",
+      "agc_team": "CVA",
+      "crop_key": "lettuce",
+      "crop": "冬季水培奶油生菜",
+      "indoor_history_time": "2022-02-23 12:55:00",
+      "raw_indoor_time_label": "2022-02-23T12:54:59.962000",
+      "weather_archive_time": "2022-02-23 12:55:00",
+      "raw_weather_time_label": "2022-02-23T12:54:59.962000",
+      "weather_label_offset_hours": 0,
+      "outside": {
+        "t_C": 10.3,
+        "rh_pct": 64.4,
+        "wind_m_s": 8.4,
+        "global_solar_W_m2": 509.999997,
+        "par_umol_m2_s": 1036.999995,
+        "wind_from_deg": 32.0,
+        "rain_raw": 0.0,
+        "sky_longwave_W_m2": -97.0
+      },
+      "inside_observed_or_labeled": {
+        "t_C": 23.8,
+        "rh_pct": 61.899999,
+        "co2_ppm": 495.000001,
+        "humidity_deficit_g_m3": 8.19,
+        "par_umol_m2_s": 351.999997
+      },
+      "realized_actuators_logged": {
+        "roof_lee_pct": 1e-06,
+        "roof_wind_pct": 0.0,
+        "energy_screen_pct": 0.1,
+        "blackout_screen_pct": 0.3,
+        "rail_pipe_C": 0.0,
+        "lamp_activation_pct_raw_unreliable": 100.0,
+        "co2_actuator_status_raw_not_dose": 1.0
+      },
+      "historic_setpoints_vip": {
+        "heating_C": 22.9,
+        "vent_lee_C": 24.9,
+        "vent_wind_C": 24.9,
+        "humidity_deficit_g_m3": 6.67,
+        "min_lee_pct": 0.0,
+        "co2_ppm": 536.0,
+        "lamp_pct_command": 71.9,
+        "rail_pipe_min_C": 10.0,
+        "energy_screen_pct_vip": 0.0,
+        "blackout_screen_pct_vip": 0.0
+      },
+      "sources": {
+        "outdoor": [
+          "agc_editions_1_2_3\\agc3_2022\\1st Experiment\\1st Experiment\\TimeSeries_1stExperiment\\Weather.xlsx",
+          6494
+        ],
+        "inside_and_actions": [
+          "agc_editions_1_2_3\\agc3_2022\\1st Experiment\\1st Experiment\\TimeSeries_1stExperiment\\cva\\GreenhouseClimate.xlsx",
+          6494
+        ],
+        "controls": [
+          "agc_editions_1_2_3\\agc3_2022\\1st Experiment\\1st Experiment\\TimeSeries_1stExperiment\\cva\\GreenhouseControls.xlsx",
+          6494
+        ]
+      },
+      "limitations": [
+        "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+        "Original AssimLight signal may be stuck; use contemporaneous independently logged command as proxy only, not measured lamp output. PARin measured and used only as a check.",
+        "CO2reg code is not a dosing mass; no actual fog rate or interval CO2 dose available.",
+        "Winter clock unshifted; Reference control workbook lacks contemporaneous commands, so CVA is first alphabetic complete team."
+      ]
+    },
+    {
+      "case": "agc3_summer",
+      "agc_team": "CVA",
+      "crop_key": "lettuce",
+      "crop": "夏季水培奶油生菜",
+      "indoor_history_time": "2022-05-04 09:35:00",
+      "raw_indoor_time_label": "2022-05-04T09:35:00",
+      "weather_archive_time": "2022-05-03 09:35:00",
+      "raw_weather_time_label": "2022-05-03T09:35:00.038000",
+      "weather_label_offset_hours": -24,
+      "outside": {
+        "t_C": 10.7,
+        "rh_pct": 56.5,
+        "wind_m_s": 0.0,
+        "global_solar_W_m2": 506.999999,
+        "par_umol_m2_s": 1026.0,
+        "wind_from_deg": 127.999996,
+        "rain_raw": 0.0,
+        "sky_longwave_W_m2": -103.0
+      },
+      "inside_observed_or_labeled": {
+        "t_C": 20.10000006705523,
+        "rh_pct": 65.40000007711352,
+        "co2_ppm": 844.0000042915347,
+        "humidity_deficit_g_m3": 6.010000009723008,
+        "par_umol_m2_s": 251.99999963119623
+      },
+      "realized_actuators_logged": {
+        "roof_lee_pct": 20.10000052303079,
+        "roof_wind_pct": 20.000000526383552,
+        "energy_screen_pct": 0.1,
+        "blackout_screen_pct": 0.3,
+        "rail_pipe_C": 0.0,
+        "lamp_activation_pct_raw_unreliable": 0.0,
+        "co2_actuator_status_raw_not_dose": 1.0000000335276147
+      },
+      "historic_setpoints_vip": {
+        "heating_C": 16.9,
+        "vent_lee_C": 19.9,
+        "vent_wind_C": 19.9,
+        "humidity_deficit_g_m3": 2.7999999996647236,
+        "min_lee_pct": 0.0,
+        "co2_ppm": 1000.0,
+        "lamp_pct_command": 0.0,
+        "rail_pipe_min_C": 10.0,
+        "energy_screen_pct_vip": 0.0,
+        "blackout_screen_pct_vip": 0.0
+      },
+      "sources": {
+        "outdoor": [
+          "agc_editions_1_2_3\\agc3_2022\\2nd Experiment\\2nd Experiment\\Weather.xlsx",
+          406
+        ],
+        "inside_and_actions": [
+          "agc_editions_1_2_3\\agc3_2022\\2nd Experiment\\2nd Experiment\\TimeSeries\\cva\\GreenhouseClimate.xlsx",
+          694
+        ],
+        "controls": [
+          "agc_editions_1_2_3\\agc3_2022\\2nd Experiment\\2nd Experiment\\TimeSeries\\cva\\GreenhouseControls.xlsx",
+          694
+        ]
+      },
+      "limitations": [
+        "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+        "Original AssimLight signal may be stuck; use contemporaneous independently logged command as proxy only, not measured lamp output. PARin measured and used only as a check.",
+        "CO2reg code is not a dosing mass; no actual fog rate or interval CO2 dose available.",
+        "Summer outdoor only uses archive timestamp at t−24 h per AGC3 weather calendar audit; measured indoor and actuator clock unshifted. Duplicate-channel Reference avoided."
+      ]
+    },
+    {
+      "case": "agc4",
+      "agc_team": "Reference",
+      "crop_key": "dwarf_tomato",
+      "crop": "矮生番茄",
+      "indoor_history_time": "2024-09-05 13:50:00",
+      "raw_indoor_time_label": "2024-09-05 13:50:00+02:00",
+      "weather_archive_time": "2024-09-05 13:50:00",
+      "raw_weather_time_label": "2024-09-05 13:50:00+02:00",
+      "weather_label_offset_hours": 0,
+      "outside": {
+        "t_C": 23.2,
+        "rh_pct": 78.7,
+        "wind_m_s": 4.6,
+        "global_solar_W_m2": 501.0,
+        "par_umol_m2_s": 1320.0,
+        "wind_from_deg": 2.0,
+        "rain_raw": 0.0,
+        "sky_longwave_W_m2": -70.0
+      },
+      "inside_observed_or_labeled": {
+        "t_C": 29.0,
+        "rh_pct": 73.9,
+        "co2_ppm": 434.0,
+        "par_umol_m2_s": 644.0,
+        "humidity_deficit_g_m3": 7.48,
+        "plant_density_raw": null
+      },
+      "realized_actuators_logged": {
+        "roof_lee_pct": 100.0,
+        "roof_wind_pct": 79.4,
+        "energy_screen_pct": 0.1,
+        "blackout_screen_pct": 0.2,
+        "rail_pipe_C": 0.0,
+        "lamp_activation_pct_logged": 0.0,
+        "co2_dose_kg_m2_interval": 0.000125,
+        "heating_MJ_m2_logged": 1e-10,
+        "lighting_kWh_m2_logged": 1e-10
+      },
+      "historic_setpoints_vip": {
+        "heating_C": 20.0,
+        "vent_lee_C": 21.0,
+        "vent_wind_C": 21.0,
+        "humidity_deficit_g_m3": 3.4,
+        "min_lee_pct": 0.0,
+        "co2_ppm": 429.0,
+        "lamp_pct_requested": 0.0,
+        "rail_pipe_min_C": 0.0,
+        "energy_screen_pct_vip": 0.0,
+        "blackout_screen_pct_vip": 0.0
+      },
+      "sources": {
+        "outdoor": [
+          "autonomous_greenhouse_challenge4_timeseries\\timeseries\\weather.csv",
+          743
+        ],
+        "inside_and_actions": [
+          "autonomous_greenhouse_challenge4_timeseries\\timeseries\\reference.csv",
+          744
+        ],
+        "controls": [
+          "autonomous_greenhouse_challenge4_timeseries\\timeseries\\reference.csv",
+          744
+        ]
+      },
+      "limitations": [
+        "One retrospective condition point only, not a forecast or valid standalone accuracy score. Logged window travel is not site airflow. Do not substitute indoor climate outputs as exterior inputs.",
+        "Keep dwarf tomato label; portal generic tomato is a proxy, not the same cultivar or canopy architecture.",
+        "Retain explicit timezone in raw CSV labels. Record-specific positions/dose are observed, but do not imply a measured effective ventilation rate."
+      ]
+    }
+  ]
+}

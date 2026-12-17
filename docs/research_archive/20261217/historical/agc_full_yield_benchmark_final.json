@@ -1,0 +1,1431 @@
+{
+  "method": {
+    "frozen_artifacts": "Use saved model values at each team's final recorded replay row, not counterfactual harvest times.",
+    "same_campaign_reference": "Measured terminal outcome is retrospective; its time availability can be later than a heldout team's harvest.",
+    "duration_scaled": "Linear scaling by rounded artifact elapsed days is a stress-test heuristic, not assumed physiological truth; target actual end date known retrospectively.",
+    "fixed_blend": "One fixed numerical midpoint, no heldout fit; same within-campaign model rank by monotonicity. Both constituent inputs are retrospective.",
+    "known_at_planting": "WUR 250 g/head was a target, not a model; previous winter Reference actual is a genuinely prior constant for summer only, additionally assuming access to that completed cycle.",
+    "what_holdout_means": "Reference excluded from evaluation, not necessarily from model training. Non-Reference outcomes never set a constant or blend weight.",
+    "timing_and_confounding": "Historic measured actions, actual density, known end date and sometimes observed CO\u2082; some same-team histories and facility traits shared. No claim of live forecast, causality, universal parameters or non-Reference recalibration.",
+    "cohort": "Count campaigns as five, with 5+5+5+4+5 heldout teams. Monday only excluded in summer because of verified raw trace overlap; no cause assigned.",
+    "score": "No cross-crop physical MAE pooling. MAPE = mean absolute individual percentage error. Pairwise rank: actual ties excluded; prediction ties half-credit. Undefined Spearman for rankless constants.",
+    "sources": {
+      "agc1": "https://www.mdpi.com/1424-8220/19/8/1807",
+      "agc2": "https://www.mdpi.com/1424-8220/20/22/6430",
+      "agc3": "https://www.mdpi.com/1424-8220/23/6/2929",
+      "agc4": "https://www.mdpi.com/1424-8220/25/14/4321",
+      "local_channel_audit": "docs/reports/agc3_channel_overlap_20261217.json"
+    }
+  },
+  "heldout_count": 24,
+  "campaigns": {
+    "agc1": {
+      "artifact": "agc1_full_cycle.json",
+      "sha256": "ab3528e97c8cd7dc5aa81998dedb422a44045d9e46b2fda9ad499e4251b6f89d",
+      "mode_original": "conditional replay",
+      "unit": "kg/m\u00b2 release",
+      "reference_key": "reference_growers",
+      "stricter_nonindependent_exclusions": [],
+      "yield_semantics": "Dry-fruit accumulator / 0.038 / 1000; release Total_Prod_cum is cumulative A+B; retain release kg/m\u00b2 basis.",
+      "next_mechanism_test": "Log actual stem density, pruning, topping, graded fruit count/weight and dose/drain. Current historical loader uses a fixed stem density and growth is a proxy.",
+      "scores": {
+        "packaged_model": {
+          "n": 5,
+          "mae": 3.608,
+          "rmse": 4.2974,
+          "bias_pred_minus_observed": 2.476,
+          "mape_pct": 8.1363,
+          "wape_pct": 8.2322,
+          "spearman": 0.9,
+          "pairwise_rank_score": 0.9,
+          "predicted_top": [
+            "sonoma"
+          ],
+          "observed_top": [
+            "sonoma"
+          ]
+        },
+        "same_campaign_reference_constant_retrospective": {
+          "n": 5,
+          "mae": 6.336,
+          "rmse": 8.3205,
+          "bias_pred_minus_observed": 5.612,
+          "mape_pct": 16.5733,
+          "wape_pct": 14.4565,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "aicu",
+            "croperators",
+            "deepgreens",
+            "igrow",
+            "sonoma"
+          ],
+          "observed_top": [
+            "sonoma"
+          ]
+        },
+        "reference_duration_scaled_retrospective": {
+          "n": 5,
+          "mae": 6.336,
+          "rmse": 8.3205,
+          "bias_pred_minus_observed": 5.612,
+          "mape_pct": 16.5733,
+          "wape_pct": 14.4565,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "aicu",
+            "croperators",
+            "deepgreens",
+            "igrow",
+            "sonoma"
+          ],
+          "observed_top": [
+            "sonoma"
+          ]
+        },
+        "fixed_half_model_half_reference_retrospective": {
+          "n": 5,
+          "mae": 4.044,
+          "rmse": 4.6551,
+          "bias_pred_minus_observed": 4.044,
+          "mape_pct": 10.0666,
+          "wape_pct": 9.227,
+          "spearman": 0.9,
+          "pairwise_rank_score": 0.9,
+          "predicted_top": [
+            "sonoma"
+          ],
+          "observed_top": [
+            "sonoma"
+          ]
+        }
+      },
+      "teams": {
+        "aicu": {
+          "team": "AiCU",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 37.31,
+          "packaged_model": 40.29,
+          "coverage": {
+            "samples": 32990,
+            "missing_steps": 140,
+            "max_gap_minutes": 300,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 40.29,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 44.864999999999995
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 2.98,
+            "same_campaign_reference_constant_retrospective": 12.13,
+            "reference_duration_scaled_retrospective": 12.13,
+            "fixed_half_model_half_reference_retrospective": 7.555
+          }
+        },
+        "croperators": {
+          "team": "Croperators",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 48.04,
+          "packaged_model": 48.24,
+          "coverage": {
+            "samples": 32991,
+            "missing_steps": 139,
+            "max_gap_minutes": 295,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 48.24,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 48.84
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 0.2,
+            "same_campaign_reference_constant_retrospective": 1.4,
+            "reference_duration_scaled_retrospective": 1.4,
+            "fixed_half_model_half_reference_retrospective": 0.8
+          }
+        },
+        "deepgreens": {
+          "team": "DeepGreens",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 35.78,
+          "packaged_model": 32.95,
+          "coverage": {
+            "samples": 32990,
+            "missing_steps": 140,
+            "max_gap_minutes": 300,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 32.95,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 41.195
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -2.83,
+            "same_campaign_reference_constant_retrospective": 13.66,
+            "reference_duration_scaled_retrospective": 13.66,
+            "fixed_half_model_half_reference_retrospective": 5.415
+          }
+        },
+        "igrow": {
+          "team": "iGrow",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 46.76,
+          "packaged_model": 51.54,
+          "coverage": {
+            "samples": 32990,
+            "missing_steps": 140,
+            "max_gap_minutes": 300,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 51.54,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 50.489999999999995
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 4.78,
+            "same_campaign_reference_constant_retrospective": 2.68,
+            "reference_duration_scaled_retrospective": 2.68,
+            "fixed_half_model_half_reference_retrospective": 3.73
+          }
+        },
+        "reference_growers": {
+          "team": "Reference(Growers)",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 49.44,
+          "packaged_model": 49.44,
+          "coverage": {
+            "samples": 32990,
+            "missing_steps": 140,
+            "max_gap_minutes": 300,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": false,
+          "reason_excluded": "Reference calibration/constant input",
+          "predictions": {
+            "packaged_model": 49.44,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 49.44
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 0.0,
+            "same_campaign_reference_constant_retrospective": 0.0,
+            "reference_duration_scaled_retrospective": 0.0,
+            "fixed_half_model_half_reference_retrospective": 0.0
+          }
+        },
+        "sonoma": {
+          "team": "Sonoma",
+          "start": "d43326.007",
+          "end": "d43441.038",
+          "last_saved_ts": "d43441.038",
+          "artifact_elapsed_days": 115,
+          "observed": 51.25,
+          "packaged_model": 58.5,
+          "coverage": {
+            "samples": 32990,
+            "missing_steps": 140,
+            "max_gap_minutes": 300,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 58.5,
+            "same_campaign_reference_constant_retrospective": 49.44,
+            "reference_duration_scaled_retrospective": 49.44,
+            "fixed_half_model_half_reference_retrospective": 53.97
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 7.25,
+            "same_campaign_reference_constant_retrospective": -1.81,
+            "reference_duration_scaled_retrospective": -1.81,
+            "fixed_half_model_half_reference_retrospective": 2.72
+          }
+        }
+      }
+    },
+    "agc2": {
+      "artifact": "agc2_full_cycle.json",
+      "sha256": "aee611518a121ede44ad0d9d69447343764feefebe5f45d64e34a795b5e31bdd",
+      "mode_original": "conditional replay",
+      "unit": "kg/m\u00b2 production",
+      "reference_key": "reference",
+      "stricter_nonindependent_exclusions": [],
+      "yield_semantics": "Dry-fruit accumulator / 0.082 / 1000; observed sum of A+B; release masses divided by 62.5 m\u00b2 production area.",
+      "next_mechanism_test": "Track truss age/load, area basis, head counts, grade/soluble solids, dry fraction, and separately root-zone EC/water uptake; evaluate daily and endpoint harvest.",
+      "scores": {
+        "packaged_model": {
+          "n": 5,
+          "mae": 0.988,
+          "rmse": 1.2853,
+          "bias_pred_minus_observed": -0.848,
+          "mape_pct": 7.016,
+          "wape_pct": 6.9843,
+          "spearman": 0.3,
+          "pairwise_rank_score": 0.6,
+          "predicted_top": [
+            "theautomators"
+          ],
+          "observed_top": [
+            "automatoes"
+          ]
+        },
+        "same_campaign_reference_constant_retrospective": {
+          "n": 5,
+          "mae": 0.426,
+          "rmse": 0.5216,
+          "bias_pred_minus_observed": 0.154,
+          "mape_pct": 3.0428,
+          "wape_pct": 3.0115,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "aicu",
+            "automatoes",
+            "digilog",
+            "iuacaas",
+            "theautomators"
+          ],
+          "observed_top": [
+            "automatoes"
+          ]
+        },
+        "reference_duration_scaled_retrospective": {
+          "n": 5,
+          "mae": 0.426,
+          "rmse": 0.5216,
+          "bias_pred_minus_observed": 0.154,
+          "mape_pct": 3.0428,
+          "wape_pct": 3.0115,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "aicu",
+            "automatoes",
+            "digilog",
+            "iuacaas",
+            "theautomators"
+          ],
+          "observed_top": [
+            "automatoes"
+          ]
+        },
+        "fixed_half_model_half_reference_retrospective": {
+          "n": 5,
+          "mae": 0.513,
+          "rmse": 0.6207,
+          "bias_pred_minus_observed": -0.347,
+          "mape_pct": 3.6026,
+          "wape_pct": 3.6265,
+          "spearman": 0.3,
+          "pairwise_rank_score": 0.6,
+          "predicted_top": [
+            "theautomators"
+          ],
+          "observed_top": [
+            "automatoes"
+          ]
+        }
+      },
+      "teams": {
+        "aicu": {
+          "team": "AICU",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 13.76,
+          "packaged_model": 13.78,
+          "coverage": {
+            "samples": 47738,
+            "missing_steps": 70,
+            "max_gap_minutes": 80,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 13.78,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 14.04
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 0.02,
+            "same_campaign_reference_constant_retrospective": 0.54,
+            "reference_duration_scaled_retrospective": 0.54,
+            "fixed_half_model_half_reference_retrospective": 0.28
+          }
+        },
+        "automatoes": {
+          "team": "Automatoes",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 14.92,
+          "packaged_model": 13.35,
+          "coverage": {
+            "samples": 47738,
+            "missing_steps": 70,
+            "max_gap_minutes": 80,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 13.35,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 13.825
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -1.57,
+            "same_campaign_reference_constant_retrospective": -0.62,
+            "reference_duration_scaled_retrospective": -0.62,
+            "fixed_half_model_half_reference_retrospective": -1.095
+          }
+        },
+        "digilog": {
+          "team": "Digilog",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 14.21,
+          "packaged_model": 13.45,
+          "coverage": {
+            "samples": 47738,
+            "missing_steps": 70,
+            "max_gap_minutes": 80,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 13.45,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 13.875
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -0.76,
+            "same_campaign_reference_constant_retrospective": 0.09,
+            "reference_duration_scaled_retrospective": 0.09,
+            "fixed_half_model_half_reference_retrospective": -0.335
+          }
+        },
+        "iuacaas": {
+          "team": "IUACAAS",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 13.48,
+          "packaged_model": 11.22,
+          "coverage": {
+            "samples": 47738,
+            "missing_steps": 70,
+            "max_gap_minutes": 80,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 11.22,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 12.760000000000002
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -2.26,
+            "same_campaign_reference_constant_retrospective": 0.82,
+            "reference_duration_scaled_retrospective": 0.82,
+            "fixed_half_model_half_reference_retrospective": -0.72
+          }
+        },
+        "reference": {
+          "team": "Reference",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 14.3,
+          "packaged_model": 14.3,
+          "coverage": {
+            "samples": 46457,
+            "missing_steps": 1351,
+            "max_gap_minutes": 4505,
+            "non_increasing": 0,
+            "filled_steps": 8
+          },
+          "scored": false,
+          "reason_excluded": "Reference calibration/constant input",
+          "predictions": {
+            "packaged_model": 14.3,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 14.3
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 0.0,
+            "same_campaign_reference_constant_retrospective": 0.0,
+            "reference_duration_scaled_retrospective": 0.0,
+            "fixed_half_model_half_reference_retrospective": 0.0
+          }
+        },
+        "theautomators": {
+          "team": "TheAutomators",
+          "start": "d43815.000",
+          "end": "d43980.997",
+          "last_saved_ts": "d43980.997",
+          "artifact_elapsed_days": 166,
+          "observed": 14.36,
+          "packaged_model": 14.69,
+          "coverage": {
+            "samples": 47738,
+            "missing_steps": 70,
+            "max_gap_minutes": 80,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 14.69,
+            "same_campaign_reference_constant_retrospective": 14.3,
+            "reference_duration_scaled_retrospective": 14.3,
+            "fixed_half_model_half_reference_retrospective": 14.495000000000001
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 0.33,
+            "same_campaign_reference_constant_retrospective": -0.06,
+            "reference_duration_scaled_retrospective": -0.06,
+            "fixed_half_model_half_reference_retrospective": 0.135
+          }
+        }
+      }
+    },
+    "agc3_winter": {
+      "artifact": "agc3_exp1_full_cycle.json",
+      "sha256": "b60ff1e12fa030f19fabfa31195ccf92a8f93005ad91acd7a689433f8ef97e94",
+      "mode_original": "conditional replay",
+      "unit": "g/head",
+      "reference_key": "reference",
+      "stricter_nonindependent_exclusions": [],
+      "yield_semantics": "(Structural + nonstructural dry g/head) / dry fraction; observed mean accepted Final Harvest head samples.",
+      "next_mechanism_test": "Measured canopy intercepted light per head, repeated paired fresh/dry weights, recorded density changes, NFT chemistry and quality flags to separate dry gain and hydration.",
+      "scores": {
+        "packaged_model": {
+          "n": 5,
+          "mae": 88.854,
+          "rmse": 109.0487,
+          "bias_pred_minus_observed": 80.446,
+          "mape_pct": 45.5945,
+          "wape_pct": 36.4096,
+          "spearman": 0.1,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "veggie-might"
+          ],
+          "observed_top": [
+            "cva"
+          ]
+        },
+        "same_campaign_reference_constant_retrospective": {
+          "n": 5,
+          "mae": 55.444,
+          "rmse": 65.9871,
+          "bias_pred_minus_observed": 12.64,
+          "mape_pct": 29.2046,
+          "wape_pct": 22.7192,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "cva",
+            "digital-cucumbers",
+            "koala",
+            "monday-lettuce",
+            "veggie-might"
+          ],
+          "observed_top": [
+            "cva"
+          ]
+        },
+        "reference_duration_scaled_retrospective": {
+          "n": 5,
+          "mae": 49.4747,
+          "rmse": 59.1949,
+          "bias_pred_minus_observed": 18.6093,
+          "mape_pct": 25.8058,
+          "wape_pct": 20.2732,
+          "spearman": 0.3,
+          "pairwise_rank_score": 0.6,
+          "predicted_top": [
+            "veggie-might"
+          ],
+          "observed_top": [
+            "cva"
+          ]
+        },
+        "fixed_half_model_half_reference_retrospective": {
+          "n": 5,
+          "mae": 60.207,
+          "rmse": 78.3787,
+          "bias_pred_minus_observed": 46.543,
+          "mape_pct": 33.4477,
+          "wape_pct": 24.671,
+          "spearman": 0.1,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "veggie-might"
+          ],
+          "observed_top": [
+            "cva"
+          ]
+        },
+        "wur_preannounced_250g_target_constant": {
+          "n": 5,
+          "mae": 56.78,
+          "rmse": 65.0388,
+          "bias_pred_minus_observed": 5.96,
+          "mape_pct": 28.9651,
+          "wape_pct": 23.2667,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "cva",
+            "digital-cucumbers",
+            "koala",
+            "monday-lettuce",
+            "veggie-might"
+          ],
+          "observed_top": [
+            "cva"
+          ]
+        }
+      },
+      "teams": {
+        "cva": {
+          "team": "cva",
+          "start": "2022-02-01",
+          "end": "2022-03-18",
+          "last_saved_ts": "2022-03-18 23:55",
+          "artifact_elapsed_days": 46,
+          "observed": 319.52,
+          "packaged_model": 347.69,
+          "coverage": {
+            "samples": 13216,
+            "missing_steps": 32,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 347.69,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 274.5879069767442,
+            "fixed_half_model_half_reference_retrospective": 302.185,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 28.17,
+            "same_campaign_reference_constant_retrospective": -62.84,
+            "reference_duration_scaled_retrospective": -44.9321,
+            "fixed_half_model_half_reference_retrospective": -17.335,
+            "wur_preannounced_250g_target_constant": -69.52
+          }
+        },
+        "digital-cucumbers": {
+          "team": "digital-cucumbers",
+          "start": "2022-02-01",
+          "end": "2022-03-10",
+          "last_saved_ts": "2022-03-10 23:55",
+          "artifact_elapsed_days": 38,
+          "observed": 138.54,
+          "packaged_model": 264.89,
+          "coverage": {
+            "samples": 10919,
+            "missing_steps": 25,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 264.89,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 226.83348837209303,
+            "fixed_half_model_half_reference_retrospective": 260.78499999999997,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 126.35,
+            "same_campaign_reference_constant_retrospective": 118.14,
+            "reference_duration_scaled_retrospective": 88.2935,
+            "fixed_half_model_half_reference_retrospective": 122.245,
+            "wur_preannounced_250g_target_constant": 111.46
+          }
+        },
+        "koala": {
+          "team": "koala",
+          "start": "2022-02-01",
+          "end": "2022-03-15",
+          "last_saved_ts": "2022-03-15 23:55",
+          "artifact_elapsed_days": 43,
+          "observed": 288.22,
+          "packaged_model": 367.13,
+          "coverage": {
+            "samples": 12359,
+            "missing_steps": 25,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 367.13,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 256.68,
+            "fixed_half_model_half_reference_retrospective": 311.905,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 78.91,
+            "same_campaign_reference_constant_retrospective": -31.54,
+            "reference_duration_scaled_retrospective": -31.54,
+            "fixed_half_model_half_reference_retrospective": 23.685,
+            "wur_preannounced_250g_target_constant": -38.22
+          }
+        },
+        "monday-lettuce": {
+          "team": "monday-lettuce",
+          "start": "2022-02-01",
+          "end": "2022-03-17",
+          "last_saved_ts": "2022-03-17 23:55",
+          "artifact_elapsed_days": 45,
+          "observed": 269.31,
+          "packaged_model": 248.29,
+          "coverage": {
+            "samples": 12922,
+            "missing_steps": 38,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 1
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 248.29,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 268.6186046511628,
+            "fixed_half_model_half_reference_retrospective": 252.485,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -21.02,
+            "same_campaign_reference_constant_retrospective": -12.63,
+            "reference_duration_scaled_retrospective": -0.6914,
+            "fixed_half_model_half_reference_retrospective": -16.825,
+            "wur_preannounced_250g_target_constant": -19.31
+          }
+        },
+        "reference": {
+          "team": "reference",
+          "start": "2022-02-01",
+          "end": "2022-03-15",
+          "last_saved_ts": "2022-03-15 23:55",
+          "artifact_elapsed_days": 43,
+          "observed": 256.68,
+          "packaged_model": 256.4,
+          "coverage": {
+            "samples": 12359,
+            "missing_steps": 25,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": false,
+          "reason_excluded": "Reference calibration/constant input",
+          "predictions": {
+            "packaged_model": 256.4,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 256.68,
+            "fixed_half_model_half_reference_retrospective": 256.53999999999996,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -0.28,
+            "same_campaign_reference_constant_retrospective": 0.0,
+            "reference_duration_scaled_retrospective": 0.0,
+            "fixed_half_model_half_reference_retrospective": -0.14,
+            "wur_preannounced_250g_target_constant": -6.68
+          }
+        },
+        "veggie-might": {
+          "team": "veggie-might",
+          "start": "2022-02-01",
+          "end": "2022-03-21",
+          "last_saved_ts": "2022-03-21 00:00",
+          "artifact_elapsed_days": 48,
+          "observed": 204.61,
+          "packaged_model": 394.43,
+          "coverage": {
+            "samples": 13793,
+            "missing_steps": 32,
+            "max_gap_minutes": 90,
+            "non_increasing": 0,
+            "filled_steps": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 394.43,
+            "same_campaign_reference_constant_retrospective": 256.68,
+            "reference_duration_scaled_retrospective": 286.526511627907,
+            "fixed_half_model_half_reference_retrospective": 325.555,
+            "wur_preannounced_250g_target_constant": 250.0
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 189.82,
+            "same_campaign_reference_constant_retrospective": 52.07,
+            "reference_duration_scaled_retrospective": 81.9165,
+            "fixed_half_model_half_reference_retrospective": 120.945,
+            "wur_preannounced_250g_target_constant": 45.39
+          }
+        }
+      }
+    },
+    "agc3_summer": {
+      "artifact": "agc3_exp2_full_cycle.json",
+      "sha256": "2b3da30e933c97316d628b9e92d78be6048afc6bfc15d6e7e588fa6f080cff5a",
+      "mode_original": "conditional replay",
+      "unit": "g/head",
+      "reference_key": "reference",
+      "stricter_nonindependent_exclusions": [
+        "monday-lettuce"
+      ],
+      "yield_semantics": "(Structural + nonstructural dry g/head) / dry fraction; observed mean accepted Final Harvest head samples; strict cohort excludes Monday Lettuce.",
+      "next_mechanism_test": "Reconcile raw sensor assignment first; acquire independent true PPFD, lamp power and summer optics along with paired fresh/dry samples, before rerunning transfer.",
+      "scores": {
+        "packaged_model": {
+          "n": 4,
+          "mae": 69.2825,
+          "rmse": 81.1603,
+          "bias_pred_minus_observed": -69.2825,
+          "mape_pct": 17.5972,
+          "wape_pct": 18.1661,
+          "spearman": -0.6,
+          "pairwise_rank_score": 0.3333,
+          "predicted_top": [
+            "veggie-might"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        },
+        "same_campaign_reference_constant_retrospective": {
+          "n": 4,
+          "mae": 110.2025,
+          "rmse": 112.6329,
+          "bias_pred_minus_observed": -110.2025,
+          "mape_pct": 28.6125,
+          "wape_pct": 28.8955,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "cva",
+            "digital-cucumbers",
+            "koala",
+            "veggie-might"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        },
+        "reference_duration_scaled_retrospective": {
+          "n": 4,
+          "mae": 71.9592,
+          "rmse": 74.0858,
+          "bias_pred_minus_observed": -71.9592,
+          "mape_pct": 18.675,
+          "wape_pct": 18.868,
+          "spearman": 0.9487,
+          "pairwise_rank_score": 0.9167,
+          "predicted_top": [
+            "koala"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        },
+        "fixed_half_model_half_reference_retrospective": {
+          "n": 4,
+          "mae": 89.7425,
+          "rmse": 95.2604,
+          "bias_pred_minus_observed": -89.7425,
+          "mape_pct": 23.1048,
+          "wape_pct": 23.5308,
+          "spearman": -0.6,
+          "pairwise_rank_score": 0.3333,
+          "predicted_top": [
+            "veggie-might"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        },
+        "wur_preannounced_250g_target_constant": {
+          "n": 4,
+          "mae": 131.3825,
+          "rmse": 133.4277,
+          "bias_pred_minus_observed": -131.3825,
+          "mape_pct": 34.1881,
+          "wape_pct": 34.449,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "cva",
+            "digital-cucumbers",
+            "koala",
+            "veggie-might"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        },
+        "prior_winter_reference_constant_available_at_planting": {
+          "n": 4,
+          "mae": 124.7025,
+          "rmse": 126.8554,
+          "bias_pred_minus_observed": -124.7025,
+          "mape_pct": 32.4296,
+          "wape_pct": 32.6975,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "cva",
+            "digital-cucumbers",
+            "koala",
+            "veggie-might"
+          ],
+          "observed_top": [
+            "koala"
+          ]
+        }
+      },
+      "teams": {
+        "cva": {
+          "team": "cva",
+          "start": "2022-05-02",
+          "end": "2022-06-13",
+          "last_saved_ts": "2022-06-13 23:55",
+          "artifact_elapsed_days": 43,
+          "observed": 342.06,
+          "packaged_model": 333.73,
+          "coverage": {
+            "samples": 11696,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 333.73,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 298.99333333333334,
+            "fixed_half_model_half_reference_retrospective": 302.45500000000004,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -8.33,
+            "same_campaign_reference_constant_retrospective": -70.88,
+            "reference_duration_scaled_retrospective": -43.0667,
+            "fixed_half_model_half_reference_retrospective": -39.605,
+            "wur_preannounced_250g_target_constant": -92.06,
+            "prior_winter_reference_constant_available_at_planting": -85.38
+          }
+        },
+        "digital-cucumbers": {
+          "team": "digital-cucumbers",
+          "start": "2022-05-02",
+          "end": "2022-06-15",
+          "last_saved_ts": "2022-06-15 23:55",
+          "artifact_elapsed_days": 45,
+          "observed": 390.85,
+          "packaged_model": 286.16,
+          "coverage": {
+            "samples": 12272,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 286.16,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 312.90000000000003,
+            "fixed_half_model_half_reference_retrospective": 278.67,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -104.69,
+            "same_campaign_reference_constant_retrospective": -119.67,
+            "reference_duration_scaled_retrospective": -77.95,
+            "fixed_half_model_half_reference_retrospective": -112.18,
+            "wur_preannounced_250g_target_constant": -140.85,
+            "prior_winter_reference_constant_available_at_planting": -134.17
+          }
+        },
+        "koala": {
+          "team": "koala",
+          "start": "2022-05-02",
+          "end": "2022-06-17",
+          "last_saved_ts": "2022-06-17 23:55",
+          "artifact_elapsed_days": 47,
+          "observed": 402.82,
+          "packaged_model": 290.33,
+          "coverage": {
+            "samples": 12848,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 290.33,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 326.8066666666667,
+            "fixed_half_model_half_reference_retrospective": 280.755,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -112.49,
+            "same_campaign_reference_constant_retrospective": -131.64,
+            "reference_duration_scaled_retrospective": -76.0133,
+            "fixed_half_model_half_reference_retrospective": -122.065,
+            "wur_preannounced_250g_target_constant": -152.82,
+            "prior_winter_reference_constant_available_at_planting": -146.14
+          }
+        },
+        "monday-lettuce": {
+          "team": "monday-lettuce",
+          "start": "2022-05-02",
+          "end": "2022-06-14",
+          "last_saved_ts": "2022-06-14 23:55",
+          "artifact_elapsed_days": 44,
+          "observed": 294.96,
+          "packaged_model": 206.84,
+          "coverage": {
+            "samples": 11984,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": false,
+          "reason_excluded": "summer Monday raw T/RH/CO2/PAR overlap with Reference; cause unverified",
+          "predictions": {
+            "packaged_model": 206.84,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 305.94666666666666,
+            "fixed_half_model_half_reference_retrospective": 239.01,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -88.12,
+            "same_campaign_reference_constant_retrospective": -23.78,
+            "reference_duration_scaled_retrospective": 10.9867,
+            "fixed_half_model_half_reference_retrospective": -55.95,
+            "wur_preannounced_250g_target_constant": -44.96,
+            "prior_winter_reference_constant_available_at_planting": -38.28
+          }
+        },
+        "reference": {
+          "team": "reference",
+          "start": "2022-05-02",
+          "end": "2022-06-09",
+          "last_saved_ts": "2022-06-09 23:55",
+          "artifact_elapsed_days": 39,
+          "observed": 271.18,
+          "packaged_model": 270.82,
+          "coverage": {
+            "samples": 10544,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": false,
+          "reason_excluded": "Reference calibration/constant input",
+          "predictions": {
+            "packaged_model": 270.82,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 271.18,
+            "fixed_half_model_half_reference_retrospective": 271.0,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -0.36,
+            "same_campaign_reference_constant_retrospective": 0.0,
+            "reference_duration_scaled_retrospective": 0.0,
+            "fixed_half_model_half_reference_retrospective": -0.18,
+            "wur_preannounced_250g_target_constant": -21.18,
+            "prior_winter_reference_constant_available_at_planting": -14.5
+          }
+        },
+        "veggie-might": {
+          "team": "veggie-might",
+          "start": "2022-05-02",
+          "end": "2022-06-13",
+          "last_saved_ts": "2022-06-13 23:55",
+          "artifact_elapsed_days": 43,
+          "observed": 389.8,
+          "packaged_model": 338.18,
+          "coverage": {
+            "samples": 11696,
+            "missing_steps": 688,
+            "max_gap_minutes": 10,
+            "non_increasing": 0,
+            "filled_steps": 688
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 338.18,
+            "same_campaign_reference_constant_retrospective": 271.18,
+            "reference_duration_scaled_retrospective": 298.99333333333334,
+            "fixed_half_model_half_reference_retrospective": 304.68,
+            "wur_preannounced_250g_target_constant": 250.0,
+            "prior_winter_reference_constant_available_at_planting": 256.68
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -51.62,
+            "same_campaign_reference_constant_retrospective": -118.62,
+            "reference_duration_scaled_retrospective": -90.8067,
+            "fixed_half_model_half_reference_retrospective": -85.12,
+            "wur_preannounced_250g_target_constant": -139.8,
+            "prior_winter_reference_constant_available_at_planting": -133.12
+          }
+        }
+      }
+    },
+    "agc4": {
+      "artifact": "six_teams_full_cycle.json",
+      "sha256": "adf32856aae2559aa2a019420f9d85e482d251397d8090497317e117a1a85147",
+      "mode_original": "conditional replay with recorded CO2 dosage and density",
+      "unit": "g ripe fruit/pot",
+      "reference_key": "reference",
+      "stricter_nonindependent_exclusions": [],
+      "yield_semantics": "Mature red fresh g/pot = (dry fruit g/pot / 0.068) \u00d7 GDD-dependent ripe fraction; not artifact total fruit mass/m\u00b2.",
+      "next_mechanism_test": "Use actual planting/re-spacing and paired green/red fruit masses per pot through harvest; distinguish nutrient/water effects from dry fraction and fruit ripening.",
+      "scores": {
+        "packaged_model": {
+          "n": 5,
+          "mae": 12.42,
+          "rmse": 13.206,
+          "bias_pred_minus_observed": -0.74,
+          "mape_pct": 4.8253,
+          "wape_pct": 4.8516,
+          "spearman": 0.7,
+          "pairwise_rank_score": 0.8,
+          "predicted_top": [
+            "trigger"
+          ],
+          "observed_top": [
+            "tomatonuts"
+          ]
+        },
+        "same_campaign_reference_constant_retrospective": {
+          "n": 5,
+          "mae": 22.2,
+          "rmse": 28.5202,
+          "bias_pred_minus_observed": 19.0,
+          "mape_pct": 9.3451,
+          "wape_pct": 8.6719,
+          "spearman": null,
+          "pairwise_rank_score": 0.5,
+          "predicted_top": [
+            "agrifusion",
+            "ideas",
+            "mugrow",
+            "tomatonuts",
+            "trigger"
+          ],
+          "observed_top": [
+            "tomatonuts"
+          ]
+        },
+        "reference_duration_scaled_retrospective": {
+          "n": 5,
+          "mae": 24.9459,
+          "rmse": 27.6998,
+          "bias_pred_minus_observed": 24.9459,
+          "mape_pct": 10.0692,
+          "wape_pct": 9.7445,
+          "spearman": 0.9487,
+          "pairwise_rank_score": 0.9,
+          "predicted_top": [
+            "tomatonuts",
+            "trigger"
+          ],
+          "observed_top": [
+            "tomatonuts"
+          ]
+        },
+        "fixed_half_model_half_reference_retrospective": {
+          "n": 5,
+          "mae": 13.77,
+          "rmse": 17.0352,
+          "bias_pred_minus_observed": 9.13,
+          "mape_pct": 5.6805,
+          "wape_pct": 5.3789,
+          "spearman": 0.7,
+          "pairwise_rank_score": 0.8,
+          "predicted_top": [
+            "trigger"
+          ],
+          "observed_top": [
+            "tomatonuts"
+          ]
+        }
+      },
+      "teams": {
+        "agrifusion": {
+          "team": "Agrifusion",
+          "start": "2024-09-03",
+          "end": "2024-11-20",
+          "last_saved_ts": "2024-11-20 12:00",
+          "artifact_elapsed_days": 78,
+          "observed": 258.0,
+          "packaged_model": 273.1,
+          "coverage": {
+            "samples": 22608,
+            "missing_steps": 0,
+            "max_gap_minutes": 0,
+            "non_increasing": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 273.1,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 289.86486486486484,
+            "fixed_half_model_half_reference_retrospective": 274.05
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 15.1,
+            "same_campaign_reference_constant_retrospective": 17.0,
+            "reference_duration_scaled_retrospective": 31.8649,
+            "fixed_half_model_half_reference_retrospective": 16.05
+          }
+        },
+        "ideas": {
+          "team": "IDEAS",
+          "start": "2024-09-03",
+          "end": "2024-11-12",
+          "last_saved_ts": "2024-11-12 12:00",
+          "artifact_elapsed_days": 70,
+          "observed": 219.0,
+          "packaged_model": 226.4,
+          "coverage": {
+            "samples": 20304,
+            "missing_steps": 0,
+            "max_gap_minutes": 0,
+            "non_increasing": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 226.4,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 260.13513513513516,
+            "fixed_half_model_half_reference_retrospective": 250.7
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 7.4,
+            "same_campaign_reference_constant_retrospective": 56.0,
+            "reference_duration_scaled_retrospective": 41.1351,
+            "fixed_half_model_half_reference_retrospective": 31.7
+          }
+        },
+        "mugrow": {
+          "team": "MuGrow",
+          "start": "2024-09-03",
+          "end": "2024-11-11",
+          "last_saved_ts": "2024-11-11 12:00",
+          "artifact_elapsed_days": 70,
+          "observed": 252.0,
+          "packaged_model": 234.3,
+          "coverage": {
+            "samples": 20016,
+            "missing_steps": 0,
+            "max_gap_minutes": 0,
+            "non_increasing": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 234.3,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 260.13513513513516,
+            "fixed_half_model_half_reference_retrospective": 254.65
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -17.7,
+            "same_campaign_reference_constant_retrospective": 23.0,
+            "reference_duration_scaled_retrospective": 8.1351,
+            "fixed_half_model_half_reference_retrospective": 2.65
+          }
+        },
+        "reference": {
+          "team": "Reference (\u5bf9\u7167)",
+          "start": "2024-09-03",
+          "end": "2024-11-15",
+          "last_saved_ts": "2024-11-15 12:00",
+          "artifact_elapsed_days": 74,
+          "observed": 275.0,
+          "packaged_model": 285.3,
+          "coverage": {
+            "samples": 21043,
+            "missing_steps": 125,
+            "max_gap_minutes": 590,
+            "non_increasing": 0
+          },
+          "scored": false,
+          "reason_excluded": "Reference calibration/constant input",
+          "predictions": {
+            "packaged_model": 285.3,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 275.0,
+            "fixed_half_model_half_reference_retrospective": 280.15
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 10.3,
+            "same_campaign_reference_constant_retrospective": 0.0,
+            "reference_duration_scaled_retrospective": 0.0,
+            "fixed_half_model_half_reference_retrospective": 5.15
+          }
+        },
+        "tomatonuts": {
+          "team": "Tomatonuts",
+          "start": "2024-09-03",
+          "end": "2024-11-21",
+          "last_saved_ts": "2024-11-21 12:00",
+          "artifact_elapsed_days": 80,
+          "observed": 283.0,
+          "packaged_model": 267.8,
+          "coverage": {
+            "samples": 22896,
+            "missing_steps": 0,
+            "max_gap_minutes": 0,
+            "non_increasing": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 267.8,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 297.2972972972973,
+            "fixed_half_model_half_reference_retrospective": 271.4
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": -15.2,
+            "same_campaign_reference_constant_retrospective": -8.0,
+            "reference_duration_scaled_retrospective": 14.2973,
+            "fixed_half_model_half_reference_retrospective": -11.6
+          }
+        },
+        "trigger": {
+          "team": "Trigger",
+          "start": "2024-09-03",
+          "end": "2024-11-21",
+          "last_saved_ts": "2024-11-21 12:00",
+          "artifact_elapsed_days": 80,
+          "observed": 268.0,
+          "packaged_model": 274.7,
+          "coverage": {
+            "samples": 22896,
+            "missing_steps": 0,
+            "max_gap_minutes": 0,
+            "non_increasing": 0
+          },
+          "scored": true,
+          "reason_excluded": null,
+          "predictions": {
+            "packaged_model": 274.7,
+            "same_campaign_reference_constant_retrospective": 275.0,
+            "reference_duration_scaled_retrospective": 297.2972972972973,
+            "fixed_half_model_half_reference_retrospective": 274.85
+          },
+          "signed_error_pred_minus_obs": {
+            "packaged_model": 6.7,
+            "same_campaign_reference_constant_retrospective": 7.0,
+            "reference_duration_scaled_retrospective": 29.2973,
+            "fixed_half_model_half_reference_retrospective": 6.85
+          }
+        }
+      }
+    }
+  }
+}

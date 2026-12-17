@@ -1,0 +1,568 @@
+{
+  "scope": "Research snapshot only. No raw datasets, production engine, website, credentials or signed URLs.",
+  "date": "2026-12-17",
+  "base_git_commit": "24f6add28217d39e3a16d6ae8d059ffe4acdfc2f",
+  "no_production_load": true,
+  "original_inputs": {
+    "agc3_release": "10.4121/21960932.v1",
+    "agc3_exp2_weather_sha256": "7ee41e0f492ad7c5bc1d478e6015db44864a40dd25c37c4c4f0c8dca188b7451",
+    "agc4_pretrial_release": "10.4121/e1ee9de9-6ce9-4502-a37c-34b5b1372bed.v1",
+    "agc4_pretrial_local_climate_sha256": "bc90207997fa37b0017fdc0dfae9072578b785756e4a0214f8686188512c26a0",
+    "agc4_pretrial_destructive_harvest_sha256": "78e0a28fdee730b241b21c5b61a2762ff06a171d42b065f0e7426eb86caa677c",
+    "agc4_main_release": "10.4121/fa102772-32db-4b30-bace-12f2016722ce.v1"
+  },
+  "files": {
+    "docs/reports/AGC3_FOG_OBSERVED_STATE_DIAGNOSTIC_20261217.json": {
+      "bytes": 14644,
+      "sha256": "943838edc232649eecb9290953a984f2db599cdffee674b45e17f7b8ea703ab3"
+    },
+    "docs/reports/AGC3_ITERATION_20261217.md": {
+      "bytes": 7997,
+      "sha256": "61a3eecf8963731cff61b52734a301c5489b91784a2e309752d0891bc2ad128e"
+    },
+    "docs/reports/AGC3_NIGHT_LONGWAVE_AGC3_EXP1_20261217.json": {
+      "bytes": 1332005,
+      "sha256": "53a902dde5d84ac4454733bef077e7361504d262f7c824d2157494e95103215f"
+    },
+    "docs/reports/AGC3_NIGHT_LONGWAVE_AGC3_EXP2_20261217.json": {
+      "bytes": 550958,
+      "sha256": "7b09ba8dbf5a1e9f64703c5f47c66ac9bb92d49beb5316151266cebb036530f8"
+    },
+    "docs/reports/AGC3_NIGHT_LONGWAVE_AGC4_20261217.json": {
+      "bytes": 2623570,
+      "sha256": "7ced703bdde3fe2dd9c6b1385ec64530bdeec99bdc75974d5fdde91108be04ad"
+    },
+    "docs/reports/AGC3_NIGHT_PIPE_AGC3_EXP1_20261217.json": {
+      "bytes": 1227835,
+      "sha256": "7b76f2ea22436df5860d00a3a8ecd760eeb83eeda7c2615cba2de2c1ca92dac0"
+    },
+    "docs/reports/AGC3_NIGHT_PIPE_AGC3_EXP2_20261217.json": {
+      "bytes": 509804,
+      "sha256": "5262cfce0b43077502886ea1210adf4f7f027ad3291ed28f635abb54e173cbee"
+    },
+    "docs/reports/AGC3_NIGHT_PIPE_AGC4_20261217.json": {
+      "bytes": 2416450,
+      "sha256": "3132457e58369ed83e638c14eb3c3efa1dff610a250fa262b94ac5aed3ca45e1"
+    },
+    "docs/reports/AGC3_PAIRED_SENSOR_FLOOR_20261217.json": {
+      "bytes": 341853,
+      "sha256": "62e8782936d8d5470cdc93b9bbc57c807be8ba0fc3821878cc55ec503dd1aee9"
+    },
+    "docs/reports/AGC3_PAIRED_SENSOR_FLOOR_20261217.md": {
+      "bytes": 6681,
+      "sha256": "12f51d01800af954e7505f00e38cf4e5c50a8eafa7321cb445f9e53a244b20ad"
+    },
+    "docs/reports/AGC3_REALIZED_ACTION_AUDIT_20261217.json": {
+      "bytes": 520836,
+      "sha256": "c3fe2aa03e0d3c816b5754d49d735b83e7d62a1d591534613f8cd8ec474f8519"
+    },
+    "docs/reports/AGC3_RH_ERROR_DIAGNOSIS_20261217.json": {
+      "bytes": 23995,
+      "sha256": "1cf3b70d34327674bc1daae265cacfc12ca0358364f5e04c0af3c6cff7d270ca"
+    },
+    "docs/reports/AGC3_RH_FORCING_SANITY_20261217.json": {
+      "bytes": 34703,
+      "sha256": "748a365310f3821c2d15e39cb42c08b584e780c220e78409a62be0ffbe41ff4f"
+    },
+    "docs/reports/AGC3_RH_HEAT_MOISTURE_AUDIT_20261217.md": {
+      "bytes": 8418,
+      "sha256": "97b08dfd7b1d812637b4a2f949c889f136d8a46507e228aecdc50fed238d01d0"
+    },
+    "docs/reports/AGC3_RH_MOISTURE_BUDGET_20261217.json": {
+      "bytes": 762388,
+      "sha256": "04526f208ff09adfd64ee34d326801af2c6c03530bf8e011ffb6263541558321"
+    },
+    "docs/reports/AGC3_RH_NO_FOG_LIMIT_20261217.json": {
+      "bytes": 227000,
+      "sha256": "7ef3732f5474c0ccd4b7501ecf95beded05aece40cd056312b642c64131e83f0"
+    },
+    "docs/reports/AGC3_SOLAR_PAR_ONLY_20261217.json": {
+      "bytes": 135740,
+      "sha256": "5659a4466ce93f0bf0be27340d6ab79627c365b3b391134c74e1ec54219836fc"
+    },
+    "docs/reports/AGC3_WEATHER_ALIGNMENT_AUDIT_20261217.json": {
+      "bytes": 55154,
+      "sha256": "4ec3b79e5d7d0f986b9183b6be0354146e4968f124a8d1ec0eacc7cb7c7c9fb9"
+    },
+    "docs/reports/AGC3_WEATHER_CALENDAR_KASSIM_20261217.md": {
+      "bytes": 6916,
+      "sha256": "57c0b88adb7a1345a69941aea452c54cacce827599ec2f41370d67b379e66104"
+    },
+    "docs/reports/AGC3_WEATHER_CALENDAR_REPLAY_20261217.json": {
+      "bytes": 152790,
+      "sha256": "cefd4ec3ca26b0d160131ab246b98ee40c2f273d9686e5e6c27badd225d85c1c"
+    },
+    "docs/reports/AGC4_CAUSAL_HEAT_STORE_INIT_20261217.json": {
+      "bytes": 8569,
+      "sha256": "0b90c60d680e2acfdfb0fecc9a6184fc182b13912fb28ebcc0c26698ff2e8460"
+    },
+    "docs/reports/AGC4_CO2_STOPPED_DOSE_20261217.json": {
+      "bytes": 4252373,
+      "sha256": "ab4a4f7cd31d7ef8dd9e45f3a86d24718a6272876b713d7a8bd4bcd32a7fbbb8"
+    },
+    "docs/reports/AGC4_CO2_STOPPED_DOSE_20261217.md": {
+      "bytes": 4642,
+      "sha256": "63079ddf76791188c7e8e25f0d68aa6f9bfa3bd64b9254e57026f7440888d918"
+    },
+    "docs/reports/AGC4_KASSIM_INFILTRATION_AUDIT_20261217.md": {
+      "bytes": 8018,
+      "sha256": "1d1bce8458d04e98b401384b02758b3d5a8193f5a53fb61af89316cf6dd61a11"
+    },
+    "docs/reports/AGC4_KASSIM_INFILTRATION_BLACKBOX_20261217.json": {
+      "bytes": 6823,
+      "sha256": "4e9e7c87df2c574169c909a3d905954a05bbcf4768fca0801f272b8e67ea64ed"
+    },
+    "docs/reports/AGC4_LEAF_TRANSPIRATION_TRANSFER_20261217.json": {
+      "bytes": 573223,
+      "sha256": "2b4eff2e9c2e367dc750ac3c9057be655ca651f5068fc70da21fc0b56bba524f"
+    },
+    "docs/reports/AGC4_PRETRIAL_KASSIM_PAIRED_20261217.md": {
+      "bytes": 4027,
+      "sha256": "7ac8110070b4dda7ead628deedcd93b50b9d412951bdaa3e7ee6eb6c42e45a6a"
+    },
+    "docs/reports/AGC4_PRETRIAL_KASSIM_UI_20261217.json": {
+      "bytes": 1820,
+      "sha256": "180251e310cf45a185e1f94fa71bc0c2ff59d42c5f9ecf379b62995057fcc1cb"
+    },
+    "docs/reports/AGC4_PRETRIAL_LEAF_AREA_20261217.csv": {
+      "bytes": 3939,
+      "sha256": "33a1dc810993dd90ef62574ab5f2bf28b5f8c05373f7ac91219dc9bc0911e06d"
+    },
+    "docs/reports/AGC4_PRETRIAL_STEADY_INPUT_20261217.json": {
+      "bytes": 25685,
+      "sha256": "d04cf241882cf73e65e3a5349c7b571b8cc4c404f7dcffaf7ccf173821869dcb"
+    },
+    "docs/reports/AGC4_PRETRIAL_TRANSITIONS_20261217.json": {
+      "bytes": 675085,
+      "sha256": "0f59fb73ad89ff89c242dbcbf6ba1678b0c7906d19b83a9de1b53efa8a6dc10b"
+    },
+    "docs/reports/AGC4_PRETRIAL_TRANSITIONS_20261217.md": {
+      "bytes": 4339,
+      "sha256": "ad37cf20c8233a76fe86cca3c9953651a80d6ddd5adba5248e8e838474f98732"
+    },
+    "docs/reports/AGC4_PRETRIAL_TREND_20261217.json": {
+      "bytes": 20385,
+      "sha256": "040fc22fab540bbc78d61b6e3722d2ce82144dae960c6957bd0543174b554402"
+    },
+    "docs/reports/AGC4_PRETRIAL_VALIDATION_20261217.json": {
+      "bytes": 805454,
+      "sha256": "64c3084d0204c2918da0389fd14a10b63c95c1f16518f45b5512c4d651e3df2e"
+    },
+    "docs/reports/AGC4_PRETRIAL_VALIDATION_20261217.md": {
+      "bytes": 8359,
+      "sha256": "3a642e900b23b89ed8cedafcce8d848faf95c76d9440cb5211b56fea0df23e10"
+    },
+    "docs/reports/AGC_ALL_EDITIONS_EVALUATION_20261217.md": {
+      "bytes": 13922,
+      "sha256": "a3f0c4915502c713504864a3dab14b86c5f74250df9f7d9924dc296d4d98ab19"
+    },
+    "docs/reports/AGC_ALL_EDITIONS_SCORECARD_20261217.json": {
+      "bytes": 161879,
+      "sha256": "4d50a908dcf7b0c979423db6b645b840b5b05067f01c16eb4359bdd4aa390921"
+    },
+    "docs/reports/AGC_ALL_OBSERVATION_AUDIT_20261217.json": {
+      "bytes": 250620,
+      "sha256": "37d54da422348ac5c6ecccb0164b135e25b34103af60fc137d538809aca333ed"
+    },
+    "docs/reports/AGC_ALL_PHYSICS_FORECAST_20261217.json": {
+      "bytes": 272801,
+      "sha256": "a53e30ad32152aa9d4569a41255aec15e49da6d1bfd1fe30543b9a85fb2d4d7a"
+    },
+    "docs/reports/AGC_ALL_SENSOR_FORECAST_20261217.json": {
+      "bytes": 763644,
+      "sha256": "8f1fe7514275ff72b3b45bc419e402d18446af082954b3b0f5908ceea08a7e3a"
+    },
+    "docs/reports/AGC_CAUSAL_HEAT_STORE_INIT_20261217.json": {
+      "bytes": 25261,
+      "sha256": "41b753cf2bfdc2d442d5386361180b8e854cbdae8b9c3baafe4c69fd96c72837"
+    },
+    "docs/reports/AGC_CAUSAL_HEAT_STORE_ROBUSTNESS_20261217.json": {
+      "bytes": 355954,
+      "sha256": "b3ae4b0c39cafb2a5aaeee0f90ce8af6ef1e1d957729d1f32cb4660cb99878e1"
+    },
+    "docs/reports/AGC_CLIMATE_ROUTES_20261217.md": {
+      "bytes": 6389,
+      "sha256": "61e5b3fe99f0642c6f168f6b8de762e7055447df1f43adb46c2a0b1188540d3a"
+    },
+    "docs/reports/AGC_CLIMATE_ROUTES_COMPARISON_20261217.json": {
+      "bytes": 111651,
+      "sha256": "882fc2f8e182556b4bd674d7e787a4b9ddce5d08b9dfcd187164f2925e5e5fe2"
+    },
+    "docs/reports/AGC_CROP_WATER_SENSOR_BACKUP_20261217.md": {
+      "bytes": 9948,
+      "sha256": "53cd52d41ab7002ff18bb7cfe4cbff0409190b725b5f5af465e689c4f5386066"
+    },
+    "docs/reports/AGC_FOUR_EDITION_YIELD_BASELINES_20261217.md": {
+      "bytes": 5909,
+      "sha256": "55f74e8c47d3300f0b6124b6e12734e885b7cbcdc82e93982ece90e32b52da69"
+    },
+    "docs/reports/AGC_GEOMETRY_PLENUM_EXPLORATORY_20261217.json": {
+      "bytes": 47028,
+      "sha256": "afa7fb4cb6f4f6eee75425ba71084d74ff30be5ffe67bcca96c32d1d812e33bd"
+    },
+    "docs/reports/AGC_GEOMETRY_PLENUM_POINTS_20261217.json": {
+      "bytes": 92425,
+      "sha256": "fd88477ec9a0186c3e7db9b5d7f691f85a4e0dac2dba688c45da577023dc32e9"
+    },
+    "docs/reports/AGC_KASSIM_AREA_DIAG_FIXED_20261217.json": {
+      "bytes": 121685,
+      "sha256": "59e669f74a88f7c767080644cb5c048c8fc3e9402be403e10d662579db4d7e33"
+    },
+    "docs/reports/AGC_KASSIM_AREA_DIAG_FLOW_20261217.json": {
+      "bytes": 122268,
+      "sha256": "62ee1ffcc2643ef1258a5c342ccc63e8e30d9facd869c10c44fb2aeab3e122ab"
+    },
+    "docs/reports/AGC_KASSIM_AREA_DIAG_TRENDS_20261217.json": {
+      "bytes": 40808,
+      "sha256": "06236fd82842b59f230c73e3fd5962d9a57683a3b9ab59dd12d57052c25f4320"
+    },
+    "docs/reports/AGC_KASSIM_BATCH_VALIDATION_20261217.md": {
+      "bytes": 8030,
+      "sha256": "515d3926680c0782b6358e95d5fd69d3965930425a94289e200faacdc9e79534"
+    },
+    "docs/reports/AGC_KASSIM_CITY_WEATHER_20261217.json": {
+      "bytes": 6295,
+      "sha256": "6addfe6f95bae53af1d91ff9568bfd1883d144d6230eccb5f2c1fb49fcd53a66"
+    },
+    "docs/reports/AGC_KASSIM_FIVE_CAMPAIGNS_20261217.json": {
+      "bytes": 2564,
+      "sha256": "051dcbbe2ebb3504ef8ded0aff0f5e8a447303f262e1e434e0a8e8dd73683af0"
+    },
+    "docs/reports/AGC_KASSIM_FIVE_CAMPAIGN_INPUTS_20261217.json": {
+      "bytes": 14504,
+      "sha256": "421d33f83f48ca916d57e66706f9cc48fea779038236b46ab034ea2640076fb4"
+    },
+    "docs/reports/AGC_KASSIM_NATIVE_FIXED_20261217.json": {
+      "bytes": 131885,
+      "sha256": "0be0de6567f37932c4e4b913e8b2aabc622945234f28d76e370ac933608d76c0"
+    },
+    "docs/reports/AGC_KASSIM_NATIVE_FLOW_20261217.json": {
+      "bytes": 133231,
+      "sha256": "1e685f05c9cc113f92d1f517b67d13a9598cc87106ca1631ef15951d02c42c29"
+    },
+    "docs/reports/AGC_KASSIM_PAIRED_TRENDS_20261217.json": {
+      "bytes": 19936,
+      "sha256": "a90835372452ecabff1707138acaf45b3159cefcc1d7a4dc9072ee7a6f550912"
+    },
+    "docs/reports/AGC_KASSIM_REFERENCE_RUNS_20261217.json": {
+      "bytes": 8726,
+      "sha256": "2037d75783a51d18a35842eb9671416877efc6722a870ade589d223bcfd1545e"
+    },
+    "docs/reports/AGC_KASSIM_TREND_COMPARISON_20261217.json": {
+      "bytes": 40797,
+      "sha256": "995e736a9fb5ed05a42d90a989600155214739fed72ff78b084589479fc8fda1"
+    },
+    "docs/reports/AGC_MEASURED_REPLAY_BASELINE_20261217.json": {
+      "bytes": 530308,
+      "sha256": "2ce7b3d611ff925161103635f0ec78401b099802123c325d80f5a7158f9efd1b"
+    },
+    "docs/reports/AGC_MEASURED_REPLAY_CALIBRATION_20261217.md": {
+      "bytes": 7269,
+      "sha256": "4fd2ccef9ab9625d024863c320c94506a3e79f7406b369b3ad657c84ad97b266"
+    },
+    "docs/reports/AGC_MEASURED_REPLAY_FIT_20261217.json": {
+      "bytes": 20456,
+      "sha256": "aa9169b5fafc29df3491955209f0769a912fedf626463bb7be63b8155f52eeb5"
+    },
+    "docs/reports/AGC_MEASURED_REPLAY_PAIRED_20261217.json": {
+      "bytes": 24526,
+      "sha256": "1dd9647f314b7d516345f64ff891d4b55f53b3a91200ff42018a10a3190cff55"
+    },
+    "docs/reports/AGC_OPEN_MODEL_VALIDATED_ITERATIONS_20261217.md": {
+      "bytes": 9535,
+      "sha256": "def063cd6829c43abfe4f1136d61d9e796fce7c8450dabf5470bbc5502ca3edd"
+    },
+    "docs/reports/AGC_RH_COMPONENTS_20261217.json": {
+      "bytes": 103680,
+      "sha256": "103a2dfc13719c88baeb16c1647b8cc455203feb1698b66156ec134dbd45ef62"
+    },
+    "docs/reports/AGC_RH_OBSERVABILITY_STOP_GATE_20261217.md": {
+      "bytes": 11864,
+      "sha256": "182087e36739e4af63c0ade5492ced25381d5a3b54e5f5e0dbf60d33e16efde2"
+    },
+    "docs/reports/AGC_ROOF_PLENUM_REPLAY_20261217.json": {
+      "bytes": 477984,
+      "sha256": "70b1e22050e2347279ce842914098ba77edb31823d3609738cebee0802bdac5b"
+    },
+    "docs/reports/AGC_SUMMER_TRANSFER_DIAGNOSIS_20261217.md": {
+      "bytes": 13450,
+      "sha256": "0f8466ae65aaedba17ca3be4ed302d12e0cb10e5179460e8b74b1cc4ed9924e6"
+    },
+    "docs/reports/AGC_SUMMER_TRANSFER_INPUT_ABLATION_20261217.json": {
+      "bytes": 91654,
+      "sha256": "3310eef86f805fcdcc2a6dd04063868fa9bd588bb0f1e2c771c7582e81669739"
+    },
+    "docs/reports/AGC_VENLO_ACTIVE_GEOMETRY_CANDIDATE_20261217.json": {
+      "bytes": 1067929,
+      "sha256": "ba23a8944e3cb3d539479f8988814abe72eb713e96532007e446fac69d782068"
+    },
+    "docs/reports/AGC_VENT_FLOOR_SENSITIVITY_20261217.json": {
+      "bytes": 1111403,
+      "sha256": "91f2e282103853bfe469d1efc5f33213a2d1b23e11418a2743426c063bb6c14c"
+    },
+    "docs/reports/AGC_VENT_SCREEN_CONDENSATE_EVIDENCE_20261217.md": {
+      "bytes": 7958,
+      "sha256": "311675e593ae97702e6eba117439da5b59a174d3cb97bfa0c8a5997f226c39d2"
+    },
+    "docs/reports/agc3_channel_overlap_20261217.json": {
+      "bytes": 18587,
+      "sha256": "635eafd8cf6e7799d0eaeefd9310126f4d55d1dde2e4e18542e69cf913c0d838"
+    },
+    "docs/reports/agc3_climate_iteration_20261217.json": {
+      "bytes": 164488,
+      "sha256": "e222b23ca4fa20e7fd6ffcc04f9ffd829900115061a74b8292f74dad6cbce9e7"
+    },
+    "docs/reports/agc3_strict_followups_20261217.json": {
+      "bytes": 2514,
+      "sha256": "8e88b8fd4956f08a6603ea5fd28003de7bc59ddccfade36a1291c9657e16a048"
+    },
+    "docs/research_archive/20261217/README.md": {
+      "bytes": 7352,
+      "sha256": "812998f8c59ce38ba5797ad542b1d07449293d05b68bd59977863687f3cd7be3"
+    },
+    "docs/research_archive/20261217/historical/agc3_fog_observed_state_diagnostic.py": {
+      "bytes": 2954,
+      "sha256": "267fba8fa55faf7002d1e6858978460a36aea15710c8950dd3bd42431fff2dad"
+    },
+    "docs/research_archive/20261217/historical/agc3_lettuce_transfer_backup_validation_20261217.json": {
+      "bytes": 21456,
+      "sha256": "412c94634744fc317400f17ed9f9808b714c5cbb673134a5ac4f0ba387d6ab5e"
+    },
+    "docs/research_archive/20261217/historical/agc3_summer_B_forecast.json": {
+      "bytes": 2166767,
+      "sha256": "43c488db38459d2f5d4a6ca02b799b647d3305294d49292a71529e8a51db3fbc"
+    },
+    "docs/research_archive/20261217/historical/agc3_weather_alignment_audit.py": {
+      "bytes": 6792,
+      "sha256": "8fe5f8670f8ca3adc826d8ef344ec8aafb6cff704f1ffc415a46580226c73884"
+    },
+    "docs/research_archive/20261217/historical/agc_causal_heat_store_origins_20261217.json": {
+      "bytes": 2130826,
+      "sha256": "5926ee08fe7efb5c4123185d753402d380cadbac3418fe7f88472e37b28f7a33"
+    },
+    "docs/research_archive/20261217/historical/agc_full_yield_benchmark_final.json": {
+      "bytes": 53783,
+      "sha256": "154a2d8fc6cf808dde4ee8818aff2735e796507ff0ff39bea076cb29f990dd1a"
+    },
+    "docs/research_archive/20261217/historical/agc_full_yield_benchmark_native.json": {
+      "bytes": 53632,
+      "sha256": "fc7c28ac0c7387c20df7a1711ceb5948d2c036c24b4e7ee984ebe359f7c61641"
+    },
+    "docs/research_archive/20261217/include_snapshot.txt": {
+      "bytes": 6811,
+      "sha256": "c2b316e61dfe37c760932458db771c2da8887a466ce78caa619e122f449da7c5"
+    },
+    "tests/test_agc3_iteration.py": {
+      "bytes": 5740,
+      "sha256": "7946a3a8f3047b57bac4a56c2e056e3bd39ceea2d43326cd42a373c2cb80e2bf"
+    },
+    "tests/test_agc3_weather_timing_gate.py": {
+      "bytes": 5812,
+      "sha256": "bae3ada8c720bb2dbfca217ff1a6516706b53ecfcca66545a4252ef36ce56812"
+    },
+    "tests/test_agc4_leaf_transpiration_transfer.py": {
+      "bytes": 3321,
+      "sha256": "bcbc99c9b858a0768680e64906543b5b76a9d460e1ad1931d62a523abf12fa59"
+    },
+    "tests/test_agc_compare_climate_routes.py": {
+      "bytes": 1418,
+      "sha256": "5b8cbb2109882d5b063064b49345ed1b9c700e1e3fd26adfe86c87253035d76c"
+    },
+    "tests/test_agc_cross_edition_scorecard.py": {
+      "bytes": 2811,
+      "sha256": "70a96458e43f89759611a50cda4f35e40b0006ae1607680da769dab70b1f578b"
+    },
+    "tests/test_agc_lettuce_transfer_candidate.py": {
+      "bytes": 3077,
+      "sha256": "efc9e3ea57b77f537e618ac2f971e43e5f2aa533b0a83297ffc6a9133b45df27"
+    },
+    "tests/test_agc_measured_forcing_replay.py": {
+      "bytes": 1895,
+      "sha256": "ccb72ccb4c4f58d1f35ab792f67f4b2c94f9affff8990fc9a8cc0151337b64cb"
+    },
+    "tests/test_agc_rh_components.py": {
+      "bytes": 1086,
+      "sha256": "956be891ece522934170d556f542234547913ceb2dfb736d7c479789de7f291b"
+    },
+    "tests/test_agc_rh_error_diagnosis.py": {
+      "bytes": 745,
+      "sha256": "08fb75417d1a9fec565dab846bbd744123a8c4b6cd862ea6f6e2fbcdddda24a9"
+    },
+    "tools/agc3_actual_action_audit.py": {
+      "bytes": 12580,
+      "sha256": "936db959f548be166d07928928d13e51a369a6ac3a961cc97e8153afd999b173"
+    },
+    "tools/agc3_channel_overlap.py": {
+      "bytes": 2306,
+      "sha256": "a981a91c4a2edb9db846ca69a617788314a62ab4137c782fb9b594dc20efeca9"
+    },
+    "tools/agc3_climate_candidate.py": {
+      "bytes": 12527,
+      "sha256": "6ccc37bde0fd2f9f9134f46e75e8194902cfe08e80a5da7142b2c92decd3e8ee"
+    },
+    "tools/agc3_moisture_budget.py": {
+      "bytes": 14717,
+      "sha256": "4afae4ac4fea8a110e2fc4058ff1919c3cd27eee9fc89f139fa479d9288d88cb"
+    },
+    "tools/agc3_night_pipe_candidate.py": {
+      "bytes": 21414,
+      "sha256": "69f51fb78f066195f07aa2a1f8eee66229e293e640320d7ad314d89144d1bbe3"
+    },
+    "tools/agc3_no_fog_limit.py": {
+      "bytes": 15184,
+      "sha256": "7e04c01f51a146cff6a959327ae204b61f9d479892fb46c43dcca62801dcf5c1"
+    },
+    "tools/agc3_rh_forcing_sanity.py": {
+      "bytes": 2733,
+      "sha256": "1921c0bef5bcfb6a0d36cbf895f1f03d1087ac9cb1a11036657e9da86b29a6e3"
+    },
+    "tools/agc3_sensor_floor_audit.py": {
+      "bytes": 12711,
+      "sha256": "b3997e4803497f5c4a8a7a34268228e0935a1e587ef372b2ae233f22daa5e62b"
+    },
+    "tools/agc3_solar_par_only_candidate.py": {
+      "bytes": 5308,
+      "sha256": "dbb7abc0e6f353b6f9fd3a590d36bb8418085e9714e421778f9c721b084bccaa"
+    },
+    "tools/agc3_weather_calendar_replay.py": {
+      "bytes": 9533,
+      "sha256": "aa0840ce38536971fe78b799d48d4d872a3cbcafb56b439cbd4effae347d6076"
+    },
+    "tools/agc3_weather_timing_gate.py": {
+      "bytes": 13239,
+      "sha256": "bd37bf066eee04606a0e4b5f68ecef26e45b0e10128eba9d8b80e0bfbc6c1fb5"
+    },
+    "tools/agc4_co2_stopped_dose.py": {
+      "bytes": 18948,
+      "sha256": "25026fa3b5ffd955763f0d6b0bff7fab5673c98413d0b4262a3a7dfc6c6b067b"
+    },
+    "tools/agc4_leaf_transpiration_transfer.py": {
+      "bytes": 17327,
+      "sha256": "39f157790492d9b781ec2346c97c0c97fb105e9459374a657ea3f452c71257b1"
+    },
+    "tools/agc4_pretrial_steady.py": {
+      "bytes": 8961,
+      "sha256": "ba36153dd76f475b92803893863dc29b1770b6a71756b1680dfa3ff5703235e2"
+    },
+    "tools/agc4_pretrial_transitions.py": {
+      "bytes": 15779,
+      "sha256": "af4a7500a879d002ff088d85a19562588d123ce8052864035424627f7651e8cb"
+    },
+    "tools/agc4_pretrial_trend.py": {
+      "bytes": 7066,
+      "sha256": "c344aa03afd83be50dca26eb9a99e1785979d986c8359df78df0c0d43b6cd38b"
+    },
+    "tools/agc4_pretrial_validation.py": {
+      "bytes": 11245,
+      "sha256": "daef6e1afb5618f5ae00f45f1fe55c06dac413b5695e823e118e17b77a758da1"
+    },
+    "tools/agc_all_forecast_benchmark.py": {
+      "bytes": 16512,
+      "sha256": "479afad0bfee79dc48ea83c75a1d0496f8221e9a2a48209eb5d82f47b34c04cf"
+    },
+    "tools/agc_calibrate_measured_replay.py": {
+      "bytes": 11218,
+      "sha256": "dc0c6ed579f7ea3026b6689268040171cd56ae578a2b4e3f72b7f0b22ba13be4"
+    },
+    "tools/agc_causal_heat_store_init.py": {
+      "bytes": 6031,
+      "sha256": "817613b67f5ff22f0037a573319e8b6c9e12ccdcdcb3be30a827242946dffd58"
+    },
+    "tools/agc_causal_heat_store_robustness.py": {
+      "bytes": 11025,
+      "sha256": "f55627f7f0bb728ada69c4c2f25a072facb4a6b56a7a756153e97c13e5ae17fe"
+    },
+    "tools/agc_compare_climate_routes.py": {
+      "bytes": 5846,
+      "sha256": "116cd33253067c0941da6448be31c55f2667a085b031e13fc3c59d58b497b02f"
+    },
+    "tools/agc_compare_kassim_trends.py": {
+      "bytes": 2589,
+      "sha256": "f9646f3e391ec22aba8a4f309a88e98a6f9671e32bce6706569ad38a443c9c8f"
+    },
+    "tools/agc_cross_edition_scorecard.py": {
+      "bytes": 13865,
+      "sha256": "1c2b87b3ef0409453ff319cab0158a33abd74f2c8ec84aa59c8767958e52f25b"
+    },
+    "tools/agc_four_physics_forecast.py": {
+      "bytes": 6620,
+      "sha256": "6a5f5370fe5328333bb1dd3e70dac972c2163150b5073f42376d3dc9f05ccdd8"
+    },
+    "tools/agc_full_yield_benchmark.py": {
+      "bytes": 11522,
+      "sha256": "cb52f3b356b1336f0dbf8887c8455c469f32ca66a272f6c5249fbc92e1e05d7e"
+    },
+    "tools/agc_geometry_plenum_exploratory.py": {
+      "bytes": 3608,
+      "sha256": "667b6ee2df128897769674b55c45992c494a2088cb8d33a76df298e73e0552a8"
+    },
+    "tools/agc_kassim_trend_probe.py": {
+      "bytes": 28453,
+      "sha256": "a44889344a151e5dbec3df22a5756a530980a2ef92031f3e487571a1489cfa20"
+    },
+    "tools/agc_lettuce_transfer_candidate.py": {
+      "bytes": 13721,
+      "sha256": "8bbf7c6a4a3b7f0c177bee60152fbed6d1d6fabd333617cf906eb78e7ac9ebb4"
+    },
+    "tools/agc_measured_forcing_replay.py": {
+      "bytes": 7926,
+      "sha256": "2611f913a3c8fad84ec8ff53ca830d88b1e1aeba97828712b4fa224c11304f71"
+    },
+    "tools/agc_observation_audit.py": {
+      "bytes": 20738,
+      "sha256": "376bf4080a1a5250c5ba8728680d8165b7a3f2fbd696a1a6ee2b3e7e6839fdb8"
+    },
+    "tools/agc_research_archive.py": {
+      "bytes": 4673,
+      "sha256": "314104cfb4357cebcb547e4eedc14b3c2bc2dbd94d8d14ade3e73a494ded81af"
+    },
+    "tools/agc_rh_components.py": {
+      "bytes": 5042,
+      "sha256": "5824578902c97fcf8e8fcd0a3799083fcf38d4a918753ca4914ef9503f808f48"
+    },
+    "tools/agc_rh_error_diagnosis.py": {
+      "bytes": 4244,
+      "sha256": "94bccb926fb4894105654a8b7df1a6bfc93d0ecd29bb633f5bcf2562a43f3cdb"
+    },
+    "tools/agc_rolling_baseline_candidate.py": {
+      "bytes": 14026,
+      "sha256": "794ca49388506e9b77801cb7c439daeb4d1b7b6b8d1943e8d88b9292df8a8cf5"
+    },
+    "tools/agc_roof_plenum_candidate.py": {
+      "bytes": 14661,
+      "sha256": "aeb5bf4e2930c5bec9167803f2516d84769f03bcf6ac6de8971e5515d78d5c1e"
+    },
+    "tools/agc_score_measured_replay.py": {
+      "bytes": 1866,
+      "sha256": "3b205adeb179528a8600b2832b2978e296247044a6a84beb5b400bf0931b25dc"
+    },
+    "tools/agc_summer_adjustment_candidate.py": {
+      "bytes": 15117,
+      "sha256": "c2f9c0571bf4b768ca180ba901652631fbb8d9b1cf0bc2abdbc9f82178bb29dc"
+    },
+    "tools/agc_summer_optics_candidate.py": {
+      "bytes": 18605,
+      "sha256": "bfd168ea3c11b74cbba3ab27943e46e0cf48188ca568e74f43fd7c8c7fadf733"
+    },
+    "tools/agc_unified_thermal_candidate.py": {
+      "bytes": 13633,
+      "sha256": "70d0c446d18dc0d222ac47020b0361e2a73ee5de49d68be3e56d4480461530e9"
+    },
+    "tools/agc_venlo_active_geometry_candidate.py": {
+      "bytes": 6582,
+      "sha256": "5a4bccedc1fa1ae7a082536187911f02749806a7c95fb3eb0b14831a7a27b30e"
+    },
+    "tools/agc_vent_floor_sensitivity.py": {
+      "bytes": 16529,
+      "sha256": "db7dd79881f288a6d84485129c07c5387ff3c49a1c85e73b988e823ca3bb2b1e"
+    },
+    "tools/benchmark_four_editions.py": {
+      "bytes": 32082,
+      "sha256": "625e7f959f64bcaecac5a5d525c6802305cf32f2cb9a116b34991de690bbc73b"
+    },
+    "tools/build_four_editions_web_data.py": {
+      "bytes": 26901,
+      "sha256": "255bcc75fac5d3bd0215b9021039689e61d914e3f625e8e95fc16191b56d9d30"
+    }
+  }
+}

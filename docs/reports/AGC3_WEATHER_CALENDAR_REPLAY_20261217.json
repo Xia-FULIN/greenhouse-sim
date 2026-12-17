@@ -1,0 +1,5983 @@
+{
+  "protocol": "Observed-driver replay, not a forecast; alignment applies only to outdoor drivers under the explicit gate",
+  "campaign": "agc3_exp2",
+  "weather_baseline": {
+    "campaign": "agc3_exp2",
+    "release_doi_asserted": "10.4121/21960932.v1",
+    "known_release_fingerprint": true,
+    "policy": "as-exported",
+    "raw_source_minus_target_slots": 0,
+    "source_sha256": "7ee41e0f492ad7c5bc1d478e6015db44864a40dd25c37c4c4f0c8dca188b7451",
+    "source_workbook_bytes": 975721,
+    "raw_first_slot": 12868704,
+    "raw_last_slot": 12882239,
+    "raw_first_time": "2022-05-02 00:00",
+    "raw_last_time": "2022-06-17 23:55",
+    "target_first_time": "2022-05-02 00:00",
+    "target_last_time": "2022-06-17 23:55",
+    "counts": {
+      "timestamped_valid": 13536,
+      "off_grid_or_invalid_date": 1,
+      "snap_jitter": 12032,
+      "duplicates": 0,
+      "conflicting_slots": 0,
+      "no_temperature_or_rh": 0,
+      "available": 13536,
+      "packets_with_defaulted_fields": 0,
+      "packets_with_clamped_fields": 1966
+    },
+    "clock": "Excel local-naive five-minute grid; snap export jitter up to 2 seconds; preserve original time string",
+    "evidence": "12,874 unique paired five-minute slots. Team embedded weather at t matches WUR t-24h within 0.01 at 12,871 slots for temperature, RH, global radiation and PAR, and at all 12,874 for wind and rain. Nonzero station radiation independently verified. On 456 matched Rotterdam station hours, WUR t-24h agreed better under UTC+0, +1 and +2 timestamp assumptions. These are data acceptance checks, not fitted climate errors.",
+    "references": {
+      "WUR 4TU release (v1)": "https://data.4tu.nl/articles/_/21960932/1",
+      "4TU public version listing": "https://api.figshare.com/v2/articles/21960932/versions",
+      "Koidra team rich export (pinned)": "https://github.com/CEAOD/Data/blob/181aed2a0969d0d6e7a5574efe07ae676f87e998/GH_Lettuce/Koidra.AGC2022.2/Koala/climate_data.csv",
+      "Team weather-only export (pinned)": "https://github.com/CEAOD/Data/blob/181aed2a0969d0d6e7a5574efe07ae676f87e998/GH_Lettuce/Koidra.AGC2022.2/weather.csv",
+      "Independent Rotterdam station 344 (KNMI)": "https://www.knmi.nl/nederland-nu/klimatologie/uurgegevens"
+    },
+    "scope": "Conditional historical replay only (not an as-issued forecast)."
+  },
+  "weather_alignment": {
+    "campaign": "agc3_exp2",
+    "release_doi_asserted": "10.4121/21960932.v1",
+    "known_release_fingerprint": true,
+    "policy": "wur-v1-summer-plus-one-day",
+    "raw_source_minus_target_slots": -288,
+    "source_sha256": "7ee41e0f492ad7c5bc1d478e6015db44864a40dd25c37c4c4f0c8dca188b7451",
+    "source_workbook_bytes": 975721,
+    "raw_first_slot": 12868704,
+    "raw_last_slot": 12882239,
+    "raw_first_time": "2022-05-02 00:00",
+    "raw_last_time": "2022-06-17 23:55",
+    "target_first_time": "2022-05-03 00:00",
+    "target_last_time": "2022-06-18 23:55",
+    "counts": {
+      "timestamped_valid": 13536,
+      "off_grid_or_invalid_date": 1,
+      "snap_jitter": 12032,
+      "duplicates": 0,
+      "conflicting_slots": 0,
+      "no_temperature_or_rh": 0,
+      "available": 13536,
+      "packets_with_defaulted_fields": 0,
+      "packets_with_clamped_fields": 1966
+    },
+    "clock": "Excel local-naive five-minute grid; snap export jitter up to 2 seconds; preserve original time string",
+    "evidence": "12,874 unique paired five-minute slots. Team embedded weather at t matches WUR t-24h within 0.01 at 12,871 slots for temperature, RH, global radiation and PAR, and at all 12,874 for wind and rain. Nonzero station radiation independently verified. On 456 matched Rotterdam station hours, WUR t-24h agreed better under UTC+0, +1 and +2 timestamp assumptions. These are data acceptance checks, not fitted climate errors.",
+    "references": {
+      "WUR 4TU release (v1)": "https://data.4tu.nl/articles/_/21960932/1",
+      "4TU public version listing": "https://api.figshare.com/v2/articles/21960932/versions",
+      "Koidra team rich export (pinned)": "https://github.com/CEAOD/Data/blob/181aed2a0969d0d6e7a5574efe07ae676f87e998/GH_Lettuce/Koidra.AGC2022.2/Koala/climate_data.csv",
+      "Team weather-only export (pinned)": "https://github.com/CEAOD/Data/blob/181aed2a0969d0d6e7a5574efe07ae676f87e998/GH_Lettuce/Koidra.AGC2022.2/weather.csv",
+      "Independent Rotterdam station 344 (KNMI)": "https://www.knmi.nl/nederland-nu/klimatologie/uurgegevens"
+    },
+    "scope": "Conditional historical replay only (not an as-issued forecast)."
+  },
+  "warmup_boundary": "shifted warm-up retains original forcing only before corrected source coverage; no internal fallback",
+  "cut": 12876191,
+  "cut_display": "2022-05-27 23:55",
+  "cohorts": {
+    "all": {
+      "n": 136,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 4.1776900547027624,
+            "bias": 1.7799550288090964
+          },
+          "RH_pp": {
+            "rmse": 15.046212476042143,
+            "bias": -9.906346675746253
+          },
+          "AH_g_m3": {
+            "rmse": 3.396677552768019,
+            "bias": -0.31661786170000605
+          },
+          "CO2_ppm": {
+            "rmse": 221.33794659675604,
+            "bias": -142.33611395380007
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 2.433011076796676,
+            "bias": 1.4049362053539238
+          },
+          "RH_pp": {
+            "rmse": 14.243997107251074,
+            "bias": -10.151318666977325
+          },
+          "AH_g_m3": {
+            "rmse": 2.2270009712176284,
+            "bias": -0.7009628806478921
+          },
+          "CO2_ppm": {
+            "rmse": 220.5922430523247,
+            "bias": -141.5484652665726
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.3866112921208695,
+            "bias": 1.3695469811004073
+          },
+          "RH_pp": {
+            "rmse": 14.17227750506439,
+            "bias": -10.076224340758111
+          },
+          "AH_g_m3": {
+            "rmse": 2.1951185399920945,
+            "bias": -0.7158809995597382
+          },
+          "CO2_ppm": {
+            "rmse": 220.66573220463067,
+            "bias": -141.62473010672002
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 2.2117999038117366,
+            "bias": -0.3882352936738993
+          },
+          "RH_pp": {
+            "rmse": 9.014094361438724,
+            "bias": 0.030147056481526803
+          },
+          "AH_g_m3": {
+            "rmse": 2.104465480166404,
+            "bias": -0.234189258411662
+          }
+        }
+      }
+    },
+    "late": {
+      "n": 56,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 4.876527182746242,
+            "bias": 2.4816542065625944
+          },
+          "RH_pp": {
+            "rmse": 13.700410403658932,
+            "bias": -9.298310360349072
+          },
+          "AH_g_m3": {
+            "rmse": 4.291070414857672,
+            "bias": 0.6179273928137831
+          },
+          "CO2_ppm": {
+            "rmse": 220.39804481295084,
+            "bias": -145.662291889194
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 2.2483450022773037,
+            "bias": 1.7030862729696654
+          },
+          "RH_pp": {
+            "rmse": 13.125860250594505,
+            "bias": -9.798528788508985
+          },
+          "AH_g_m3": {
+            "rmse": 2.144858184642626,
+            "bias": -0.33182387865961993
+          },
+          "CO2_ppm": {
+            "rmse": 219.5235515515665,
+            "bias": -144.87356254292712
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.182594282006621,
+            "bias": 1.6594657048841472
+          },
+          "RH_pp": {
+            "rmse": 13.018765377153303,
+            "bias": -9.672886962827873
+          },
+          "AH_g_m3": {
+            "rmse": 2.087471880783704,
+            "bias": -0.34988637422737706
+          },
+          "CO2_ppm": {
+            "rmse": 219.64229788653657,
+            "bias": -144.98105341460834
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 1.786556944036689,
+            "bias": -0.692857142857143
+          },
+          "RH_pp": {
+            "rmse": 7.774902387995437,
+            "bias": 1.8517857142857148
+          },
+          "AH_g_m3": {
+            "rmse": 1.8835265314601277,
+            "bias": -0.13418938697514649
+          }
+        }
+      }
+    },
+    "late_raw_bright": {
+      "n": 22,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 7.192238276309937,
+            "bias": 5.038781144957404
+          },
+          "RH_pp": {
+            "rmse": 13.79092446790863,
+            "bias": -5.43501021725006
+          },
+          "AH_g_m3": {
+            "rmse": 6.175859849587057,
+            "bias": 3.665338695844831
+          },
+          "CO2_ppm": {
+            "rmse": 169.57783242242252,
+            "bias": -131.89444857703634
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 2.785554266016457,
+            "bias": 2.302903736095626
+          },
+          "RH_pp": {
+            "rmse": 10.678709693982336,
+            "bias": -4.834453818352198
+          },
+          "AH_g_m3": {
+            "rmse": 2.752292506095359,
+            "bias": 0.965582411316393
+          },
+          "CO2_ppm": {
+            "rmse": 165.58759307023269,
+            "bias": -128.84362468759105
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.7088114639158536,
+            "bias": 2.2384336508415124
+          },
+          "RH_pp": {
+            "rmse": 10.703195646566574,
+            "bias": -4.873945593933222
+          },
+          "AH_g_m3": {
+            "rmse": 2.672446015469761,
+            "bias": 0.8947956919571315
+          },
+          "CO2_ppm": {
+            "rmse": 165.80735012722744,
+            "bias": -129.01130758038323
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 2.3373450361856754,
+            "bias": -1.2318181818181815
+          },
+          "RH_pp": {
+            "rmse": 10.365261036926968,
+            "bias": 5.2318181818181815
+          },
+          "AH_g_m3": {
+            "rmse": 2.5456324340395464,
+            "bias": 0.16832967385953912
+          }
+        }
+      }
+    },
+    "late_no_June_6": {
+      "n": 52,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 3.5548635979400305,
+            "bias": 1.684840909311964
+          },
+          "RH_pp": {
+            "rmse": 12.733329387463519,
+            "bias": -8.41867676819519
+          },
+          "AH_g_m3": {
+            "rmse": 3.9312748839826623,
+            "bias": 0.09434126912302705
+          },
+          "CO2_ppm": {
+            "rmse": 215.46855399030267,
+            "bias": -137.4077818191761
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 2.3038288029820917,
+            "bias": 1.7372508398291695
+          },
+          "RH_pp": {
+            "rmse": 13.1306227591148,
+            "bias": -9.566839054435045
+          },
+          "AH_g_m3": {
+            "rmse": 2.190622085752973,
+            "bias": -0.25361224468428467
+          },
+          "CO2_ppm": {
+            "rmse": 215.67141924395577,
+            "bias": -137.62925431469725
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.2267110308978473,
+            "bias": 1.6772266233872983
+          },
+          "RH_pp": {
+            "rmse": 12.997567738787131,
+            "bias": -9.412931177746644
+          },
+          "AH_g_m3": {
+            "rmse": 2.133954884185356,
+            "bias": -0.2797582654441006
+          },
+          "CO2_ppm": {
+            "rmse": 215.75278551739945,
+            "bias": -137.70039085684564
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 1.8286186463683873,
+            "bias": -0.7500000000000001
+          },
+          "RH_pp": {
+            "rmse": 7.858655199107639,
+            "bias": 1.5038461538461545
+          },
+          "AH_g_m3": {
+            "rmse": 1.8979134397874167,
+            "bias": -0.2335708717461358
+          }
+        }
+      }
+    },
+    "late_aligned_bright": {
+      "n": 17,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 5.172197675519934,
+            "bias": 3.326414354196722
+          },
+          "RH_pp": {
+            "rmse": 10.913760691105143,
+            "bias": -1.6316052480852827
+          },
+          "AH_g_m3": {
+            "rmse": 5.996480999596554,
+            "bias": 2.962277624891903
+          },
+          "CO2_ppm": {
+            "rmse": 138.594564329327,
+            "bias": -111.67034377708283
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 3.02991990091727,
+            "bias": 2.5223601932025486
+          },
+          "RH_pp": {
+            "rmse": 10.31798242173043,
+            "bias": -3.004750795271532
+          },
+          "AH_g_m3": {
+            "rmse": 3.0208316015831493,
+            "bias": 1.4578529395367636
+          },
+          "CO2_ppm": {
+            "rmse": 137.8952040425834,
+            "bias": -110.816134262098
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.922626528113876,
+            "bias": 2.401955439623354
+          },
+          "RH_pp": {
+            "rmse": 10.281977307208024,
+            "bias": -2.9978878781816167
+          },
+          "AH_g_m3": {
+            "rmse": 2.937449089474494,
+            "bias": 1.3494075265195131
+          },
+          "CO2_ppm": {
+            "rmse": 138.00334125432062,
+            "bias": -110.8966422043918
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 2.520970868067907,
+            "bias": -1.4470588235294115
+          },
+          "RH_pp": {
+            "rmse": 11.191120429634747,
+            "bias": 5.729411764705882
+          },
+          "AH_g_m3": {
+            "rmse": 2.563373104681436,
+            "bias": 0.20517076152493766
+          }
+        }
+      }
+    },
+    "late_no_flagged_alt_inputs": {
+      "n": 56,
+      "scores": {
+        "base": {
+          "T_C": {
+            "rmse": 4.876527182746242,
+            "bias": 2.4816542065625944
+          },
+          "RH_pp": {
+            "rmse": 13.700410403658932,
+            "bias": -9.298310360349072
+          },
+          "AH_g_m3": {
+            "rmse": 4.291070414857672,
+            "bias": 0.6179273928137831
+          },
+          "CO2_ppm": {
+            "rmse": 220.39804481295084,
+            "bias": -145.662291889194
+          }
+        },
+        "shifted": {
+          "T_C": {
+            "rmse": 2.2483450022773037,
+            "bias": 1.7030862729696654
+          },
+          "RH_pp": {
+            "rmse": 13.125860250594505,
+            "bias": -9.798528788508985
+          },
+          "AH_g_m3": {
+            "rmse": 2.144858184642626,
+            "bias": -0.33182387865961993
+          },
+          "CO2_ppm": {
+            "rmse": 219.5235515515665,
+            "bias": -144.87356254292712
+          }
+        },
+        "shifted_with_warmup": {
+          "T_C": {
+            "rmse": 2.182594282006621,
+            "bias": 1.6594657048841472
+          },
+          "RH_pp": {
+            "rmse": 13.018765377153303,
+            "bias": -9.672886962827873
+          },
+          "AH_g_m3": {
+            "rmse": 2.087471880783704,
+            "bias": -0.34988637422737706
+          },
+          "CO2_ppm": {
+            "rmse": 219.64229788653657,
+            "bias": -144.98105341460834
+          }
+        },
+        "simple": {
+          "T_C": {
+            "rmse": 1.786556944036689,
+            "bias": -0.692857142857143
+          },
+          "RH_pp": {
+            "rmse": 7.774902387995437,
+            "bias": 1.8517857142857148
+          },
+          "AH_g_m3": {
+            "rmse": 1.8835265314601277,
+            "bias": -0.13418938697514649
+          }
+        }
+      }
+    }
+  },
+  "event": [
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        19.5,
+        81.9,
+        806.999998
+      ],
+      "base": [
+        30.013109056104085,
+        64.93765120703556,
+        406.72345887728557
+      ],
+      "simple": [
+        21.1,
+        90.4,
+        null
+      ],
+      "shifted": [
+        20.055711414214684,
+        68.70392783395124,
+        413.59508073319313
+      ],
+      "shifted_with_warmup": [
+        20.209090534131192,
+        68.25713418659444,
+        413.59508073319313
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        22.2,
+        82.2,
+        603.0
+      ],
+      "base": [
+        36.74139191326225,
+        55.598880271963566,
+        379.7630445324822
+      ],
+      "simple": [
+        20.9,
+        87.8,
+        null
+      ],
+      "shifted": [
+        23.707555795415313,
+        70.50356028225201,
+        398.1336219622125
+      ],
+      "shifted_with_warmup": [
+        23.886324239794597,
+        70.58943045338047,
+        396.7967616034482
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        20.8,
+        85.5,
+        677.000002
+      ],
+      "base": [
+        35.768558760812546,
+        53.36990468961354,
+        381.43279852742165
+      ],
+      "simple": [
+        20.2,
+        89.6,
+        null
+      ],
+      "shifted": [
+        22.494830990000835,
+        68.82097455186536,
+        400.20215560292525
+      ],
+      "shifted_with_warmup": [
+        22.666358011778392,
+        68.67626235996613,
+        399.21862733925616
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        19.9,
+        76.8,
+        492.000001
+      ],
+      "base": [
+        31.23784855310428,
+        69.55937559798927,
+        399.1970078651045
+      ],
+      "simple": [
+        20.4,
+        84.1,
+        null
+      ],
+      "shifted": [
+        21.177689415553623,
+        67.12955600605049,
+        410.8708646620084
+      ],
+      "shifted_with_warmup": [
+        21.352522271668555,
+        66.66792432452361,
+        410.8708646620084
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    }
+  ],
+  "per_origin": [
+    {
+      "origin": 12868991,
+      "target": 12869279,
+      "target_rad": 0.0,
+      "raw_outside_T": 10.0,
+      "actual": [
+        14.099999996647238,
+        86.40000001341105,
+        537.9999999329448
+      ],
+      "base": [
+        16.009359064321597,
+        66.47788759892708,
+        419.9175254960501
+      ],
+      "simple": [
+        13.699999996647238,
+        83.70000001005829,
+        null
+      ],
+      "shifted": [
+        13.788594406886455,
+        65.16846913700726,
+        419.9797906857823
+      ],
+      "shifted_with_warmup": [
+        13.788594406886455,
+        65.16846913700726,
+        419.9797906857823
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 8.6,
+      "aligned_weather_source_slot": 12868991,
+      "aligned_weather_source_workbook_time": "2022-05-02 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12869351,
+      "target": 12869639,
+      "target_rad": 2.0,
+      "raw_outside_T": 8.5,
+      "actual": [
+        14.1,
+        89.90000001005829,
+        511.0
+      ],
+      "base": [
+        15.663746872276564,
+        76.34090986712795,
+        419.99053634235446
+      ],
+      "simple": [
+        15.8,
+        82.59999999664724,
+        null
+      ],
+      "shifted": [
+        14.40562516526034,
+        69.63698721869682,
+        419.9819096942747
+      ],
+      "shifted_with_warmup": [
+        13.932567936886153,
+        70.63111561002246,
+        419.9824971109378
+      ],
+      "aligned_rad": 2.0,
+      "aligned_outside_T": 9.2,
+      "aligned_weather_source_slot": 12869351,
+      "aligned_weather_source_workbook_time": "2022-05-04 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12869711,
+      "target": 12869999,
+      "target_rad": 765.0,
+      "raw_outside_T": 17.7,
+      "actual": [
+        21.900000043585898,
+        70.39999999664725,
+        539.9999992623925
+      ],
+      "base": [
+        24.747504220207478,
+        56.882556063647,
+        418.6869194125677
+      ],
+      "simple": [
+        23.500000013411046,
+        77.90000019781294,
+        null
+      ],
+      "shifted": [
+        23.824665459257428,
+        57.16198325477766,
+        418.6177302273314
+      ],
+      "shifted_with_warmup": [
+        23.774274686770262,
+        57.162867344301745,
+        418.63704057997865
+      ],
+      "aligned_rad": 746.000001,
+      "aligned_outside_T": 18.0,
+      "aligned_weather_source_slot": 12869711,
+      "aligned_weather_source_workbook_time": "2022-05-05 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12870071,
+      "target": 12870359,
+      "target_rad": 474.0,
+      "raw_outside_T": 15.7,
+      "actual": [
+        19.9,
+        65.1,
+        455.0
+      ],
+      "base": [
+        20.83386319994691,
+        45.66029037971655,
+        418.71404398214816
+      ],
+      "simple": [
+        21.50000004023314,
+        65.99999976865946,
+        null
+      ],
+      "shifted": [
+        22.475327824507556,
+        58.672356545706094,
+        418.7505271532604
+      ],
+      "shifted_with_warmup": [
+        22.429353954461657,
+        58.70633473692306,
+        418.74204761810734
+      ],
+      "aligned_rad": 452.0,
+      "aligned_outside_T": 16.3,
+      "aligned_weather_source_slot": 12870071,
+      "aligned_weather_source_workbook_time": "2022-05-06 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12870431,
+      "target": 12870719,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        17.3,
+        84.7,
+        524.0
+      ],
+      "base": [
+        19.416742845471695,
+        64.70202981732824,
+        419.66276657750166
+      ],
+      "simple": [
+        15.2,
+        86.2,
+        null
+      ],
+      "shifted": [
+        16.71175652569697,
+        60.68199479294912,
+        419.93517779791426
+      ],
+      "shifted_with_warmup": [
+        16.66503028469845,
+        60.80690911762014,
+        419.93476348487604
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12870431,
+      "aligned_weather_source_workbook_time": "2022-05-07 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12870791,
+      "target": 12871079,
+      "target_rad": 2.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        16.8,
+        73.7,
+        455.0
+      ],
+      "base": [
+        15.769683112845374,
+        72.8755267692242,
+        419.97780793326444
+      ],
+      "simple": [
+        13.3,
+        88.3,
+        null
+      ],
+      "shifted": [
+        16.735879155649325,
+        73.74536736750646,
+        419.967892961551
+      ],
+      "shifted_with_warmup": [
+        16.686382675859164,
+        73.9799773431565,
+        419.9671562471442
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 16.0,
+      "aligned_weather_source_slot": 12870791,
+      "aligned_weather_source_workbook_time": "2022-05-09 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12871151,
+      "target": 12871439,
+      "target_rad": 812.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        24.3,
+        70.3,
+        641.0
+      ],
+      "base": [
+        25.71660200151722,
+        60.25286175434007,
+        413.7917908478634
+      ],
+      "simple": [
+        25.1,
+        60.7,
+        null
+      ],
+      "shifted": [
+        25.148945893499008,
+        59.42546684036087,
+        415.87646765916645
+      ],
+      "shifted_with_warmup": [
+        25.187637101606274,
+        59.500524205763796,
+        415.75079980537583
+      ],
+      "aligned_rad": 798.0,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12871151,
+      "aligned_weather_source_workbook_time": "2022-05-10 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12871511,
+      "target": 12871799,
+      "target_rad": 456.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        21.5,
+        49.4,
+        469.999999
+      ],
+      "base": [
+        21.892374812041755,
+        48.48627968159528,
+        418.8447640409628
+      ],
+      "simple": [
+        20.4,
+        54.0,
+        null
+      ],
+      "shifted": [
+        21.770746442850566,
+        44.44084819709648,
+        418.72897508718586
+      ],
+      "shifted_with_warmup": [
+        21.729551634784745,
+        44.486849556356894,
+        418.702316344047
+      ],
+      "aligned_rad": 475.0,
+      "aligned_outside_T": 16.9,
+      "aligned_weather_source_slot": 12871511,
+      "aligned_weather_source_workbook_time": "2022-05-11 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12871871,
+      "target": 12872159,
+      "target_rad": 0.0,
+      "raw_outside_T": 13.2,
+      "actual": [
+        15.3,
+        81.9,
+        421.0
+      ],
+      "base": [
+        16.696748975218913,
+        69.34543276016349,
+        419.86313887669286
+      ],
+      "simple": [
+        15.1,
+        83.4,
+        null
+      ],
+      "shifted": [
+        15.426932130567033,
+        70.89560334279207,
+        419.95779661511403
+      ],
+      "shifted_with_warmup": [
+        15.393554441932078,
+        71.00856061993213,
+        419.95745782349763
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 12.1,
+      "aligned_weather_source_slot": 12871871,
+      "aligned_weather_source_workbook_time": "2022-05-12 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12872231,
+      "target": 12872519,
+      "target_rad": 4.0,
+      "raw_outside_T": 15.0,
+      "actual": [
+        13.8,
+        91.4,
+        496.0
+      ],
+      "base": [
+        17.565905774905982,
+        75.25546255941548,
+        419.7979916153736
+      ],
+      "simple": [
+        14.0,
+        91.9,
+        null
+      ],
+      "shifted": [
+        14.364118998554328,
+        70.13034493745616,
+        419.7956649705987
+      ],
+      "shifted_with_warmup": [
+        14.329586246775927,
+        70.19626116389794,
+        419.7956649705987
+      ],
+      "aligned_rad": 7.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12872231,
+      "aligned_weather_source_workbook_time": "2022-05-14 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12872591,
+      "target": 12872879,
+      "target_rad": 594.0,
+      "raw_outside_T": 20.4,
+      "actual": [
+        26.1,
+        78.4,
+        572.999999
+      ],
+      "base": [
+        25.3056799305843,
+        67.03060725644416,
+        407.947480648388
+      ],
+      "simple": [
+        26.1,
+        71.9,
+        null
+      ],
+      "shifted": [
+        28.163321943904393,
+        64.60788385472866,
+        414.4796459405312
+      ],
+      "shifted_with_warmup": [
+        28.15753963471791,
+        64.60672498829258,
+        414.4796459405312
+      ],
+      "aligned_rad": 718.999998,
+      "aligned_outside_T": 22.5,
+      "aligned_weather_source_slot": 12872591,
+      "aligned_weather_source_workbook_time": "2022-05-15 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12872951,
+      "target": 12873239,
+      "target_rad": 434.999998,
+      "raw_outside_T": 21.0,
+      "actual": [
+        27.1,
+        64.3,
+        503.000003
+      ],
+      "base": [
+        26.39692993468196,
+        59.69024460030541,
+        416.9318444790133
+      ],
+      "simple": [
+        21.8,
+        62.5,
+        null
+      ],
+      "shifted": [
+        26.335527995218445,
+        62.47895521155072,
+        417.62143398895745
+      ],
+      "shifted_with_warmup": [
+        26.33203957430371,
+        62.54787574086522,
+        417.5167558729619
+      ],
+      "aligned_rad": 283.000001,
+      "aligned_outside_T": 25.3,
+      "aligned_weather_source_slot": 12872951,
+      "aligned_weather_source_workbook_time": "2022-05-16 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12873311,
+      "target": 12873599,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.6,
+      "actual": [
+        18.1,
+        81.0,
+        445.0
+      ],
+      "base": [
+        14.59290430626753,
+        76.78551652348773,
+        419.9809270814342
+      ],
+      "simple": [
+        18.8,
+        84.3,
+        null
+      ],
+      "shifted": [
+        18.287476695282965,
+        74.43472475689998,
+        419.9845191305911
+      ],
+      "shifted_with_warmup": [
+        18.155796787061433,
+        74.96166617795882,
+        419.98395004639644
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 17.0,
+      "aligned_weather_source_slot": 12873311,
+      "aligned_weather_source_workbook_time": "2022-05-17 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12873671,
+      "target": 12873959,
+      "target_rad": 15.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        14.7,
+        95.5,
+        528.0
+      ],
+      "base": [
+        14.237069792482272,
+        77.24724016186464,
+        419.7695793034437
+      ],
+      "simple": [
+        18.9,
+        95.5,
+        null
+      ],
+      "shifted": [
+        14.05100356580759,
+        78.79934316763425,
+        419.81832831315506
+      ],
+      "shifted_with_warmup": [
+        14.376805801763934,
+        78.09151406403522,
+        419.8092365184132
+      ],
+      "aligned_rad": 10.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12873671,
+      "aligned_weather_source_workbook_time": "2022-05-19 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12874031,
+      "target": 12874319,
+      "target_rad": 735.999999,
+      "raw_outside_T": 18.6,
+      "actual": [
+        23.4,
+        68.9,
+        664.000003
+      ],
+      "base": [
+        27.324286664348303,
+        65.70976676130822,
+        409.44456252217566
+      ],
+      "simple": [
+        22.9,
+        68.9,
+        null
+      ],
+      "shifted": [
+        23.722817060504433,
+        61.60628993873352,
+        414.973970032169
+      ],
+      "shifted_with_warmup": [
+        23.7806161839443,
+        61.72459146579295,
+        414.7371231818584
+      ],
+      "aligned_rad": 506.999999,
+      "aligned_outside_T": 15.1,
+      "aligned_weather_source_slot": 12874031,
+      "aligned_weather_source_workbook_time": "2022-05-20 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12874391,
+      "target": 12874679,
+      "target_rad": 14.000001,
+      "raw_outside_T": 13.1,
+      "actual": [
+        24.1,
+        55.5,
+        480.999999
+      ],
+      "base": [
+        17.299119091695704,
+        72.5423583310941,
+        419.7828175319095
+      ],
+      "simple": [
+        21.5,
+        55.2,
+        null
+      ],
+      "shifted": [
+        26.116233288472902,
+        54.52840029011683,
+        417.6132940315718
+      ],
+      "shifted_with_warmup": [
+        25.960536709438003,
+        54.59019886899728,
+        417.5188112861396
+      ],
+      "aligned_rad": 375.0,
+      "aligned_outside_T": 21.0,
+      "aligned_weather_source_slot": 12874391,
+      "aligned_weather_source_workbook_time": "2022-05-21 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12874751,
+      "target": 12875039,
+      "target_rad": 1.0,
+      "raw_outside_T": 11.4,
+      "actual": [
+        16.3,
+        94.9,
+        409.0
+      ],
+      "base": [
+        15.089506317947842,
+        70.5802382061811,
+        419.8313969362443
+      ],
+      "simple": [
+        18.8,
+        61.9,
+        null
+      ],
+      "shifted": [
+        16.331643603629953,
+        83.45220791466635,
+        419.9490890123419
+      ],
+      "shifted_with_warmup": [
+        16.799239700915617,
+        82.13091337819695,
+        419.94814819441893
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.2,
+      "aligned_weather_source_slot": 12874751,
+      "aligned_weather_source_workbook_time": "2022-05-22 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12875111,
+      "target": 12875399,
+      "target_rad": 10.0,
+      "raw_outside_T": 13.6,
+      "actual": [
+        14.6,
+        92.9,
+        522.0
+      ],
+      "base": [
+        17.012652117280542,
+        74.93397248441644,
+        419.72538277386496
+      ],
+      "simple": [
+        15.3,
+        96.8,
+        null
+      ],
+      "shifted": [
+        14.346918017497536,
+        71.93599081769739,
+        419.62853274809953
+      ],
+      "shifted_with_warmup": [
+        14.31720355294454,
+        72.19044198421156,
+        419.6036509205358
+      ],
+      "aligned_rad": 20.0,
+      "aligned_outside_T": 11.1,
+      "aligned_weather_source_slot": 12875111,
+      "aligned_weather_source_workbook_time": "2022-05-24 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12875471,
+      "target": 12875759,
+      "target_rad": 474.0,
+      "raw_outside_T": 13.9,
+      "actual": [
+        23.2,
+        64.9,
+        695.999999
+      ],
+      "base": [
+        21.880203022449617,
+        57.00669973763509,
+        415.84056387321266
+      ],
+      "simple": [
+        24.5,
+        56.2,
+        null
+      ],
+      "shifted": [
+        22.37677054916745,
+        61.04291110774503,
+        416.1047720526894
+      ],
+      "shifted_with_warmup": [
+        22.33193638968421,
+        61.14680481431854,
+        415.8458899975688
+      ],
+      "aligned_rad": 327.000001,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12875471,
+      "aligned_weather_source_workbook_time": "2022-05-25 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12875831,
+      "target": 12876119,
+      "target_rad": 512.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        20.1,
+        51.7,
+        473.0
+      ],
+      "base": [
+        23.963650038331433,
+        51.701031571976664,
+        416.79319283197344
+      ],
+      "simple": [
+        21.7,
+        58.8,
+        null
+      ],
+      "shifted": [
+        22.731466598301893,
+        51.821047113877825,
+        417.2144610505235
+      ],
+      "shifted_with_warmup": [
+        22.663542833324886,
+        51.93753780135893,
+        417.06371493729154
+      ],
+      "aligned_rad": 523.0,
+      "aligned_outside_T": 14.5,
+      "aligned_weather_source_slot": 12875831,
+      "aligned_weather_source_workbook_time": "2022-05-26 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12876191,
+      "target": 12876479,
+      "target_rad": 0.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        15.1,
+        88.9,
+        464.0
+      ],
+      "base": [
+        16.13423766321833,
+        74.64400402738173,
+        418.9713579383401
+      ],
+      "simple": [
+        15.4,
+        91.2,
+        null
+      ],
+      "shifted": [
+        17.014543199818064,
+        72.30474090437508,
+        418.98671652659317
+      ],
+      "shifted_with_warmup": [
+        16.901768210135945,
+        72.84831014715668,
+        418.9368943157844
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 9.5,
+      "aligned_weather_source_slot": 12876191,
+      "aligned_weather_source_workbook_time": "2022-05-27 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12876551,
+      "target": 12876839,
+      "target_rad": 13.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        14.0,
+        90.5,
+        558.0
+      ],
+      "base": [
+        15.140630587586864,
+        71.05670940938413,
+        419.3496207733771
+      ],
+      "simple": [
+        14.4,
+        93.0,
+        null
+      ],
+      "shifted": [
+        14.615549810934153,
+        65.32524708330281,
+        419.3627178839309
+      ],
+      "shifted_with_warmup": [
+        14.992881714978994,
+        65.07283732301816,
+        419.31701441617685
+      ],
+      "aligned_rad": 17.0,
+      "aligned_outside_T": 8.4,
+      "aligned_weather_source_slot": 12876551,
+      "aligned_weather_source_workbook_time": "2022-05-29 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12876911,
+      "target": 12877199,
+      "target_rad": 476.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        25.8,
+        69.8,
+        701.000001
+      ],
+      "base": [
+        21.35256707227687,
+        56.96413720192616,
+        416.95168239100184
+      ],
+      "simple": [
+        20.6,
+        64.9,
+        null
+      ],
+      "shifted": [
+        25.084580030209086,
+        60.55784705401284,
+        412.24228426756645
+      ],
+      "shifted_with_warmup": [
+        25.039524352446307,
+        60.648814632860606,
+        411.9304039745941
+      ],
+      "aligned_rad": 781.000001,
+      "aligned_outside_T": 17.5,
+      "aligned_weather_source_slot": 12876911,
+      "aligned_weather_source_workbook_time": "2022-05-30 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12877271,
+      "target": 12877559,
+      "target_rad": 454.999999,
+      "raw_outside_T": 18.9,
+      "actual": [
+        21.0,
+        54.3,
+        465.0
+      ],
+      "base": [
+        27.064614575787072,
+        59.702445036802594,
+        414.81298728842523
+      ],
+      "simple": [
+        19.4,
+        50.5,
+        null
+      ],
+      "shifted": [
+        22.461102305369774,
+        54.38238650881507,
+        417.37888007336653
+      ],
+      "shifted_with_warmup": [
+        22.37858214488539,
+        54.38360018018333,
+        417.37888007336653
+      ],
+      "aligned_rad": 555.999998,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12877271,
+      "aligned_weather_source_workbook_time": "2022-05-31 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12877631,
+      "target": 12877919,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.6,
+      "actual": [
+        15.8,
+        88.9,
+        464.0
+      ],
+      "base": [
+        18.274651220174196,
+        73.72322751275429,
+        419.9241302499373
+      ],
+      "simple": [
+        15.2,
+        89.9,
+        null
+      ],
+      "shifted": [
+        16.501115565277,
+        69.66410722719135,
+        419.87621057800146
+      ],
+      "shifted_with_warmup": [
+        16.249174436497707,
+        70.14998591677391,
+        419.87621057800146
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.3,
+      "aligned_weather_source_slot": 12877631,
+      "aligned_weather_source_workbook_time": "2022-06-01 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12877991,
+      "target": 12878279,
+      "target_rad": 4.0,
+      "raw_outside_T": 12.8,
+      "actual": [
+        15.3,
+        93.7,
+        477.0
+      ],
+      "base": [
+        17.30507098671825,
+        80.85259761122087,
+        419.8231513797478
+      ],
+      "simple": [
+        14.4,
+        95.7,
+        null
+      ],
+      "shifted": [
+        16.368030519493384,
+        74.57893919975822,
+        419.1828608734006
+      ],
+      "shifted_with_warmup": [
+        16.292001848311937,
+        74.77471809488365,
+        419.1828608734006
+      ],
+      "aligned_rad": 36.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12877991,
+      "aligned_weather_source_workbook_time": "2022-06-03 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12878351,
+      "target": 12878639,
+      "target_rad": 199.999999,
+      "raw_outside_T": 14.8,
+      "actual": [
+        25.2,
+        68.4,
+        657.000003
+      ],
+      "base": [
+        19.6115266977639,
+        65.25169268908309,
+        418.0631530364175
+      ],
+      "simple": [
+        22.2,
+        64.5,
+        null
+      ],
+      "shifted": [
+        24.1786688132622,
+        64.79445364919597,
+        413.61137720010026
+      ],
+      "shifted_with_warmup": [
+        24.302691190023456,
+        64.85056305766716,
+        413.61137720010026
+      ],
+      "aligned_rad": 340.0,
+      "aligned_outside_T": 18.5,
+      "aligned_weather_source_slot": 12878351,
+      "aligned_weather_source_workbook_time": "2022-06-04 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        19.5,
+        81.9,
+        806.999998
+      ],
+      "base": [
+        30.013109056104085,
+        64.93765120703556,
+        406.72345887728557
+      ],
+      "simple": [
+        21.1,
+        90.4,
+        null
+      ],
+      "shifted": [
+        20.055711414214684,
+        68.70392783395124,
+        413.59508073319313
+      ],
+      "shifted_with_warmup": [
+        20.209090534131192,
+        68.25713418659444,
+        413.59508073319313
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12879071,
+      "target": 12879359,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        18.5,
+        83.6,
+        430.0
+      ],
+      "base": [
+        16.467806895851556,
+        84.75825967747643,
+        419.9936897096616
+      ],
+      "simple": [
+        15.6,
+        89.5,
+        null
+      ],
+      "shifted": [
+        18.090845823592232,
+        79.6801098223251,
+        419.9904577303566
+      ],
+      "shifted_with_warmup": [
+        17.783793970027826,
+        80.63046631505877,
+        419.9904577303566
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 16.1,
+      "aligned_weather_source_slot": 12879071,
+      "aligned_weather_source_workbook_time": "2022-06-06 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12879431,
+      "target": 12879719,
+      "target_rad": 17.0,
+      "raw_outside_T": 14.6,
+      "actual": [
+        16.3,
+        91.6,
+        423.0
+      ],
+      "base": [
+        17.986783113445153,
+        78.68654309758428,
+        419.93154322631864
+      ],
+      "simple": [
+        17.3,
+        88.6,
+        null
+      ],
+      "shifted": [
+        15.933934390875342,
+        82.7016401627357,
+        419.86755132790864
+      ],
+      "shifted_with_warmup": [
+        16.170400107389234,
+        81.91766103584963,
+        419.86755132790864
+      ],
+      "aligned_rad": 35.0,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12879431,
+      "aligned_weather_source_workbook_time": "2022-06-08 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12879791,
+      "target": 12880079,
+      "target_rad": 900.000001,
+      "raw_outside_T": 19.3,
+      "actual": [
+        25.2,
+        70.7,
+        563.000002
+      ],
+      "base": [
+        26.46241793079005,
+        63.90117513784855,
+        413.6807954504575
+      ],
+      "simple": [
+        23.7,
+        65.9,
+        null
+      ],
+      "shifted": [
+        24.79450432686752,
+        64.55862658734436,
+        414.74890748163443
+      ],
+      "shifted_with_warmup": [
+        24.67806218926174,
+        64.54750031677519,
+        414.74890748163443
+      ],
+      "aligned_rad": 545.0,
+      "aligned_outside_T": 19.3,
+      "aligned_weather_source_slot": 12879791,
+      "aligned_weather_source_workbook_time": "2022-06-09 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12880151,
+      "target": 12880439,
+      "target_rad": 554.0,
+      "raw_outside_T": 18.1,
+      "actual": [
+        22.9,
+        53.6,
+        444.0
+      ],
+      "base": [
+        24.835851088241384,
+        51.71626783320429,
+        417.91913349572127
+      ],
+      "simple": [
+        22.6,
+        69.8,
+        null
+      ],
+      "shifted": [
+        24.780557589315944,
+        46.9028900283985,
+        418.2400109989187
+      ],
+      "shifted_with_warmup": [
+        24.660791656747577,
+        46.921399074503256,
+        418.2400109989187
+      ],
+      "aligned_rad": 552.0,
+      "aligned_outside_T": 20.3,
+      "aligned_weather_source_slot": 12880151,
+      "aligned_weather_source_workbook_time": "2022-06-10 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12880511,
+      "target": 12880799,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.3,
+      "actual": [
+        18.1,
+        83.1,
+        453.0
+      ],
+      "base": [
+        16.1841681299549,
+        71.84724929919574,
+        419.9788018154644
+      ],
+      "simple": [
+        18.0,
+        69.3,
+        null
+      ],
+      "shifted": [
+        18.008191694534705,
+        75.49555654751883,
+        419.9771923756311
+      ],
+      "shifted_with_warmup": [
+        17.907959393032932,
+        75.74808997165097,
+        419.9771923756311
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 14.9,
+      "aligned_weather_source_slot": 12880511,
+      "aligned_weather_source_workbook_time": "2022-06-11 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "cva"
+    },
+    {
+      "origin": 12868991,
+      "target": 12869279,
+      "target_rad": 0.0,
+      "raw_outside_T": 10.0,
+      "actual": [
+        17.79999999664724,
+        81.70000001005829,
+        909.999999564141
+      ],
+      "base": [
+        19.24912092393437,
+        65.15116030206465,
+        419.27440101349674
+      ],
+      "simple": [
+        18.3,
+        79.39999999329447,
+        null
+      ],
+      "shifted": [
+        17.118750497802754,
+        64.94501184231812,
+        419.41770571626165
+      ],
+      "shifted_with_warmup": [
+        17.118750497802754,
+        64.94501184231812,
+        419.41770571626165
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 8.6,
+      "aligned_weather_source_slot": 12868991,
+      "aligned_weather_source_workbook_time": "2022-05-02 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12869351,
+      "target": 12869639,
+      "target_rad": 2.0,
+      "raw_outside_T": 8.5,
+      "actual": [
+        19.9,
+        74.79999998994171,
+        901.9999997653067
+      ],
+      "base": [
+        20.39696289578133,
+        71.61766047998267,
+        413.15467238486497
+      ],
+      "simple": [
+        18.800000006705524,
+        72.89999998658895,
+        null
+      ],
+      "shifted": [
+        19.437708848444238,
+        66.62285467094269,
+        413.05418459331827
+      ],
+      "shifted_with_warmup": [
+        18.990696732201393,
+        67.27549779666766,
+        413.19431218154466
+      ],
+      "aligned_rad": 2.0,
+      "aligned_outside_T": 9.2,
+      "aligned_weather_source_slot": 12869351,
+      "aligned_weather_source_workbook_time": "2022-05-04 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12869711,
+      "target": 12869999,
+      "target_rad": 765.0,
+      "raw_outside_T": 17.7,
+      "actual": [
+        27.700000023469332,
+        81.70000008381903,
+        1014.9999998658895
+      ],
+      "base": [
+        29.281998281138993,
+        67.85258011943678,
+        413.38265754407115
+      ],
+      "simple": [
+        24.60000002011657,
+        81.0,
+        null
+      ],
+      "shifted": [
+        28.215116542853,
+        67.18389179713115,
+        413.17703201336974
+      ],
+      "shifted_with_warmup": [
+        28.104749160054745,
+        67.09537122999579,
+        413.2374404891634
+      ],
+      "aligned_rad": 746.000001,
+      "aligned_outside_T": 18.0,
+      "aligned_weather_source_slot": 12869711,
+      "aligned_weather_source_workbook_time": "2022-05-05 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12870071,
+      "target": 12870359,
+      "target_rad": 474.0,
+      "raw_outside_T": 15.7,
+      "actual": [
+        26.4,
+        74.8,
+        601.999999
+      ],
+      "base": [
+        27.959686934967483,
+        48.339287076871,
+        414.67010311502287
+      ],
+      "simple": [
+        25.400000043585898,
+        75.60000008046627,
+        null
+      ],
+      "shifted": [
+        28.58397912055055,
+        56.281960043080716,
+        415.1489465024245
+      ],
+      "shifted_with_warmup": [
+        28.48757527236727,
+        56.44303079684163,
+        415.04122613914535
+      ],
+      "aligned_rad": 452.0,
+      "aligned_outside_T": 16.3,
+      "aligned_weather_source_slot": 12870071,
+      "aligned_weather_source_workbook_time": "2022-05-06 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12870431,
+      "target": 12870719,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        19.6,
+        82.1,
+        963.999999
+      ],
+      "base": [
+        21.019252446539774,
+        68.36840875628906,
+        418.63154258714593
+      ],
+      "simple": [
+        19.9,
+        83.1,
+        null
+      ],
+      "shifted": [
+        18.9745829814792,
+        65.56714957105729,
+        418.6620561547496
+      ],
+      "shifted_with_warmup": [
+        18.89314757808587,
+        65.69782838620577,
+        418.6599677562695
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12870431,
+      "aligned_weather_source_workbook_time": "2022-05-07 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12870791,
+      "target": 12871079,
+      "target_rad": 2.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        22.4,
+        74.9,
+        951.0
+      ],
+      "base": [
+        18.204015830868,
+        71.90461251047338,
+        419.9979538073886
+      ],
+      "simple": [
+        19.5,
+        76.5,
+        null
+      ],
+      "shifted": [
+        19.116564424104183,
+        72.44124647043357,
+        419.96352738115377
+      ],
+      "shifted_with_warmup": [
+        19.04636792100175,
+        72.70515598020502,
+        419.9624967012675
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 16.0,
+      "aligned_weather_source_slot": 12870791,
+      "aligned_weather_source_workbook_time": "2022-05-09 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12871151,
+      "target": 12871439,
+      "target_rad": 812.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        23.4,
+        67.5,
+        565.0
+      ],
+      "base": [
+        30.201024216116107,
+        42.22439033033942,
+        409.9371543938454
+      ],
+      "simple": [
+        27.4,
+        78.2,
+        null
+      ],
+      "shifted": [
+        29.522671405435798,
+        42.59897683103621,
+        413.5904495435204
+      ],
+      "shifted_with_warmup": [
+        29.631991159908463,
+        42.4646342272833,
+        413.5499119497451
+      ],
+      "aligned_rad": 798.0,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12871151,
+      "aligned_weather_source_workbook_time": "2022-05-10 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12871511,
+      "target": 12871799,
+      "target_rad": 456.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        25.6,
+        67.6,
+        602.000002
+      ],
+      "base": [
+        30.940561522297273,
+        41.014730111057396,
+        413.05379316539734
+      ],
+      "simple": [
+        25.0,
+        73.6,
+        null
+      ],
+      "shifted": [
+        31.40038022456849,
+        38.031348656167054,
+        412.9414796820739
+      ],
+      "shifted_with_warmup": [
+        31.25094699122919,
+        38.30014026832528,
+        412.84839539638057
+      ],
+      "aligned_rad": 475.0,
+      "aligned_outside_T": 16.9,
+      "aligned_weather_source_slot": 12871511,
+      "aligned_weather_source_workbook_time": "2022-05-11 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12871871,
+      "target": 12872159,
+      "target_rad": 0.0,
+      "raw_outside_T": 13.2,
+      "actual": [
+        20.7,
+        82.2,
+        915.0
+      ],
+      "base": [
+        21.59891751619136,
+        69.62430085751515,
+        414.02012495642373
+      ],
+      "simple": [
+        20.4,
+        82.1,
+        null
+      ],
+      "shifted": [
+        21.173271290171332,
+        69.33971327732351,
+        415.46046212681625
+      ],
+      "shifted_with_warmup": [
+        21.105827271945333,
+        69.50582784174232,
+        415.4219040595787
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 12.1,
+      "aligned_weather_source_slot": 12871871,
+      "aligned_weather_source_workbook_time": "2022-05-12 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12872231,
+      "target": 12872519,
+      "target_rad": 4.0,
+      "raw_outside_T": 15.0,
+      "actual": [
+        20.2,
+        80.3,
+        934.0
+      ],
+      "base": [
+        19.92900800871479,
+        75.376387442687,
+        419.71488459616427
+      ],
+      "simple": [
+        20.0,
+        81.5,
+        null
+      ],
+      "shifted": [
+        16.95335850999793,
+        73.37407432862605,
+        419.58870188817417
+      ],
+      "shifted_with_warmup": [
+        16.94415237193841,
+        73.47183836343432,
+        419.5836021427323
+      ],
+      "aligned_rad": 7.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12872231,
+      "aligned_weather_source_workbook_time": "2022-05-14 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12872591,
+      "target": 12872879,
+      "target_rad": 594.0,
+      "raw_outside_T": 20.4,
+      "actual": [
+        25.7,
+        66.7,
+        481.000001
+      ],
+      "base": [
+        26.334687708820162,
+        68.41277824871156,
+        409.76501665871905
+      ],
+      "simple": [
+        26.1,
+        65.9,
+        null
+      ],
+      "shifted": [
+        29.178444259169733,
+        65.36331973974251,
+        416.2916046103379
+      ],
+      "shifted_with_warmup": [
+        29.142319645256354,
+        65.38950465208191,
+        416.1585690254903
+      ],
+      "aligned_rad": 718.999998,
+      "aligned_outside_T": 22.5,
+      "aligned_weather_source_slot": 12872591,
+      "aligned_weather_source_workbook_time": "2022-05-15 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12872951,
+      "target": 12873239,
+      "target_rad": 434.999998,
+      "raw_outside_T": 21.0,
+      "actual": [
+        26.7,
+        67.5,
+        495.000002
+      ],
+      "base": [
+        27.141642753454413,
+        65.24754294492703,
+        415.37337352073274
+      ],
+      "simple": [
+        24.6,
+        75.1,
+        null
+      ],
+      "shifted": [
+        26.846844119320753,
+        68.02858138567856,
+        416.46789001063087
+      ],
+      "shifted_with_warmup": [
+        26.85004013489472,
+        68.03156655390467,
+        416.46017325581494
+      ],
+      "aligned_rad": 283.000001,
+      "aligned_outside_T": 25.3,
+      "aligned_weather_source_slot": 12872951,
+      "aligned_weather_source_workbook_time": "2022-05-16 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12873311,
+      "target": 12873599,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.6,
+      "actual": [
+        23.5,
+        85.5,
+        953.000001
+      ],
+      "base": [
+        19.52524014426214,
+        71.5000097042421,
+        418.3154034364973
+      ],
+      "simple": [
+        23.6,
+        85.4,
+        null
+      ],
+      "shifted": [
+        22.72529540525763,
+        72.85801662909432,
+        417.40675687317145
+      ],
+      "shifted_with_warmup": [
+        22.508529924760502,
+        73.3702021224905,
+        417.337270271013
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 17.0,
+      "aligned_weather_source_slot": 12873311,
+      "aligned_weather_source_workbook_time": "2022-05-17 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12873671,
+      "target": 12873959,
+      "target_rad": 15.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        21.0,
+        79.9,
+        940.999999
+      ],
+      "base": [
+        17.010823320528804,
+        75.96051626874595,
+        419.5587089360151
+      ],
+      "simple": [
+        24.3,
+        84.5,
+        null
+      ],
+      "shifted": [
+        16.8499174824622,
+        75.65203261325,
+        419.4510520863672
+      ],
+      "shifted_with_warmup": [
+        17.206551159626663,
+        75.028054024866,
+        419.43657776914824
+      ],
+      "aligned_rad": 10.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12873671,
+      "aligned_weather_source_workbook_time": "2022-05-19 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12874031,
+      "target": 12874319,
+      "target_rad": 735.999999,
+      "raw_outside_T": 18.6,
+      "actual": [
+        25.2,
+        67.2,
+        573.0
+      ],
+      "base": [
+        30.83427234480351,
+        49.657350735022504,
+        399.4586964742537
+      ],
+      "simple": [
+        25.1,
+        74.7,
+        null
+      ],
+      "shifted": [
+        27.80049855442548,
+        50.826754515024284,
+        410.47918520456403
+      ],
+      "shifted_with_warmup": [
+        27.935878856436087,
+        50.698399840878736,
+        410.31479640604994
+      ],
+      "aligned_rad": 506.999999,
+      "aligned_outside_T": 15.1,
+      "aligned_weather_source_slot": 12874031,
+      "aligned_weather_source_workbook_time": "2022-05-20 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12874391,
+      "target": 12874679,
+      "target_rad": 14.000001,
+      "raw_outside_T": 13.1,
+      "actual": [
+        25.1,
+        63.8,
+        460.0
+      ],
+      "base": [
+        18.0965253099693,
+        71.30216956237653,
+        419.5461552467841
+      ],
+      "simple": [
+        24.8,
+        72.7,
+        null
+      ],
+      "shifted": [
+        27.127736609921293,
+        65.99629304302115,
+        415.5966063111666
+      ],
+      "shifted_with_warmup": [
+        26.899187866362176,
+        65.91929534989357,
+        415.45094253571204
+      ],
+      "aligned_rad": 375.0,
+      "aligned_outside_T": 21.0,
+      "aligned_weather_source_slot": 12874391,
+      "aligned_weather_source_workbook_time": "2022-05-21 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12874751,
+      "target": 12875039,
+      "target_rad": 1.0,
+      "raw_outside_T": 11.4,
+      "actual": [
+        20.1,
+        85.9,
+        983.0
+      ],
+      "base": [
+        19.46148618259258,
+        65.3148853775545,
+        413.76817932013944
+      ],
+      "simple": [
+        22.4,
+        84.1,
+        null
+      ],
+      "shifted": [
+        19.959087443395095,
+        77.52269973413811,
+        417.76674180991824
+      ],
+      "shifted_with_warmup": [
+        20.474946552038265,
+        76.64230754582186,
+        417.62542482722375
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.2,
+      "aligned_weather_source_slot": 12874751,
+      "aligned_weather_source_workbook_time": "2022-05-22 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12875111,
+      "target": 12875399,
+      "target_rad": 10.0,
+      "raw_outside_T": 13.6,
+      "actual": [
+        18.5,
+        81.6,
+        902.000002
+      ],
+      "base": [
+        20.288423828988456,
+        71.37784685902058,
+        419.73091711772815
+      ],
+      "simple": [
+        18.2,
+        88.9,
+        null
+      ],
+      "shifted": [
+        17.886588675873593,
+        66.68109952244178,
+        419.4127088726775
+      ],
+      "shifted_with_warmup": [
+        17.817626376746833,
+        66.91804278801249,
+        419.3945614669392
+      ],
+      "aligned_rad": 20.0,
+      "aligned_outside_T": 11.1,
+      "aligned_weather_source_slot": 12875111,
+      "aligned_weather_source_workbook_time": "2022-05-24 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12875471,
+      "target": 12875759,
+      "target_rad": 474.0,
+      "raw_outside_T": 13.9,
+      "actual": [
+        24.4,
+        75.0,
+        594.999999
+      ],
+      "base": [
+        26.68510890292476,
+        61.66521127961347,
+        411.01719086890745
+      ],
+      "simple": [
+        25.9,
+        66.1,
+        null
+      ],
+      "shifted": [
+        26.582775996623482,
+        66.13617950752415,
+        411.6500109409804
+      ],
+      "shifted_with_warmup": [
+        26.49305107801593,
+        66.21620833028933,
+        411.2159646397773
+      ],
+      "aligned_rad": 327.000001,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12875471,
+      "aligned_weather_source_workbook_time": "2022-05-25 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12875831,
+      "target": 12876119,
+      "target_rad": 512.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        24.4,
+        71.3,
+        593.999999
+      ],
+      "base": [
+        32.78166851411345,
+        39.66177818237108,
+        409.328819041038
+      ],
+      "simple": [
+        24.2,
+        73.3,
+        null
+      ],
+      "shifted": [
+        30.877603086981477,
+        42.00114323337504,
+        411.33003046854674
+      ],
+      "shifted_with_warmup": [
+        30.702241557735174,
+        42.528814103747244,
+        410.90973857173543
+      ],
+      "aligned_rad": 523.0,
+      "aligned_outside_T": 14.5,
+      "aligned_weather_source_slot": 12875831,
+      "aligned_weather_source_workbook_time": "2022-05-26 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12876191,
+      "target": 12876479,
+      "target_rad": 0.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        18.0,
+        82.4,
+        934.0
+      ],
+      "base": [
+        19.145681540898586,
+        62.50678427628732,
+        415.50318485951044
+      ],
+      "simple": [
+        17.8,
+        84.8,
+        null
+      ],
+      "shifted": [
+        20.306352189656458,
+        63.14898446109251,
+        414.68170693359843
+      ],
+      "shifted_with_warmup": [
+        20.181318604231436,
+        63.572948508540634,
+        414.41358586763755
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 9.5,
+      "aligned_weather_source_slot": 12876191,
+      "aligned_weather_source_workbook_time": "2022-05-27 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12876551,
+      "target": 12876839,
+      "target_rad": 13.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        18.5,
+        78.2,
+        960.0
+      ],
+      "base": [
+        18.104045578850712,
+        66.37364030078824,
+        419.0478359722127
+      ],
+      "simple": [
+        17.9,
+        84.5,
+        null
+      ],
+      "shifted": [
+        17.828283877024308,
+        62.507105716912186,
+        419.0013807198846
+      ],
+      "shifted_with_warmup": [
+        18.19009782903311,
+        62.24029776488219,
+        418.9610081384195
+      ],
+      "aligned_rad": 17.0,
+      "aligned_outside_T": 8.4,
+      "aligned_weather_source_slot": 12876551,
+      "aligned_weather_source_workbook_time": "2022-05-29 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12876911,
+      "target": 12877199,
+      "target_rad": 476.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        24.6,
+        65.9,
+        583.999999
+      ],
+      "base": [
+        24.671553609356685,
+        45.06804485275498,
+        418.08955064128185
+      ],
+      "simple": [
+        24.7,
+        75.1,
+        null
+      ],
+      "shifted": [
+        28.0638496742107,
+        44.99141840260126,
+        413.58252217189056
+      ],
+      "shifted_with_warmup": [
+        28.05905234134376,
+        45.08303504830061,
+        413.4463665044827
+      ],
+      "aligned_rad": 781.000001,
+      "aligned_outside_T": 17.5,
+      "aligned_weather_source_slot": 12876911,
+      "aligned_weather_source_workbook_time": "2022-05-30 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12877271,
+      "target": 12877559,
+      "target_rad": 454.999999,
+      "raw_outside_T": 18.9,
+      "actual": [
+        24.2,
+        78.5,
+        573.999999
+      ],
+      "base": [
+        33.3450771986414,
+        74.87067870482812,
+        404.81139888908797
+      ],
+      "simple": [
+        23.3,
+        73.0,
+        null
+      ],
+      "shifted": [
+        28.990673762420098,
+        69.97112732259673,
+        410.7829848728673
+      ],
+      "shifted_with_warmup": [
+        28.79213623019641,
+        69.92306642243226,
+        410.42400871257195
+      ],
+      "aligned_rad": 555.999998,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12877271,
+      "aligned_weather_source_workbook_time": "2022-05-31 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12877631,
+      "target": 12877919,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.6,
+      "actual": [
+        19.3,
+        82.7,
+        908.999999
+      ],
+      "base": [
+        22.34230264469563,
+        68.12270816593916,
+        416.5894896571213
+      ],
+      "simple": [
+        18.1,
+        80.4,
+        null
+      ],
+      "shifted": [
+        20.883176213271323,
+        63.52585119257101,
+        415.3439687621403
+      ],
+      "shifted_with_warmup": [
+        20.527533989176856,
+        64.3782886058464,
+        415.03978546679895
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.3,
+      "aligned_weather_source_slot": 12877631,
+      "aligned_weather_source_workbook_time": "2022-06-01 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12877991,
+      "target": 12878279,
+      "target_rad": 4.0,
+      "raw_outside_T": 12.8,
+      "actual": [
+        18.6,
+        84.3,
+        880.0
+      ],
+      "base": [
+        20.52337987765427,
+        75.3497640333164,
+        419.4529339446717
+      ],
+      "simple": [
+        18.7,
+        83.3,
+        null
+      ],
+      "shifted": [
+        19.81612269947622,
+        68.8976708965189,
+        419.1306499462016
+      ],
+      "shifted_with_warmup": [
+        19.71122761154582,
+        69.38354932774263,
+        419.07760483359954
+      ],
+      "aligned_rad": 36.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12877991,
+      "aligned_weather_source_workbook_time": "2022-06-03 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12878351,
+      "target": 12878639,
+      "target_rad": 199.999999,
+      "raw_outside_T": 14.8,
+      "actual": [
+        25.3,
+        73.3,
+        589.000001
+      ],
+      "base": [
+        23.166341208166678,
+        55.719568738232404,
+        417.7658333190034
+      ],
+      "simple": [
+        25.9,
+        76.3,
+        null
+      ],
+      "shifted": [
+        26.787910708142675,
+        57.96733330458387,
+        412.70947426995457
+      ],
+      "shifted_with_warmup": [
+        26.92604235297274,
+        57.99434102250255,
+        412.2988551395292
+      ],
+      "aligned_rad": 340.0,
+      "aligned_outside_T": 18.5,
+      "aligned_weather_source_slot": 12878351,
+      "aligned_weather_source_workbook_time": "2022-06-04 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        22.2,
+        82.2,
+        603.0
+      ],
+      "base": [
+        36.74139191326225,
+        55.598880271963566,
+        379.7630445324822
+      ],
+      "simple": [
+        20.9,
+        87.8,
+        null
+      ],
+      "shifted": [
+        23.707555795415313,
+        70.50356028225201,
+        398.1336219622125
+      ],
+      "shifted_with_warmup": [
+        23.886324239794597,
+        70.58943045338047,
+        396.7967616034482
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12879071,
+      "target": 12879359,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        21.5,
+        85.6,
+        915.999999
+      ],
+      "base": [
+        20.997538769971268,
+        75.74673270953579,
+        416.3363407994947
+      ],
+      "simple": [
+        19.2,
+        84.5,
+        null
+      ],
+      "shifted": [
+        22.843146099123405,
+        73.5595691476842,
+        415.9232215852746
+      ],
+      "shifted_with_warmup": [
+        22.426363035904377,
+        74.53954376419696,
+        415.68907366619953
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 16.1,
+      "aligned_weather_source_slot": 12879071,
+      "aligned_weather_source_workbook_time": "2022-06-06 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12879431,
+      "target": 12879719,
+      "target_rad": 17.0,
+      "raw_outside_T": 14.6,
+      "actual": [
+        18.5,
+        89.3,
+        810.0
+      ],
+      "base": [
+        20.98614807048309,
+        76.69139726783419,
+        418.7204866418066
+      ],
+      "simple": [
+        18.7,
+        89.1,
+        null
+      ],
+      "shifted": [
+        18.383100556758063,
+        78.49355346061337,
+        418.65804414911076
+      ],
+      "shifted_with_warmup": [
+        18.62059428992784,
+        78.18968398955185,
+        418.5494691803369
+      ],
+      "aligned_rad": 35.0,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12879431,
+      "aligned_weather_source_workbook_time": "2022-06-08 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12879791,
+      "target": 12880079,
+      "target_rad": 900.000001,
+      "raw_outside_T": 19.3,
+      "actual": [
+        24.5,
+        75.8,
+        572.999998
+      ],
+      "base": [
+        30.830472919182842,
+        69.00450541543178,
+        410.4566043948103
+      ],
+      "simple": [
+        26.2,
+        69.7,
+        null
+      ],
+      "shifted": [
+        27.826223175161072,
+        68.3797123870568,
+        412.76879875393513
+      ],
+      "shifted_with_warmup": [
+        27.545653308664868,
+        68.33965688259303,
+        412.5994447376148
+      ],
+      "aligned_rad": 545.0,
+      "aligned_outside_T": 19.3,
+      "aligned_weather_source_slot": 12879791,
+      "aligned_weather_source_workbook_time": "2022-06-09 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12880151,
+      "target": 12880439,
+      "target_rad": 554.0,
+      "raw_outside_T": 18.1,
+      "actual": [
+        25.4,
+        54.2,
+        460.0
+      ],
+      "base": [
+        27.184490105745446,
+        63.280514293616385,
+        413.5767917305509
+      ],
+      "simple": [
+        24.3,
+        77.2,
+        null
+      ],
+      "shifted": [
+        27.374607689042083,
+        61.6651476876579,
+        414.56991275241455
+      ],
+      "shifted_with_warmup": [
+        27.20355796183938,
+        61.63040532775145,
+        414.56991275241455
+      ],
+      "aligned_rad": 552.0,
+      "aligned_outside_T": 20.3,
+      "aligned_weather_source_slot": 12880151,
+      "aligned_weather_source_workbook_time": "2022-06-10 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12880511,
+      "target": 12880799,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.3,
+      "actual": [
+        20.0,
+        84.9,
+        924.0
+      ],
+      "base": [
+        20.122723668422566,
+        64.39540143523813,
+        414.11574695381705
+      ],
+      "simple": [
+        20.0,
+        83.2,
+        null
+      ],
+      "shifted": [
+        21.806695567505095,
+        70.73498574298584,
+        414.87439469829593
+      ],
+      "shifted_with_warmup": [
+        21.665816821864503,
+        70.93659283216165,
+        414.87439469829593
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 14.9,
+      "aligned_weather_source_slot": 12880511,
+      "aligned_weather_source_workbook_time": "2022-06-11 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12880871,
+      "target": 12881159,
+      "target_rad": 29.0,
+      "raw_outside_T": 12.0,
+      "actual": [
+        17.6,
+        82.1,
+        918.0
+      ],
+      "base": [
+        19.7062193831941,
+        67.02156707719823,
+        418.2273027849577
+      ],
+      "simple": [
+        18.3,
+        88.1,
+        null
+      ],
+      "shifted": [
+        19.39854737287673,
+        65.1818875343284,
+        418.64993599588917
+      ],
+      "shifted_with_warmup": [
+        19.47875777620847,
+        65.07355916492213,
+        418.64993599588917
+      ],
+      "aligned_rad": 14.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12880871,
+      "aligned_weather_source_workbook_time": "2022-06-13 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "digital-cucumbers"
+    },
+    {
+      "origin": 12868991,
+      "target": 12869279,
+      "target_rad": 0.0,
+      "raw_outside_T": 10.0,
+      "actual": [
+        14.5,
+        79.30000001005828,
+        427.0000000670552
+      ],
+      "base": [
+        17.026032693546263,
+        63.84215750536449,
+        419.85321068007113
+      ],
+      "simple": [
+        16.4,
+        60.900000016763805,
+        null
+      ],
+      "shifted": [
+        14.568696303555159,
+        63.641287692134895,
+        419.97004640776055
+      ],
+      "shifted_with_warmup": [
+        14.568696303555159,
+        63.641287692134895,
+        419.97004640776055
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 8.6,
+      "aligned_weather_source_slot": 12868991,
+      "aligned_weather_source_workbook_time": "2022-05-02 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12869351,
+      "target": 12869639,
+      "target_rad": 2.0,
+      "raw_outside_T": 8.5,
+      "actual": [
+        15.699999996647238,
+        73.6000000167638,
+        479.0
+      ],
+      "base": [
+        16.472251749747784,
+        71.26331745860618,
+        419.995967852072
+      ],
+      "simple": [
+        15.199999996647238,
+        67.50000002011657,
+        null
+      ],
+      "shifted": [
+        15.855670392567271,
+        66.44054319805483,
+        419.99080185726916
+      ],
+      "shifted_with_warmup": [
+        15.409791981319419,
+        67.37613424036829,
+        419.99112850269137
+      ],
+      "aligned_rad": 2.0,
+      "aligned_outside_T": 9.2,
+      "aligned_weather_source_slot": 12869351,
+      "aligned_weather_source_workbook_time": "2022-05-04 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12869711,
+      "target": 12869999,
+      "target_rad": 765.0,
+      "raw_outside_T": 17.7,
+      "actual": [
+        25.799999953061338,
+        68.90000029169026,
+        417.99999989941716
+      ],
+      "base": [
+        26.510656171169142,
+        66.3356659042066,
+        415.6494427285947
+      ],
+      "simple": [
+        22.30000000335276,
+        47.49999999664724,
+        null
+      ],
+      "shifted": [
+        25.32051194120015,
+        65.24557990648536,
+        415.6443643538821
+      ],
+      "shifted_with_warmup": [
+        25.18211042598902,
+        65.09767062554761,
+        415.7208011152576
+      ],
+      "aligned_rad": 746.000001,
+      "aligned_outside_T": 18.0,
+      "aligned_weather_source_slot": 12869711,
+      "aligned_weather_source_workbook_time": "2022-05-05 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12870071,
+      "target": 12870359,
+      "target_rad": 474.0,
+      "raw_outside_T": 15.7,
+      "actual": [
+        21.8,
+        84.9,
+        400.0
+      ],
+      "base": [
+        27.19106540871542,
+        50.57371872827198,
+        415.89854325702646
+      ],
+      "simple": [
+        26.69999993294477,
+        69.00000004023313,
+        null
+      ],
+      "shifted": [
+        27.971073702583425,
+        58.934764356911295,
+        416.3620874793527
+      ],
+      "shifted_with_warmup": [
+        27.846642753244975,
+        58.99600121214688,
+        416.3994895354288
+      ],
+      "aligned_rad": 452.0,
+      "aligned_outside_T": 16.3,
+      "aligned_weather_source_slot": 12870071,
+      "aligned_weather_source_workbook_time": "2022-05-06 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12870431,
+      "target": 12870719,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        15.3,
+        74.6,
+        421.0
+      ],
+      "base": [
+        18.67055903428063,
+        66.38903190320248,
+        419.888339770709
+      ],
+      "simple": [
+        16.0,
+        76.1,
+        null
+      ],
+      "shifted": [
+        16.14120823400141,
+        62.63268417378156,
+        419.9674831710104
+      ],
+      "shifted_with_warmup": [
+        16.084683562871266,
+        62.704810273379124,
+        419.9681213253901
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12870431,
+      "aligned_weather_source_workbook_time": "2022-05-07 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12870791,
+      "target": 12871079,
+      "target_rad": 2.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        16.9,
+        63.0,
+        435.0
+      ],
+      "base": [
+        15.64660927741268,
+        64.14563978398503,
+        419.9883959437829
+      ],
+      "simple": [
+        12.6,
+        89.9,
+        null
+      ],
+      "shifted": [
+        16.653458571167533,
+        66.82104618664741,
+        419.9832284452599
+      ],
+      "shifted_with_warmup": [
+        16.59266548810612,
+        66.96560122927059,
+        419.98332164874876
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 16.0,
+      "aligned_weather_source_slot": 12870791,
+      "aligned_weather_source_workbook_time": "2022-05-09 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12871151,
+      "target": 12871439,
+      "target_rad": 812.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        20.9,
+        74.2,
+        399.0
+      ],
+      "base": [
+        26.648588507609187,
+        35.45373370934136,
+        417.525739410191
+      ],
+      "simple": [
+        22.9,
+        89.3,
+        null
+      ],
+      "shifted": [
+        25.502652685477706,
+        40.85175304981823,
+        418.5897244006779
+      ],
+      "shifted_with_warmup": [
+        25.547176385736776,
+        40.75358530233905,
+        418.5943839146059
+      ],
+      "aligned_rad": 798.0,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12871151,
+      "aligned_weather_source_workbook_time": "2022-05-10 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12871511,
+      "target": 12871799,
+      "target_rad": 456.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        22.2,
+        82.8,
+        399.0
+      ],
+      "base": [
+        28.651830050332315,
+        38.95747642844918,
+        416.59790992902174
+      ],
+      "simple": [
+        20.1,
+        81.1,
+        null
+      ],
+      "shifted": [
+        29.1340471227945,
+        34.18051507600831,
+        416.476781795665
+      ],
+      "shifted_with_warmup": [
+        29.023045272104078,
+        34.28262708516062,
+        416.48814380059133
+      ],
+      "aligned_rad": 475.0,
+      "aligned_outside_T": 16.9,
+      "aligned_weather_source_slot": 12871511,
+      "aligned_weather_source_workbook_time": "2022-05-11 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12871871,
+      "target": 12872159,
+      "target_rad": 0.0,
+      "raw_outside_T": 13.2,
+      "actual": [
+        13.8,
+        72.3,
+        411.0
+      ],
+      "base": [
+        17.069096485074475,
+        63.336749917382186,
+        419.9805121112048
+      ],
+      "simple": [
+        13.6,
+        67.1,
+        null
+      ],
+      "shifted": [
+        15.027885760451621,
+        66.34779889934995,
+        419.99600070631703
+      ],
+      "shifted_with_warmup": [
+        15.009626645583566,
+        66.3967787754543,
+        419.9960516389144
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 12.1,
+      "aligned_weather_source_slot": 12871871,
+      "aligned_weather_source_workbook_time": "2022-05-12 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12872231,
+      "target": 12872519,
+      "target_rad": 4.0,
+      "raw_outside_T": 15.0,
+      "actual": [
+        14.3,
+        90.8,
+        460.0
+      ],
+      "base": [
+        18.047498665065255,
+        75.13529900599137,
+        419.828272672081
+      ],
+      "simple": [
+        16.4,
+        84.1,
+        null
+      ],
+      "shifted": [
+        14.900333258078659,
+        72.68076130655473,
+        419.846095945978
+      ],
+      "shifted_with_warmup": [
+        14.861892224653543,
+        72.81096874640224,
+        419.84457063438697
+      ],
+      "aligned_rad": 7.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12872231,
+      "aligned_weather_source_workbook_time": "2022-05-14 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12872591,
+      "target": 12872879,
+      "target_rad": 594.0,
+      "raw_outside_T": 20.4,
+      "actual": [
+        23.9,
+        77.6,
+        392.0
+      ],
+      "base": [
+        25.161731433203066,
+        67.05289880302647,
+        412.0970790835947
+      ],
+      "simple": [
+        22.9,
+        71.5,
+        null
+      ],
+      "shifted": [
+        28.342596834858963,
+        63.28048365189009,
+        417.1912865484411
+      ],
+      "shifted_with_warmup": [
+        28.313367045733834,
+        63.298957314568696,
+        417.11092805238354
+      ],
+      "aligned_rad": 718.999998,
+      "aligned_outside_T": 22.5,
+      "aligned_weather_source_slot": 12872591,
+      "aligned_weather_source_workbook_time": "2022-05-15 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12872951,
+      "target": 12873239,
+      "target_rad": 434.999998,
+      "raw_outside_T": 21.0,
+      "actual": [
+        25.9,
+        66.3,
+        396.0
+      ],
+      "base": [
+        27.990443354782446,
+        64.96892802032541,
+        416.384263939025
+      ],
+      "simple": [
+        20.2,
+        78.7,
+        null
+      ],
+      "shifted": [
+        27.363400892200982,
+        67.8159349271414,
+        417.27016735252334
+      ],
+      "shifted_with_warmup": [
+        27.33860120978931,
+        67.84296160207174,
+        417.1864357827253
+      ],
+      "aligned_rad": 283.000001,
+      "aligned_outside_T": 25.3,
+      "aligned_weather_source_slot": 12872951,
+      "aligned_weather_source_workbook_time": "2022-05-16 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12873311,
+      "target": 12873599,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.6,
+      "actual": [
+        18.0,
+        77.2,
+        443.0
+      ],
+      "base": [
+        14.866968314099688,
+        75.03318818094775,
+        419.98258852698984
+      ],
+      "simple": [
+        22.7,
+        77.6,
+        null
+      ],
+      "shifted": [
+        18.589597284555374,
+        73.36384925755141,
+        419.9812219658684
+      ],
+      "shifted_with_warmup": [
+        18.4298448267029,
+        73.96385466156778,
+        419.98049968945236
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 17.0,
+      "aligned_weather_source_slot": 12873311,
+      "aligned_weather_source_workbook_time": "2022-05-17 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12873671,
+      "target": 12873959,
+      "target_rad": 15.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        16.1,
+        92.8,
+        519.0
+      ],
+      "base": [
+        15.739781355769622,
+        78.1942177818045,
+        419.77125922082377
+      ],
+      "simple": [
+        20.5,
+        87.6,
+        null
+      ],
+      "shifted": [
+        15.638026232236266,
+        78.70204079062148,
+        419.79603335497717
+      ],
+      "shifted_with_warmup": [
+        15.978864151679456,
+        78.0880663259477,
+        419.7878716989232
+      ],
+      "aligned_rad": 10.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12873671,
+      "aligned_weather_source_workbook_time": "2022-05-19 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12874031,
+      "target": 12874319,
+      "target_rad": 735.999999,
+      "raw_outside_T": 18.6,
+      "actual": [
+        20.9,
+        70.7,
+        404.0
+      ],
+      "base": [
+        28.62861518257997,
+        43.587952436894994,
+        413.2499246038482
+      ],
+      "simple": [
+        19.6,
+        71.7,
+        null
+      ],
+      "shifted": [
+        24.720048526741913,
+        48.69147261544281,
+        417.45037505437784
+      ],
+      "shifted_with_warmup": [
+        24.818146781666517,
+        48.61143483793943,
+        417.3541227157822
+      ],
+      "aligned_rad": 506.999999,
+      "aligned_outside_T": 15.1,
+      "aligned_weather_source_slot": 12874031,
+      "aligned_weather_source_workbook_time": "2022-05-20 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12874391,
+      "target": 12874679,
+      "target_rad": 14.000001,
+      "raw_outside_T": 13.1,
+      "actual": [
+        25.3,
+        73.5,
+        389.0
+      ],
+      "base": [
+        19.563728152961016,
+        66.8172739029721,
+        419.696536546689
+      ],
+      "simple": [
+        21.3,
+        81.2,
+        null
+      ],
+      "shifted": [
+        28.57726052955891,
+        65.78265094208763,
+        415.6508099437844
+      ],
+      "shifted_with_warmup": [
+        28.29148824888397,
+        65.64597206045276,
+        415.5367093248892
+      ],
+      "aligned_rad": 375.0,
+      "aligned_outside_T": 21.0,
+      "aligned_weather_source_slot": 12874391,
+      "aligned_weather_source_workbook_time": "2022-05-21 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12874751,
+      "target": 12875039,
+      "target_rad": 1.0,
+      "raw_outside_T": 11.4,
+      "actual": [
+        16.4,
+        90.2,
+        408.0
+      ],
+      "base": [
+        16.92932590302819,
+        67.4956388980276,
+        419.06658588311734
+      ],
+      "simple": [
+        18.3,
+        58.8,
+        null
+      ],
+      "shifted": [
+        16.892883583739593,
+        79.58454625636033,
+        419.8135597585964
+      ],
+      "shifted_with_warmup": [
+        17.36877788000448,
+        78.25959489729307,
+        419.8001458184454
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.2,
+      "aligned_weather_source_slot": 12874751,
+      "aligned_weather_source_workbook_time": "2022-05-22 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12875111,
+      "target": 12875399,
+      "target_rad": 10.0,
+      "raw_outside_T": 13.6,
+      "actual": [
+        15.2,
+        91.5,
+        463.0
+      ],
+      "base": [
+        17.733453507584354,
+        75.76550904434006,
+        419.8041690978155
+      ],
+      "simple": [
+        15.5,
+        90.9,
+        null
+      ],
+      "shifted": [
+        15.295879953732493,
+        72.6076756309045,
+        419.73383412067983
+      ],
+      "shifted_with_warmup": [
+        15.18406955799538,
+        72.9878818598565,
+        419.7229813980594
+      ],
+      "aligned_rad": 20.0,
+      "aligned_outside_T": 11.1,
+      "aligned_weather_source_slot": 12875111,
+      "aligned_weather_source_workbook_time": "2022-05-24 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12875471,
+      "target": 12875759,
+      "target_rad": 474.0,
+      "raw_outside_T": 13.9,
+      "actual": [
+        24.4,
+        73.5,
+        589.0
+      ],
+      "base": [
+        25.196281051945974,
+        55.706673694370444,
+        414.05392173894546
+      ],
+      "simple": [
+        26.0,
+        59.5,
+        null
+      ],
+      "shifted": [
+        25.233923464923738,
+        60.83979442942195,
+        414.5389580634063
+      ],
+      "shifted_with_warmup": [
+        25.142494032656447,
+        61.004316865184116,
+        414.2210425490516
+      ],
+      "aligned_rad": 327.000001,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12875471,
+      "aligned_weather_source_workbook_time": "2022-05-25 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12875831,
+      "target": 12876119,
+      "target_rad": 512.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        22.3,
+        86.6,
+        557.999999
+      ],
+      "base": [
+        32.68102969970882,
+        42.650018821753164,
+        407.4219690170803
+      ],
+      "simple": [
+        23.3,
+        59.1,
+        null
+      ],
+      "shifted": [
+        30.73721961025629,
+        45.011161604675316,
+        409.80444833291074
+      ],
+      "shifted_with_warmup": [
+        30.55572779899436,
+        45.633412006851,
+        409.33119632492003
+      ],
+      "aligned_rad": 523.0,
+      "aligned_outside_T": 14.5,
+      "aligned_weather_source_slot": 12875831,
+      "aligned_weather_source_workbook_time": "2022-05-26 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12876191,
+      "target": 12876479,
+      "target_rad": 0.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        15.1,
+        82.5,
+        435.0
+      ],
+      "base": [
+        18.240041365293447,
+        64.34125662834386,
+        417.00105738589235
+      ],
+      "simple": [
+        15.7,
+        79.3,
+        null
+      ],
+      "shifted": [
+        19.8461179479073,
+        63.9123440958534,
+        417.04524283592934
+      ],
+      "shifted_with_warmup": [
+        19.68898515726545,
+        64.44602283989055,
+        416.9091655691825
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 9.5,
+      "aligned_weather_source_slot": 12876191,
+      "aligned_weather_source_workbook_time": "2022-05-27 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12876551,
+      "target": 12876839,
+      "target_rad": 13.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        14.5,
+        85.7,
+        471.0
+      ],
+      "base": [
+        16.466116867421736,
+        70.04725756347297,
+        419.2454482068029
+      ],
+      "simple": [
+        15.3,
+        84.5,
+        null
+      ],
+      "shifted": [
+        16.176582728168754,
+        65.39082882446118,
+        419.24635332247675
+      ],
+      "shifted_with_warmup": [
+        16.579934313302363,
+        64.990672922141,
+        419.2166314808026
+      ],
+      "aligned_rad": 17.0,
+      "aligned_outside_T": 8.4,
+      "aligned_weather_source_slot": 12876551,
+      "aligned_weather_source_workbook_time": "2022-05-29 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12876911,
+      "target": 12877199,
+      "target_rad": 476.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        24.3,
+        70.4,
+        457.0
+      ],
+      "base": [
+        25.024937997189987,
+        49.26058277681369,
+        416.82187114117306
+      ],
+      "simple": [
+        23.0,
+        88.7,
+        null
+      ],
+      "shifted": [
+        28.335274594289352,
+        51.99498660466981,
+        410.75720187683544
+      ],
+      "shifted_with_warmup": [
+        28.311611902104517,
+        52.120658731858455,
+        410.54345545942505
+      ],
+      "aligned_rad": 781.000001,
+      "aligned_outside_T": 17.5,
+      "aligned_weather_source_slot": 12876911,
+      "aligned_weather_source_workbook_time": "2022-05-30 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12877271,
+      "target": 12877559,
+      "target_rad": 454.999999,
+      "raw_outside_T": 18.9,
+      "actual": [
+        22.4,
+        75.7,
+        663.999995
+      ],
+      "base": [
+        32.55119912717777,
+        70.26835195381479,
+        408.0811266355466
+      ],
+      "simple": [
+        23.5,
+        84.2,
+        null
+      ],
+      "shifted": [
+        27.483319781964024,
+        61.81990308087321,
+        414.45718903839577
+      ],
+      "shifted_with_warmup": [
+        27.296921359871018,
+        61.84223931550346,
+        414.27866657381554
+      ],
+      "aligned_rad": 555.999998,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12877271,
+      "aligned_weather_source_workbook_time": "2022-05-31 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12877631,
+      "target": 12877919,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.6,
+      "actual": [
+        15.5,
+        72.3,
+        425.0
+      ],
+      "base": [
+        20.56677501267414,
+        59.46411207066079,
+        419.9464066244115
+      ],
+      "simple": [
+        15.7,
+        85.0,
+        null
+      ],
+      "shifted": [
+        19.964848606206534,
+        60.88550176199583,
+        419.307248942042
+      ],
+      "shifted_with_warmup": [
+        19.600670473967167,
+        61.76189154401607,
+        419.2618676354683
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.3,
+      "aligned_weather_source_slot": 12877631,
+      "aligned_weather_source_workbook_time": "2022-06-01 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12877991,
+      "target": 12878279,
+      "target_rad": 4.0,
+      "raw_outside_T": 12.8,
+      "actual": [
+        16.2,
+        89.7,
+        445.0
+      ],
+      "base": [
+        19.223459749479304,
+        77.05670848054817,
+        419.87722158190576
+      ],
+      "simple": [
+        15.2,
+        87.7,
+        null
+      ],
+      "shifted": [
+        18.59791807798634,
+        70.86711119213416,
+        419.43758744771156
+      ],
+      "shifted_with_warmup": [
+        18.497181516575477,
+        71.36801842627932,
+        419.40473545224194
+      ],
+      "aligned_rad": 36.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12877991,
+      "aligned_weather_source_workbook_time": "2022-06-03 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12878351,
+      "target": 12878639,
+      "target_rad": 199.999999,
+      "raw_outside_T": 14.8,
+      "actual": [
+        25.4,
+        87.7,
+        556.0
+      ],
+      "base": [
+        23.41665394294991,
+        58.12271774738298,
+        416.3520425562895
+      ],
+      "simple": [
+        23.9,
+        90.0,
+        null
+      ],
+      "shifted": [
+        26.789570118879297,
+        62.04355313292767,
+        409.30337760505813
+      ],
+      "shifted_with_warmup": [
+        26.937174871656524,
+        62.074370073463626,
+        408.78821784604054
+      ],
+      "aligned_rad": 340.0,
+      "aligned_outside_T": 18.5,
+      "aligned_weather_source_slot": 12878351,
+      "aligned_weather_source_workbook_time": "2022-06-04 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        20.8,
+        85.5,
+        677.000002
+      ],
+      "base": [
+        35.768558760812546,
+        53.36990468961354,
+        381.43279852742165
+      ],
+      "simple": [
+        20.2,
+        89.6,
+        null
+      ],
+      "shifted": [
+        22.494830990000835,
+        68.82097455186536,
+        400.20215560292525
+      ],
+      "shifted_with_warmup": [
+        22.666358011778392,
+        68.67626235996613,
+        399.21862733925616
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12879071,
+      "target": 12879359,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        18.2,
+        79.6,
+        422.0
+      ],
+      "base": [
+        18.118572010638516,
+        77.0237846346766,
+        419.9823061943302
+      ],
+      "simple": [
+        16.3,
+        83.7,
+        null
+      ],
+      "shifted": [
+        20.113696787912595,
+        71.04701887507957,
+        419.940672972453
+      ],
+      "shifted_with_warmup": [
+        19.70678948692395,
+        72.3983829037738,
+        419.9380595687087
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 16.1,
+      "aligned_weather_source_slot": 12879071,
+      "aligned_weather_source_workbook_time": "2022-06-06 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12879431,
+      "target": 12879719,
+      "target_rad": 17.0,
+      "raw_outside_T": 14.6,
+      "actual": [
+        17.2,
+        90.8,
+        430.0
+      ],
+      "base": [
+        20.21780158123751,
+        78.68063947520012,
+        419.6189859539337
+      ],
+      "simple": [
+        20.4,
+        87.4,
+        null
+      ],
+      "shifted": [
+        17.75604222026597,
+        81.4151931127931,
+        419.2695058860844
+      ],
+      "shifted_with_warmup": [
+        17.97733474605734,
+        80.98622133774037,
+        419.25084215827485
+      ],
+      "aligned_rad": 35.0,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12879431,
+      "aligned_weather_source_workbook_time": "2022-06-08 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12879791,
+      "target": 12880079,
+      "target_rad": 900.000001,
+      "raw_outside_T": 19.3,
+      "actual": [
+        25.1,
+        67.2,
+        448.999999
+      ],
+      "base": [
+        29.197793829988377,
+        64.15649517941752,
+        414.03332402056134
+      ],
+      "simple": [
+        25.4,
+        75.4,
+        null
+      ],
+      "shifted": [
+        26.53461625522949,
+        64.63146866556386,
+        415.20333148385646
+      ],
+      "shifted_with_warmup": [
+        26.325452633645455,
+        64.65615719320535,
+        415.20333148385646
+      ],
+      "aligned_rad": 545.0,
+      "aligned_outside_T": 19.3,
+      "aligned_weather_source_slot": 12879791,
+      "aligned_weather_source_workbook_time": "2022-06-09 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12880151,
+      "target": 12880439,
+      "target_rad": 554.0,
+      "raw_outside_T": 18.1,
+      "actual": [
+        25.7,
+        68.1,
+        414.000002
+      ],
+      "base": [
+        29.096401976149544,
+        67.43717290140961,
+        409.46189375351196
+      ],
+      "simple": [
+        22.5,
+        82.0,
+        null
+      ],
+      "shifted": [
+        29.51429571643563,
+        66.45787738771946,
+        410.6586617232977
+      ],
+      "shifted_with_warmup": [
+        29.28553685923009,
+        66.36415493660097,
+        410.6586617232977
+      ],
+      "aligned_rad": 552.0,
+      "aligned_outside_T": 20.3,
+      "aligned_weather_source_slot": 12880151,
+      "aligned_weather_source_workbook_time": "2022-06-10 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12880511,
+      "target": 12880799,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.3,
+      "actual": [
+        18.3,
+        79.8,
+        442.0
+      ],
+      "base": [
+        19.48902838138331,
+        61.72468064313954,
+        419.3218898839965
+      ],
+      "simple": [
+        17.0,
+        66.1,
+        null
+      ],
+      "shifted": [
+        21.081854692938197,
+        66.76428529664513,
+        419.5335439699272
+      ],
+      "shifted_with_warmup": [
+        20.938127380490553,
+        67.0668618665114,
+        419.5335439699272
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 14.9,
+      "aligned_weather_source_slot": 12880511,
+      "aligned_weather_source_workbook_time": "2022-06-11 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12880871,
+      "target": 12881159,
+      "target_rad": 29.0,
+      "raw_outside_T": 12.0,
+      "actual": [
+        15.9,
+        89.4,
+        526.0
+      ],
+      "base": [
+        18.172057182042174,
+        71.2931033427065,
+        419.00960655880266
+      ],
+      "simple": [
+        17.7,
+        87.7,
+        null
+      ],
+      "shifted": [
+        17.812868997566344,
+        69.17465194052816,
+        419.35040947659013
+      ],
+      "shifted_with_warmup": [
+        17.899472258674123,
+        69.04223664500424,
+        419.35040947659013
+      ],
+      "aligned_rad": 14.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12880871,
+      "aligned_weather_source_workbook_time": "2022-06-13 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12881231,
+      "target": 12881519,
+      "target_rad": 828.0,
+      "raw_outside_T": 21.4,
+      "actual": [
+        23.9,
+        54.9,
+        432.999999
+      ],
+      "base": [
+        29.72010880827327,
+        68.91382994384504,
+        411.8477297577139
+      ],
+      "simple": [
+        24.0,
+        63.0,
+        null
+      ],
+      "shifted": [
+        28.239532064272122,
+        65.72322413473813,
+        414.84323118148814
+      ],
+      "shifted_with_warmup": [
+        28.251124022619393,
+        65.72693478706731,
+        414.84323118148814
+      ],
+      "aligned_rad": 847.0,
+      "aligned_outside_T": 20.2,
+      "aligned_weather_source_slot": 12881231,
+      "aligned_weather_source_workbook_time": "2022-06-14 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12881591,
+      "target": 12881879,
+      "target_rad": 529.0,
+      "raw_outside_T": 29.4,
+      "actual": [
+        27.3,
+        72.7,
+        407.000001
+      ],
+      "base": [
+        30.243232884435447,
+        63.80125267134657,
+        415.60166771331495
+      ],
+      "simple": [
+        24.6,
+        64.9,
+        null
+      ],
+      "shifted": [
+        30.04797129447599,
+        68.66476084174859,
+        412.5128183683238
+      ],
+      "shifted_with_warmup": [
+        29.99800278754352,
+        68.64653953809196,
+        412.5128183683238
+      ],
+      "aligned_rad": 316.0,
+      "aligned_outside_T": 24.6,
+      "aligned_weather_source_slot": 12881591,
+      "aligned_weather_source_workbook_time": "2022-06-15 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "koala"
+    },
+    {
+      "origin": 12868991,
+      "target": 12869279,
+      "target_rad": 0.0,
+      "raw_outside_T": 10.0,
+      "actual": [
+        14.899999996647239,
+        81.80000000335276,
+        436.00000010058284
+      ],
+      "base": [
+        17.214955324811328,
+        62.99272677928575,
+        419.8586103858228
+      ],
+      "simple": [
+        16.199999996647236,
+        63.8000000167638,
+        null
+      ],
+      "shifted": [
+        14.726811915217091,
+        62.59493793309989,
+        419.97394855644455
+      ],
+      "shifted_with_warmup": [
+        14.726811915217091,
+        62.59493793309989,
+        419.97394855644455
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 8.6,
+      "aligned_weather_source_slot": 12868991,
+      "aligned_weather_source_workbook_time": "2022-05-02 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12869351,
+      "target": 12869639,
+      "target_rad": 2.0,
+      "raw_outside_T": 8.5,
+      "actual": [
+        16.2,
+        78.60000000670551,
+        486.99999989941716
+      ],
+      "base": [
+        17.425885468588522,
+        69.89775409384441,
+        419.9918147529256
+      ],
+      "simple": [
+        16.4,
+        74.39999999329449,
+        null
+      ],
+      "shifted": [
+        16.337742585549027,
+        66.35730843092678,
+        419.98444452873514
+      ],
+      "shifted_with_warmup": [
+        15.955886873892041,
+        67.04980329449157,
+        419.984967468219
+      ],
+      "aligned_rad": 2.0,
+      "aligned_outside_T": 9.2,
+      "aligned_weather_source_slot": 12869351,
+      "aligned_weather_source_workbook_time": "2022-05-04 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12869711,
+      "target": 12869999,
+      "target_rad": 765.0,
+      "raw_outside_T": 17.7,
+      "actual": [
+        24.599999986588955,
+        57.599999983236195,
+        573.9999989271164
+      ],
+      "base": [
+        27.78633132351442,
+        59.71555281520879,
+        416.9544129258172
+      ],
+      "simple": [
+        20.50000000670552,
+        57.39999994300305,
+        null
+      ],
+      "shifted": [
+        26.80764814454179,
+        59.58114237018005,
+        416.8545429006686
+      ],
+      "shifted_with_warmup": [
+        26.736191414307296,
+        59.53120533645298,
+        416.9504743475051
+      ],
+      "aligned_rad": 746.000001,
+      "aligned_outside_T": 18.0,
+      "aligned_weather_source_slot": 12869711,
+      "aligned_weather_source_workbook_time": "2022-05-05 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12870071,
+      "target": 12870359,
+      "target_rad": 474.0,
+      "raw_outside_T": 15.7,
+      "actual": [
+        23.7,
+        59.3,
+        526.0
+      ],
+      "base": [
+        27.7629975947656,
+        59.704359754904,
+        415.1861156946475
+      ],
+      "simple": [
+        24.899999996647235,
+        52.30000003688038,
+        null
+      ],
+      "shifted": [
+        28.558339645679467,
+        64.34156688763625,
+        415.64142677710527
+      ],
+      "shifted_with_warmup": [
+        28.480297786187286,
+        64.27602646744232,
+        415.786895660833
+      ],
+      "aligned_rad": 452.0,
+      "aligned_outside_T": 16.3,
+      "aligned_weather_source_slot": 12870071,
+      "aligned_weather_source_workbook_time": "2022-05-06 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12870431,
+      "target": 12870719,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        16.5,
+        68.4,
+        430.0
+      ],
+      "base": [
+        19.577378906713744,
+        62.89207788946596,
+        419.89346062852917
+      ],
+      "simple": [
+        16.7,
+        72.8,
+        null
+      ],
+      "shifted": [
+        16.46174925378165,
+        59.941784659098495,
+        419.9818672364969
+      ],
+      "shifted_with_warmup": [
+        16.41527779686378,
+        59.89976011017316,
+        419.9828304344641
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12870431,
+      "aligned_weather_source_workbook_time": "2022-05-07 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12870791,
+      "target": 12871079,
+      "target_rad": 2.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        17.9,
+        58.6,
+        436.0
+      ],
+      "base": [
+        17.087388225710253,
+        58.6878937970142,
+        419.9874485529547
+      ],
+      "simple": [
+        15.0,
+        75.7,
+        null
+      ],
+      "shifted": [
+        18.584722739252477,
+        60.67424234321967,
+        419.98249925071906
+      ],
+      "shifted_with_warmup": [
+        18.52485939831097,
+        60.75442327953107,
+        419.9828412323733
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 16.0,
+      "aligned_weather_source_slot": 12870791,
+      "aligned_weather_source_workbook_time": "2022-05-09 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12871151,
+      "target": 12871439,
+      "target_rad": 812.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        25.6,
+        60.8,
+        550.0
+      ],
+      "base": [
+        28.325366055714856,
+        61.84639893533407,
+        410.56333227174036
+      ],
+      "simple": [
+        22.9,
+        54.6,
+        null
+      ],
+      "shifted": [
+        27.744533640810065,
+        60.0062109856015,
+        413.4443021079479
+      ],
+      "shifted_with_warmup": [
+        27.80081588085369,
+        60.00022578816974,
+        413.48115513208336
+      ],
+      "aligned_rad": 798.0,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12871151,
+      "aligned_weather_source_workbook_time": "2022-05-10 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12871511,
+      "target": 12871799,
+      "target_rad": 456.0,
+      "raw_outside_T": 16.1,
+      "actual": [
+        26.1,
+        52.6,
+        605.999999
+      ],
+      "base": [
+        27.100992869478034,
+        62.83226280868805,
+        412.93963035320354
+      ],
+      "simple": [
+        20.2,
+        55.5,
+        null
+      ],
+      "shifted": [
+        27.210626750030855,
+        62.84752892693853,
+        412.7771145281585
+      ],
+      "shifted_with_warmup": [
+        27.146074420776735,
+        62.795587937664074,
+        412.87289756694275
+      ],
+      "aligned_rad": 475.0,
+      "aligned_outside_T": 16.9,
+      "aligned_weather_source_slot": 12871511,
+      "aligned_weather_source_workbook_time": "2022-05-11 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12871871,
+      "target": 12872159,
+      "target_rad": 0.0,
+      "raw_outside_T": 13.2,
+      "actual": [
+        16.3,
+        69.3,
+        421.0
+      ],
+      "base": [
+        19.48928643537491,
+        64.54441704783666,
+        419.65633112908995
+      ],
+      "simple": [
+        16.1,
+        63.8,
+        null
+      ],
+      "shifted": [
+        17.67139965545883,
+        63.89525208279961,
+        419.96951668136353
+      ],
+      "shifted_with_warmup": [
+        17.64308442437019,
+        63.855110755733634,
+        419.970269165309
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 12.1,
+      "aligned_weather_source_slot": 12871871,
+      "aligned_weather_source_workbook_time": "2022-05-12 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12872231,
+      "target": 12872519,
+      "target_rad": 4.0,
+      "raw_outside_T": 15.0,
+      "actual": [
+        15.8,
+        80.0,
+        464.0
+      ],
+      "base": [
+        19.644892844910792,
+        69.01753483107566,
+        419.87412079153626
+      ],
+      "simple": [
+        15.8,
+        82.0,
+        null
+      ],
+      "shifted": [
+        17.012257663121677,
+        65.71837146423911,
+        419.8776239647703
+      ],
+      "shifted_with_warmup": [
+        16.970841779936777,
+        65.80999217222741,
+        419.87728444171927
+      ],
+      "aligned_rad": 7.0,
+      "aligned_outside_T": 10.3,
+      "aligned_weather_source_slot": 12872231,
+      "aligned_weather_source_workbook_time": "2022-05-14 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12872591,
+      "target": 12872879,
+      "target_rad": 594.0,
+      "raw_outside_T": 20.4,
+      "actual": [
+        23.9,
+        58.6,
+        443.0
+      ],
+      "base": [
+        25.73731049633087,
+        62.92187393999538,
+        416.53517234452073
+      ],
+      "simple": [
+        26.0,
+        60.5,
+        null
+      ],
+      "shifted": [
+        26.763889267694672,
+        54.99817315677868,
+        418.91519065905914
+      ],
+      "shifted_with_warmup": [
+        26.757915874403203,
+        55.021617715416134,
+        418.89768041772794
+      ],
+      "aligned_rad": 718.999998,
+      "aligned_outside_T": 22.5,
+      "aligned_weather_source_slot": 12872591,
+      "aligned_weather_source_workbook_time": "2022-05-15 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12872951,
+      "target": 12873239,
+      "target_rad": 434.999998,
+      "raw_outside_T": 21.0,
+      "actual": [
+        26.7,
+        57.8,
+        458.000001
+      ],
+      "base": [
+        25.771896699011837,
+        60.2170843088555,
+        417.773580372348
+      ],
+      "simple": [
+        21.8,
+        60.2,
+        null
+      ],
+      "shifted": [
+        25.89024421351184,
+        63.20419008284885,
+        418.2661201203894
+      ],
+      "shifted_with_warmup": [
+        25.88496258950641,
+        63.249024751562196,
+        418.19247800133206
+      ],
+      "aligned_rad": 283.000001,
+      "aligned_outside_T": 25.3,
+      "aligned_weather_source_slot": 12872951,
+      "aligned_weather_source_workbook_time": "2022-05-16 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12873311,
+      "target": 12873599,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.6,
+      "actual": [
+        20.7,
+        75.4,
+        457.0
+      ],
+      "base": [
+        16.784383198898514,
+        72.64666588582337,
+        419.9502245967661
+      ],
+      "simple": [
+        21.3,
+        81.6,
+        null
+      ],
+      "shifted": [
+        20.36847377554963,
+        70.70048539456735,
+        419.93503572773704
+      ],
+      "shifted_with_warmup": [
+        20.191826331905013,
+        71.28156930526403,
+        419.9329861920814
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 17.0,
+      "aligned_weather_source_slot": 12873311,
+      "aligned_weather_source_workbook_time": "2022-05-17 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12873671,
+      "target": 12873959,
+      "target_rad": 15.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        16.7,
+        82.5,
+        516.0
+      ],
+      "base": [
+        17.277904322202883,
+        67.13526491911544,
+        419.87042080082966
+      ],
+      "simple": [
+        20.4,
+        86.7,
+        null
+      ],
+      "shifted": [
+        17.965598201502246,
+        69.927097366622,
+        419.8903575209747
+      ],
+      "shifted_with_warmup": [
+        18.279412276393025,
+        69.35390708895386,
+        419.8853085953137
+      ],
+      "aligned_rad": 10.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12873671,
+      "aligned_weather_source_workbook_time": "2022-05-19 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12874031,
+      "target": 12874319,
+      "target_rad": 735.999999,
+      "raw_outside_T": 18.6,
+      "actual": [
+        26.3,
+        61.4,
+        763.0
+      ],
+      "base": [
+        30.041600429071785,
+        67.67496549319229,
+        407.2392437735393
+      ],
+      "simple": [
+        22.8,
+        59.6,
+        null
+      ],
+      "shifted": [
+        26.36434923834236,
+        62.49384570346901,
+        413.2152448967681
+      ],
+      "shifted_with_warmup": [
+        26.443692303030982,
+        62.56833878456434,
+        412.9178398514749
+      ],
+      "aligned_rad": 506.999999,
+      "aligned_outside_T": 15.1,
+      "aligned_weather_source_slot": 12874031,
+      "aligned_weather_source_workbook_time": "2022-05-20 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12874391,
+      "target": 12874679,
+      "target_rad": 14.000001,
+      "raw_outside_T": 13.1,
+      "actual": [
+        26.1,
+        52.5,
+        522.000001
+      ],
+      "base": [
+        17.612779263808275,
+        72.21154305586414,
+        419.70737754863484
+      ],
+      "simple": [
+        21.0,
+        55.3,
+        null
+      ],
+      "shifted": [
+        26.276109118035297,
+        61.11523382855063,
+        417.108618096921
+      ],
+      "shifted_with_warmup": [
+        26.113713233587767,
+        61.116015289777465,
+        417.0414076592985
+      ],
+      "aligned_rad": 375.0,
+      "aligned_outside_T": 21.0,
+      "aligned_weather_source_slot": 12874391,
+      "aligned_weather_source_workbook_time": "2022-05-21 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12874751,
+      "target": 12875039,
+      "target_rad": 1.0,
+      "raw_outside_T": 11.4,
+      "actual": [
+        18.6,
+        81.2,
+        419.0
+      ],
+      "base": [
+        18.152965573400596,
+        63.66590799758171,
+        419.9197811285579
+      ],
+      "simple": [
+        21.1,
+        68.4,
+        null
+      ],
+      "shifted": [
+        18.626550156158295,
+        72.81138734918314,
+        419.97874228130024
+      ],
+      "shifted_with_warmup": [
+        19.061508723319506,
+        71.79567599300499,
+        419.9768773594123
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.2,
+      "aligned_weather_source_slot": 12874751,
+      "aligned_weather_source_workbook_time": "2022-05-22 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12875111,
+      "target": 12875399,
+      "target_rad": 10.0,
+      "raw_outside_T": 13.6,
+      "actual": [
+        15.7,
+        80.9,
+        461.0
+      ],
+      "base": [
+        19.175400990373106,
+        71.89438361240502,
+        419.77317094266596
+      ],
+      "simple": [
+        16.6,
+        75.6,
+        null
+      ],
+      "shifted": [
+        17.042307664482596,
+        68.1543053520655,
+        419.6992836676934
+      ],
+      "shifted_with_warmup": [
+        16.995318911356282,
+        68.44854031422321,
+        419.6838912650847
+      ],
+      "aligned_rad": 20.0,
+      "aligned_outside_T": 11.1,
+      "aligned_weather_source_slot": 12875111,
+      "aligned_weather_source_workbook_time": "2022-05-24 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12875471,
+      "target": 12875759,
+      "target_rad": 474.0,
+      "raw_outside_T": 13.9,
+      "actual": [
+        21.2,
+        58.4,
+        471.0
+      ],
+      "base": [
+        22.091396975166905,
+        54.47129233185281,
+        417.636561257556
+      ],
+      "simple": [
+        21.7,
+        53.4,
+        null
+      ],
+      "shifted": [
+        22.646121023015084,
+        59.4982073409918,
+        417.69445530382177
+      ],
+      "shifted_with_warmup": [
+        22.61796282970229,
+        59.5788707740878,
+        417.5732651596638
+      ],
+      "aligned_rad": 327.000001,
+      "aligned_outside_T": 16.5,
+      "aligned_weather_source_slot": 12875471,
+      "aligned_weather_source_workbook_time": "2022-05-25 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12875831,
+      "target": 12876119,
+      "target_rad": 512.0,
+      "raw_outside_T": 12.7,
+      "actual": [
+        23.1,
+        59.8,
+        603.000002
+      ],
+      "base": [
+        29.459629665532738,
+        67.68666243169278,
+        407.33662880687376
+      ],
+      "simple": [
+        20.9,
+        59.4,
+        null
+      ],
+      "shifted": [
+        27.92569629935515,
+        66.70113503326348,
+        410.2434746254625
+      ],
+      "shifted_with_warmup": [
+        27.837773961079115,
+        66.74973912120849,
+        409.8449677352615
+      ],
+      "aligned_rad": 523.0,
+      "aligned_outside_T": 14.5,
+      "aligned_weather_source_slot": 12875831,
+      "aligned_weather_source_workbook_time": "2022-05-26 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12876191,
+      "target": 12876479,
+      "target_rad": 0.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        15.6,
+        77.1,
+        437.0
+      ],
+      "base": [
+        17.399637247812215,
+        67.91437485299132,
+        419.44928570293325
+      ],
+      "simple": [
+        16.3,
+        70.4,
+        null
+      ],
+      "shifted": [
+        18.22837051469888,
+        66.75519075482521,
+        419.5984616882808
+      ],
+      "shifted_with_warmup": [
+        18.110296346089413,
+        67.25534658817743,
+        419.58278034222275
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 9.5,
+      "aligned_weather_source_slot": 12876191,
+      "aligned_weather_source_workbook_time": "2022-05-27 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12876551,
+      "target": 12876839,
+      "target_rad": 13.0,
+      "raw_outside_T": 9.7,
+      "actual": [
+        15.0,
+        79.3,
+        489.0
+      ],
+      "base": [
+        16.81492815032993,
+        69.57838006164607,
+        419.48249869541706
+      ],
+      "simple": [
+        15.0,
+        80.9,
+        null
+      ],
+      "shifted": [
+        16.416343140994606,
+        65.77364035619368,
+        419.40879980086345
+      ],
+      "shifted_with_warmup": [
+        16.78350756031825,
+        65.46096045694642,
+        419.38907502744263
+      ],
+      "aligned_rad": 17.0,
+      "aligned_outside_T": 8.4,
+      "aligned_weather_source_slot": 12876551,
+      "aligned_weather_source_workbook_time": "2022-05-29 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12876911,
+      "target": 12877199,
+      "target_rad": 476.0,
+      "raw_outside_T": 14.3,
+      "actual": [
+        25.8,
+        57.8,
+        567.0
+      ],
+      "base": [
+        22.582458787461466,
+        57.61080107491332,
+        416.1312926002182
+      ],
+      "simple": [
+        20.8,
+        64.3,
+        null
+      ],
+      "shifted": [
+        26.787596605449767,
+        62.1294046239096,
+        410.23629356751104
+      ],
+      "shifted_with_warmup": [
+        26.768758724134035,
+        62.11745168065039,
+        410.236293567503
+      ],
+      "aligned_rad": 781.000001,
+      "aligned_outside_T": 17.5,
+      "aligned_weather_source_slot": 12876911,
+      "aligned_weather_source_workbook_time": "2022-05-30 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12877271,
+      "target": 12877559,
+      "target_rad": 454.999999,
+      "raw_outside_T": 18.9,
+      "actual": [
+        23.2,
+        56.2,
+        553.0
+      ],
+      "base": [
+        32.0437711571727,
+        69.72929836867999,
+        401.60460360443636
+      ],
+      "simple": [
+        19.3,
+        50.4,
+        null
+      ],
+      "shifted": [
+        27.066454635347053,
+        61.49067785494598,
+        410.51890941656336
+      ],
+      "shifted_with_warmup": [
+        26.947764589168912,
+        61.46745615716038,
+        410.51890941656336
+      ],
+      "aligned_rad": 555.999998,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12877271,
+      "aligned_weather_source_workbook_time": "2022-05-31 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12877631,
+      "target": 12877919,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.6,
+      "actual": [
+        17.8,
+        72.3,
+        443.0
+      ],
+      "base": [
+        19.414620353808598,
+        63.619954774324775,
+        419.96698142347907
+      ],
+      "simple": [
+        15.8,
+        81.4,
+        null
+      ],
+      "shifted": [
+        18.299451641983207,
+        65.20416305446498,
+        419.8685594597227
+      ],
+      "shifted_with_warmup": [
+        18.022768655453824,
+        65.76906553278249,
+        419.8685594597227
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 13.3,
+      "aligned_weather_source_slot": 12877631,
+      "aligned_weather_source_workbook_time": "2022-06-01 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12877991,
+      "target": 12878279,
+      "target_rad": 4.0,
+      "raw_outside_T": 12.8,
+      "actual": [
+        16.7,
+        80.6,
+        440.0
+      ],
+      "base": [
+        18.98191276198599,
+        77.41504699136347,
+        419.8386083736025
+      ],
+      "simple": [
+        16.0,
+        80.3,
+        null
+      ],
+      "shifted": [
+        18.400114970948042,
+        71.32496014295653,
+        419.2430957938495
+      ],
+      "shifted_with_warmup": [
+        18.323889737361867,
+        71.48644881522974,
+        419.2430957938495
+      ],
+      "aligned_rad": 36.0,
+      "aligned_outside_T": 12.0,
+      "aligned_weather_source_slot": 12877991,
+      "aligned_weather_source_workbook_time": "2022-06-03 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12878351,
+      "target": 12878639,
+      "target_rad": 199.999999,
+      "raw_outside_T": 14.8,
+      "actual": [
+        22.6,
+        63.9,
+        465.0
+      ],
+      "base": [
+        18.872599954207,
+        66.1642688364008,
+        419.0838337959315
+      ],
+      "simple": [
+        21.3,
+        59.8,
+        null
+      ],
+      "shifted": [
+        24.327560527154173,
+        62.46506704780543,
+        416.9251082640594
+      ],
+      "shifted_with_warmup": [
+        24.401151553539588,
+        62.449662118962685,
+        416.9251082640594
+      ],
+      "aligned_rad": 340.0,
+      "aligned_outside_T": 18.5,
+      "aligned_weather_source_slot": 12878351,
+      "aligned_weather_source_workbook_time": "2022-06-04 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12878711,
+      "target": 12878999,
+      "target_rad": 552.0,
+      "raw_outside_T": 18.0,
+      "actual": [
+        19.9,
+        76.8,
+        492.000001
+      ],
+      "base": [
+        31.23784855310428,
+        69.55937559798927,
+        399.1970078651045
+      ],
+      "simple": [
+        20.4,
+        84.1,
+        null
+      ],
+      "shifted": [
+        21.177689415553623,
+        67.12955600605049,
+        410.8708646620084
+      ],
+      "shifted_with_warmup": [
+        21.352522271668555,
+        66.66792432452361,
+        410.8708646620084
+      ],
+      "aligned_rad": 156.999998,
+      "aligned_outside_T": 12.7,
+      "aligned_weather_source_slot": 12878711,
+      "aligned_weather_source_workbook_time": "2022-06-05 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12879071,
+      "target": 12879359,
+      "target_rad": 0.0,
+      "raw_outside_T": 15.3,
+      "actual": [
+        18.8,
+        77.7,
+        431.0
+      ],
+      "base": [
+        17.599069288197526,
+        80.46487499546147,
+        419.9671611324823
+      ],
+      "simple": [
+        17.9,
+        80.5,
+        null
+      ],
+      "shifted": [
+        19.197478866131448,
+        76.06192897775308,
+        419.93609390008197
+      ],
+      "shifted_with_warmup": [
+        18.861871422168967,
+        77.04241674443588,
+        419.93609390008197
+      ],
+      "aligned_rad": 0.0,
+      "aligned_outside_T": 16.1,
+      "aligned_weather_source_slot": 12879071,
+      "aligned_weather_source_workbook_time": "2022-06-06 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12879431,
+      "target": 12879719,
+      "target_rad": 17.0,
+      "raw_outside_T": 14.6,
+      "actual": [
+        17.0,
+        78.5,
+        415.0
+      ],
+      "base": [
+        19.97737050440725,
+        71.17948577144602,
+        419.7126452908448
+      ],
+      "simple": [
+        17.3,
+        76.0,
+        null
+      ],
+      "shifted": [
+        18.238795479361592,
+        73.16821707784555,
+        419.4641554607745
+      ],
+      "shifted_with_warmup": [
+        18.429304216995217,
+        72.57970577406664,
+        419.4641554607745
+      ],
+      "aligned_rad": 35.0,
+      "aligned_outside_T": 14.6,
+      "aligned_weather_source_slot": 12879431,
+      "aligned_weather_source_workbook_time": "2022-06-08 05:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12879791,
+      "target": 12880079,
+      "target_rad": 900.000001,
+      "raw_outside_T": 19.3,
+      "actual": [
+        22.7,
+        60.6,
+        466.0
+      ],
+      "base": [
+        25.744139398969036,
+        56.181272187819886,
+        417.4295399691534
+      ],
+      "simple": [
+        23.0,
+        59.3,
+        null
+      ],
+      "shifted": [
+        24.321926509873485,
+        59.22348668283016,
+        418.0810025083158
+      ],
+      "shifted_with_warmup": [
+        24.240740532565315,
+        59.29239905920312,
+        418.0810025083158
+      ],
+      "aligned_rad": 545.0,
+      "aligned_outside_T": 19.3,
+      "aligned_weather_source_slot": 12879791,
+      "aligned_weather_source_workbook_time": "2022-06-09 11:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12880151,
+      "target": 12880439,
+      "target_rad": 554.0,
+      "raw_outside_T": 18.1,
+      "actual": [
+        26.5,
+        48.2,
+        548.0
+      ],
+      "base": [
+        28.041188438940374,
+        66.0971379194235,
+        410.8938240259402
+      ],
+      "simple": [
+        22.3,
+        65.9,
+        null
+      ],
+      "shifted": [
+        28.421008568986117,
+        65.93905146665028,
+        412.05558937547664
+      ],
+      "shifted_with_warmup": [
+        28.247971664872846,
+        65.87097632426338,
+        412.05558937547664
+      ],
+      "aligned_rad": 552.0,
+      "aligned_outside_T": 20.3,
+      "aligned_weather_source_slot": 12880151,
+      "aligned_weather_source_workbook_time": "2022-06-10 17:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    },
+    {
+      "origin": 12880511,
+      "target": 12880799,
+      "target_rad": 0.0,
+      "raw_outside_T": 12.3,
+      "actual": [
+        18.8,
+        76.8,
+        457.0
+      ],
+      "base": [
+        17.149549987523816,
+        67.22635040173742,
+        419.9389424770202
+      ],
+      "simple": [
+        18.6,
+        67.2,
+        null
+      ],
+      "shifted": [
+        18.897118671472864,
+        72.0249801492891,
+        419.93416434090716
+      ],
+      "shifted_with_warmup": [
+        18.79765627689573,
+        72.26541171634241,
+        419.93416434090716
+      ],
+      "aligned_rad": 1.0,
+      "aligned_outside_T": 14.9,
+      "aligned_weather_source_slot": 12880511,
+      "aligned_weather_source_workbook_time": "2022-06-11 23:55:00.019000",
+      "n_alternate_filled": 0,
+      "n_prior_indoor_nonraw": 0,
+      "n_warmup_records_before_corrected_coverage": 288,
+      "team": "veggie-might"
+    }
+  ]
+}

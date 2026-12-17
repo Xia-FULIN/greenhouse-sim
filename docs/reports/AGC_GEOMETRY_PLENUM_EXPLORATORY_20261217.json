@@ -1,0 +1,1292 @@
+{
+  "protocol": "Exploratory composition after separate screening; no new parameter fitted; same warmup and verified endpoint support; not a deployment approval",
+  "campaigns": {
+    "pretrial": {
+      "1": {
+        "all": {
+          "n": 244,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.9729336836234415,
+                "bias": 0.6899104105906692
+              },
+              "RH_pp": {
+                "rmse": 6.1769381666947165,
+                "bias": 0.44689339582990667
+              },
+              "AH_g_m3": {
+                "rmse": 1.5772948335377253,
+                "bias": 0.6693886548161476
+              },
+              "mean_airflow_m3_m2_h": 7.248898069080334,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.6400754905742835e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.9622943049275863,
+                "bias": 0.6683799383270232
+              },
+              "RH_pp": {
+                "rmse": 7.094780942143161,
+                "bias": 1.6795763304076368
+              },
+              "AH_g_m3": {
+                "rmse": 1.8617077386253946,
+                "bias": 0.8668658979333852
+              },
+              "mean_airflow_m3_m2_h": 7.781867134515612,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -7.280150981148567e-17
+            }
+          }
+        },
+        "night_closed": {
+          "n": 50,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.1466005830747072,
+                "bias": 1.0987429181567474
+              },
+              "RH_pp": {
+                "rmse": 6.519380765644766,
+                "bias": 4.007701024158903
+              },
+              "AH_g_m3": {
+                "rmse": 1.9879069884910032,
+                "bias": 1.6760923778136796
+              },
+              "mean_airflow_m3_m2_h": 1.8274372144795048,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 3.907985046680551e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.1630784641627745,
+                "bias": 1.1163250382078136
+              },
+              "RH_pp": {
+                "rmse": 8.23224792752726,
+                "bias": 6.564619306647566
+              },
+              "AH_g_m3": {
+                "rmse": 2.3806323590391303,
+                "bias": 2.1423331072351517
+              },
+              "mean_airflow_m3_m2_h": 1.8476854159416296,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.0658141036401502e-16
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 1,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.13430848158375852,
+                "bias": -0.13430848158375852
+              },
+              "RH_pp": {
+                "rmse": 4.298372215938016,
+                "bias": 4.298372215938016
+              },
+              "AH_g_m3": {
+                "rmse": 0.8138606675942874,
+                "bias": 0.8138606675942874
+              },
+              "mean_airflow_m3_m2_h": 21.348,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.13776357489501478,
+                "bias": -0.13776357489501478
+              },
+              "RH_pp": {
+                "rmse": 4.279973232281563,
+                "bias": 4.279973232281563
+              },
+              "AH_g_m3": {
+                "rmse": 0.8064601324542622,
+                "bias": 0.8064601324542622
+              },
+              "mean_airflow_m3_m2_h": 21.622249770402938,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 3.552713678800501e-15
+            }
+          }
+        },
+        "bright": {
+          "n": 26,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.1514431293050535,
+                "bias": 0.6577697727375285
+              },
+              "RH_pp": {
+                "rmse": 8.567689358036304,
+                "bias": -7.118189616472211
+              },
+              "AH_g_m3": {
+                "rmse": 1.795444942904117,
+                "bias": -1.341422499721655
+              },
+              "mean_airflow_m3_m2_h": 17.249384025031798,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.3664283380001927e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.016244120385274,
+                "bias": 0.40396678788921336
+              },
+              "RH_pp": {
+                "rmse": 9.236202443827068,
+                "bias": -7.890082233100619
+              },
+              "AH_g_m3": {
+                "rmse": 2.1719829232259515,
+                "bias": -1.7568983499504989
+              },
+              "mean_airflow_m3_m2_h": 21.81781998363795,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.3664283380001927e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 153,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.9579828564078023,
+                "bias": 0.8415299338748427
+              },
+              "RH_pp": {
+                "rmse": 5.926744937861497,
+                "bias": 1.506365750232021
+              },
+              "AH_g_m3": {
+                "rmse": 1.625483711188863,
+                "bias": 1.0363154253361333
+              },
+              "mean_airflow_m3_m2_h": 3.70959072552606,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -4.644070168366668e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.9715028445780265,
+                "bias": 0.8599686277654274
+              },
+              "RH_pp": {
+                "rmse": 6.720720529511573,
+                "bias": 3.1380772160992674
+              },
+              "AH_g_m3": {
+                "rmse": 1.8731470755877249,
+                "bias": 1.341654176574741
+              },
+              "mean_airflow_m3_m2_h": 3.5045379556522676,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.3932210505100003e-16
+            }
+          }
+        }
+      },
+      "6": {
+        "all": {
+          "n": 244,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.1667327113283026,
+                "bias": 1.7632154602238508
+              },
+              "RH_pp": {
+                "rmse": 6.4372184420498115,
+                "bias": -1.8065486965379236
+              },
+              "AH_g_m3": {
+                "rmse": 2.308192362439012,
+                "bias": 1.2006154169885714
+              },
+              "mean_airflow_m3_m2_h": 7.17674091364792,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -9.464196275493137e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.237072506295365,
+                "bias": 1.792972763863231
+              },
+              "RH_pp": {
+                "rmse": 7.29981727358926,
+                "bias": -0.03245928411080333
+              },
+              "AH_g_m3": {
+                "rmse": 2.8781621563577753,
+                "bias": 1.595287049324901
+              },
+              "mean_airflow_m3_m2_h": 7.617750725088925,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.9656407649101132e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 46,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.967879241075209,
+                "bias": 2.903532685161707
+              },
+              "RH_pp": {
+                "rmse": 6.794966124446816,
+                "bias": 2.9108005735821543
+              },
+              "AH_g_m3": {
+                "rmse": 3.653672176938698,
+                "bias": 3.2643220740013605
+              },
+              "mean_airflow_m3_m2_h": 1.8177161106712854,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.1584935909132068e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 3.1084593380772847,
+                "bias": 3.047593229076261
+              },
+              "RH_pp": {
+                "rmse": 9.125873049277898,
+                "bias": 6.461670864903089
+              },
+              "AH_g_m3": {
+                "rmse": 4.4857443268387165,
+                "bias": 4.116792280860512
+              },
+              "mean_airflow_m3_m2_h": 1.8264315240443147,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -4.247809833348425e-16
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.7904070241350345,
+                "bias": 0.2871248502137833
+              },
+              "RH_pp": {
+                "rmse": 3.0698374271946727,
+                "bias": 1.7941040297125426
+              },
+              "AH_g_m3": {
+                "rmse": 0.7335619585663196,
+                "bias": 0.667369216087331
+              },
+              "mean_airflow_m3_m2_h": 13.976976487092461,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -4.440892098500626e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.7082526600255865,
+                "bias": 0.27561462370569245
+              },
+              "RH_pp": {
+                "rmse": 3.5570958516229543,
+                "bias": 2.1786364645926284
+              },
+              "AH_g_m3": {
+                "rmse": 0.741245919758504,
+                "bias": 0.7275065310658375
+              },
+              "mean_airflow_m3_m2_h": 13.27456158744817,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.881784197001252e-16
+            }
+          }
+        },
+        "bright": {
+          "n": 20,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3333568021901403,
+                "bias": 0.7104223046445799
+              },
+              "RH_pp": {
+                "rmse": 8.187413360875164,
+                "bias": -7.303048660384892
+              },
+              "AH_g_m3": {
+                "rmse": 1.5387351602044834,
+                "bias": -1.2437898857750003
+              },
+              "mean_airflow_m3_m2_h": 20.284715925051636,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.2535552612381509,
+                "bias": 0.5999659586008222
+              },
+              "RH_pp": {
+                "rmse": 8.097002332644575,
+                "bias": -7.245164497145042
+              },
+              "AH_g_m3": {
+                "rmse": 1.617092638669205,
+                "bias": -1.3417834079821112
+              },
+              "mean_airflow_m3_m2_h": 23.347721525167838,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -7.105427357601002e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 131,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.408743289025028,
+                "bias": 2.1418754865327867
+              },
+              "RH_pp": {
+                "rmse": 6.329693817885168,
+                "bias": -0.2842836318792697
+              },
+              "AH_g_m3": {
+                "rmse": 2.7532921276471485,
+                "bias": 1.9343140618994528
+              },
+              "mean_airflow_m3_m2_h": 3.556683579339216,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -9.491983111299048e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.5139280663946106,
+                "bias": 2.2511731566492315
+              },
+              "RH_pp": {
+                "rmse": 7.222585013018018,
+                "bias": 1.9451955249197004
+              },
+              "AH_g_m3": {
+                "rmse": 3.3010423352879084,
+                "bias": 2.470314903003431
+              },
+              "mean_airflow_m3_m2_h": 3.4552178510250506,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.254394209588245e-16
+            }
+          }
+        }
+      },
+      "24": {
+        "all": {
+          "n": 244,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.3391379523821096,
+                "bias": 1.9331431679132085
+              },
+              "RH_pp": {
+                "rmse": 6.559230444926044,
+                "bias": -2.0435334038200534
+              },
+              "AH_g_m3": {
+                "rmse": 2.4227446887765374,
+                "bias": 1.315399126868969
+              },
+              "mean_airflow_m3_m2_h": 6.957656592195129,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 2.912060392459427e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.442985175764549,
+                "bias": 1.9857103882057485
+              },
+              "RH_pp": {
+                "rmse": 7.35710492801641,
+                "bias": -0.23631672462842954
+              },
+              "AH_g_m3": {
+                "rmse": 3.0406111464520547,
+                "bias": 1.7435981860517422
+              },
+              "mean_airflow_m3_m2_h": 7.355832412224966,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.0192211373607995e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 46,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 3.1812747963012136,
+                "bias": 3.1066468190905447
+              },
+              "RH_pp": {
+                "rmse": 6.71455902379357,
+                "bias": 2.832829361904659
+              },
+              "AH_g_m3": {
+                "rmse": 3.844542245098869,
+                "bias": 3.4523655031625444
+              },
+              "mean_airflow_m3_m2_h": 1.8177161106712854,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -5.406303424261632e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 3.3569188858098906,
+                "bias": 3.283093768163485
+              },
+              "RH_pp": {
+                "rmse": 9.077626137284101,
+                "bias": 6.459090266578849
+              },
+              "AH_g_m3": {
+                "rmse": 4.738681313134475,
+                "bias": 4.364222390969838
+              },
+              "mean_airflow_m3_m2_h": 1.826433480501718,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.544658121217609e-16
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 3,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.9024763744549266,
+                "bias": 0.5043568564346437
+              },
+              "RH_pp": {
+                "rmse": 3.027314057635955,
+                "bias": 1.286156162779103
+              },
+              "AH_g_m3": {
+                "rmse": 0.8243577869110698,
+                "bias": 0.7764800479600508
+              },
+              "mean_airflow_m3_m2_h": 14.79596882404198,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.1842378929335002e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.8041411372464494,
+                "bias": 0.43869678361085934
+              },
+              "RH_pp": {
+                "rmse": 3.062797665174183,
+                "bias": 1.318505403530736
+              },
+              "AH_g_m3": {
+                "rmse": 0.7355447278115855,
+                "bias": 0.7179776647457933
+              },
+              "mean_airflow_m3_m2_h": 15.484613230274222,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        },
+        "bright": {
+          "n": 19,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3997132368599137,
+                "bias": 0.8318812066542517
+              },
+              "RH_pp": {
+                "rmse": 8.487117728981753,
+                "bias": -7.60133812537984
+              },
+              "AH_g_m3": {
+                "rmse": 1.5124581409516946,
+                "bias": -1.2007784140792541
+              },
+              "mean_airflow_m3_m2_h": 20.402747289528037,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 7.47939721852737e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.3178546646967833,
+                "bias": 0.7222095948423629
+              },
+              "RH_pp": {
+                "rmse": 8.373595672356782,
+                "bias": -7.528849212412491
+              },
+              "AH_g_m3": {
+                "rmse": 1.587275003825078,
+                "bias": -1.293215893237048
+              },
+              "mean_airflow_m3_m2_h": 23.41405377919345,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -9.349246523159212e-17
+            }
+          }
+        },
+        "dark": {
+          "n": 131,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.6027184082398778,
+                "bias": 2.323063966023854
+              },
+              "RH_pp": {
+                "rmse": 6.3383021980599334,
+                "bias": -0.439045703898596
+              },
+              "AH_g_m3": {
+                "rmse": 2.9044859648526926,
+                "bias": 2.072452930361957
+              },
+              "mean_airflow_m3_m2_h": 3.486769547987929,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -4.0679927619853064e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.7358847838371414,
+                "bias": 2.4489165094769763
+              },
+              "RH_pp": {
+                "rmse": 7.171604482861977,
+                "bias": 1.8074252998310947
+              },
+              "AH_g_m3": {
+                "rmse": 3.4910633511133953,
+                "bias": 2.6341587680401326
+              },
+              "mean_airflow_m3_m2_h": 3.42841613705946,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.3559975873284354e-17
+            }
+          }
+        },
+        "wet_observed_RH_ge_90": {
+          "n": 15,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.9619186967848636,
+                "bias": 1.8184869612398236
+              },
+              "RH_pp": {
+                "rmse": 5.895099621843077,
+                "bias": -5.502475705373527
+              },
+              "AH_g_m3": {
+                "rmse": 0.878983019430931,
+                "bias": 0.6263399616777993
+              },
+              "mean_airflow_m3_m2_h": 2.6922157841014376,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.3026616822268502e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.0663125107549782,
+                "bias": 1.92813713953906
+              },
+              "RH_pp": {
+                "rmse": 5.220571214843862,
+                "bias": -4.588905876497717
+              },
+              "AH_g_m3": {
+                "rmse": 1.181628678944004,
+                "bias": 0.8761239807134309
+              },
+              "mean_airflow_m3_m2_h": 2.7060347014051787,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        }
+      }
+    },
+    "agc3_exp2": {
+      "1": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.110650742918944,
+                "bias": 0.6825433898024845
+              },
+              "RH_pp": {
+                "rmse": 11.61812658935794,
+                "bias": -9.534560632944444
+              },
+              "AH_g_m3": {
+                "rmse": 1.655375633696355,
+                "bias": -1.1110280084372819
+              },
+              "mean_airflow_m3_m2_h": 8.039426253123665,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.489272363107635e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0375789704829421,
+                "bias": 0.5561178913696755
+              },
+              "RH_pp": {
+                "rmse": 10.889920117671624,
+                "bias": -8.715267235912973
+              },
+              "AH_g_m3": {
+                "rmse": 1.629248250456885,
+                "bias": -1.0860270480566077
+              },
+              "mean_airflow_m3_m2_h": 10.10900008041725,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.9032394707859825e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.39341982226830396,
+                "bias": 0.35730978393795976
+              },
+              "RH_pp": {
+                "rmse": 13.424440495228616,
+                "bias": -13.228733122902817
+              },
+              "AH_g_m3": {
+                "rmse": 1.9488178789587398,
+                "bias": -1.8998115010961603
+              },
+              "mean_airflow_m3_m2_h": 1.8,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.3971336878028628,
+                "bias": 0.3583092671610393
+              },
+              "RH_pp": {
+                "rmse": 11.041449111497506,
+                "bias": -10.017905377148502
+              },
+              "AH_g_m3": {
+                "rmse": 1.5815133884917785,
+                "bias": -1.3825477284137135
+              },
+              "mean_airflow_m3_m2_h": 1.8,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.881784197001252e-16
+            }
+          }
+        },
+        "bright": {
+          "n": 6,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.49874279520175,
+                "bias": 1.975520964731204
+              },
+              "RH_pp": {
+                "rmse": 11.046579999894545,
+                "bias": -8.301750256575898
+              },
+              "AH_g_m3": {
+                "rmse": 1.7020088246203562,
+                "bias": -0.25936915596776294
+              },
+              "mean_airflow_m3_m2_h": 18.89955685403196,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.1842378929335002e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.2903361707199443,
+                "bias": 1.3805884455116175
+              },
+              "RH_pp": {
+                "rmse": 11.389768400895688,
+                "bias": -9.515856693803586
+              },
+              "AH_g_m3": {
+                "rmse": 2.248394116259285,
+                "bias": -1.0796700107320227
+              },
+              "mean_airflow_m3_m2_h": 26.255442178225994,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -2.9605947323337506e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 16,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.4752343510673019,
+                "bias": 0.4353662630547709
+              },
+              "RH_pp": {
+                "rmse": 11.49579562884651,
+                "bias": -10.657952992596384
+              },
+              "AH_g_m3": {
+                "rmse": 1.4294283820919826,
+                "bias": -1.2623283317217293
+              },
+              "mean_airflow_m3_m2_h": 5.280570909136382,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.1102230246251565e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.44844833515513766,
+                "bias": 0.3944557704467405
+              },
+              "RH_pp": {
+                "rmse": 10.033837741804941,
+                "bias": -8.95276655496161
+              },
+              "AH_g_m3": {
+                "rmse": 1.254884572440099,
+                "bias": -1.0360713994734936
+              },
+              "mean_airflow_m3_m2_h": 6.317262745901312,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 3.3306690738754696e-16
+            }
+          }
+        }
+      },
+      "6": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.2188456953389206,
+                "bias": 1.775110019352055
+              },
+              "RH_pp": {
+                "rmse": 12.926781731406765,
+                "bias": -10.098376377984435
+              },
+              "AH_g_m3": {
+                "rmse": 1.8069994045191484,
+                "bias": -0.3996963471242098
+              },
+              "mean_airflow_m3_m2_h": 9.828434850145152,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.9032394707859825e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.8393092842077114,
+                "bias": 1.374909296419526
+              },
+              "RH_pp": {
+                "rmse": 11.967769601320095,
+                "bias": -9.067344736641777
+              },
+              "AH_g_m3": {
+                "rmse": 1.7327623612084913,
+                "bias": -0.5951636335089849
+              },
+              "mean_airflow_m3_m2_h": 13.105176929200004,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.075305255429287e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 3,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.994804700537927,
+                "bias": 0.9372288411724968
+              },
+              "RH_pp": {
+                "rmse": 12.398340335944035,
+                "bias": -11.97288228125631
+              },
+              "AH_g_m3": {
+                "rmse": 1.4777273238009176,
+                "bias": -1.3941548960142782
+              },
+              "mean_airflow_m3_m2_h": 1.8380208353909018,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.9976016865612148,
+                "bias": 0.9282386938626827
+              },
+              "RH_pp": {
+                "rmse": 9.94731770598499,
+                "bias": -9.1476155424975
+              },
+              "AH_g_m3": {
+                "rmse": 1.185436194446418,
+                "bias": -0.8941793708104347
+              },
+              "mean_airflow_m3_m2_h": 1.8541753868953945,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.7763568394002505e-15
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 2,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3775827802987544,
+                "bias": 0.972509954093761
+              },
+              "RH_pp": {
+                "rmse": 7.181490362163912,
+                "bias": -7.021703455607387
+              },
+              "AH_g_m3": {
+                "rmse": 0.9046393086493703,
+                "bias": -0.4916000628519477
+              },
+              "mean_airflow_m3_m2_h": 30.9814047731155,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -8.881784197001252e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0608733186072965,
+                "bias": 0.6308913622586463
+              },
+              "RH_pp": {
+                "rmse": 6.573754387233696,
+                "bias": -6.412190582655217
+              },
+              "AH_g_m3": {
+                "rmse": 0.9224723864434509,
+                "bias": -0.6102137477702918
+              },
+              "mean_airflow_m3_m2_h": 40.85786414025901,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        },
+        "bright": {
+          "n": 19,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 3.0443373188006704,
+                "bias": 2.543871717376079
+              },
+              "RH_pp": {
+                "rmse": 13.00828035584681,
+                "bias": -7.966295528900605
+              },
+              "AH_g_m3": {
+                "rmse": 2.374305853766245,
+                "bias": 0.30174064753890223
+              },
+              "mean_airflow_m3_m2_h": 17.905688408980815,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.8698493046318425e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.305641994721147,
+                "bias": 1.615785600364159
+              },
+              "RH_pp": {
+                "rmse": 13.919872656787383,
+                "bias": -9.53540898326563
+              },
+              "AH_g_m3": {
+                "rmse": 2.3680742637117635,
+                "bias": -0.8575448035375788
+              },
+              "mean_airflow_m3_m2_h": 24.92502563065722,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.609547913895527e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 13,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.3082831687249916,
+                "bias": 1.0535544945778577
+              },
+              "RH_pp": {
+                "rmse": 11.22584439312074,
+                "bias": -10.688410199282671
+              },
+              "AH_g_m3": {
+                "rmse": 1.136249138550662,
+                "bias": -0.9526961711268849
+              },
+              "mean_airflow_m3_m2_h": 9.853500056940339,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -5.465713352000771e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.1460697729326976,
+                "bias": 0.820529103751948
+              },
+              "RH_pp": {
+                "rmse": 10.163415446327225,
+                "bias": -9.493222767827692
+              },
+              "AH_g_m3": {
+                "rmse": 1.1632717068648848,
+                "bias": -0.9152277047047677
+              },
+              "mean_airflow_m3_m2_h": 13.1923007593574,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.198570028001156e-16
+            }
+          }
+        }
+      },
+      "24": {
+        "all": {
+          "n": 56,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.182594282006621,
+                "bias": 1.6594657048841472
+              },
+              "RH_pp": {
+                "rmse": 13.018765377153303,
+                "bias": -9.672886962827873
+              },
+              "AH_g_m3": {
+                "rmse": 2.087471880783704,
+                "bias": -0.34988637422737706
+              },
+              "mean_airflow_m3_m2_h": 9.822015470949731,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 9.516197353929913e-17
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.7861509232893378,
+                "bias": 1.1897623796531152
+              },
+              "RH_pp": {
+                "rmse": 11.403234036726877,
+                "bias": -8.50738134282876
+              },
+              "AH_g_m3": {
+                "rmse": 1.744337163266351,
+                "bias": -0.6102185935338329
+              },
+              "mean_airflow_m3_m2_h": 13.107721682493198,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -3.489272363107635e-16
+            }
+          }
+        },
+        "night_closed": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.5730610847998998,
+                "bias": 1.5002581127942927
+              },
+              "RH_pp": {
+                "rmse": 15.870203276515353,
+                "bias": -15.543156572313592
+              },
+              "AH_g_m3": {
+                "rmse": 1.6230460109227114,
+                "bias": -1.569736417452932
+              },
+              "mean_airflow_m3_m2_h": 1.8249548003979292,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 1.3322676295501878e-15
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.5130256533612612,
+                "bias": 1.423095437401396
+              },
+              "RH_pp": {
+                "rmse": 14.134238851698795,
+                "bias": -13.860999822493394
+              },
+              "AH_g_m3": {
+                "rmse": 1.3388836514220854,
+                "bias": -1.3285343828035723
+              },
+              "mean_airflow_m3_m2_h": 1.8258629366693326,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 8.881784197001252e-16
+            }
+          }
+        },
+        "night_full_open": {
+          "n": 7,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 1.1852317883895216,
+                "bias": 0.5027095121419681
+              },
+              "RH_pp": {
+                "rmse": 6.974574421768081,
+                "bias": -5.997043564206322
+              },
+              "AH_g_m3": {
+                "rmse": 0.751014519912001,
+                "bias": -0.6041590107809911
+              },
+              "mean_airflow_m3_m2_h": 5.94445284369569,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 5.075305255429287e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.0309035385206093,
+                "bias": 0.19231729526255034
+              },
+              "RH_pp": {
+                "rmse": 5.766085473125314,
+                "bias": -4.5492961522304824
+              },
+              "AH_g_m3": {
+                "rmse": 0.7057983175992784,
+                "bias": -0.5916506422169855
+              },
+              "mean_airflow_m3_m2_h": 7.140413896838538,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 0.0
+            }
+          }
+        },
+        "bright": {
+          "n": 17,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.922626528113876,
+                "bias": 2.401955439623354
+              },
+              "RH_pp": {
+                "rmse": 10.281977307208024,
+                "bias": -2.9978878781816167
+              },
+              "AH_g_m3": {
+                "rmse": 2.937449089474494,
+                "bias": 1.3494075265195131
+              },
+              "mean_airflow_m3_m2_h": 19.811659461061527,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 2.0898315757650005e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 2.0420514082859644,
+                "bias": 1.2750115657020735
+              },
+              "RH_pp": {
+                "rmse": 10.883744711678846,
+                "bias": -5.228846000889416
+              },
+              "AH_g_m3": {
+                "rmse": 2.240516756058468,
+                "bias": -0.1389965803656255
+              },
+              "mean_airflow_m3_m2_h": 27.74950111715855,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -8.359326303060002e-16
+            }
+          }
+        },
+        "dark": {
+          "n": 16,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 2.051759955864547,
+                "bias": 1.4356808537579142
+              },
+              "RH_pp": {
+                "rmse": 12.4777327264535,
+                "bias": -11.086898387667748
+              },
+              "AH_g_m3": {
+                "rmse": 1.1580061723755224,
+                "bias": -0.7784328192884641
+              },
+              "mean_airflow_m3_m2_h": 3.884221205964296,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 6.661338147750939e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 1.9715994177663503,
+                "bias": 1.2248897802257757
+              },
+              "RH_pp": {
+                "rmse": 10.520596993474914,
+                "bias": -9.023872331649505
+              },
+              "AH_g_m3": {
+                "rmse": 1.1252871177160115,
+                "bias": -0.586995320264454
+              },
+              "mean_airflow_m3_m2_h": 4.345701386811911,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": -1.1102230246251565e-16
+            }
+          }
+        },
+        "wet_observed_RH_ge_90": {
+          "n": 4,
+          "scores": {
+            "native_1p8": {
+              "T_C": {
+                "rmse": 0.8048178686179067,
+                "bias": 0.6581546041843764
+              },
+              "RH_pp": {
+                "rmse": 17.282685240135205,
+                "bias": -15.962140552127043
+              },
+              "AH_g_m3": {
+                "rmse": 1.7982737742075616,
+                "bias": -1.6872670260556792
+              },
+              "mean_airflow_m3_m2_h": 3.8864395452938587,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            },
+            "open_geometry_plus_condensate_routing": {
+              "T_C": {
+                "rmse": 0.7792294987902016,
+                "bias": 0.5995133064146114
+              },
+              "RH_pp": {
+                "rmse": 16.81304505966063,
+                "bias": -15.381300974768859
+              },
+              "AH_g_m3": {
+                "rmse": 1.7778580161313122,
+                "bias": -1.6424170718096058
+              },
+              "mean_airflow_m3_m2_h": 4.6043193997411,
+              "n_any_5min_under_original_AH_guard": 0,
+              "n_total_5min_under_original_AH_guard": 0,
+              "mean_internal_AH_minus_reported_AH_g_m3": 4.440892098500626e-16
+            }
+          }
+        }
+      }
+    }
+  }
+}

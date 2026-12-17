@@ -1,0 +1,492 @@
+{
+  "schema": "agc-parameter-evidence-overlay-v1",
+  "created_at_utc": "2026-09-30T02:20:50.924222+00:00",
+  "status": "exact_B7_binding_crosswalk_candidate_values_not_AGC_calibration",
+  "model_status": "experimental",
+  "promotion_status": "hold",
+  "purpose": "Fill row-level metadata states for eight shared-airflow parameters using exact parameter source-entry bindings serialized by the fixed B7 pilot. Runtime scenarios, reference anchors and AGC observations remain distinct.",
+  "input_sources": [
+    {
+      "path": "C:/Users/kyle/greenhouse simulation/docs/results/v2_shared_airflow_candidate_parameters_20260917.json",
+      "sha256": "1aaa21e5d0abdead7983067eb44220512ca28e00532ba5e657700ed36f342aa9"
+    },
+    {
+      "path": "C:/Users/kyle/greenhouse simulation/docs/results/agc_v2_b7_free_run_pilot_mugrow_20260930_r12.json",
+      "sha256": "6e7a5b75b4073628f61c1a0171b17ea7eb8ce90f7c7ad7c73ac7108022d8f656"
+    }
+  ],
+  "parameters": [
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[0]",
+      "parameter_name": "floor_area_m2",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "floor_area_m2",
+          "value": null,
+          "unit": "m2",
+          "candidate_scenario": 96.0,
+          "candidate_scenario_source": "AGC official compartment gross area; geometry basis requires verification for each channel/model",
+          "calibration_status": "documented_geometry_not_ventilation_calibrated",
+          "evidence_level": "official_document"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.area.floor.total",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[0]",
+          "parameter_name": "floor_area_m2",
+          "local_model_field": "ventilation_parameters.floor_area_m2",
+          "runtime_value": 1.0,
+          "unit": "m2",
+          "area_basis": "whole_compartment_floor_area",
+          "value_origin": "synthetic_scenario",
+          "value_source": "explicit synthetic replay scenario; not AGC calibrated",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_ventilation_fitted; gross compartment area is documented but its control-volume mapping requires verification",
+          "prior_range_status": "official gross-area anchor; area mapping unresolved; not a statistical prior",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "missing geometry remains unknown; shared-airflow step rejects the candidate configuration; no automatic V1 fallback"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[1]",
+      "parameter_name": "leeward_roof_vent_area_m2",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "leeward_roof_vent_area_m2",
+          "value": null,
+          "unit": "m2 effective opening",
+          "prior_low": null,
+          "prior_high": null,
+          "source": "AGC confirms a leeward roof window; no effective area found",
+          "calibration_status": "unknown"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.geometry.vent.roof.leeward.effective_area",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[1]",
+          "parameter_name": "leeward_roof_vent_area_m2",
+          "local_model_field": "ventilation_parameters.leeward_roof_vent_area_m2",
+          "runtime_value": 0.08,
+          "unit": "m2 effective opening",
+          "area_basis": "whole_compartment_opening_area",
+          "value_origin": "synthetic_scenario",
+          "value_source": "explicit synthetic replay scenario; not AGC calibrated",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_identified_from_AGC; separate effective leeward opening area is not published",
+          "prior_range_status": "AGC effective-area value and validated range unavailable; scenarios are not statistical priors",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "missing separate effective area rejects the shared-airflow step; side-window area is not substituted and no automatic V1 fallback occurs"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[2]",
+      "parameter_name": "windward_roof_vent_area_m2",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "windward_roof_vent_area_m2",
+          "value": null,
+          "unit": "m2 effective opening",
+          "prior_low": null,
+          "prior_high": null,
+          "source": "AGC confirms a windward roof window; no effective area found",
+          "calibration_status": "unknown"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.geometry.vent.roof.windward.effective_area",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[2]",
+          "parameter_name": "windward_roof_vent_area_m2",
+          "local_model_field": "ventilation_parameters.windward_roof_vent_area_m2",
+          "runtime_value": 0.12,
+          "unit": "m2 effective opening",
+          "area_basis": "whole_compartment_opening_area",
+          "value_origin": "synthetic_scenario",
+          "value_source": "explicit synthetic replay scenario; not AGC calibrated",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_identified_from_AGC; separate effective windward opening area is not published",
+          "prior_range_status": "AGC effective-area value and validated range unavailable; scenarios are not statistical priors",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "missing separate effective area rejects the shared-airflow step; side-window area is not substituted and no automatic V1 fallback occurs"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[4]",
+      "parameter_name": "effective_air_volume_m3_m2",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "effective_air_volume_m3_m2",
+          "value": null,
+          "unit": "m3 air per m2 floor",
+          "candidate_scenarios": [
+            3.0,
+            4.13
+          ],
+          "candidate_scenario_sources": [
+            "existing V1 effective baseline",
+            "document-derived below-eave scenario"
+          ],
+          "calibration_status": "scenario_only"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.control_volume.air.effective_volume",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[4]",
+          "parameter_name": "effective_air_volume_m3_m2",
+          "local_model_field": "ventilation_parameters.effective_air_volume_m3_m2",
+          "runtime_value": 3.0,
+          "unit": "m3 air per m2 floor",
+          "area_basis": "per_floor_area",
+          "value_origin": "analyst_scenario",
+          "value_source": "analyst-selected replay scenario; registry row is a reference anchor, not the runtime value",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_identified_from_AGC; volume alternatives are analyst scenarios and are coupled to the volume basis",
+          "prior_range_status": "analyst scenario alternatives only; not a statistical prior",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "missing volume makes the candidate unconfigured and the shared-airflow step rejects; no silent default or V1 fallback"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[8]",
+      "parameter_name": "insect_screen_factor",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "insect_screen_factor",
+          "value": null,
+          "unit": "dimensionless effective flow multiplier in [0,1]",
+          "source": "GreenLight Vanthoor 2011 Eq. 8.70 maps screen porosity to ventilation reduction; AGC mesh dimensions do not determine porosity",
+          "calibration_status": "unknown_for_AGC"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.ventilation.insect_screen_factor",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[8]",
+          "parameter_name": "insect_screen_factor",
+          "local_model_field": "ventilation_parameters.insect_screen_factor",
+          "runtime_value": 1.0,
+          "unit": "dimensionless",
+          "area_basis": "not_applicable",
+          "value_origin": "analyst_scenario_default",
+          "value_source": "explicit candidate assumption; AGC screen porosity/restriction is unknown",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_identified_from_AGC; published mesh size does not establish porosity or ventilation reduction",
+          "prior_range_status": "AGC porosity and validated range unavailable; no statistical prior",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "candidate instance value is reported; values outside [0,1] are rejected; no AGC porosity is inferred"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[9]",
+      "parameter_name": "air_heat_capacity_j_kg_k",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "present",
+        "prior_high": "present",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "air_heat_capacity_j_kg_k",
+          "value": null,
+          "candidate_scenario": 1005.0,
+          "unit": "J kg-1 K-1",
+          "prior_low": 900.0,
+          "prior_high": 1200.0,
+          "source": "docs/parameter_registry_v1.json#air_heat_capacity_j_kg_k; local V1 engineering prior",
+          "candidate_scenario_status": "explicit local engineering prior; not AGC calibrated and not a GreenLight default",
+          "calibration_status": "not_calibrated_to_AGC",
+          "evidence_level": "engineering_prior_not_AGC_observation"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.air.heat_capacity",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[9]",
+          "parameter_name": "air_heat_capacity_j_kg_k",
+          "local_model_field": "air_heat_capacity_j_kg_k",
+          "runtime_value": 1005.0,
+          "unit": "J kg-1 K-1",
+          "area_basis": "per_dry_air_mass",
+          "value_origin": "registered_engineering_prior",
+          "value_source": "runtime value is the local V1 engineering prior recorded in docs/parameter_registry_v1.json#air_heat_capacity_j_kg_k; not an AGC estimate or GreenLight default",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "not_an_AGC_fitted_parameter; local engineering prior, not an estimated greenhouse parameter",
+          "prior_range_status": "local engineering prior range 900-1200 J kg-1 K-1; not a statistical prior",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "must be explicitly supplied as finite and positive; constructor rejects invalid values; no external default substitution",
+          "prior_low": 900.0,
+          "prior_high": 1200.0,
+          "prior_source": "docs/parameter_registry_v1.json#air_heat_capacity_j_kg_k",
+          "prior_status": "local_engineering_prior_not_AGC_calibrated"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[10]",
+      "parameter_name": "co2_inventory_mapping_kg_co2_kg_dry_air_ppm",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "explicit_not_applicable",
+        "reference_value": "explicit_not_applicable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "explicit_not_applicable",
+        "identifiability_status": "present",
+        "prior_low": "explicit_not_applicable",
+        "prior_high": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "default_allowed": "explicit_not_applicable",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "co2_inventory_mapping_kg_co2_kg_dry_air_ppm",
+          "value": null,
+          "unit": "kg CO2 kg-1 dry air ppm-1",
+          "derivation": "PhysicalState.inventories.co2_capacity_kg_m2_ppm / indoor dry-air inventory kg_m2",
+          "source": "existing explicit inventory adapter; effective mapping retained for state consistency",
+          "calibration_status": "effective_mapping_not_independently_validated"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "state_derived_inventory_conversion_not_a_scalar_parameter",
+        "binding": {
+          "parameter_name": "co2_inventory_mapping_kg_co2_kg_dry_air_ppm",
+          "local_model_field": "InventoryState.co2_capacity_kg_m2_ppm / sum(PhysicalState.dry_air_mass_by_node_kg_m2.values())",
+          "runtime_value": null,
+          "unit": "kg CO2 kg-1 dry air ppm-1",
+          "area_basis": "derived_per_dry_air_mass_from_current_control_volume_state",
+          "value_origin": "state_derived_each_step_not_configured_parameter",
+          "value_source": "greenhouse_digital_twin/climate/shared_ventilation.py: co2_capacity_per_dry_air = co2_capacity / total_dry_air",
+          "source_version": "local runtime source; implementation mapping, not external reference value",
+          "calibration_status": "not_applicable_state_derived_mapping_not_a_fitted_parameter",
+          "evidence_level": "direct_local_code_evidence",
+          "identifiability_status": "not_an_independent_parameter; derived from current CO2 inventory capacity and dry-air inventory",
+          "prior_low": null,
+          "prior_high": null,
+          "prior_range_status": "not_applicable_state_derived_mapping_no_prior_interval",
+          "runtime_default_policy": "not_applicable_no_scalar_runtime_default",
+          "initialization_policy": "derived from current PhysicalState inventories each internal step",
+          "fallback_policy": "reject the step if CO2 capacity or total dry-air mass is non-finite or non-positive"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[11]",
+      "parameter_name": "leakage_coefficient_m_s",
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "present",
+        "explicit_value": "present",
+        "reference_value": "explicit_unknown_or_unavailable",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "present",
+        "prior_low": "explicit_unknown_or_unavailable",
+        "prior_high": "explicit_unknown_or_unavailable",
+        "prior_range_status": "present",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "registry_row": {
+          "name": "leakage_coefficient_m_s",
+          "value": null,
+          "unit": "m s-1",
+          "candidate_scenario": 0.00015,
+          "source": "Legacy NaturalVentilationParameters fallback used only when leakage_velocity_factor is None; the shared-airflow candidate preserves this compatibility behavior",
+          "calibration_status": "explicit_legacy_candidate_fallback_not_AGC_calibrated",
+          "evidence_level": "candidate_assumption_not_AGC_observation"
+        },
+        "component_id": "shared_airflow",
+        "mapping_kind": "exact_source_entry_binding_in_fixed_B7_candidate_replay",
+        "binding": {
+          "parameter_id": "agc.v2.shared_airflow.ventilation.legacy_leakage_coefficient",
+          "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[11]",
+          "parameter_name": "leakage_coefficient_m_s",
+          "local_model_field": "ventilation_parameters.leakage_coefficient_m_s",
+          "runtime_value": 0.00015,
+          "unit": "m s-1",
+          "area_basis": "not_applicable",
+          "value_origin": "legacy_compatibility_fallback_scenario",
+          "value_source": "legacy NaturalVentilationParameters fallback retained by the candidate when leakage_velocity_factor is None; not AGC calibrated",
+          "source_version": "GreenLight@e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f;Greenhouses-Library@89ae0e8097eb0751abce2013d304fa5f9c09b885",
+          "calibration_status": "not_AGC_calibrated",
+          "evidence_level": "candidate_parameter_binding",
+          "identifiability_status": "inactive_in_shared_airflow_when_dimensionless_leakage_factor_is_required; legacy field is not an AGC estimate",
+          "prior_range_status": "legacy compatibility scenario only; not a statistical prior",
+          "runtime_default_policy": "shared_airflow is opt-in; this candidate value (including any dataclass default) is reported and never changes V1",
+          "initialization_policy": "not_applicable",
+          "fallback_policy": "not used as a substitute in the shared-airflow equation; retain only as a legacy compatibility field"
+        },
+        "runtime_value_is_AGC_measurement": false,
+        "candidate_parameter_is_AGC_calibrated": false,
+        "reference_value": "not supplied by this runtime binding; see separate pinned-source overlay where applicable"
+      }
+    }
+  ],
+  "evidence_boundary": {
+    "runtime_values_are_AGC_measurements": false,
+    "agc_parameter_calibration_claimed": false,
+    "pinned_reference_seed_is_AGC_default": false,
+    "V1_defaults_changed": false,
+    "reference_value_absence_means_not_registered_here": true
+  }
+}

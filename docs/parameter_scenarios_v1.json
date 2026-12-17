@@ -1,0 +1,632 @@
+{
+  "schema": "agc-greenhouse-parameter-scenarios-v1",
+  "status": "provisional_engineering_ranges",
+  "interpretation": "Ranges support sensitivity and bounded counterfactuals; they are not posterior confidence intervals.",
+  "source_parameter_registry": "docs/parameter_registry_v1.json",
+  "parameters": [
+    {
+      "parameter": "action_max_heating_request",
+      "low": 0.9,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Normalized heating command boundary.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "air_density_kg_m3",
+      "low": 1.14,
+      "base": 1.2,
+      "high": 1.26,
+      "rationale": "Physical prior; not temperature/pressure adaptive.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "air_heat_capacity_j_kg_k",
+      "low": 954.75,
+      "base": 1005.0,
+      "high": 1055.25,
+      "rationale": "Physical prior; composition effects are outside V1.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "air_structure_coupling_w_m2_k",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Optional two-node air/structure coupling candidate; zero disables it in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "blackout_screen_transmission_reduction",
+      "low": 0.6375,
+      "base": 0.85,
+      "high": 1.0,
+      "rationale": "Blackout-screen optical prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "canopy_extinction_coefficient",
+      "low": 0.35,
+      "base": 0.7,
+      "high": 1.0499999999999998,
+      "rationale": "Beer-Lambert canopy interception placeholder; AGC has no direct absorbed-PAR measurement.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_actuator_efficiency",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "CO2 delivery efficiency prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_actuator_saturation_request",
+      "low": 1.0,
+      "base": 1.0,
+      "high": 1.5,
+      "rationale": "CO2 delivery saturation scale; one disables additional saturation.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_air_capacity_kg_m2_ppm",
+      "low": 1.35e-06,
+      "base": 1.8e-06,
+      "high": 2.25e-06,
+      "rationale": "Physical-capacity diagnostic separated from effective dosage conversion.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_canopy_exchange_s_inv",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Optional air/canopy CO2 mixing rate; zero disables the unobserved second node.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_dosage_to_ppm_m2_kg",
+      "low": 100000.0,
+      "base": 200000.0,
+      "high": 300000.0,
+      "rationale": "Effective dosage mapping; AGC dosage/state semantic conflict unresolved.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_injection_retention_efficiency",
+      "low": 0.18,
+      "base": 0.36,
+      "high": 0.54,
+      "rationale": "Explicit retained fraction linking metered dosage to the physical CO2 air-capacity conversion; initialized from the effective mapping, not independently identified.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_injection_scale_ppm_s",
+      "low": 0.06,
+      "base": 0.12,
+      "high": 0.18,
+      "rationale": "Command-side gas injection placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_max_injection_request",
+      "low": 0.9,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Normalized CO2 command boundary.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_max_request_rate_per_s",
+      "low": 0.0008333333333333334,
+      "base": 0.0016666666666666668,
+      "high": 0.0025,
+      "rationale": "CO2 request slew-limit prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_ventilation_gain_s_inv",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Optional effective CO2 exchange gain from measured window opening; zero disables the mapping.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_ventilation_multiplier",
+      "low": 0.5,
+      "base": 1.0,
+      "high": 1.5,
+      "rationale": "Effective CO2 exchange multiplier on physical ventilation; not a separate airflow measurement.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "co2_ventilation_opening_saturation",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Diagnostic effective CO2 mixing saturation at larger window openings; zero disables the term.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "cover_transmission",
+      "low": 0.648,
+      "base": 0.72,
+      "high": 0.792,
+      "rationale": "Optical placeholder pending cover/screen-separated calibration.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_co2_half_saturation_ppm",
+      "low": 225.0,
+      "base": 300.0,
+      "high": 375.0,
+      "rationale": "Simplified crop CO2 response prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_maintenance_fraction_per_day",
+      "low": 0.0015,
+      "base": 0.003,
+      "high": 0.0045000000000000005,
+      "rationale": "Simplified crop maintenance prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_max_lai",
+      "low": 6.0,
+      "base": 8.0,
+      "high": 10.0,
+      "rationale": "Simplified LAI ceiling prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_maximum_biomass_growth_kg_m2_s",
+      "low": 1e-08,
+      "base": 2e-08,
+      "high": 3.0000000000000004e-08,
+      "rationale": "Simplified crop closure prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_reference_ppfd_umol_m2_s",
+      "low": 375.0,
+      "base": 500.0,
+      "high": 625.0,
+      "rationale": "Simplified crop light response prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_specific_leaf_area_m2_kg",
+      "low": 13.5,
+      "base": 18.0,
+      "high": 22.5,
+      "rationale": "Simplified LAI closure prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "crop_transpiration_coeff_kg_m2_s_pa",
+      "low": 6e-11,
+      "base": 1.2e-10,
+      "high": 1.8e-10,
+      "rationale": "Crop/compartment parameter; pooled structure is not accepted.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "effective_air_volume_m3_m2",
+      "low": 1.5,
+      "base": 3.0,
+      "high": 4.5,
+      "rationale": "Structural placeholder controlling moisture and CO2 capacity.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "energy_screen_transmission_reduction",
+      "low": 0.41250000000000003,
+      "base": 0.55,
+      "high": 0.6875,
+      "rationale": "Energy-screen optical prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "envelope_heat_loss_w_m2_k",
+      "low": 1.25,
+      "base": 2.5,
+      "high": 3.75,
+      "rationale": "Thermal diagnostic was boundary-sensitive; retain structural uncertainty.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "heat_emission_gain",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Signed AGC pyrgeometer heat flux; gain is an explicit disturbance-mapping uncertainty.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "heating_efficiency",
+      "low": 0.855,
+      "base": 0.95,
+      "high": 0.9974999999999999,
+      "rationale": "Command-side heating efficiency prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "heating_max_heat_w_m2",
+      "low": 187.5,
+      "base": 250.0,
+      "high": 312.5,
+      "rationale": "Command-side heating capacity prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "heating_max_request_rate_per_s",
+      "low": 0.0008333333333333334,
+      "base": 0.0016666666666666668,
+      "high": 0.0025,
+      "rationale": "Heating request slew-limit prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "heating_time_constant_s",
+      "low": 450.0,
+      "base": 900.0,
+      "high": 1350.0,
+      "rationale": "Heating pipe response-time prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "humidity_ventilation_gain_s_inv",
+      "low": 5e-05,
+      "base": 0.0001,
+      "high": 0.00015000000000000001,
+      "rationale": "Effective moisture exchange gain; window position is not a unique airflow measurement.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "irrigation_efficiency",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Irrigation delivery efficiency prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "irrigation_max_duration_s",
+      "low": 450.0,
+      "base": 900.0,
+      "high": 1350.0,
+      "rationale": "Irrigation duration boundary.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "irrigation_max_flow_kg_m2_s",
+      "low": 5e-06,
+      "base": 1e-05,
+      "high": 1.5000000000000002e-05,
+      "rationale": "Irrigation flow prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "irrigation_response_time_constant_s",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Irrigation pulse lag; no direct valve command response stream is available.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "irrigation_saturation_flow_fraction",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Irrigation flow saturation fraction.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "latent_heat_vaporization_j_kg",
+      "low": 2205000.0,
+      "base": 2450000.0,
+      "high": 2695000.0,
+      "rationale": "Physical coupling between transpiration and sensible energy; not an AGC-fitted parameter.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_efficiency",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "LED electrical-to-optical effectiveness prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_heat_fraction",
+      "low": 0.175,
+      "base": 0.35,
+      "high": 0.5249999999999999,
+      "rationale": "LED heat contribution prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_max_electrical_w_m2",
+      "low": 150.0,
+      "base": 200.0,
+      "high": 250.0,
+      "rationale": "LED electrical capacity prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_max_ppfd_umol_m2_s",
+      "low": 135.0,
+      "base": 180.0,
+      "high": 225.0,
+      "rationale": "Descriptive AGC LED initialization; sensor-position uncertainty remains.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_response_time_constant_s",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "LED actuator lag; measured activation is available but raw command response is not.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "led_saturation_activation_pct",
+      "low": 75.0,
+      "base": 100.0,
+      "high": 100.0,
+      "rationale": "LED activation saturation boundary.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "observed_heating_energy_efficiency",
+      "low": 0.25,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Metered heating energy is an observed boundary; effective heat fraction remains a provisional scenario parameter.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "observed_pipe_heat_gain_w_m2_k",
+      "low": 3.8888888888888884,
+      "base": 5.555555555555555,
+      "high": 7.222222222222222,
+      "rationale": "Observed-output mapping; not yet jointly calibrated.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "outdoor_pressure_pa",
+      "low": 99298.5,
+      "base": 101325.0,
+      "high": 103351.5,
+      "rationale": "Standard-pressure prior because AGC has no pressure channel.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "par_from_global_radiation",
+      "low": 0.6375,
+      "base": 0.85,
+      "high": 1.0625,
+      "rationale": "Descriptive AGC PAR initialization; sensor and optical uncertainty remain.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "photosynthesis_scale_ppm_s",
+      "low": 0.0003,
+      "base": 0.0006,
+      "high": 0.0009,
+      "rationale": "Crop/compartment parameter; CO2 fit has not passed joint validation.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "root_zone_drain_fraction",
+      "low": 0.125,
+      "base": 0.25,
+      "high": 0.375,
+      "rationale": "Root-zone drainage placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "root_zone_drainage_onset_fraction",
+      "low": 0.15000000000000002,
+      "base": 0.2,
+      "high": 0.25,
+      "rationale": "Hydraulic drainage onset threshold for the volumetric root-zone state.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "root_zone_effective_depth_m",
+      "low": 0.15000000000000002,
+      "base": 0.2,
+      "high": 0.25,
+      "rationale": "Effective depth required to convert volumetric root-zone water content to mass per floor area.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "root_zone_water_capacity",
+      "low": 0.22499999999999998,
+      "base": 0.3,
+      "high": 0.375,
+      "rationale": "Substrate water capacity placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "screen_efficiency",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Screen position actuation effectiveness prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "screen_heat_loss_reduction",
+      "low": 0.175,
+      "base": 0.35,
+      "high": 0.5249999999999999,
+      "rationale": "Screen thermal property placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "screen_max_rate_pct_per_s",
+      "low": 0.125,
+      "base": 0.25,
+      "high": 0.375,
+      "rationale": "Screen slew-limit prior.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "screen_saturation_position_pct",
+      "low": 75.0,
+      "base": 100.0,
+      "high": 100.0,
+      "rationale": "Screen position saturation boundary.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "solar_heat_gain_fraction",
+      "low": 0.24499999999999997,
+      "base": 0.35,
+      "high": 0.45499999999999996,
+      "rationale": "Thermal solar gain is separated from optical cover transmission; trajectory initialization only.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "thermal_capacity_j_m2_k",
+      "low": 8400000.0,
+      "base": 12000000.0,
+      "high": 15600000.0,
+      "rationale": "Structural placeholder; broad envelope for thermal identification.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "thermal_input_to_air_fraction",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Optional two-node sensible-gain partition candidate.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "thermal_storage_capacity_j_m2_k",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Optional two-node structural candidate; zero disables it in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "thermal_ventilation_gain_w_m2_k",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 100.0,
+      "rationale": "Optional opening-and-wind sensible exchange coefficient; zero disables the effective mapping.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "thermal_ventilation_multiplier",
+      "low": 0.5,
+      "base": 1.0,
+      "high": 1.5,
+      "rationale": "Effective sensible-heat exchange multiplier on physical ventilation; not a separate airflow measurement.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "unresolved_co2_flux_opening_gain_ppm_s_per_fraction",
+      "low": -0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Opening-conditioned unresolved CO2 flux diagnostic; zero in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "unresolved_co2_flux_par_gain_ppm_s_per_umol",
+      "low": -0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "PAR-conditioned unresolved CO2 flux diagnostic; zero in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "unresolved_co2_flux_ppm_s",
+      "low": -10.0,
+      "base": 0.0,
+      "high": 10.0,
+      "rationale": "Shared additive CO2 residual candidate estimated from one-step innovations; zero in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "unresolved_heat_flux_w_m2",
+      "low": -500.0,
+      "base": 0.0,
+      "high": 500.0,
+      "rationale": "Shared additive heat residual candidate estimated from one-step innovations; zero in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "unresolved_moisture_flux_kg_m2_s",
+      "low": -0.0001,
+      "base": 0.0,
+      "high": 0.0001,
+      "rationale": "Shared additive moisture residual candidate estimated from one-step innovations; zero in the base profile.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_buoyancy_gain",
+      "low": 0.075,
+      "base": 0.15,
+      "high": 0.22499999999999998,
+      "rationale": "Natural ventilation buoyancy response placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_efficiency",
+      "low": 0.75,
+      "base": 1.0,
+      "high": 1.0,
+      "rationale": "Effective airflow efficiency prior; no direct airflow meter is available.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_max_air_changes_per_hour",
+      "low": 15.0,
+      "base": 30.0,
+      "high": 45.0,
+      "rationale": "Natural ventilation effective capacity placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_max_opening_rate_pct_per_s",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Natural-ventilation actuator slew limit; zero is the explicit immediate-response base assumption.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_response_time_constant_s",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Natural-ventilation actuator lag; no direct command response stream is available.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_saturation_gain",
+      "low": 0.0,
+      "base": 0.0,
+      "high": 0.0,
+      "rationale": "Optional nonlinear airflow saturation; zero disables the term.",
+      "evidence_status": "provisional_engineering_range"
+    },
+    {
+      "parameter": "ventilation_wind_gain",
+      "low": 0.35,
+      "base": 0.7,
+      "high": 1.0499999999999998,
+      "rationale": "Natural ventilation wind response placeholder.",
+      "evidence_status": "provisional_engineering_range"
+    }
+  ]
+}

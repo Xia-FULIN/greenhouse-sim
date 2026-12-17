@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>主办方参数对接清单（修订版）· 为什么现在还算不准？</title>
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --card: #ffffff;
+      --border: #d9e4de;
+      --text: #18261f;
+      --muted: #5a6d63;
+      --accent: #14805a;
+      --accent-soft: #e7f5ef;
+      --p0: #dc2626;
+      --p1: #d97706;
+      --p2: #0284c7;
+      --shadow: 0 2px 10px rgba(20, 40, 30, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { font-weight: 800; font-size: 1.06rem; color: var(--accent); }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-tab {
+      padding: 6px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .nav-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 22px 60px; }
+    .hero {
+      background: linear-gradient(135deg, #115e43 0%, #14805a 60%, #0f766e 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.48rem; }
+    .hero p { margin: 0; font-size: 0.94rem; opacity: 0.94; max-width: 920px; }
+
+    .known-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.89rem;
+    }
+    .known-box h2 { margin: 0 0 6px; font-size: 1rem; color: #166534; }
+    .known-box ul { margin: 0; padding-left: 18px; }
+    .known-box li { margin-bottom: 4px; }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      background: #e6f4ee;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f5132;
+    }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 24px 0 12px;
+      font-size: 1.14rem;
+      font-weight: 800;
+    }
+    .badge-p {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .badge-p.p0 { background: var(--p0); }
+    .badge-p.p1 { background: var(--p1); }
+    .badge-p.p2 { background: var(--p2); }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .item-card.p0 { border-left: 5px solid var(--p0); }
+    .item-card.p1 { border-left: 5px solid var(--p1); }
+    .item-card.p2 { border-left: 5px solid var(--p2); }
+
+    .item-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .item-hdr h3 { margin: 0; font-size: 1.03rem; }
+    .impact-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .ex-box {
+      background: #fafcfb;
+      border: 1px solid #e4ece8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+    }
+    .ex-box .ex-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ask-box {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ask-text { flex: 1; }
+    .ask-en { display: block; margin-top: 4px; color: #334155; font-style: italic; }
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .note-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      font-size: 0.89rem;
+      color: #78350f;
+    }
+    .note-box h2 { margin: 0 0 6px; font-size: 1rem; }
+
+    .copy-all-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 26px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🌱 温室模拟平台 · 主办方参数对接清单（务实修订版）</div>
+    <nav class="nav-tabs">
+      <a class="nav-tab" href="greenhouse_platform.html">单温室 3D 模拟</a>
+      <a class="nav-tab" href="six_compartments.html">四届自主温室挑战赛</a>
+      <a class="nav-tab" href="project_summary.html">白话技术全景文档</a>
+      <a class="nav-tab active" href="organizer_wishlist.html">主办方对接清单</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>找主办方（WUR）对接什么参数最值钱、最有可能要到？</h1>
+      <p>
+        已剔除“商业机密（Hoogendoorn 环控电脑底层算法）”以及“第 4 届技术文档里已经写明的信息”，
+        只保留<strong>主办方大概率愿意提供、且拿到后能立刻显著提升模拟精度</strong>的 6 项核心问题（附中英文可直接复制话术）。
+      </p>
+    </div>
+
+    <div class="known-box">
+      <h2>✅ 先对齐我们已经从官方文档里查到的信息（不用再重复问主办方）</h2>
+      <ul>
+        <li><b>第 4 届供暖折算公式已知</b>（官方技术文档第 25 页）：水泵开启时，底管散热量 <code>P_piperail = (T_pipe - T_air) × 2 [W/m²]</code>，每 5 分钟求和除以 12000 即为 <code>kWh/m²</code>；CO₂ 阀门额定流量为 <code>0.125 g/m²/min</code>；8 盏 LED 满载 <code>792 W/盏</code>。</li>
+        <li><b>第 4 届隔间结构对称布局已知</b>（官方技术文档第 4 页 Figure 2）：8 间相同 <code>9.6×10m</code> 隔间中 2 间空置、6 间参赛；每间都是 <b>1 面外墙 + 1 面相邻隔间墙 + 2 面走廊墙</b>。</li>
+        <li><b>第 4 届双层帘幕具体型号与官方参数已知</b>（源自第 4 届官方论文第 4 页与瑞典 Ludvig Svensson 厂商手册）：
+          <br/>• 上层透明保温幕 <code>LUXOUS 1547 D FR</code>：节能率 <b>47%</b>，直射遮光 <b>15%</b>（NEN 2675: 19%），散射遮光 <b>24%</b>（NEN 2675: 30%），克重 51 g/m²；
+          <br/>• 下层防光污染遮光幕 <code>OBSCURA 9950 FR W</code>：PAR 遮光率 <b>99%</b>，节能率 <b>50%</b>，双面白色多孔透气结构（底面可反射夜间 LED 补光），克重 67 g/m²。
+        </li>
+        <li><b>Hoogendoorn IISI 商业底层控制算法属商业机密</b>，主办方不会公开源码，因此我们不再问底层算法，改靠实测数据反推或只问公开的比赛安全保护规则。</li>
+      </ul>
+    </div>
+
+    <!-- P0 -->
+    <div class="sec-title">
+      <span class="badge-p p0">P0 · 必问（最值钱、对方也方便给）</span>
+      拿到这 3 项，热环境、湿度、光照和供暖能耗的误差会立刻压下来
+    </div>
+
+    <div class="item-card p0">
+      <div class="item-hdr">
+        <h3>1. 温室整体建筑围护材质 + 前 3 届帘幕型号确认 + 夏季白灰遮阳记录</h3>
+        <span class="impact-tag">直接改善：夏季晴天温度、光照 PAR 与夜间漏热</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">已知什么、还缺什么（大白话）</div>
+          第 4 届的两层帘幕型号我们已经查实（斯文森 <code>LUXOUS 1547 D FR</code> 和 <code>OBSCURA 9950 FR W</code>），厂商参数也已查齐。现在缺的是：<b>① 整个温室的建筑材质</b>（屋顶玻璃是普通浮法还是漫反射玻璃、透光率多少？外墙和隔断墙是单层玻璃还是中空板？地面材质是什么？）；<b>② 第 1–3 届是否也用了完全相同的这两款斯文森帘幕</b>（尤其第 3 届夏季白天拉了 60% 下层幕时仍透光）；<b>③ 第 3 届夏天涂白灰的日期和遮光率</b>。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          不再靠“盲猜”来凑屋顶透光率和墙体保温系数，换季和不同天气下的温度误差（尤其是夏天晴天）能直接降一截。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>我们已从第 4 届论文确认双层帘幕为 Svensson <code>LUXOUS 1547 D FR</code> 与 <code>OBSCURA 9950 FR W</code>。请问能否补充 Bleiswijk 实验隔间的整体建筑材质参数（屋顶玻璃类型与透光率、外墙/隔断墙与地面材质）、第 1–3 届是否使用相同帘幕型号，以及夏季实验（如第 3 届夏季）屋顶涂白灰遮阳的日期与遮光比例？
+          <span class="ask-en">EN: From the AGC #4 paper we confirmed the two screens are Svensson LUXOUS 1547 D FR and OBSCURA 9950 FR W. Could you share the remaining greenhouse envelope specs (roof glass type/transmittance, outer/partition wall and floor materials), confirm whether AGC #1–#3 used the exact same screen models, and provide any summer whitewash/chalk coating dates and shading percentages?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <div class="item-card p0">
+      <div class="item-hdr">
+        <h3>2. 高压喷雾加湿（Fogging）的实际开关/耗水记录与额定流量</h3>
+        <span class="impact-tag">直接改善：湿度误差（尤其是夏天 13.9%）与午后降温</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">我们现在缺什么（大白话）</div>
+          公开数据只给了湿度目标值，<b>完全没有记录高压喷雾加湿系统什么时候开了、每小时喷了多少水</b>。夏天太阳毒的时候喷雾一开，湿度涨上去的同时会把室温拉低好几度，缺这个记录就像算室温却不知道加湿降温开了没。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          直接攻克目前最弱的湿度误差（平时 7–8%、夏季生菜 13.9%），同时消除夏季午后的温度过热偏差。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>请问各届实验隔间是否实际启用了高压喷雾加湿？能否提供喷雾系统的 5 分钟开关/占空比记录，以及单个隔间的额定喷雾量（g/m²/h）？
+          <span class="ask-en">EN: Was the high-pressure fogging system actively used in the compartments? If so, could you share 5-min fogging activation/valve logs (or daily fogging water use) and the rated nozzle capacity (g/m²/h)?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <div class="item-card p0">
+      <div class="item-hdr">
+        <h3>3. 第 1–3 届的暖气管网规格（尤其是生长管系数）与热耗折算口径</h3>
+        <span class="impact-tag">直接改善：第 1–2 届供暖能耗偏差（当前约 24–28%）</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">我们已知什么、还缺什么（大白话）</div>
+          第 4 届技术文档已经写明了底管公式 <code>(T_pipe - T_air) × 2</code>（且第 4 届没有生长管）。但第 1 届（黄瓜）和第 2 届（樱桃番茄）除了底管还有悬在半空的<b>生长管（grow pipe）</b>，第 2 届现在供暖低估了 24%，我们想知道前 3 届的底管/生长管管径、铺设长度和折算系数是否和第 4 届不同。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          彻底消除不同届次之间“管温一样但算出来的热量对不上”的问题，让能耗对比真正可信。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>我们已从第 4 届技术文档了解到轨管散热按 <code>(T_pipe - T_air) × 2 W/m²</code> 折算。请问第 1、2 届（含生长管）与第 3 届的轨管/生长管管径、长度及对应的热散发折算系数是否有所不同？
+          <span class="ask-en">EN: From the AGC #4 technical document we know rail-pipe heat emission is calculated as (T_pipe - T_air) * 2 W/m². Could you confirm whether the pipe diameters, lengths per m², and heat-emission coefficients (especially for the overhead grow pipes in AGC #1 and #2) differed in earlier editions?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <!-- P1 -->
+    <div class="sec-title">
+      <span class="badge-p p1">P1 · 极有帮助（攻克产量预测与跨季迁移）</span>
+      解决“生菜换季误差翻倍”和“高产策略排序不准”的关键 2 项
+    </div>
+
+    <div class="item-card p1">
+      <div class="item-hdr">
+        <h3>4. 作物真实品种、移栽苗重、定期叶面积（LAI）与干鲜重抽样</h3>
+        <span class="impact-tag">直接改善：生菜换季误差（33%→低误差）与产量排序</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">我们发现的关键现象（大白话）</div>
+          拆解 864 株生菜数据后发现：不同队伍生菜的<b>干物质含率（紧实度/含水率）从 3.4% 到 5.6% 差了 60%</b>！同样长 10 克干重，水分足的称出来 294 克，水分少的只有 178 克。另外我们还不确定冬/夏两季生菜移栽苗初始多大、是不是完全同一批品种，以及番茄/黄瓜什么时候打叶疏果。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          把“植物长了多少叶（LAI）”和“干重怎么变鲜重”校对准，产量模型就不用再依赖每季单独调经验系数。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>请问第 3 届冬/夏两季生菜的品种与移栽初始苗重是否一致？能否分享各届破坏性取样的周度叶面积（LAI）/干鲜重数据，以及黄瓜和番茄的打叶/疏花疏果规则？
+          <span class="ask-en">EN: Could you confirm whether the exact cultivar and initial transplant weight were identical between AGC #3 winter and summer trials, and share any weekly destructive LAI / dry-weight measurements as well as pruning/thinning logs for cucumber and tomato?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <div class="item-card p1">
+      <div class="item-hdr">
+        <h3>5. 第 1 届（黄瓜）与第 3 届（生菜）的 5 分钟 CO₂ 投放流量</h3>
+        <span class="impact-tag">已验证：修好第 2 届 CO₂ 后，产量误差直接从 22.8% 降到 10.1%</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">我们现在缺什么（大白话）</div>
+          植物靠吃 CO₂ 长肉。第 2 届修好 CO₂ 单位后产量误差立刻砍半；但第 1 届只有每天总用气量、第 3 届只有阀门开/关（`1/2`）没有流量，导致我们只能反推。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          彻底对齐 4 届的 CO₂ 浓度曲线和作物光合作用输入。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>请问第 1 届（黄瓜）和第 3 届（生菜）是否有 5 分钟级 CO₂ 投放流量记录？如果没有，第 3 届 <code>CO2reg=1</code> 对应的阀门额定流量是否固定为 <code>0.125 g/m²/min</code>？
+          <span class="ask-en">EN: Are 5-min CO₂ dosing rate logs available for AGC #1 (cucumber) and AGC #3 (lettuce)? If not, does `CO2reg=1` in AGC #3 correspond to a fixed dosing capacity (e.g., 0.125 g/m²/min as in AGC #4)?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <!-- P2 -->
+    <div class="sec-title">
+      <span class="badge-p p2">P2 · 补充项（走廊温度、空置隔间与历史天气预报）</span>
+      用于进一步扣精细边界与未来的 AI 自主控制（MPC）测试
+    </div>
+
+    <div class="item-card p2">
+      <div class="item-hdr">
+        <h3>6. 各队具体隔间编号（是否挨着空置隔间）+ 走廊温度 + 比赛时的历史天气预报</h3>
+        <span class="impact-tag">直接改善：边墙漏热公平性 + 真实 MPC 控制验证</span>
+      </div>
+      <div class="explain-grid">
+        <div class="ex-box">
+          <div class="ex-label">为什么还差这一步（大白话）</div>
+          虽然第 4 届 Figure 2 已经画出了 8 间对称布局（每间 1 面外墙 + 1 面邻居墙 + 2 面走廊墙），但文档说 8 间里有 <b>2 间空置</b>、且由评委随机抽签分配。挨着“空置冷隔间”的队伍和挨着“24°C 暖隔间”的队伍，隔墙散热完全不同；此外，做真正的 AI 自主控制（MPC）还需要当年发给队伍的<b>历史天气预报</b>。
+        </div>
+        <div class="ex-box">
+          <div class="ex-label">拿到后的直接收益</div>
+          把 96 m² 小隔间边墙漏热算公平，并能搭建和真实比赛 100% 一致的“未来 24–48h 预报 + AI 自主控温”测试台。
+        </div>
+      </div>
+      <div class="ask-box">
+        <div class="ask-text">
+          <b>怎么问主办方：</b>我们已查阅第 4 届技术文档 Figure 2 的 8 隔间对称布局。请问能否补充各届中每支队伍具体分配到的隔间编号（以及哪 2 间空置）、走廊/空置隔间温度，以及比赛期间下发给参赛队的历史天气预报存档？
+          <span class="ask-en">EN: We have reviewed the symmetric 8-compartment layout in Figure 2 of the AGC #4 technical document. Could you share which specific compartment number was assigned to each team (and which 2 were empty), any corridor/empty-compartment temperature logs, and the archived weather forecast feeds used during the challenges?</span>
+        </div>
+        <button class="copy-btn" onclick="copyAsk(this)">复制提问</button>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <h2>🔒 关于环控电脑（Hoogendoorn IISI）的务实说明</h2>
+      由于 Hoogendoorn 商业环控电脑的底层控制算法属于机密，主办方不会提供源码，因此上面清单<b>没有去要底层算法</b>。但如果在交流中方便顺嘴一问，可以只问一个公开规则：<b>“比赛是否对所有队伍统一设置了大风/下雨自动关窗保护上限，或统一的天窗死区范围？”</b>（这类属于比赛公共安全配置，通常不涉密）。
+    </div>
+
+    <div class="copy-all-bar">
+      <div>
+        <b>📋 一键复制整份对接清单</b><br/>
+        <span style="font-size:0.86rem; color:var(--muted);">点击右侧按钮，直接复制上述 P0–P2 全部 6 项中英文提问（可直接粘贴进邮件）。</span>
+      </div>
+      <button class="btn-primary" id="btnCopyAll">一键复制全部 6 项问题（中英双语）</button>
+    </div>
+
+    <footer>
+      温室数字孪生平台 · 主办方参数对接清单（已核对第 4 届官方文档，剔除已知与涉密项）
+    </footer>
+  </div>
+
+  <script>
+    function copyAsk(btn) {
+      const box = btn.closest(".ask-box").querySelector(".ask-text").innerText.trim();
+      navigator.clipboard.writeText(box).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      });
+    }
+    document.getElementById("btnCopyAll").addEventListener("click", (e) => {
+      const items = Array.from(document.querySelectorAll(".item-card")).map((card, i) => {
+        const title = card.querySelector("h3").innerText.trim();
+        const ask = card.querySelector(".ask-text").innerText.trim();
+        return `${i + 1}. ${title}\n${ask}`;
+      }).join("\n\n");
+      navigator.clipboard.writeText(items).then(() => {
+        const btn = e.currentTarget;
+        const old = btn.textContent;
+        btn.textContent = "已复制全部 6 项问题 ✓";
+        setTimeout(() => { btn.textContent = old; }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>

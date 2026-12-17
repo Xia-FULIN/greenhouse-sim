@@ -1,0 +1,127 @@
+{
+  "manifest_schema": "agc-source-manifest-v1",
+  "created_at_utc": "2026-08-25T14:26:15.353459+00:00",
+  "root": "C:\\Users\\kyle\\greenhouse simulation\\autonomous_greenhouse_challenge4_timeseries",
+  "files": [
+    {
+      "path": "channel_info.json",
+      "size_bytes": 144102,
+      "sha256": "a0801761154ef82f45ebb82a17810eac972d15b50ff53bafd3a0335fcdca2ed7"
+    },
+    {
+      "path": "timeseries/Harvest.xlsx",
+      "size_bytes": 77244,
+      "sha256": "72e28dea530f957f47bbfcfb3a51202be52fbfe6681dbedc669d4fbb8fa38765"
+    },
+    {
+      "path": "timeseries/agrifusion.csv",
+      "size_bytes": 9213579,
+      "sha256": "6e19963780ed0b534cdeadd0d9e30c85967d49d19304abb0225f5d88ee9aa314"
+    },
+    {
+      "path": "timeseries/all_teams_measurements.xlsx",
+      "size_bytes": 22375256,
+      "sha256": "6246ec0a6e46b3eeebcf8159f616f426c5d1b7fbd679d916656ac7710a15edad"
+    },
+    {
+      "path": "timeseries/all_teams_setpoints.xlsx",
+      "size_bytes": 4809527,
+      "sha256": "982c31193da25a90cfd87ac43976755ab22eb25da71ea12e4c22e9e1faa3bb9c"
+    },
+    {
+      "path": "timeseries/all_teams_vip.xlsx",
+      "size_bytes": 4823859,
+      "sha256": "fc321a8936f70b49afe5a6409ad3d05a1f6fbd4ea74b7e447a021336d448fc74"
+    },
+    {
+      "path": "timeseries/cost_comparison_nature.pdf",
+      "size_bytes": 36589,
+      "sha256": "d17cc6439b9ea0cb3f6cb6b5b273e3e2391ba96948d63e44f7f43348cd68e6c6"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/Fig1_strategy_timeline.pdf",
+      "size_bytes": 18800,
+      "sha256": "5328684d78fee54c1fea02eaeed8a06df8550953683622ea4722ae23d3db86b3"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/Fig2_global_shift_sensitivity.pdf",
+      "size_bytes": 27258,
+      "sha256": "984b7bf797e4bfc3e228ad275b55f505b8c56c3a52e69568c15ec6818a9f6c0d"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/FigS1_single_event_heatmap.pdf",
+      "size_bytes": 47962,
+      "sha256": "cec0a78e4f3cfb13ca14ad160274aac24fb88ffc77444433b9751b6fd43a1fb9"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/baseline_economics.csv",
+      "size_bytes": 472,
+      "sha256": "b4a1085b750f163d1a8a2cc1addb25e3ca9e2d3f109d299abe6e8221e347bac9"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/global_shift_sensitivity.csv",
+      "size_bytes": 6288,
+      "sha256": "eb49265f1ce81b5b25c31caf260186c79be965afcfd65950134659754ca5d53f"
+    },
+    {
+      "path": "timeseries/density_timing_version_A/single_event_shift_sensitivity.csv",
+      "size_bytes": 8782,
+      "sha256": "fbac6811f302c894cb485fe5aa965888171d556c9eff7291798b7082c55231c3"
+    },
+    {
+      "path": "timeseries/detection.xlsx",
+      "size_bytes": 17183,
+      "sha256": "163c6bc177fce23a06625f5a87473e60664924bc7f5d771aa3c006c9ad0fa202"
+    },
+    {
+      "path": "timeseries/device_response_outdoor_temperature_change.csv",
+      "size_bytes": 739,
+      "sha256": "942d846c155c6bcdcbf51c1bc6e294474b4f3ba01e6f2ed179189887c0392bda"
+    },
+    {
+      "path": "timeseries/device_response_outdoor_temperature_profile.csv",
+      "size_bytes": 1099,
+      "sha256": "966ff0885f7809dccde68145ae86527f74666c99454f05b560f2e30953845f45"
+    },
+    {
+      "path": "timeseries/ideas.csv",
+      "size_bytes": 7845268,
+      "sha256": "5f828a34a781961226a990393196843e6fec3c9b71f663312a7f0507c66eefda"
+    },
+    {
+      "path": "timeseries/ideas_accumulated_gdd.csv",
+      "size_bytes": 3360,
+      "sha256": "5c988b57de0fa9900bc203f7a3ee52528292c493023be480d3a421a4582f1151"
+    },
+    {
+      "path": "timeseries/mugrow.csv",
+      "size_bytes": 8409907,
+      "sha256": "ef49f8065f5220e31e6697f467ca985b6c938c72c4a5ee2d533beb274ee4598d"
+    },
+    {
+      "path": "timeseries/reference.csv",
+      "size_bytes": 7181925,
+      "sha256": "2aad86c83fececf647b746daaecee1087cf41d8828aa8d3de060c15f08c51cd8"
+    },
+    {
+      "path": "timeseries/tomatonuts.csv",
+      "size_bytes": 8810999,
+      "sha256": "e0f2d974dca226657a302b04383afcd8b62fb2e44830c793edfd9f7a6415cd60"
+    },
+    {
+      "path": "timeseries/trigger.csv",
+      "size_bytes": 9724872,
+      "sha256": "0e9ba8bd7b9a39f8b2666571796d8452d7e5eb2a6c5e3d5a7d7e2c0260b9fa7b"
+    },
+    {
+      "path": "timeseries/weather.csv",
+      "size_bytes": 2032859,
+      "sha256": "56c2a6b6d78d6ff7c9747766196da84ba634676a7e783964db793320e4d1d0fa"
+    },
+    {
+      "path": "timeseries/weather_forecast.csv",
+      "size_bytes": 892232,
+      "sha256": "bc828b7de0b3408f4fd56c6c9f7d3117a083a643c5989a60d867128f2d187d52"
+    }
+  ]
+}

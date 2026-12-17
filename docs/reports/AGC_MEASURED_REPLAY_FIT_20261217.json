@@ -1,0 +1,815 @@
+{
+  "training_team": "summer AGC3 Reference",
+  "cutoff": 12876191,
+  "reference_start": 12868704,
+  "reference_end": 12879935,
+  "train_n": 7486,
+  "history_gap_fills": 0,
+  "duplicate_rows": 0,
+  "source_hash": "b66f26c8ced46c5f6ed3a016953d2ae21d0fe1f4493e6df707d362c32c6fa472",
+  "grid_names": [
+    "solar_heat_gain_multiplier",
+    "k_vent_multiplier",
+    "cap_mass_multiplier"
+  ],
+  "rules": {
+    "mode": "retrospective with measured standardized weather and logged actuators/setpoints; not a prediction, policy test or measured delivery validation",
+    "scoring": "summer Reference early 2/3 only used in fit, other teams only after shared cutoff; winter and external seasons full; 30h origin phase, 48h benchmark sampling eligibility, no imputed driver rows in scored 24h segment",
+    "objective": "equal normalized T and raw absolute humidity RMSE, both not over 102% current on train and RH not past +.25 pp",
+    "observable_inputs": "one indoor observation at start only; rolling density fixed at start; continuous realizes historical crop spacing",
+    "water_and_CO2": "logged commands vs actual delivered flow not verified; AGC3 CO2 dose unavailable; proxy source caveats preserved"
+  },
+  "baseline": {
+    "T_C": 2.9123513946198876,
+    "RH_pp": 9.313419020292333,
+    "AH_gm3_raw": 2.827000899901721,
+    "CO2_ppm": 150.71501669355393,
+    "AH_gm3_from_display_RH": 2.827000899901721
+  },
+  "frozen": {
+    "parameters": [
+      0.7,
+      0.65,
+      1.5
+    ],
+    "rmse": {
+      "T_C": 2.81862267317139,
+      "RH_pp": 8.891150669039241,
+      "AH_gm3_raw": 2.362293659226582,
+      "CO2_ppm": 151.53438011795672,
+      "AH_gm3_from_display_RH": 2.362293659226582
+    },
+    "fit_loss": 0.9017175565748425,
+    "eligible": true
+  },
+  "grid": [
+    {
+      "parameters": [
+        0.7,
+        0.65,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.9068228693385088,
+        "RH_pp": 8.970736054252079,
+        "AH_gm3_raw": 2.395703188497641,
+        "CO2_ppm": 151.5247102305875,
+        "AH_gm3_from_display_RH": 2.395703188497641
+      },
+      "fit_loss": 0.922768999542301,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.7,
+        0.65,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.850952167148871,
+        "RH_pp": 8.92975435693741,
+        "AH_gm3_raw": 2.3741077518581464,
+        "CO2_ppm": 151.5315684978203,
+        "AH_gm3_from_display_RH": 2.3741077518581464
+      },
+      "fit_loss": 0.9093574773782674,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.7,
+        0.65,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.81862267317139,
+        "RH_pp": 8.891150669039241,
+        "AH_gm3_raw": 2.362293659226582,
+        "CO2_ppm": 151.53438011795672,
+        "AH_gm3_from_display_RH": 2.362293659226582
+      },
+      "fit_loss": 0.9017175565748425,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.7,
+        1.0,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.109116018726841,
+        "RH_pp": 8.803009236326341,
+        "AH_gm3_raw": 2.4366440598907357,
+        "CO2_ppm": 151.11826579417396,
+        "AH_gm3_from_display_RH": 2.4366440598907357
+      },
+      "fit_loss": 0.9647402524747414,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.0,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.0675267957030488,
+        "RH_pp": 8.76748573601754,
+        "AH_gm3_raw": 2.4269096237030023,
+        "CO2_ppm": 151.1222986921008,
+        "AH_gm3_from_display_RH": 2.4269096237030023
+      },
+      "fit_loss": 0.955878417768284,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.0,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.0470156188727384,
+        "RH_pp": 8.732870237818215,
+        "AH_gm3_raw": 2.4246312970943045,
+        "CO2_ppm": 151.1223471962225,
+        "AH_gm3_from_display_RH": 2.4246312970943045
+      },
+      "fit_loss": 0.9519540477813142,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.35,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.3159694261507937,
+        "RH_pp": 8.866053660903324,
+        "AH_gm3_raw": 2.5782081145580915,
+        "CO2_ppm": 150.79985182011697,
+        "AH_gm3_from_display_RH": 2.5782081145580915
+      },
+      "fit_loss": 1.0252912300599708,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.35,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.283555301049712,
+        "RH_pp": 8.836426869382782,
+        "AH_gm3_raw": 2.574518987001846,
+        "CO2_ppm": 150.8023752739592,
+        "AH_gm3_from_display_RH": 2.574518987001846
+      },
+      "fit_loss": 1.0190738086594273,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.35,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.2698339774446903,
+        "RH_pp": 8.804944568912246,
+        "AH_gm3_raw": 2.57655514417358,
+        "CO2_ppm": 150.80117975144748,
+        "AH_gm3_from_display_RH": 2.57655514417358
+      },
+      "fit_loss": 1.0170782231566162,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.7,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.5049629294899116,
+        "RH_pp": 9.024911255014628,
+        "AH_gm3_raw": 2.734266461220796,
+        "CO2_ppm": 150.54007520577326,
+        "AH_gm3_from_display_RH": 2.734266461220796
+      },
+      "fit_loss": 1.0853395189401853,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.7,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.478321213030598,
+        "RH_pp": 8.99888035080144,
+        "AH_gm3_raw": 2.7338113095030243,
+        "CO2_ppm": 150.54174176883396,
+        "AH_gm3_from_display_RH": 2.7338113095030243
+      },
+      "fit_loss": 1.0806850995258799,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.7,
+        1.7,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.468730429027565,
+        "RH_pp": 8.970051777440139,
+        "AH_gm3_raw": 2.737835699943651,
+        "CO2_ppm": 150.53993722563195,
+        "AH_gm3_from_display_RH": 2.737835699943651
+      },
+      "fit_loss": 1.07975030634229,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.85,
+        0.65,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.8591788276551817,
+        "RH_pp": 9.227813071516591,
+        "AH_gm3_raw": 2.771787785931957,
+        "CO2_ppm": 151.2436172974541,
+        "AH_gm3_from_display_RH": 2.771787785931957
+      },
+      "fit_loss": 0.9811058805896525,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        0.65,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.7788850760696935,
+        "RH_pp": 9.196865439524943,
+        "AH_gm3_raw": 2.7303325879121485,
+        "CO2_ppm": 151.25546669332036,
+        "AH_gm3_from_display_RH": 2.7303325879121485
+      },
+      "fit_loss": 0.9599888321451138,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        0.65,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.721566132310966,
+        "RH_pp": 9.154962116485816,
+        "AH_gm3_raw": 2.702800933951013,
+        "CO2_ppm": 151.26445499198235,
+        "AH_gm3_from_display_RH": 2.702800933951013
+      },
+      "fit_loss": 0.945278757836252,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.0,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.8718251289528918,
+        "RH_pp": 8.983732870021203,
+        "AH_gm3_raw": 2.5082772615144875,
+        "CO2_ppm": 150.9547600698865,
+        "AH_gm3_from_display_RH": 2.5082772615144875
+      },
+      "fit_loss": 0.9366710096070656,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.0,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.8080935506595273,
+        "RH_pp": 8.954666382311334,
+        "AH_gm3_raw": 2.4828253465201198,
+        "CO2_ppm": 150.96206209320144,
+        "AH_gm3_from_display_RH": 2.4828253465201198
+      },
+      "fit_loss": 0.9212278325206655,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.0,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.766644418298868,
+        "RH_pp": 8.912594237046761,
+        "AH_gm3_raw": 2.469107203974782,
+        "CO2_ppm": 150.96602132078038,
+        "AH_gm3_from_display_RH": 2.469107203974782
+      },
+      "fit_loss": 0.9116854672127354,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.35,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.9823001736952395,
+        "RH_pp": 8.99383136182142,
+        "AH_gm3_raw": 2.4944037821950444,
+        "CO2_ppm": 150.70040501329433,
+        "AH_gm3_from_display_RH": 2.4944037821950444
+      },
+      "fit_loss": 0.9531839051458626,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.85,
+        1.35,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.9311556392778004,
+        "RH_pp": 8.967163358269152,
+        "AH_gm3_raw": 2.479449673513809,
+        "CO2_ppm": 150.70523113140783,
+        "AH_gm3_from_display_RH": 2.479449673513809
+      },
+      "fit_loss": 0.9417584079655628,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.35,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.9008145954449214,
+        "RH_pp": 8.927105840758486,
+        "AH_gm3_raw": 2.4739813633100205,
+        "CO2_ppm": 150.7067031776174,
+        "AH_gm3_from_display_RH": 2.4739813633100205
+      },
+      "fit_loss": 0.9355822218013433,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        0.85,
+        1.7,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.121434849753584,
+        "RH_pp": 9.118398682921708,
+        "AH_gm3_raw": 2.5761859302225703,
+        "CO2_ppm": 150.4793048912972,
+        "AH_gm3_from_display_RH": 2.5761859302225703
+      },
+      "fit_loss": 0.9915353767607389,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.85,
+        1.7,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.079481226237835,
+        "RH_pp": 9.095150177174654,
+        "AH_gm3_raw": 2.567770084425982,
+        "CO2_ppm": 150.4826384490247,
+        "AH_gm3_from_display_RH": 2.567770084425982
+      },
+      "fit_loss": 0.982844194486824,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        0.85,
+        1.7,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.0567214204713573,
+        "RH_pp": 9.058472064183462,
+        "AH_gm3_raw": 2.5669395036851195,
+        "CO2_ppm": 150.4827370154817,
+        "AH_gm3_from_display_RH": 2.5669395036851195
+      },
+      "fit_loss": 0.978789830929577,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        0.65,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.2264891304349557,
+        "RH_pp": 9.677170966673067,
+        "AH_gm3_raw": 3.471816057995718,
+        "CO2_ppm": 150.85894968775662,
+        "AH_gm3_from_display_RH": 3.471816057995718
+      },
+      "fit_loss": 1.1679777767556745,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        0.65,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.1329112748474763,
+        "RH_pp": 9.660631043010959,
+        "AH_gm3_raw": 3.4120607541266925,
+        "CO2_ppm": 150.87491992529945,
+        "AH_gm3_from_display_RH": 3.412060754126693
+      },
+      "fit_loss": 1.1413434147563182,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        0.65,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.0578541134071147,
+        "RH_pp": 9.621135246878284,
+        "AH_gm3_raw": 3.3693711574579677,
+        "CO2_ppm": 150.89010041375002,
+        "AH_gm3_from_display_RH": 3.3693711574579672
+      },
+      "fit_loss": 1.1209070746134966,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        1.0,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.9927319407802884,
+        "RH_pp": 9.327980005296872,
+        "AH_gm3_raw": 2.8696514194030494,
+        "CO2_ppm": 150.7039870905458,
+        "AH_gm3_from_display_RH": 2.8696514194030494
+      },
+      "fit_loss": 1.0213433611459506,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.9123513946198876,
+        "RH_pp": 9.313419020292333,
+        "AH_gm3_raw": 2.827000899901721,
+        "CO2_ppm": 150.71501669355393,
+        "AH_gm3_from_display_RH": 2.827000899901721
+      },
+      "fit_loss": 1.0,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.0,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.851680352242205,
+        "RH_pp": 9.27398165723979,
+        "AH_gm3_raw": 2.800038530243661,
+        "CO2_ppm": 150.72378166692948,
+        "AH_gm3_from_display_RH": 2.800038530243661
+      },
+      "fit_loss": 0.9848151157221587,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.35,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.944705297299173,
+        "RH_pp": 9.27544094036978,
+        "AH_gm3_raw": 2.6328580498175,
+        "CO2_ppm": 150.52878435022276,
+        "AH_gm3_from_display_RH": 2.6328580498175
+      },
+      "fit_loss": 0.9712173555767952,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.35,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.876312850475084,
+        "RH_pp": 9.26280882371454,
+        "AH_gm3_raw": 2.603611070982321,
+        "CO2_ppm": 150.5363993692827,
+        "AH_gm3_from_display_RH": 2.603611070982321
+      },
+      "fit_loss": 0.9543027712547907,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.35,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.8277071948189434,
+        "RH_pp": 9.224569314815884,
+        "AH_gm3_raw": 2.5878190157198913,
+        "CO2_ppm": 150.5413878261933,
+        "AH_gm3_from_display_RH": 2.5878190157198913
+      },
+      "fit_loss": 0.9431649511705025,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.7,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 2.982923651722993,
+        "RH_pp": 9.364127819380078,
+        "AH_gm3_raw": 2.5797691631497766,
+        "CO2_ppm": 150.35861327263925,
+        "AH_gm3_from_display_RH": 2.5797691631497766
+      },
+      "fit_loss": 0.9683891686280226,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.0,
+        1.7,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 2.9247425924888995,
+        "RH_pp": 9.352574964333094,
+        "AH_gm3_raw": 2.560261984960033,
+        "CO2_ppm": 150.36409114203488,
+        "AH_gm3_from_display_RH": 2.560261984960033
+      },
+      "fit_loss": 0.9549503400738659,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.0,
+        1.7,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.8857812990936837,
+        "RH_pp": 9.315937740721196,
+        "AH_gm3_raw": 2.551830505714511,
+        "CO2_ppm": 150.36678286980046,
+        "AH_gm3_from_display_RH": 2.551830505714511
+      },
+      "fit_loss": 0.9467701237302331,
+      "eligible": true
+    },
+    {
+      "parameters": [
+        1.15,
+        0.65,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.85463439968277,
+        "RH_pp": 10.216477309512735,
+        "AH_gm3_raw": 4.384419433692675,
+        "CO2_ppm": 150.4858512980013,
+        "AH_gm3_from_display_RH": 4.384419433692675
+      },
+      "fit_loss": 1.437227775428825,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        0.65,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.7550647471935923,
+        "RH_pp": 10.214239331505995,
+        "AH_gm3_raw": 4.310411698904734,
+        "CO2_ppm": 150.49947930050257,
+        "AH_gm3_from_display_RH": 4.310411698904734
+      },
+      "fit_loss": 1.4070439575542897,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        0.65,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.6693505143765193,
+        "RH_pp": 10.17719605280109,
+        "AH_gm3_raw": 4.25527390536745,
+        "CO2_ppm": 150.5148767325107,
+        "AH_gm3_from_display_RH": 4.25527390536745
+      },
+      "fit_loss": 1.3825763226219006,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.0,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.399237808300543,
+        "RH_pp": 9.785611906391368,
+        "AH_gm3_raw": 3.4682164419817108,
+        "CO2_ppm": 150.4041206414806,
+        "AH_gm3_from_display_RH": 3.468216441981711
+      },
+      "fit_loss": 1.1969990661348842,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.0,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.309113221734101,
+        "RH_pp": 9.780859680392716,
+        "AH_gm3_raw": 3.411148821393337,
+        "CO2_ppm": 150.41696364232467,
+        "AH_gm3_from_display_RH": 3.411148821393337
+      },
+      "fit_loss": 1.171432929735725,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.0,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.2347134750746376,
+        "RH_pp": 9.74145392228223,
+        "AH_gm3_raw": 3.3720512076044513,
+        "CO2_ppm": 150.42900903282288,
+        "AH_gm3_from_display_RH": 3.3720512076044513
+      },
+      "fit_loss": 1.1517447554688718,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.35,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.1780566165611916,
+        "RH_pp": 9.663655727184587,
+        "AH_gm3_raw": 2.9949089049773674,
+        "CO2_ppm": 150.30362714619892,
+        "AH_gm3_from_display_RH": 2.9949089049773674
+      },
+      "fit_loss": 1.075314154866811,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.35,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.0977333855610025,
+        "RH_pp": 9.659112236252694,
+        "AH_gm3_raw": 2.9514409749390405,
+        "CO2_ppm": 150.3142599727639,
+        "AH_gm3_from_display_RH": 2.9514409749390405
+      },
+      "fit_loss": 1.0538360617020217,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.35,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 3.0339147362318557,
+        "RH_pp": 9.621165661091661,
+        "AH_gm3_raw": 2.924419522106361,
+        "CO2_ppm": 150.32304904154006,
+        "AH_gm3_from_display_RH": 2.924419522106361
+      },
+      "fit_loss": 1.0381003383456946,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.7,
+        0.67
+      ],
+      "rmse": {
+        "T_C": 3.0879047698441777,
+        "RH_pp": 9.70339599798163,
+        "AH_gm3_raw": 2.7711408465137177,
+        "CO2_ppm": 150.19016514939642,
+        "AH_gm3_from_display_RH": 2.7711408465137177
+      },
+      "fit_loss": 1.0202597188468163,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.7,
+        1.0
+      ],
+      "rmse": {
+        "T_C": 3.016815012651337,
+        "RH_pp": 9.701082337918743,
+        "AH_gm3_raw": 2.738636920078623,
+        "CO2_ppm": 150.19794269506127,
+        "AH_gm3_from_display_RH": 2.738636920078623
+      },
+      "fit_loss": 1.0023060104216843,
+      "eligible": false
+    },
+    {
+      "parameters": [
+        1.15,
+        1.7,
+        1.5
+      ],
+      "rmse": {
+        "T_C": 2.962578101776109,
+        "RH_pp": 9.665286795155918,
+        "AH_gm3_raw": 2.720687116669402,
+        "CO2_ppm": 150.2036640606326,
+        "AH_gm3_from_display_RH": 2.720687116669402
+      },
+      "fit_loss": 0.9898197698919149,
+      "eligible": false
+    }
+  ]
+}

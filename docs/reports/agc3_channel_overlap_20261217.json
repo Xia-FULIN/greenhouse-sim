@@ -1,0 +1,786 @@
+{
+  "winter": {
+    "cva / digital-cucumbers": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 197,
+        "pct": 1.4282607119553397,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 29,
+        "pct": 0.21025157688682666,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 9,
+        "pct": 0.06527415143603134,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6865,
+        "agreed": 20,
+        "pct": 0.29133284777858703,
+        "screen_flag": false
+      }
+    },
+    "cva / koala": {
+      "Tair": {
+        "samples": 13759,
+        "agreed": 195,
+        "pct": 1.417254160912857,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 41,
+        "pct": 0.2972522293917204,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 51,
+        "pct": 0.3698868581375109,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7362,
+        "agreed": 24,
+        "pct": 0.32599837000814996,
+        "screen_flag": false
+      }
+    },
+    "cva / monday-lettuce": {
+      "Tair": {
+        "samples": 13774,
+        "agreed": 86,
+        "pct": 0.6243647451720633,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 24,
+        "pct": 0.17400130500978758,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 72,
+        "pct": 0.5221932114882507,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6558,
+        "agreed": 11,
+        "pct": 0.16773406526379994,
+        "screen_flag": false
+      }
+    },
+    "cva / reference": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 159,
+        "pct": 1.1527586456898427,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 47,
+        "pct": 0.34075255564416734,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 46,
+        "pct": 0.33362344067304905,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7014,
+        "agreed": 27,
+        "pct": 0.3849443969204448,
+        "screen_flag": false
+      }
+    },
+    "cva / veggie-might": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 157,
+        "pct": 1.138258536939027,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 34,
+        "pct": 0.24650184876386572,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 53,
+        "pct": 0.3843922251232956,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 8001,
+        "agreed": 49,
+        "pct": 0.6124234470691163,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / koala": {
+      "Tair": {
+        "samples": 13759,
+        "agreed": 237,
+        "pct": 1.7225089032633185,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 57,
+        "pct": 0.4132530993982455,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 17,
+        "pct": 0.12329561937917029,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7272,
+        "agreed": 36,
+        "pct": 0.49504950495049505,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / monday-lettuce": {
+      "Tair": {
+        "samples": 13774,
+        "agreed": 77,
+        "pct": 0.5590242485842892,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 35,
+        "pct": 0.25375190313927354,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 11,
+        "pct": 0.07977951842181608,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6016,
+        "agreed": 21,
+        "pct": 0.3490691489361702,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / reference": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 138,
+        "pct": 1.0005075038062785,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 70,
+        "pct": 0.5075038062785471,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 7,
+        "pct": 0.050768784450246594,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7138,
+        "agreed": 57,
+        "pct": 0.7985430092462875,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / veggie-might": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 290,
+        "pct": 2.1025157688682663,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 70,
+        "pct": 0.5075038062785471,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 5,
+        "pct": 0.03626341746446185,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7452,
+        "agreed": 90,
+        "pct": 1.2077294685990339,
+        "screen_flag": false
+      }
+    },
+    "koala / monday-lettuce": {
+      "Tair": {
+        "samples": 13759,
+        "agreed": 124,
+        "pct": 0.9012282869394578,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 69,
+        "pct": 0.5002537519031393,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 17,
+        "pct": 0.12329561937917029,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6391,
+        "agreed": 88,
+        "pct": 1.3769363166953528,
+        "screen_flag": false
+      }
+    },
+    "koala / reference": {
+      "Tair": {
+        "samples": 13759,
+        "agreed": 142,
+        "pct": 1.0320517479467985,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 50,
+        "pct": 0.36250271877039075,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 28,
+        "pct": 0.20307513780098638,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 8656,
+        "agreed": 35,
+        "pct": 0.4043438077634011,
+        "screen_flag": false
+      }
+    },
+    "koala / veggie-might": {
+      "Tair": {
+        "samples": 13759,
+        "agreed": 157,
+        "pct": 1.141071298786249,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 24,
+        "pct": 0.17400130500978758,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 17,
+        "pct": 0.12329561937917029,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 8929,
+        "agreed": 31,
+        "pct": 0.3471833351999104,
+        "screen_flag": false
+      }
+    },
+    "monday-lettuce / reference": {
+      "Tair": {
+        "samples": 13774,
+        "agreed": 91,
+        "pct": 0.66066502105416,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 24,
+        "pct": 0.17400130500978758,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 27,
+        "pct": 0.195822454308094,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 5940,
+        "agreed": 14,
+        "pct": 0.2356902356902357,
+        "screen_flag": false
+      }
+    },
+    "monday-lettuce / veggie-might": {
+      "Tair": {
+        "samples": 13774,
+        "agreed": 109,
+        "pct": 0.7913460142297082,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 50,
+        "pct": 0.36250271877039075,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 35,
+        "pct": 0.253843922251233,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6764,
+        "agreed": 17,
+        "pct": 0.25133057362507394,
+        "screen_flag": false
+      }
+    },
+    "reference / veggie-might": {
+      "Tair": {
+        "samples": 13793,
+        "agreed": 163,
+        "pct": 1.181758863191474,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 13793,
+        "agreed": 47,
+        "pct": 0.34075255564416734,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 13788,
+        "agreed": 30,
+        "pct": 0.2175805047867711,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 8404,
+        "agreed": 9,
+        "pct": 0.10709186101856259,
+        "screen_flag": false
+      }
+    }
+  },
+  "summer": {
+    "cva / digital-cucumbers": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 89,
+        "pct": 0.7186112232539362,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 28,
+        "pct": 0.22607993540573273,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 14,
+        "pct": 0.11303996770286637,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7440,
+        "agreed": 153,
+        "pct": 2.056451612903226,
+        "screen_flag": false
+      }
+    },
+    "cva / koala": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 266,
+        "pct": 2.147759386354461,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 48,
+        "pct": 0.3875656035526847,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 136,
+        "pct": 1.0981025433992733,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7330,
+        "agreed": 111,
+        "pct": 1.514324693042292,
+        "screen_flag": false
+      }
+    },
+    "cva / monday-lettuce": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 162,
+        "pct": 1.3080339119903108,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 55,
+        "pct": 0.4440855874041179,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 39,
+        "pct": 0.31489705288655634,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7388,
+        "agreed": 127,
+        "pct": 1.7190037899296156,
+        "screen_flag": false
+      }
+    },
+    "cva / reference": {
+      "Tair": {
+        "samples": 11233,
+        "agreed": 100,
+        "pct": 0.8902341315766047,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 11233,
+        "agreed": 51,
+        "pct": 0.45401940710406835,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 11233,
+        "agreed": 32,
+        "pct": 0.2848749221045135,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6700,
+        "agreed": 106,
+        "pct": 1.5820895522388059,
+        "screen_flag": false
+      }
+    },
+    "cva / veggie-might": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 238,
+        "pct": 1.9216794509487283,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 31,
+        "pct": 0.2503027856277755,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 201,
+        "pct": 1.6229309648768673,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7328,
+        "agreed": 51,
+        "pct": 0.6959606986899564,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / koala": {
+      "Tair": {
+        "samples": 12961,
+        "agreed": 128,
+        "pct": 0.9875781189723015,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12961,
+        "agreed": 50,
+        "pct": 0.3857727027235553,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12961,
+        "agreed": 14,
+        "pct": 0.10801635676259548,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7681,
+        "agreed": 100,
+        "pct": 1.3019138133055592,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / monday-lettuce": {
+      "Tair": {
+        "samples": 12673,
+        "agreed": 144,
+        "pct": 1.1362739682790184,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12673,
+        "agreed": 34,
+        "pct": 0.26828690917699044,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12673,
+        "agreed": 3,
+        "pct": 0.023672374339146218,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7648,
+        "agreed": 67,
+        "pct": 0.8760460251046025,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / reference": {
+      "Tair": {
+        "samples": 11233,
+        "agreed": 123,
+        "pct": 1.0949879818392236,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 11233,
+        "agreed": 36,
+        "pct": 0.32048428736757767,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 11233,
+        "agreed": 1,
+        "pct": 0.008902341315766046,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6746,
+        "agreed": 59,
+        "pct": 0.8745923510228284,
+        "screen_flag": false
+      }
+    },
+    "digital-cucumbers / veggie-might": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 107,
+        "pct": 0.863948324586193,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 39,
+        "pct": 0.31489705288655634,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 21,
+        "pct": 0.16955995155429957,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7347,
+        "agreed": 74,
+        "pct": 1.0072138287736492,
+        "screen_flag": false
+      }
+    },
+    "koala / monday-lettuce": {
+      "Tair": {
+        "samples": 12673,
+        "agreed": 286,
+        "pct": 2.2567663536652725,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12673,
+        "agreed": 35,
+        "pct": 0.27617770062337255,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12673,
+        "agreed": 116,
+        "pct": 0.9153318077803204,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7533,
+        "agreed": 119,
+        "pct": 1.5797159166334793,
+        "screen_flag": false
+      }
+    },
+    "koala / reference": {
+      "Tair": {
+        "samples": 11233,
+        "agreed": 209,
+        "pct": 1.8605893349951037,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 11233,
+        "agreed": 35,
+        "pct": 0.3115819460518116,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 11233,
+        "agreed": 109,
+        "pct": 0.970355203418499,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6631,
+        "agreed": 115,
+        "pct": 1.7342783893832001,
+        "screen_flag": false
+      }
+    },
+    "koala / veggie-might": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 278,
+        "pct": 2.244650787242632,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 28,
+        "pct": 0.22607993540573273,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 181,
+        "pct": 1.4614452967299152,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7275,
+        "agreed": 122,
+        "pct": 1.6769759450171822,
+        "screen_flag": false
+      }
+    },
+    "monday-lettuce / reference": {
+      "Tair": {
+        "samples": 11233,
+        "agreed": 9695,
+        "pct": 86.30819905635182,
+        "screen_flag": true
+      },
+      "Rhair": {
+        "samples": 11233,
+        "agreed": 9691,
+        "pct": 86.27258969108875,
+        "screen_flag": true
+      },
+      "CO2air": {
+        "samples": 11233,
+        "agreed": 9692,
+        "pct": 86.28149203240453,
+        "screen_flag": true
+      },
+      "PARin": {
+        "samples": 6818,
+        "agreed": 5982,
+        "pct": 87.73833968905838,
+        "screen_flag": true
+      }
+    },
+    "monday-lettuce / veggie-might": {
+      "Tair": {
+        "samples": 12385,
+        "agreed": 203,
+        "pct": 1.6390795316915623,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 12385,
+        "agreed": 70,
+        "pct": 0.5651998385143319,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 12385,
+        "agreed": 42,
+        "pct": 0.33911990310859913,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 7331,
+        "agreed": 90,
+        "pct": 1.2276633474287273,
+        "screen_flag": false
+      }
+    },
+    "reference / veggie-might": {
+      "Tair": {
+        "samples": 11233,
+        "agreed": 224,
+        "pct": 1.9941244547315944,
+        "screen_flag": false
+      },
+      "Rhair": {
+        "samples": 11233,
+        "agreed": 66,
+        "pct": 0.5875545268405591,
+        "screen_flag": false
+      },
+      "CO2air": {
+        "samples": 11233,
+        "agreed": 37,
+        "pct": 0.32938662868334373,
+        "screen_flag": false
+      },
+      "PARin": {
+        "samples": 6628,
+        "agreed": 104,
+        "pct": 1.5691007845503924,
+        "screen_flag": false
+      }
+    }
+  }
+}

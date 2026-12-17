@@ -1,0 +1,22 @@
+{
+  "schema": "vendor-public-snapshot-manifest-v1",
+  "snapshots": [
+    {
+      "source_id": "hoogendoorn-public",
+      "url": "https://hoogendoorn.com/en/our-solutions/iivo",
+      "retrieved_at_utc": "2026-08-26",
+      "local_path": "C:/Users/kyle/greenhouse-reference-archive/vendor-snapshots/hoogendoorn-iivo.html",
+      "sha256": "223AF8E370AA988552C35EE84805BA58396BFB7A2E5BC5C3257A136D1F8F453E",
+      "status": "captured"
+    },
+    {
+      "source_id": "priva-public",
+      "url": "https://www.priva.com/horticulture/solutions/climate-and-process-computers/priva-connext",
+      "retrieved_at_utc": "2026-08-26",
+      "local_path": null,
+      "sha256": null,
+      "status": "source_recorded_local_tls_failed",
+      "note": "The page was reviewed through the web source during research, but local PowerShell/curl capture failed with a TLS protocol error. Do not treat the missing local file as captured evidence."
+    }
+  ]
+}

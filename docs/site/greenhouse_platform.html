@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>温室模拟平台</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #edf2ef;
+    --panel: #f7faf8;
+    --panel-soft: #ffffff;
+    --border: #d7e2dc;
+    --ink: #14241c;
+    --muted: #586e64;
+    --accent: #117a56;
+    --accent-soft: #e4f5ed;
+    --retrofit: #3b4f9c;
+    --retrofit-soft: #f2f5ff;
+    --retrofit-border: #c5d1f5;
+    --blue: #0284c7;
+    --orange: #ea580c;
+    --purple: #9333ea;
+    --amber: #ca8a04;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(20, 48, 36, 0.16); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(20, 48, 36, 0.28); }
+  html {
+    font-size: clamp(13px, 0.72vw + 4px, 18px);
+  }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 0.9rem;
+  }
+
+  /* Top Platform Bar */
+  .topbar {
+    height: 3.6rem; background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 1.15rem; gap: 0.8rem;
+    box-shadow: 0 2px 10px rgba(16, 40, 28, 0.06);
+  }
+  .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.12rem; color: var(--accent); white-space: nowrap; }
+  .nav-tabs { display: flex; gap: 0.4rem; margin-left: 0.5rem; }
+  .nav-link {
+    text-decoration: none; font-size: 0.84rem; font-weight: 700; padding: 0.34rem 0.72rem; border-radius: 0.5rem;
+    color: var(--muted); background: var(--panel-soft); border: 1px solid var(--border); transition: 0.15s;
+  }
+  .nav-link:hover { color: var(--accent); border-color: var(--accent); }
+  .nav-link.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  /* Custom Popup Calendar Widget (Windows-11 Dark Style) */
+  .date-picker-wrap { position: relative; }
+  .date-btn {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: #fff; color: var(--ink); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    font-family: monospace;
+  }
+  .date-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cal-popover {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60;
+    background: #1d2522; color: #eef4f1; border-radius: 10px; padding: 10px;
+    border: 1px solid #35463f; user-select: none; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  }
+  .cal-popover.open { display: block; }
+  .cal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+  .cal-nav { display: flex; gap: 4px; }
+  .cal-nav button {
+    background: #2a3531; color: #e2ece8; border: none; border-radius: 6px;
+    width: 24px; height: 24px; cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  .cal-nav button:hover { background: #3b4b45; }
+  .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: #9ab0a7; margin-bottom: 4px; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-day { padding: 4px 0; border-radius: 6px; font-size: 11.5px; cursor: pointer; color: #e8f1ee; }
+  .cal-day:hover { background: #2f3e38; }
+  .cal-day.dim { color: #61756d; }
+  .cal-day.sel { background: #d98a1f; color: #111; font-weight: 800; box-shadow: inset 0 0 0 1.5px #ffcf7a; }
+  .brand-icon {
+    width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #14805a, #22b57f);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .transport { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .btn {
+    background: var(--panel-soft); color: var(--ink); border: 1px solid var(--border);
+    padding: 0.34rem 0.72rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.07); color: #fff; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .clock-pill {
+    display: flex; align-items: center; gap: 0.65rem; background: var(--panel-soft);
+    border: 1px solid var(--border); padding: 0.28rem 0.75rem; border-radius: 0.55rem;
+  }
+  .clock-text { font-family: monospace; font-size: 0.88rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .prog-track { width: 100px; height: 6px; background: #dce6e0; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
+
+  /* 3-Column Fluid Responsive Platform Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: clamp(275px, 18.5vw, 380px) 1fr clamp(340px, 23vw, 480px);
+    height: calc(100vh - 3.6rem);
+  }
+  .left-col, .right-col {
+    background: var(--panel); overflow-y: auto; padding: 0.8rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .left-col { border-right: 1px solid var(--border); }
+  .right-col { border-left: 1px solid var(--border); }
+
+  .card {
+    background: var(--panel-soft); border: 1px solid var(--border); border-radius: 0.72rem;
+    padding: 0.76rem 0.85rem; box-shadow: 0 1px 3px rgba(15, 35, 25, 0.04);
+  }
+  .card h3 {
+    margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; color: var(--accent);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .retrofit-divider {
+    display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0 0.1rem;
+    font-size: 0.74rem; font-weight: 700; color: var(--retrofit); letter-spacing: 0.3px;
+  }
+  .retrofit-divider::before, .retrofit-divider::after {
+    content: ""; flex: 1; height: 1px; background: var(--retrofit-border);
+  }
+  details.retrofit-details {
+    background: var(--retrofit-soft); border: 1px solid var(--retrofit-border);
+    box-shadow: 0 1px 4px rgba(59, 79, 156, 0.06);
+  }
+  details.retrofit-details summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.88rem; font-weight: 700; color: var(--retrofit); user-select: none;
+  }
+  details.retrofit-details summary::-webkit-details-marker { display: none; }
+  details.retrofit-details summary .chev {
+    font-size: 0.75rem; color: var(--retrofit); font-family: monospace;
+    background: rgba(59, 79, 156, 0.09); padding: 0.12rem 0.42rem; border-radius: 999px;
+  }
+  details.retrofit-details[open] summary { margin-bottom: 0.6rem; }
+  .geom-meta {
+    font-size: 0.75rem; color: #364785; background: #e8eeff; border: 1px solid var(--retrofit-border);
+    border-radius: 0.45rem; padding: 0.34rem 0.52rem; margin-bottom: 0.6rem; line-height: 1.45;
+  }
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.55rem; margin-bottom: 0.5rem; }
+  .num-field { display: flex; flex-direction: column; gap: 0.18rem; }
+  .num-field label { font-size: 0.76rem; color: #465578; margin: 0; display: flex; justify-content: space-between; }
+  .num-input-wrap {
+    display: flex; align-items: center; background: #fff; border: 1px solid var(--retrofit-border);
+    border-radius: 0.42rem; padding: 0 0.45rem; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .num-input-wrap:focus-within { border-color: var(--retrofit); box-shadow: 0 0 0 2px rgba(59, 79, 156, 0.14); }
+  .num-input-wrap input[type="number"] {
+    width: 100%; border: none; outline: none; background: transparent; padding: 0.28rem 0;
+    font-size: 0.82rem; font-weight: 700; font-family: monospace; color: var(--ink);
+  }
+  .num-input-wrap span { font-size: 0.72rem; color: var(--muted); white-space: nowrap; margin-left: 0.25rem; }
+  .hw-group-title {
+    font-size: 0.76rem; font-weight: 700; color: var(--retrofit); margin: 0.55rem 0 0.32rem;
+    padding-top: 0.45rem; border-top: 1px dashed var(--retrofit-border);
+  }
+  .hw-group-title:first-of-type { margin-top: 0.1rem; padding-top: 0; border-top: none; }
+  .retrofit-select {
+    width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--retrofit-border);
+    border-radius: 0.42rem; padding: 0.28rem 0.45rem; font-size: 0.8rem; margin-bottom: 0.4rem;
+  }
+  .btn-retrofit {
+    width: 100%; margin-top: 0.45rem; font-size: 0.78rem; color: var(--retrofit);
+    background: #fff; border: 1px solid var(--retrofit-border);
+  }
+  .btn-retrofit:hover { background: var(--retrofit); color: #fff; border-color: var(--retrofit); }
+  .field { margin-bottom: 0.52rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .field label b { color: var(--ink); font-family: monospace; }
+  select, input[type="date"] {
+    width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--border);
+    border-radius: 0.45rem; padding: 0.38rem 0.55rem; font-size: 0.84rem; outline: none; font-family: inherit;
+  }
+  select:focus, input[type="date"]:focus { border-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .strat-desc { font-size: 11.5px; color: var(--muted); background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.45; }
+
+  /* Center 3D Viewport */
+  .viewport { position: relative; width: 100%; height: 100%; overflow: hidden; background: #8ec5e8; }
+  #canvas3d { width: 100%; height: 100%; display: block; }
+  .cam-col {
+    position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cam-col .btn { background: rgba(255,255,255,0.88); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: left; }
+  .cam-col .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hud {
+    position: absolute; top: 0.85rem; right: 0.85rem; width: clamp(260px, 16.5vw, 340px);
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(20,128,90,0.22); border-radius: 0.72rem; padding: 0.65rem 0.8rem;
+    box-shadow: 0 4px 16px rgba(15,35,25,0.10); pointer-events: none;
+  }
+  .hud-title { font-size: 0.85rem; font-weight: 800; color: var(--accent); margin-bottom: 0.35rem; display: flex; justify-content: space-between; white-space: nowrap; gap: 0.5rem; }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; padding: 0.22rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.82rem; white-space: nowrap; }
+  .hud-row:last-child { border-bottom: none; }
+  .hud-row span { color: var(--muted); flex-shrink: 0; }
+  .hud-row b { font-family: monospace; color: var(--ink); text-align: right; }
+  .hud-bottom {
+    position: absolute; bottom: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; pointer-events: none;
+  }
+  .hud-chip {
+    background: rgba(255,255,255,0.86); backdrop-filter: blur(6px);
+    padding: 4px 10px; border-radius: 7px; font-size: 11px; color: var(--ink);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* Right Panel Tabs & Charts */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kpi {
+    background: var(--panel-soft); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+  }
+  .kpi .k { font-size: 0.78rem; color: var(--muted); }
+  .kpi .v { font-size: 1.18rem; font-weight: 800; font-family: monospace; color: var(--accent); margin-top: 0.14rem; }
+  .kpi .s { font-size: 0.74rem; color: var(--muted); }
+  .chart-box { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.55rem 0.68rem; }
+  .chart-hdr { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.25rem; }
+  svg.plot { width: 100%; height: clamp(92px, 11vh, 142px); display: block; cursor: crosshair; }
+  .chart-tip {
+    display: none; position: fixed; z-index: 99; pointer-events: none;
+    background: rgba(18, 28, 24, 0.94); color: #f1f5f9; border: 1px solid #334155;
+    border-radius: 7px; padding: 6px 9px; font-size: 11px; line-height: 1.5;
+    font-family: monospace; box-shadow: 0 6px 18px rgba(0,0,0,0.28); white-space: nowrap;
+  }
+  .dens-row { display: grid; grid-template-columns: 1fr 70px 26px; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .dens-row input { padding: 4px 6px; font-size: 11.5px; border: 1px solid var(--border); border-radius: 6px; }
+  .dens-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer; font-weight: 700; height: 26px; }
+  .bar-row { display: flex; align-items: center; gap: 7px; font-size: 11px; margin-bottom: 5px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-lbl { width: 62px; color: var(--muted); }
+  .bar-bg { flex: 1; height: 7px; background: #e2ebe6; border-radius: 999px; overflow: hidden; }
+  .bar-fg { height: 100%; width: 0%; border-radius: 999px; transition: width 0.12s; }
+  .bar-num { width: 38px; text-align: right; font-family: monospace; font-weight: 600; }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 11.5px; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; font-weight: 700; }
+  table.cmp th { background: var(--panel-soft); color: var(--muted); font-weight: 700; }
+  table.cmp tr.best td { background: var(--accent-soft); }
+
+  /* 3D Energy Flux Overlay, A/B Diff Mode & Hover Tooltips */
+  .view-mode-bar {
+    position: absolute; top: 12px; left: 42%; transform: translateX(-50%); z-index: 25;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 7px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  }
+  .vm-tip-wrap { position: relative; display: inline-flex; }
+  .vm-tip {
+    display: none; position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+    width: 260px; background: rgba(15, 23, 42, 0.95); color: #f1f5f9; font-size: 11.5px; line-height: 1.5;
+    padding: 8px 11px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    pointer-events: none; z-index: 40; font-weight: 400; text-align: left;
+  }
+  .vm-tip::before {
+    content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    border: 6px solid transparent; border-bottom-color: rgba(15, 23, 42, 0.95);
+  }
+  .vm-tip-wrap:hover .vm-tip { display: block; }
+  .view-mode-bar .vm-btn {
+    border: none; background: transparent; color: var(--text); font-size: 11.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .view-mode-bar .vm-btn:hover { background: var(--panel-soft); }
+  .view-mode-bar .vm-btn.active { background: var(--accent); color: #fff; }
+  .view-mode-bar .vm-btn.diff-on { background: #0f172a; color: #fde047; }
+  .view-mode-bar .vm-sep { width: 1px; height: 16px; background: var(--border); margin: 0 1px; }
+  .diff-banner {
+    display: none; position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 24;
+    background: rgba(15, 23, 42, 0.90); color: #f8fafc; font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22); backdrop-filter: blur(8px);
+  }
+  .diff-banner b { color: #fde047; }
+  #flux3dOverlay {
+    display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none;
+  }
+  .flux-badge {
+    position: absolute; background: rgba(255,255,255,0.90); backdrop-filter: blur(8px);
+    border: 1.5px solid #94a3b8; border-radius: 9px; padding: 5px 9px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); max-width: 245px;
+  }
+  .flux-badge .fb-title { font-size: 11.5px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+  .flux-badge .fb-sub { font-size: 10.5px; color: #475569; margin-top: 2px; font-family: monospace; white-space: nowrap; }
+  .diff-pos { color: #dc2626; font-weight: 800; }
+  .diff-neg { color: #0284c7; font-weight: 800; }
+  .diff-zero { color: #64748b; }
+  .flux-cum-bar {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+    background: rgba(15, 23, 42, 0.90); color: #e2e8f0; backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px;
+    padding: 6px 14px; font-size: 11.5px; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.24);
+  }
+  .flux-cum-bar .fc-tag {
+    background: #14805a; color: #fff; font-weight: 800; font-size: 10.5px;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .flux-cum-bar b { font-family: monospace; color: #fff; }
+  .flux-cum-bar .diff-pos { color: #f87171; }
+  .flux-cum-bar .diff-neg { color: #38bdf8; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌱</div>
+    <span>温室模拟平台</span>
+    <div class="nav-tabs">
+      <a class="nav-link active" href="./greenhouse_platform.html">单温室模拟</a>
+      <a class="nav-link" href="./six_compartments.html">四届自主温室挑战赛</a>
+    </div>
+  </div>
+
+  <div class="transport">
+    <button class="btn primary" id="btnPlay">⏸ 暂停</button>
+    <button class="btn" id="btnStep">单步</button>
+    <button class="btn" id="btnRunAll">一键跑完</button>
+    <button class="btn" id="btnReset">重置</button>
+    <select id="selSpeed" style="width:82px; padding:4px 6px;">
+      <option value="2">1× 慢速</option>
+      <option value="8" selected>4× 常规</option>
+      <option value="24">12× 快速</option>
+      <option value="80">40× 极速</option>
+    </select>
+    <div class="clock-pill">
+      <span class="clock-text" id="lblClock">第1/60天 00:00</span>
+      <span id="simStatus" role="status" hidden style="font-size:11px;color:var(--muted)"></span>
+      <input type="range" id="scrubDay" min="0" max="60" step="0.25" value="0" style="width:116px; accent-color:var(--accent);" title="拖动跳转天数" />
+      <span style="font-size:11px; color:var(--muted); white-space:nowrap;">第
+        <input type="number" id="inpDayJump" min="1" max="60" value="1" style="width:40px; padding:2px 4px; border:1px solid var(--border); border-radius:5px; font-family:monospace; font-size:11.5px; text-align:center;" />天
+      </span>
+    </div>
+  </div>
+
+  <div class="transport">
+    <button type="button" class="btn" id="btnLangToggle" style="font-weight:800; min-width:48px;" title="Switch Language / 切换中英文">EN</button>
+    <label class="btn" style="cursor:pointer;">
+      导入 .glb
+      <input type="file" id="fileGlb" accept=".glb,.gltf" style="display:none;" />
+    </label>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- LEFT CONFIGURATION PANEL -->
+  <div class="left-col">
+    <div class="card">
+      <h3>1. 地区与时间</h3>
+      <div class="field">
+        <label>模拟地区</label>
+        <select id="selRegion">
+          <option value="wageningen" selected>荷兰 · 瓦赫宁根 (52.0°N)</option>
+          <option value="beijing">中国 · 北京 (39.9°N)</option>
+          <option value="shanghai">中国 · 上海 (31.2°N)</option>
+          <option value="kunming">中国 · 昆明 (25.0°N)</option>
+          <option value="almeria">西班牙 · 阿尔梅里亚 (36.8°N)</option>
+          <option value="leamington">加拿大 · 利明顿 (42.0°N)</option>
+        </select>
+      </div>
+      <div class="field date-picker-wrap">
+        <label>起始日期</label>
+        <button type="button" class="date-btn" id="btnDateToggle">
+          <span id="lblPickedDate">2025-03-15</span>
+          <span>▾</span>
+        </button>
+        <div class="cal-popover" id="calWidget">
+          <div class="cal-hdr">
+            <span id="calTitle">2025年3月</span>
+            <div class="cal-nav">
+              <button type="button" id="calPrevY" title="上一年">«</button>
+              <button type="button" id="calPrevM" title="上一月">▲</button>
+              <button type="button" id="calNextM" title="下一月">▼</button>
+              <button type="button" id="calNextY" title="下一年">»</button>
+            </div>
+          </div>
+          <div class="cal-wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="cal-days" id="calDays"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>全周期天气（更改后重算）</label>
+        <select id="selWeatherMode" title="更改天气将从周期起点重算，再返回当前时间">
+          <option value="auto" selected>自动演变</option>
+          <option value="sunny">晴天</option>
+          <option value="partly_cloudy">多云</option>
+          <option value="overcast">阴天</option>
+          <option value="rainy">雨天</option>
+          <option value="snowy">下雪</option>
+          <option value="windy">大风</option>
+          <option value="foggy">雾天</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>模拟时长</label>
+        <select id="selDuration">
+          <option value="1">1 天</option>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+          <option value="45">45 天</option>
+          <option value="60" selected>60 天</option>
+          <option value="90">90 天</option>
+          <option value="120">120 天</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. 作物、密度与采收</h3>
+      <div class="field">
+        <label>种植作物</label>
+        <select id="selCrop">
+          <option value="dwarf_tomato" selected>矮生番茄</option>
+          <option value="cherry_tomato">樱桃番茄</option>
+          <option value="cucumber">黄瓜</option>
+          <option value="lettuce">水培生菜</option>
+        </select>
+      </div>
+      <div id="densSchedList"></div>
+      <button type="button" class="btn" id="btnAddDensRow" style="width:100%; margin-bottom:8px; font-size:11.5px;">+ 添加扩距节点</button>
+      <div class="field">
+        <label>采收方式</label>
+        <select id="selHarvestMode">
+          <option value="once" selected>一次性清园采收</option>
+          <option value="batch">成熟分批采收</option>
+        </select>
+      </div>
+      <div class="field" id="harvestDayRow"><label>计划采收日 <b id="vHDay">第 60 天</b></label><input type="range" id="sHDay" min="35" max="90" step="5" value="60"></div>
+      <button class="btn" id="btnHarvestNow" style="width:100%; margin-top:4px;">立即手动采收</button>
+    </div>
+
+    <div class="card">
+      <h3>3. 环控策略</h3>
+      <div class="grid-2" id="stratBtns" style="margin-bottom:8px;">
+        <button class="btn active" data-s="balanced">平衡稳健</button>
+        <button class="btn" data-s="high_yield">高产强化</button>
+        <button class="btn" data-s="eco_saving">节能低碳</button>
+        <button class="btn" data-s="custom">自定义</button>
+        <button class="btn" data-s="ideas_champion" style="grid-column:span 2; border-color:#d97706; color:#b45309; font-weight:700;">IDEAS 冠军策略</button>
+      </div>
+      <div class="strat-desc" id="lblStratDesc" style="display:none;"></div>
+
+      <div class="field"><label>白昼供热 <b id="vDayH">19.5°C</b></label><input type="range" id="sDayH" min="15" max="25" step="0.5" value="19.5"></div>
+      <div class="field"><label>夜间供热 <b id="vNightH">17.5°C</b></label><input type="range" id="sNightH" min="13" max="22" step="0.5" value="17.5"></div>
+      <div class="field"><label>通风设定 <b id="vVent">23.0°C</b></label><input type="range" id="sVent" min="19" max="29" step="0.5" value="23.0"></div>
+      <div class="field"><label>最小开窗 / 最低管温 <b id="vMinLee">2% · 24°C</b></label>
+        <div class="grid-2">
+          <input type="range" id="sMinLee" min="0" max="25" step="1" value="2" title="背风最小开窗 %">
+          <input type="range" id="sMinPipe" min="0" max="45" step="1" value="24" title="最低管温 °C">
+        </div>
+      </div>
+      <div class="field"><label>最高湿度 / HD <b id="vRh">84% · 4.0g/m³</b></label>
+        <div class="grid-2">
+          <input type="range" id="sRh" min="70" max="92" step="1" value="84" title="最高湿度 %">
+          <input type="range" id="sHd" min="1.5" max="8.0" step="0.5" value="4.0" title="高压喷雾 HD 设定 g/m³">
+        </div>
+      </div>
+      <div class="field"><label>CO₂ 目标 <b id="vCo2">750 ppm</b></label><input type="range" id="sCo2" min="420" max="1200" step="25" value="750"></div>
+      <div class="field"><label>LED 调光上限 <b id="vLed">60%</b></label><input type="range" id="sLed" min="0" max="100" step="10" value="60"></div>
+      <div class="field"><label>保温幕闭合 <b id="vEs">80%</b></label><input type="range" id="sEs" min="0" max="100" step="5" value="80"></div>
+      <div class="field"><label>滴灌间隔 <b id="vIrrig">180 min</b></label><input type="range" id="sIrrig" min="30" max="360" step="15" value="180"></div>
+      <div class="field" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+        <span style="font-size:11.5px; color:var(--muted);">夜间补光启用遮光幕</span>
+        <input type="checkbox" id="chkBlackout" checked style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;" />
+      </div>
+    </div>
+
+    <div class="retrofit-divider">温室硬件改造</div>
+
+    <details class="card retrofit-details" id="geomDetails">
+      <summary>
+        <span>温室尺寸与布局</span>
+        <span class="chev" id="lblGeomTag">9.6×10m ▸</span>
+      </summary>
+      <div class="geom-meta" id="lblGeomSummary" style="margin-bottom:6px; font-size:11px; color:var(--muted); line-height:1.45;"></div>
+      <div class="num-grid">
+        <div class="num-field"><label>宽度</label><div class="num-input-wrap"><input type="number" id="inGw" min="6" max="24" step="0.2" value="9.6"><span>m</span></div></div>
+        <div class="num-field"><label>进深</label><div class="num-input-wrap"><input type="number" id="inGl" min="8" max="30" step="0.5" value="10.0"><span>m</span></div></div>
+        <div class="num-field"><label>天沟高</label><div class="num-input-wrap"><input type="number" id="inGh" min="3.2" max="6.5" step="0.1" value="4.5"><span>m</span></div></div>
+        <div class="num-field"><label>屋顶跨数</label><div class="num-input-wrap"><input type="number" id="inSpans" min="1" max="6" step="1" value="2"><span>跨</span></div></div>
+        <div class="num-field"><label>苗床数</label><div class="num-input-wrap"><input type="number" id="inBenches" min="1" max="14" step="1" value="3"><span>张</span></div></div>
+        <div class="num-field"><label>单床宽</label><div class="num-input-wrap"><input type="number" id="inBw" min="1.0" max="2.4" step="0.02" value="1.62"><span>m</span></div></div>
+        <div class="num-field"><label>单床长</label><div class="num-input-wrap"><input type="number" id="inBl" min="3.5" max="28.4" step="0.04" value="6.12"><span>m</span></div></div>
+        <div class="num-field"><label>LED 盏数</label><div class="num-input-wrap"><input type="number" id="inLedCnt" min="0" max="32" step="1" value="8"><span>盏</span></div></div>
+      </div>
+    </details>
+
+    <details class="card retrofit-details" id="hwDetails">
+      <summary>
+        <span>执行器与硬件参数</span>
+        <span class="chev" id="lblHwTag">▸</span>
+      </summary>
+
+      <div class="hw-group-title">顶光 LED 补光（0=未安装）</div>
+      <select class="retrofit-select" id="selLedPreset">
+        <option value="none">未安装顶光 (0 μmol/m²/s · 0电耗)</option>
+        <option value="agc" selected>Fluence VYPR 4i (200 μmol/m²/s)</option>
+        <option value="high">高密补光 (300 μmol/m²/s)</option>
+        <option value="eco">经济型 (120 μmol/m²/s)</option>
+        <option value="custom">自定义</option>
+      </select>
+      <div class="num-grid">
+        <div class="num-field"><label>最大光强</label><div class="num-input-wrap"><input type="number" id="inLedPar" min="0" max="400" step="10" value="200"><span>μmol</span></div></div>
+        <div class="num-field"><label>光效</label><div class="num-input-wrap"><input type="number" id="inLedEff" min="1.8" max="4.2" step="0.1" value="3.2"><span>μmol/J</span></div></div>
+      </div>
+
+      <div class="hw-group-title">供暖管道与株间加热</div>
+      <select class="retrofit-select" id="selPipeSpec">
+        <option value="51" selected>Ø51 mm 标准轨管 (1.00×)</option>
+        <option value="38">Ø38 mm 细管 (0.76×)</option>
+        <option value="63">Ø63 mm 大口径 (1.26×)</option>
+      </select>
+      <div class="num-grid">
+        <div class="num-field"><label>最高管温</label><div class="num-input-wrap"><input type="number" id="inMaxPipe" min="45" max="95" step="5" value="75"><span>°C</span></div></div>
+        <div class="num-field"><label>株间加热管</label>
+          <select class="retrofit-select" id="selGrowPipe" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="28">Ø28 mm (+28%)</option>
+            <option value="35">Ø35 mm (+44%)</option>
+          </select>
+        </div>
+        <div class="num-field"><label>屋顶天窗</label>
+          <select class="retrofit-select" id="selVentSpec" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="1.0" selected>标准 1.0×</option>
+            <option value="1.35">加大 1.35×</option>
+            <option value="0.75">密网 0.75×</option>
+          </select>
+        </div>
+        <div class="num-field"><label>侧边通风</label>
+          <select class="retrofit-select" id="selSideVent" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">双侧侧窗 (+35%)</option>
+            <option value="large">大口侧窗 (+60%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hw-group-title">双层帘幕</div>
+      <div class="num-grid">
+        <div class="num-field"><label>保温幕透光</label><div class="num-input-wrap"><input type="number" id="inEsTrans" min="25" max="92" step="2" value="68"><span>%</span></div></div>
+        <div class="num-field"><label>遮光幕遮光</label><div class="num-input-wrap"><input type="number" id="inBsOp" min="70" max="100" step="1" value="98"><span>%</span></div></div>
+      </div>
+
+      <div class="hw-group-title">CO₂ 与喷雾</div>
+      <div class="num-grid">
+        <div class="num-field"><label>CO₂ 上限</label><div class="num-input-wrap"><input type="number" id="inCo2Max" min="1" max="20" step="0.5" value="7.5"><span>g/m²h</span></div></div>
+        <div class="num-field"><label>喷雾上限</label><div class="num-input-wrap"><input type="number" id="inFogMax" min="40" max="500" step="10" value="220"><span>g/m²h</span></div></div>
+      </div>
+
+      <div class="hw-group-title">围护覆盖与光学改造</div>
+      <select class="retrofit-select" id="selCoverMat">
+        <option value="single_glass" selected>单层浮法玻璃 (U 1.00× · 透光 1.00×)</option>
+        <option value="double_glass">双层中空玻璃 (U 0.62× · 透光 0.88×)</option>
+        <option value="poly_film">PO 防滴农膜 (U 1.08× · 透光 0.92×)</option>
+        <option value="pc_sheet">中空 PC 阳光板 (U 0.66× · 透光 0.82×)</option>
+      </select>
+      <div class="num-grid">
+        <div class="num-field"><label>AR 增透膜</label>
+          <select class="retrofit-select" id="selArCoat" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>无镀膜</option>
+            <option value="single">单面 AR (+3.5%)</option>
+            <option value="double">双面 AR (+6.5%)</option>
+          </select>
+        </div>
+        <div class="num-field"><label>夏季刷白</label><div class="num-input-wrap"><input type="number" id="inWhitewash" min="0" max="60" step="5" value="0"><span>%</span></div></div>
+        <div class="num-field"><label>气密漏风</label><div class="num-input-wrap"><input type="number" id="inLeakage" min="0.2" max="6.0" step="0.2" value="1.8"><span>m³/m²h</span></div></div>
+        <div class="num-field"><label>主动风机</label><div class="num-input-wrap"><input type="number" id="inForcedVent" min="0" max="35" step="2" value="0"><span>m³/m²h</span></div></div>
+      </div>
+
+      <div class="hw-group-title">株间补光与主动环控扩展模块</div>
+      <div class="num-grid">
+        <div class="num-field" style="grid-column: span 2;"><label>株间 LED 强度（0=未安装）</label><div class="num-input-wrap"><input type="number" id="inInterLight" min="0" max="150" step="10" value="0"><span>μmol/m²s</span></div></div>
+        <div class="num-field"><label>环流风机</label>
+          <select class="retrofit-select" id="selHafFan" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">标准环流</option>
+            <option value="high">强化环流</option>
+          </select>
+        </div>
+        <div class="num-field"><label>湿帘降温</label>
+          <select class="retrofit-select" id="selPadFan" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">标准湿帘 72%</option>
+            <option value="high">高效湿帘 85%</option>
+          </select>
+        </div>
+        <div class="num-field"><label>热回收除湿</label>
+          <select class="retrofit-select" id="selDehum" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">30 g/m²h</option>
+            <option value="high">60 g/m²h</option>
+          </select>
+        </div>
+        <div class="num-field"><label>外遮阳网</label>
+          <select class="retrofit-select" id="selExtShade" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="0" selected>未安装</option>
+            <option value="50">50% 外遮阳</option>
+            <option value="70">70% 强外遮阳</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-retrofit" id="btnResetGeom">恢复出厂配置</button>
+    </details>
+  </div>
+
+  <!-- CENTER 3D VENLO GLASSHOUSE VIEWPORT -->
+  <div class="viewport">
+    <canvas id="canvas3d"></canvas>
+    <div id="flux3dOverlay"></div>
+
+    <div class="view-mode-bar">
+      <div class="vm-tip-wrap">
+        <button type="button" class="vm-btn" id="btn3DFlux">3D 能量流</button>
+        <div class="vm-tip"><b>实时能量与湿空气通量</b><br>在 3D 温室上悬浮显示屋面温度、长波/对流散热、屋面结露、太阳/LED得热、通风显潜热、叶温露点与管道供热量，直观查看热量和水汽去向。</div>
+      </div>
+      <span class="vm-sep"></span>
+      <div class="vm-tip-wrap">
+        <button type="button" class="vm-btn" id="btnDiffToggle">对比差异</button>
+        <div class="vm-tip"><b>一键实时对比差异（A vs B）</b><br>点一下把当前方案记为「基准 A」；接着任意<b>切换策略、拖设定点、换玻璃/刷白/开风机</b>，3D 能量流标签会立刻显示同一时刻的 <b>+Δ / -Δ 变化量</b>（红升 / 蓝降），无论暂停或运行都能一秒看清差异。</div>
+      </div>
+    </div>
+    <div class="diff-banner" id="diffBanner"></div>
+    <div id="forecastStatus" role="status" hidden style="position:absolute;bottom:13px;left:14px;font-size:11px;color:#f8fafc;background:#0b1220cc;padding:4px 8px;border-radius:5px;pointer-events:none;z-index:8"></div>
+
+    <div class="cam-col" id="camColWrap">
+      <button class="btn active" data-cam="iso">全景视角</button>
+      <button class="btn" data-cam="aisle">内部通道</button>
+      <button class="btn" data-cam="plant">植株特写</button>
+      <button class="btn" data-cam="roof">屋顶天窗</button>
+      <button class="btn" data-cam="screen">双层帘幕</button>
+    </div>
+
+    <div class="hud" id="hudPanel">
+      <div class="hud-title">
+        <span id="hudStage">幼苗定植期</span>
+        <span id="hudHeight">株高 0.24m</span>
+      </div>
+      <div class="hud-row"><span>室内温度</span><b id="hudTin" style="color:var(--accent)">20.0 °C</b></div>
+      <div class="hud-row"><span>室内湿度</span><b id="hudRhin" style="color:var(--blue)">76.0 %</b></div>
+      <div class="hud-row"><span>露点 / 结露</span><b id="hudDew" style="color:#0369a1">15.6° · 干燥</b></div>
+      <div class="hud-row"><span>室内 PAR</span><b id="hudPar" style="color:var(--purple)">0 μmol</b></div>
+      <div class="hud-row"><span>室内 CO₂</span><b id="hudCo2" style="color:var(--amber)">520 ppm</b></div>
+      <div class="hud-row"><span>室外天气</span><b id="hudOut">☀️ 12.0° / 80%</b></div>
+      <div class="hud-row"><span>太阳辐射</span><b id="hudSun">0° / 0W</b></div>
+      <div class="hud-row"><span>挂果/采收</span><b id="hudYield" style="color:var(--danger)">0.00 / 0.00 kg/m²</b></div>
+    </div>
+  </div>
+
+  <!-- RIGHT TELEMETRY, CHARTS & STRATEGY COMPARISON -->
+  <div class="right-col">
+    <div class="tabs">
+      <button class="btn active" id="tabCurves">实时监测曲线</button>
+      <button class="btn" id="tabSummary">产量与策略对比</button>
+    </div>
+
+    <!-- TAB 1: LIVE CURVES -->
+    <div id="paneCurves" style="display:flex; flex-direction:column; gap:9px;">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k">预计累计鲜果产量</div><div class="v" id="kYield">0.00 kg/m²</div><div class="s" id="kLai">LAI 0.30 · 幼苗期</div></div>
+        <div class="kpi"><div class="k">累计供热能耗</div><div class="v" id="kHeat" style="color:var(--orange)">0.0 MJ/m²</div><div class="s" id="kGas">折天然气 0.00 m³/m²</div></div>
+        <div class="kpi"><div class="k">累计总电耗（补光+设备）</div><div class="v" id="kLed" style="color:var(--purple)">0.0 kWh/m²</div><div class="s" id="kCo2Use">补光 0.0 · 设备 0.0 · CO₂ 0.00</div></div>
+        <div class="kpi"><div class="k">温湿舒适达标率</div><div class="v" id="kComfort">100.0%</div><div class="s" id="kVpd">当前 VPD 0.56 kPa</div></div>
+      </div>
+
+      <div class="card" style="padding:9px 11px;">
+        <h3>实时设备运行状态</h3>
+        <div class="bar-row"><span class="bar-lbl">暖气供热</span><div class="bar-bg"><div class="bar-fg" id="bfH" style="background:var(--orange)"></div></div><span class="bar-num" id="bvH">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">背风天窗</span><div class="bar-bg"><div class="bar-fg" id="bfVL" style="background:var(--blue)"></div></div><span class="bar-num" id="bvVL">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">迎风天窗</span><div class="bar-bg"><div class="bar-fg" id="bfVW" style="background:#38bdf8"></div></div><span class="bar-num" id="bvVW">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">上层保温幕</span><div class="bar-bg"><div class="bar-fg" id="bfES" style="background:#64748b"></div></div><span class="bar-num" id="bvES">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">下层遮光幕</span><div class="bar-bg"><div class="bar-fg" id="bfBS" style="background:#1e293b"></div></div><span class="bar-num" id="bvBS">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">LED 补光</span><div class="bar-bg"><div class="bar-fg" id="bfLED" style="background:var(--purple)"></div></div><span class="bar-num" id="bvLED">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">CO₂ 施肥</span><div class="bar-bg"><div class="bar-fg" id="bfCO2" style="background:var(--amber)"></div></div><span class="bar-num" id="bvCO2">0%</span></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-hdr"><span>温度曲线 (°C)</span><span style="color:#111;font-weight:600;"><span style="color:var(--accent)">━ 室内</span> · ━ 室外</span></div>
+        <svg class="plot" id="svgT" viewBox="0 0 330 96"></svg>
+      </div>
+      <div class="chart-box">
+        <div class="chart-hdr"><span>相对湿度 RH (%)</span><span style="color:#111;font-weight:600;"><span style="color:var(--blue)">━ 室内</span> · ━ 室外</span></div>
+        <svg class="plot" id="svgRH" viewBox="0 0 330 96"></svg>
+      </div>
+      <div class="chart-box">
+        <div class="chart-hdr"><span>光照强度 PAR (μmol/m²/s)</span><span style="color:#111;font-weight:600;"><span style="color:var(--purple)">━ 室内</span> · ━ 室外</span></div>
+        <svg class="plot" id="svgPAR" viewBox="0 0 330 96"></svg>
+      </div>
+      <div class="chart-box">
+        <div class="chart-hdr"><span>CO₂ 浓度曲线 (ppm)</span><span style="color:#111;font-weight:600;"><span style="color:var(--amber)">━ 室内</span> · ┅ 室外420</span></div>
+        <svg class="plot" id="svgCO2" viewBox="0 0 330 96"></svg>
+      </div>
+    </div>
+
+    <!-- TAB 2: YIELD, ENERGY & STRATEGY COMPARISON -->
+    <div id="paneSummary" style="display:none; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h3>多策略横向对比</h3>
+        <button class="btn primary" id="btnCompare" style="width:100%; padding:8px;">运行策略对比</button>
+      </div>
+
+      <div id="cmpResultWrap">
+        <table class="cmp">
+          <thead>
+            <tr><th>策略名称</th><th>产量<br>(kg/m²)</th><th>供热<br>(MJ/m²)</th><th>电耗<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th title="仅扣除供热、用电及 CO₂ 成本；不含人工、设备和其他成本">产值减能源与 CO₂<br>(€/m²)</th></tr>
+          </thead>
+          <tbody id="cmpBody">
+            <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">点击上方按钮运行多策略对比</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  CROPS,
+  REGIONS,
+  STRATEGIES,
+  IDEAS_CLIMATE_PROFILES,
+  SIM_STEP_S,
+  initializeScenario,
+  simulationInputAt,
+  simulateTransition,
+  harvestCurrentCrop,
+  resolveGreenhouseLayout,
+  vpdKpa,
+} from "./js/climate_crop_engine.js?v=18";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=35";
+import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=5";
+import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=6";
+
+const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
+window.addEventListener("resize", () => scene3D.resize());
+
+// Application State
+const app = {
+  playing: true,
+  cropKey: "dwarf_tomato",
+  region: "wageningen",
+  startDateStr: "2025-03-15",
+  calYear: 2025,
+  calMonth: 3, // 1..12
+  weatherMode: "auto",
+  durationDays: 60,
+  strategyKey: "balanced",
+  st: null,
+  wth: null,
+  hist: { hours: [], tIn: [], tOut: [], rh: [], rhOut: [], par: [], parOut: [], co2: [] },
+  lastInput: null,
+  instantB: null,
+  manualHarvestSeconds: [],
+  replayTarget: null,
+  scenarioDirty: false,
+  densityPlan: [
+    { offsetDays: 0, density: 48 },
+    { offsetDays: 20, density: 32 },
+    { offsetDays: 40, density: 22 },
+  ],
+};
+
+function addDaysStr(baseDateStr, offsetDays) {
+  const d = new Date(new Date(baseDateStr + "T00:00:00Z").getTime() + offsetDays * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+function diffDays(baseDateStr, targetDateStr) {
+  const ms = new Date(targetDateStr + "T00:00:00Z").getTime() - new Date(baseDateStr + "T00:00:00Z").getTime();
+  return Math.max(0, Math.round(ms / 86400000));
+}
+
+function renderDensityPlanUI() {
+  const wrap = document.getElementById("densSchedList");
+  const spec = CROPS[app.cropKey] || CROPS.dwarf_tomato;
+  wrap.innerHTML = app.densityPlan.map((item, idx) => {
+    const dtStr = addDaysStr(app.startDateStr, item.offsetDays);
+    return `
+      <div class="dens-row">
+        <input type="date" value="${dtStr}" data-idx="${idx}" class="dens-date" ${idx === 0 ? "title='初始定植日期'" : ""} />
+        <input type="number" min="${spec.minDens}" max="${spec.maxDens}" step="1" value="${item.density}" data-idx="${idx}" class="dens-val" title="株/m²" />
+        <button type="button" class="dens-del" data-idx="${idx}" ${app.densityPlan.length <= 1 ? "disabled style='opacity:0.4'" : ""} title="删除">×</button>
+      </div>
+    `;
+  }).join("");
+  wrap.querySelectorAll(".dens-date").forEach(el => {
+    el.addEventListener("change", (e) => {
+      const idx = parseInt(e.target.dataset.idx, 10);
+      app.densityPlan[idx].offsetDays = diffDays(app.startDateStr, e.target.value);
+      app.densityPlan.sort((a, b) => a.offsetDays - b.offsetDays);
+      renderDensityPlanUI();
+      replaySharedScenario();
+    });
+  });
+  wrap.querySelectorAll(".dens-val").forEach(el => {
+    el.addEventListener("change", (e) => {
+      const idx = parseInt(e.target.dataset.idx, 10);
+      const sp = CROPS[app.cropKey] || CROPS.dwarf_tomato;
+      app.densityPlan[idx].density = Math.max(sp.minDens, Math.min(sp.maxDens, parseInt(e.target.value, 10) || sp.defaultDensityPlan[0].density));
+      e.target.value = String(app.densityPlan[idx].density);
+      replaySharedScenario();
+    });
+  });
+  wrap.querySelectorAll(".dens-del").forEach(el => {
+    el.addEventListener("click", (e) => {
+      if (app.densityPlan.length <= 1) return;
+      app.densityPlan.splice(parseInt(e.target.dataset.idx, 10), 1);
+      renderDensityPlanUI();
+      replaySharedScenario();
+    });
+  });
+}
+
+function currentCropOpts() {
+  return {
+    cropKey: app.cropKey || "dwarf_tomato",
+    densitySchedule: app.densityPlan.map(item => ({ day: item.offsetDays + 1, density: item.density })),
+    harvestMode: document.getElementById("selHarvestMode").value,
+    harvestDay: parseInt(document.getElementById("sHDay").value, 10),
+    manualHarvestSeconds: [...app.manualHarvestSeconds],
+  };
+}
+
+function currentHwOpts() {
+  const lay = app.layout || resolveGreenhouseLayout({});
+  return {
+    gutterHeightM: lay.gutterHeightM,
+    coverRatioScale: lay.coverRatioScale,
+    benchRatioScale: lay.benchRatioScale,
+    pipeDensityScale: lay.pipeDensityScale,
+    pipeDiameterMm: parseInt(document.getElementById("selPipeSpec")?.value, 10) || 51,
+    maxPipeTempC: parseFloat(document.getElementById("inMaxPipe")?.value) || 75,
+    ledMaxPar: document.getElementById("inLedPar")?.value === "0" ? 0 : (parseFloat(document.getElementById("inLedPar")?.value) || 200),
+    ledEfficacy: parseFloat(document.getElementById("inLedEff")?.value) || 3.2,
+    ventAreaScale: parseFloat(document.getElementById("selVentSpec")?.value) || 1.0,
+    esTransmittancePct: parseFloat(document.getElementById("inEsTrans")?.value) || 68,
+    bsOpacityPct: parseFloat(document.getElementById("inBsOp")?.value) || 98,
+    co2MaxRate: parseFloat(document.getElementById("inCo2Max")?.value) || 7.5,
+    fogMaxRate: parseFloat(document.getElementById("inFogMax")?.value) || 220,
+    coverMaterial: document.getElementById("selCoverMat")?.value || "single_glass",
+    arCoating: document.getElementById("selArCoat")?.value || "none",
+    whitewashPct: parseFloat(document.getElementById("inWhitewash")?.value) || 0,
+    leakageM3M2H: parseFloat(document.getElementById("inLeakage")?.value) || 1.8,
+    forcedVentM3M2H: parseFloat(document.getElementById("inForcedVent")?.value) || 0,
+    interLightPar: parseFloat(document.getElementById("inInterLight")?.value) || 0,
+    growPipeSpec: document.getElementById("selGrowPipe")?.value || "none",
+    hafFanSpec: document.getElementById("selHafFan")?.value || "none",
+    padFanSpec: document.getElementById("selPadFan")?.value || "none",
+    dehumSpec: document.getElementById("selDehum")?.value || "none",
+    extShadePct: parseFloat(document.getElementById("selExtShade")?.value) || 0,
+    sideVentSpec: document.getElementById("selSideVent")?.value || "none",
+  };
+}
+
+function renderCalendar() {
+  const y = app.calYear, m = app.calMonth;
+  document.getElementById("calTitle").textContent = tr(`${y}年${m}月`);
+  const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const prevMonthDays = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
+  const [selY, selM, selD] = app.startDateStr.split("-").map(Number);
+
+  let html = "";
+  for (let i = firstDow - 1; i >= 0; i--) {
+    html += `<div class="cal-day dim">${prevMonthDays - i}</div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isSel = (y === selY && m === selM && d === selD);
+    html += `<div class="cal-day ${isSel ? "sel" : ""}" data-d="${d}">${d}</div>`;
+  }
+  const rem = (7 - ((firstDow + daysInMonth) % 7)) % 7;
+  for (let d = 1; d <= rem; d++) {
+    html += `<div class="cal-day dim">${d}</div>`;
+  }
+  const box = document.getElementById("calDays");
+  box.innerHTML = html;
+  box.querySelectorAll(".cal-day[data-d]").forEach(el => {
+    el.addEventListener("click", () => {
+      const dd = String(el.dataset.d).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      app.startDateStr = `${y}-${mm}-${dd}`;
+      document.getElementById("lblPickedDate").textContent = app.startDateStr;
+      document.getElementById("calWidget").classList.remove("open");
+      renderCalendar();
+      resetSimulation();
+    });
+  });
+}
+
+function currentStrategyObj() {
+  if (app.strategyKey === "ideas_champion") {
+    return {
+      ...STRATEGIES.ideas_champion,
+      regionKey: app.region,
+    };
+  }
+  return {
+    name: STRATEGIES[app.strategyKey].name,
+    dayHeatC: parseFloat(document.getElementById("sDayH").value),
+    nightHeatC: parseFloat(document.getElementById("sNightH").value),
+    ventC: parseFloat(document.getElementById("sVent").value),
+    minVentLeePct: parseFloat(document.getElementById("sMinLee").value),
+    minPipeTempC: parseFloat(document.getElementById("sMinPipe").value),
+    maxRh: parseFloat(document.getElementById("sRh").value),
+    hdSetpoint: parseFloat(document.getElementById("sHd").value),
+    co2Target: parseFloat(document.getElementById("sCo2").value),
+    ledMaxPct: parseFloat(document.getElementById("sLed").value),
+    ledMinRad: app.strategyKey === "high_yield" ? 260 : app.strategyKey === "eco_saving" ? 60 : 140,
+    nightEnergyScreen: parseFloat(document.getElementById("sEs").value),
+    blackoutMaxPct: 98,
+    irrigIntervalMin: parseFloat(document.getElementById("sIrrig").value),
+    useBlackout: document.getElementById("chkBlackout").checked,
+  };
+}
+
+function updateStratDescBox() {
+  const box = document.getElementById("lblStratDesc");
+  box.style.display = "none";
+}
+
+function applyStrategySliders(key) {
+  const s = STRATEGIES[key];
+  updateStratDescBox();
+  const setVal = (sid, vid, val, fmt) => {
+    document.getElementById(sid).value = val;
+    if (vid) document.getElementById(vid).textContent = fmt(val);
+  };
+  setVal("sDayH", "vDayH", s.dayHeatC, v => `${parseFloat(v).toFixed(1)}°C`);
+  setVal("sNightH", "vNightH", s.nightHeatC, v => `${parseFloat(v).toFixed(1)}°C`);
+  setVal("sVent", "vVent", s.ventC, v => `${parseFloat(v).toFixed(1)}°C`);
+  document.getElementById("sMinLee").value = s.minVentLeePct ?? 2;
+  document.getElementById("sMinPipe").value = s.minPipeTempC ?? 24;
+  document.getElementById("vMinLee").textContent = `${s.minVentLeePct ?? 2}% · ${s.minPipeTempC ?? 24}°C`;
+  document.getElementById("sRh").value = s.maxRh;
+  document.getElementById("sHd").value = s.hdSetpoint ?? 4.0;
+  document.getElementById("vRh").textContent = `${s.maxRh}% · ${(s.hdSetpoint ?? 4.0).toFixed(1)}g/m³`;
+  setVal("sCo2", "vCo2", s.co2Target, v => `${v} ppm`);
+  setVal("sLed", "vLed", s.ledMaxPct, v => `${v}%`);
+  setVal("sEs", "vEs", s.nightEnergyScreen, v => `${v}%`);
+  setVal("sIrrig", "vIrrig", s.irrigIntervalMin ?? 180, v => `${v} min`);
+  document.getElementById("chkBlackout").checked = s.useBlackout;
+}
+
+function resetSimulation() {
+  cancelSimJob("replay");
+  app.replayTarget = null;
+  app.scenarioDirty = false;
+  setStatus("simStatus");
+  app.manualHarvestSeconds = [];
+  app.region = document.getElementById("selRegion").value;
+  app.weatherMode = document.getElementById("selWeatherMode").value;
+  app.durationDays = parseInt(document.getElementById("selDuration").value, 10);
+  const scrub = document.getElementById("scrubDay");
+  const jump = document.getElementById("inpDayJump");
+  scrub.max = String(app.durationDays);
+  scrub.value = "0";
+  jump.max = String(app.durationDays);
+  jump.value = "1";
+  resetScenarioState();
+  scene3D.setRegion(app.region);
+  scene3D.setCropType(app.cropKey);
+  updateStratDescBox();
+  renderDensityPlanUI();
+  recomputeInstantDiff();
+  refreshUI();
+}
+
+document.getElementById("selCrop").addEventListener("change", (e) => {
+  const key = e.target.value;
+  const spec = CROPS[key] || CROPS.dwarf_tomato;
+  app.cropKey = spec.key;
+  app.densityPlan = spec.defaultDensityPlan.map(x => ({ ...x }));
+  document.getElementById("selDuration").value = String(spec.defaultDurationDays);
+  document.getElementById("selHarvestMode").value = spec.defaultHarvestMode;
+  document.getElementById("sHDay").value = String(spec.defaultHarvestDay);
+  document.getElementById("vHDay").textContent = `第 ${spec.defaultHarvestDay} 天`;
+  document.getElementById("harvestDayRow").style.display = spec.defaultHarvestMode === "once" ? "block" : "none";
+  resetSimulation();
+});
+
+function resetScenarioState() {
+  app.st = initializeScenario(app.region, app.startDateStr, currentCropOpts());
+  app.lastInput = null;
+  app.wth = currentSimulationInput().weather;
+  app.hist = { hours: [0], tIn: [app.st.t], tOut: [app.wth.tOut],
+    rh: [app.st.rh], rhOut: [app.wth.rhOut], par: [0], parOut: [app.wth.parOut], co2: [app.st.co2] };
+}
+
+function currentSimulationInput() {
+  return simulationInputAt(app.st, app.region, Date.parse(app.startDateStr + "T00:00:00Z"), app.weatherMode, SIM_STEP_S);
+}
+
+const simJobs = new Map();
+function cancelSimJob(channel) {
+  simJobs.get(channel)?.finish(null);
+}
+
+function submitSimJob(channel, runs, summaries, delay = 0) {
+  cancelSimJob(channel);
+  return new Promise(resolve => {
+    let worker, timer;
+    const job = { finish(value) {
+      clearTimeout(timer);
+      worker?.terminate();
+      if (simJobs.get(channel) === job) simJobs.delete(channel);
+      resolve(value);
+    } };
+    simJobs.set(channel, job);
+    timer = setTimeout(() => {
+      try {
+        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=3", import.meta.url), { type: "module" });
+        worker.onmessage = ({ data }) => job.finish(data);
+        worker.onerror = e => job.finish({ error: e.message || "后台计算不可用" });
+        worker.onmessageerror = () => job.finish({ error: "后台计算结果无法读取" });
+        worker.postMessage({ runs, summaries });
+      } catch (e) { job.finish({ error: e.message }); }
+    }, delay);
+  });
+}
+
+function setPlaying(playing) {
+  app.playing = playing;
+  document.getElementById("btnPlay").textContent = tr(playing ? "⏸ 暂停" : "▶ 运行");
+}
+
+function setStatus(id, message = "") {
+  const el = document.getElementById(id);
+  el.hidden = !message;
+  el.textContent = message;
+}
+
+function simulationArgs(stratObj, hwOpts, targetHours = null) {
+  const strat = stratObj.isIdeasChampion ? { ...stratObj, regionKey: app.region } : stratObj;
+  return [app.region, app.startDateStr, app.durationDays, strat, currentCropOpts(), hwOpts, targetHours, app.weatherMode];
+}
+
+async function jumpToHours(targetHours, delay = 0) {
+  app.replayTarget = targetHours;
+  setStatus("simStatus", "正在重算…");
+  refreshFluxOverlay();
+  const result = await submitSimJob("replay", [simulationArgs(currentStrategyObj(), currentHwOpts(), targetHours)], false, delay);
+  if (!result) return false; // Superseded by a newer replay or reset.
+  app.replayTarget = null;
+  if (result.error) {
+    setPlaying(false);
+    setStatus("simStatus", "重算失败，请重新跳转或重置");
+    return false;
+  }
+  const [res] = result.response;
+  app.scenarioDirty = false;
+  app.st = res.finalState;
+  app.lastInput = res.lastInput;
+  app.wth = res.lastWth;
+  app.hist = Object.fromEntries(Object.entries(res.history).filter(([key]) => key !== "heat" && key !== "vent").map(([key, values]) => [key, values.slice(-160)]));
+  setStatus("simStatus");
+  recomputeInstantDiff();
+  refreshUI();
+  return true;
+}
+
+function replaySharedScenario() {
+  invalidateComparison();
+  const target = app.replayTarget ?? app.st.elapsedHours;
+  if (target > 0) {
+    // No mixed-weather or mixed-density history. Keep the prior frame while replaying.
+    app.scenarioDirty = true;
+    app.lastInput = null;
+    app.instantB = null;
+    app.baseline = null;
+    const replay = jumpToHours(target, 45);
+    scheduleForecast();
+    refreshFluxOverlay();
+    return replay;
+  }
+  app.scenarioDirty = false;
+  resetScenarioState();
+  recomputeInstantDiff();
+  refreshUI();
+}
+
+function stepSimulationOnce(render = true, inputs = null) {
+  if (app.replayTarget != null || app.scenarioDirty) return;
+  if (Math.round(app.st.elapsedHours * 3600) >= app.durationDays * 86400) {
+    setPlaying(false);
+    return;
+  }
+  const input = currentSimulationInput();
+  const [strategy, crop, hardware] = inputs || [currentStrategyObj(), currentCropOpts(), currentHwOpts()];
+  const { state } = simulateTransition(input, strategy, crop, hardware);
+  app.lastInput = input;
+  app.st = state;
+  const wth = app.wth = input.weather;
+  app.hist.hours.push(state.elapsedHours);
+  app.hist.tIn.push(state.t);
+  app.hist.tOut.push(wth.tOut);
+  app.hist.rh.push(state.rh);
+  app.hist.rhOut.push(wth.rhOut);
+  app.hist.par.push(state.par);
+  app.hist.parOut.push(wth.parOut);
+  app.hist.co2.push(state.co2);
+  if (app.hist.tIn.length > 160) {
+    for (const values of Object.values(app.hist)) values.shift();
+  }
+  if (render) {
+    updateInstantPair();
+    refreshUI();
+  }
+}
+
+const plotMeta = {};
+const tipEl = document.createElement("div");
+tipEl.className = "chart-tip";
+document.body.appendChild(tipEl);
+
+function drawPlot(svgId, series, yMin, yMax, band, unit = "") {
+  const svg = document.getElementById(svgId);
+  const W = 330, H = 96, padL = 32, padR = 6, padT = 6, padB = 10;
+  const n = Math.max(2, series[0].data.length);
+  const xMap = i => padL + (i / (n - 1)) * (W - padL - padR);
+  const yMap = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * (H - padT - padB);
+  let out = "";
+  if (band) {
+    const yt = yMap(band[1]), yb = yMap(band[0]);
+    out += `<rect x="${padL}" y="${yt}" width="${W - padL - padR}" height="${Math.max(1, yb - yt)}" fill="${band[2]}" opacity="0.14"/>`;
+  }
+  for (let g = 0; g <= 2; g++) {
+    const val = yMin + (g / 2) * (yMax - yMin);
+    const y = yMap(val);
+    out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5ede8" stroke-width="1"/>`;
+    out += `<text x="${padL - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7f76">${val.toFixed(0)}</text>`;
+  }
+  for (const s of series) {
+    const pts = s.data.map((v, i) => `${xMap(i).toFixed(1)},${yMap(v).toFixed(1)}`).join(" ");
+    out += `<polyline fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="3 2"' : ""} points="${pts}"/>`;
+  }
+  out += `<line class="hover-line" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#dc2626" stroke-width="1.2" opacity="0"/>`;
+  svg.innerHTML = out;
+  plotMeta[svgId] = { series, unit, padL, padR, W, n };
+}
+
+["svgT", "svgRH", "svgPAR", "svgCO2"].forEach(id => {
+  const svg = document.getElementById(id);
+  svg.addEventListener("mousemove", (ev) => {
+    const m = plotMeta[id];
+    if (!m || m.series[0].data.length < 1) return;
+    const rect = svg.getBoundingClientRect();
+    const rx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * m.W;
+    const frac = Math.max(0, Math.min(1, (rx - m.padL) / (m.W - m.padL - m.padR)));
+    const idx = Math.round(frac * (m.series[0].data.length - 1));
+    const cx = m.padL + frac * (m.W - m.padL - m.padR);
+    const hl = svg.querySelector(".hover-line");
+    if (hl) { hl.setAttribute("x1", cx.toFixed(1)); hl.setAttribute("x2", cx.toFixed(1)); hl.setAttribute("opacity", "0.85"); }
+    const hr = app.hist.hours[idx] ?? 0;
+    const dNum = Math.floor(hr / 24) + 1;
+    const hh = String(Math.floor(hr % 24)).padStart(2, "0");
+    const lines = [`第${dNum}天 ${hh}:00`];
+    for (const s of m.series) {
+      const val = s.data[idx];
+      if (val != null) lines.push(`${s.label || ""}: ${val.toFixed(m.unit === "°C" ? 1 : 0)}${m.unit}`);
+    }
+    tipEl.innerHTML = lines.join("<br>");
+    tipEl.style.display = "block";
+    tipEl.style.left = `${Math.min(window.innerWidth - 170, ev.clientX + 12)}px`;
+    tipEl.style.top = `${Math.max(10, ev.clientY - 56)}px`;
+  });
+  svg.addEventListener("mouseleave", () => {
+    const hl = svg.querySelector(".hover-line");
+    if (hl) hl.setAttribute("opacity", "0");
+    tipEl.style.display = "none";
+  });
+});
+
+function refreshUI() {
+  const st = app.st, wth = app.wth;
+  const totalH = app.durationDays * 24;
+  const dayNum = Math.min(app.durationDays, Math.floor(st.elapsedHours / 24) + 1);
+  const clockMinutes = Math.round(st.elapsedHours * 60);
+  const curHr = Math.floor((clockMinutes % 1440) / 60);
+  const curMin = clockMinutes % 60;
+  document.getElementById("lblClock").textContent = tr(`第${dayNum}/${app.durationDays}天 ${String(curHr).padStart(2, "0")}:${String(curMin).padStart(2, "0")}`);
+  if (app.replayTarget == null) document.getElementById("scrubDay").value = (st.elapsedHours / 24).toFixed(2);
+  if (document.activeElement !== document.getElementById("inpDayJump")) {
+    document.getElementById("inpDayJump").value = String(dayNum);
+  }
+
+  // HUD
+  document.getElementById("hudStage").textContent = tr(st.stage);
+  document.getElementById("hudHeight").textContent = tr(`株高 ${st.plantHeightM.toFixed(2)}m`);
+  document.getElementById("hudTin").textContent = `${st.t.toFixed(1)} °C`;
+  document.getElementById("hudRhin").textContent = `${st.rh.toFixed(1)} %`;
+  if (st.fluxes) {
+    const f = st.fluxes;
+    const dewEl = document.getElementById("hudDew");
+    if (dewEl) {
+      dewEl.textContent = tr(`${f.tDewC.toFixed(1)}° · ${f.leafWet ? "⚠️叶面易结露" : f.roofWet ? "💧屋面结露" : "干燥"}`);
+      dewEl.style.color = f.leafWet ? "#dc2626" : f.roofWet ? "#0284c7" : "#15803d";
+    }
+  }
+  refreshFluxOverlay();
+  document.getElementById("hudPar").textContent = `${st.par.toFixed(0)} μmol`;
+  document.getElementById("hudCo2").textContent = `${st.co2.toFixed(0)} ppm`;
+  document.getElementById("hudOut").textContent = `${tr(wth.weatherLabel || "☀️")} ${wth.tOut.toFixed(1)}° / ${wth.rhOut.toFixed(0)}%`;
+  document.getElementById("hudSun").textContent = `${Math.max(0, wth.sun.elevationDeg).toFixed(0)}° / ${wth.rad.toFixed(0)}W`;
+  document.getElementById("hudYield").textContent = `${(st.onPlantFruitKgM2 || 0).toFixed(2)} / ${(st.harvestedYieldKgM2 || 0).toFixed(2)} kg/m²`;
+
+  // KPI cards
+  const gasM3 = st.heatMjM2 / 31.65;
+  const comfort = st.totalSteps > 0 ? (100 * st.inBandSteps) / st.totalSteps : 100.0;
+
+  document.getElementById("kYield").textContent = `${st.yieldFreshKgM2.toFixed(2)} kg/m²`;
+  document.getElementById("kLai").textContent = `LAI ${st.lai.toFixed(2)} · ${tr(st.stage)}`;
+  document.getElementById("kHeat").textContent = `${st.heatMjM2.toFixed(1)} MJ/m²`;
+  document.getElementById("kGas").textContent = tr(`折天然气 ${gasM3.toFixed(2)} m³/m²`);
+  const equipKwh = st.equipKwhM2 || 0;
+  const totalElec = st.ledKwhM2 + equipKwh;
+  document.getElementById("kLed").textContent = `${totalElec.toFixed(1)} kWh/m²`;
+  document.getElementById("kCo2Use").textContent = tr(`补光 ${st.ledKwhM2.toFixed(1)} · 设备 ${equipKwh.toFixed(1)} · CO₂ ${st.co2KgM2.toFixed(2)}kg`);
+  document.getElementById("kComfort").textContent = `${comfort.toFixed(1)}%`;
+  document.getElementById("kVpd").textContent = tr(`当前 VPD ${vpdKpa(st.t, st.w).toFixed(2)} kPa`);
+
+  // Actuator bars
+  const bar = (f, v, pct) => {
+    document.getElementById(f).style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    document.getElementById(v).textContent = `${Math.round(pct)}%`;
+  };
+  bar("bfH", "bvH", st.hReq * 100);
+  bar("bfVL", "bvVL", st.ventLee);
+  bar("bfVW", "bvVW", st.ventWind);
+  bar("bfES", "bvES", st.es);
+  bar("bfBS", "bvBS", st.bs);
+  bar("bfLED", "bvLED", st.led);
+  bar("bfCO2", "bvCO2", Math.min(100, ((st.co2DoseRate || 0) / 2.08e-6) * 100));
+
+  // 4 Core Curves (Indoor colored solid vs Outdoor BLACK #111111, with mouse hover tooltip)
+  drawPlot("svgT", [
+    { label: "室外温度", data: app.hist.tOut, color: "#111111", w: 1.5 },
+    { label: "室内温度", data: app.hist.tIn, color: "#14805a", w: 2.1 },
+  ], 0, 35, [17, 26, "#14805a"], "°C");
+  drawPlot("svgRH", [
+    { label: "室外湿度", data: app.hist.rhOut, color: "#111111", w: 1.4 },
+    { label: "室内湿度", data: app.hist.rh, color: "#0284c7", w: 2.1 },
+  ], 20, 100, [45, 85, "#0284c7"], "%");
+  const maxPar = Math.max(650, ...app.hist.parOut, ...app.hist.par);
+  drawPlot("svgPAR", [
+    { label: "室外PAR", data: app.hist.parOut, color: "#111111", w: 1.4 },
+    { label: "室内PAR", data: app.hist.par, color: "#9333ea", w: 2.0 },
+  ], 0, Math.ceil(maxPar / 100) * 100, null, " μmol");
+  drawPlot("svgCO2", [
+    { label: "室外基准", data: app.hist.co2.map(() => 420), color: "#111111", w: 1.2, dash: true },
+    { label: "室内CO₂", data: app.hist.co2, color: "#ca8a04", w: 2.0 },
+  ], 300, 1150, [600, 950, "#ca8a04"], " ppm");
+}
+
+// Run full strategy comparison
+async function runComparison() {
+  const list = [
+    { key: "ideas_champion", obj: { ...STRATEGIES.ideas_champion, regionKey: app.region } },
+    { key: "balanced", obj: STRATEGIES.balanced },
+    { key: "high_yield", obj: STRATEGIES.high_yield },
+    { key: "eco_saving", obj: STRATEGIES.eco_saving },
+  ];
+  if (app.strategyKey === "custom") {
+    list.push({ key: "custom", obj: { ...currentStrategyObj(), name: "当前自定义" } });
+  }
+  const body = document.getElementById("cmpBody");
+  const args = list.map(item => simulationArgs(item.obj, currentHwOpts()));
+  const key = comparisonKey = comparisonContext();
+  body.innerHTML = `<tr><td colspan="6">${tr("正在后台计算各策略…")}</td></tr>`;
+  const result = await submitSimJob("comparison", args, true);
+  if (!result) return;
+  if (result.error) {
+    body.innerHTML = `<tr><td colspan="6">${isEn() ? "Calculation failed, please retry." : "计算失败，请重试。"}</td></tr>`;
+    return;
+  }
+  if (key !== comparisonContext()) return;
+  const results = result.response.map((summary, i) => ({ name: list[i].obj.name, ...summary }));
+  const maxNet = Math.max(...results.map(r => r.netReturnEurM2));
+  document.getElementById("cmpBody").innerHTML = results.map(r => `
+    <tr class="${r.netReturnEurM2 === maxNet ? "best" : ""}">
+      <td>${tr(r.name)}</td>
+      <td>${r.yieldKgM2.toFixed(2)}</td>
+      <td>${r.heatMjM2.toFixed(1)}</td>
+      <td>${(r.totalElecKwhM2 ?? r.ledKwhM2).toFixed(1)}</td>
+      <td>${r.co2KgM2.toFixed(2)}</td>
+      <td style="font-weight:700; color:${r.netReturnEurM2 >= 0 ? "var(--accent)" : "var(--danger)"}">${r.netReturnEurM2 >= 0 ? "+" : ""}${r.netReturnEurM2.toFixed(2)}</td>
+    </tr>
+  `).join("");
+}
+
+// Animation Loop
+let lastT = performance.now(), accum = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - lastT) / 1000.0);
+  lastT = now;
+  if (app.playing && app.replayTarget == null && !app.scenarioDirty) {
+    const rate = parseFloat(document.getElementById("selSpeed").value);
+    // UI speed is simulated time per wall-clock second, not a physics step count.
+    accum += dt * rate * (1800 / SIM_STEP_S);
+    const capSteps = Math.min(12, Math.floor(accum));
+    if (capSteps > 0) {
+      const inputs = [currentStrategyObj(), currentCropOpts(), currentHwOpts()];
+      for (let i = 0; i < capSteps && app.playing; i++) stepSimulationOnce(false, inputs);
+      accum -= capSteps;
+      updateInstantPair();
+      refreshUI();
+    }
+  }
+  scene3D.updateAndRender(app.st, app.wth, dt, now);
+}
+
+// Event Bindings
+document.getElementById("btnPlay").addEventListener("click", () => {
+  setPlaying(!app.playing);
+  if (app.playing && app.scenarioDirty && app.replayTarget == null) jumpToHours(app.st.elapsedHours);
+});
+document.getElementById("btnStep").addEventListener("click", () => {
+  setPlaying(false);
+  if (app.scenarioDirty && app.replayTarget == null) {
+    jumpToHours(app.st.elapsedHours).then(ok => { if (ok) stepSimulationOnce(); });
+  } else stepSimulationOnce();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  resetSimulation();
+  setPlaying(true);
+});
+document.getElementById("btnRunAll").addEventListener("click", async () => {
+  setPlaying(false);
+  if (await jumpToHours(app.durationDays * 24)) runComparison();
+});
+
+// Top-right interactive day scrubber & direct day jump
+document.getElementById("scrubDay").addEventListener("input", (e) => {
+  setPlaying(false);
+  jumpToHours(parseFloat(e.target.value) * 24, 80);
+});
+document.getElementById("inpDayJump").addEventListener("change", (e) => {
+  setPlaying(false);
+  const d = Math.max(1, Math.min(app.durationDays, parseInt(e.target.value, 10) || 1));
+  e.target.value = String(d);
+  jumpToHours((d - 0.5) * 24);
+});
+
+// Popup calendar open/close
+document.getElementById("btnDateToggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  document.getElementById("calWidget").classList.toggle("open");
+});
+document.getElementById("calWidget").addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => document.getElementById("calWidget").classList.remove("open"));
+
+// Custom density schedule add button
+document.getElementById("btnAddDensRow").addEventListener("click", () => {
+  const last = app.densityPlan[app.densityPlan.length - 1] || { offsetDays: 0, density: 42 };
+  app.densityPlan.push({
+    offsetDays: Math.min(app.durationDays - 1, last.offsetDays + 15),
+    density: Math.max(12, last.density - 10),
+  });
+  renderDensityPlanUI();
+  replaySharedScenario();
+});
+
+["selRegion", "selDuration"].forEach(id => {
+  document.getElementById(id).addEventListener("change", resetSimulation);
+});
+document.getElementById("selWeatherMode").addEventListener("change", e => {
+  app.weatherMode = e.target.value;
+  replaySharedScenario();
+});
+
+document.getElementById("calPrevM").addEventListener("click", () => { app.calMonth--; if (app.calMonth < 1) { app.calMonth = 12; app.calYear--; } renderCalendar(); });
+document.getElementById("calNextM").addEventListener("click", () => { app.calMonth++; if (app.calMonth > 12) { app.calMonth = 1; app.calYear++; } renderCalendar(); });
+document.getElementById("calPrevY").addEventListener("click", () => { app.calYear--; renderCalendar(); });
+document.getElementById("calNextY").addEventListener("click", () => { app.calYear++; renderCalendar(); });
+
+document.getElementById("selHarvestMode").addEventListener("change", (e) => {
+  document.getElementById("harvestDayRow").style.display = e.target.value === "once" ? "block" : "none";
+  replaySharedScenario();
+});
+document.getElementById("sHDay").addEventListener("input", (e) => {
+  document.getElementById("vHDay").textContent = `第 ${e.target.value} 天`;
+});
+document.getElementById("sHDay").addEventListener("change", replaySharedScenario);
+document.getElementById("btnHarvestNow").addEventListener("click", () => {
+  if (app.replayTarget != null || app.scenarioDirty) return;
+  const next = harvestCurrentCrop(app.st, currentCropOpts().harvestMode);
+  if (next === app.st) return;
+  const second = Math.round(app.st.elapsedHours * 3600);
+  if (!app.manualHarvestSeconds.includes(second)) app.manualHarvestSeconds.push(second);
+  app.st = next;
+  recomputeInstantDiff();
+  refreshUI();
+});
+
+document.querySelectorAll("#stratBtns .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#stratBtns .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.strategyKey = btn.dataset.s;
+    applyStrategySliders(app.strategyKey);
+    recomputeInstantDiff();
+  });
+});
+
+const sliderBinds = [
+  ["sDayH", "vDayH", v => `${parseFloat(v).toFixed(1)}°C`],
+  ["sNightH", "vNightH", v => `${parseFloat(v).toFixed(1)}°C`],
+  ["sVent", "vVent", v => `${parseFloat(v).toFixed(1)}°C`],
+  ["sCo2", "vCo2", v => `${v} ppm`],
+  ["sLed", "vLed", v => `${v}%`],
+  ["sEs", "vEs", v => `${v}%`],
+  ["sIrrig", "vIrrig", v => `${v} min`],
+];
+sliderBinds.forEach(([s, v, fmt]) => {
+  document.getElementById(s).addEventListener("input", (e) => {
+    document.getElementById(v).textContent = fmt(e.target.value);
+    document.querySelectorAll("#stratBtns .btn").forEach(b => b.classList.remove("active"));
+    document.querySelector('#stratBtns .btn[data-s="custom"]').classList.add("active");
+    app.strategyKey = "custom";
+    updateStratDescBox();
+    recomputeInstantDiff();
+  });
+});
+["sMinLee", "sMinPipe"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.getElementById("vMinLee").textContent = `${document.getElementById("sMinLee").value}% · ${document.getElementById("sMinPipe").value}°C`;
+    recomputeInstantDiff();
+  });
+});
+["sRh", "sHd"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.getElementById("vRh").textContent = `${document.getElementById("sRh").value}% · ${parseFloat(document.getElementById("sHd").value).toFixed(1)}g/m³`;
+    recomputeInstantDiff();
+  });
+});
+document.getElementById("chkBlackout").addEventListener("change", () => recomputeInstantDiff());
+
+document.querySelectorAll("[data-cam]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-cam]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    scene3D.setCameraPreset(btn.dataset.cam);
+  });
+});
+
+document.getElementById("tabCurves").addEventListener("click", () => {
+  document.getElementById("tabCurves").classList.add("active");
+  document.getElementById("tabSummary").classList.remove("active");
+  document.getElementById("paneCurves").style.display = "flex";
+  document.getElementById("paneSummary").style.display = "none";
+});
+document.getElementById("tabSummary").addEventListener("click", () => {
+  document.getElementById("tabSummary").classList.add("active");
+  document.getElementById("tabCurves").classList.remove("active");
+  document.getElementById("paneSummary").style.display = "flex";
+  document.getElementById("paneCurves").style.display = "none";
+  runComparison();
+});
+document.getElementById("btnCompare").addEventListener("click", runComparison);
+
+document.getElementById("fileGlb").addEventListener("change", (ev) => {
+  const f = ev.target.files?.[0];
+  ev.target.value = ""; // Allow retrying or reopening the same file.
+  if (f) scene3D.loadBlenderGLB(f);
+});
+
+// Collapsible Greenhouse Retrofit & Hardware Parameter Controls (Default = Official AGC #4 Bleiswijk)
+const AGC4_GEOM_DEFAULT = {
+  widthM: 9.6, lengthM: 10.0, gutterHeightM: 4.5,
+  spans: 2, benchCount: 3, benchWidthM: 1.62, benchLengthM: 6.12, ledCount: 8,
+  ledPreset: "agc", ledMaxPar: 200, ledEfficacy: 3.2,
+  pipeDiameterMm: 51, maxPipeTempC: 75, ventAreaScale: 1.0,
+  esTransmittancePct: 68, bsOpacityPct: 98, co2MaxRate: 7.5, fogMaxRate: 220,
+  coverMaterial: "single_glass", arCoating: "none", whitewashPct: 0,
+  leakageM3M2H: 1.8, forcedVentM3M2H: 0, interLightPar: 0,
+  growPipeSpec: "none", hafFanSpec: "none", padFanSpec: "none", dehumSpec: "none", extShadePct: 0, sideVentSpec: "none",
+};
+
+const PER_LAMP_PPF = { none: 0, agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
+
+function applyGeometryFromUI(resetCam = false, changedField = "") {
+  const rawLedCntVal = document.getElementById("inLedCnt").value;
+  const raw = {
+    widthM: parseFloat(document.getElementById("inGw").value) || 9.6,
+    lengthM: parseFloat(document.getElementById("inGl").value) || 10.0,
+    gutterHeightM: parseFloat(document.getElementById("inGh").value) || 4.5,
+    spans: parseInt(document.getElementById("inSpans").value, 10) || 2,
+    benchCount: parseInt(document.getElementById("inBenches").value, 10) || 3,
+    benchWidthM: parseFloat(document.getElementById("inBw").value) || 1.62,
+    benchLengthM: parseFloat(document.getElementById("inBl").value) || 6.12,
+    ledCount: rawLedCntVal === "0" ? 0 : (parseInt(rawLedCntVal, 10) || 8),
+  };
+  const presetInput = document.getElementById("selLedPreset");
+  const parInput = document.getElementById("inLedPar");
+  // Both direct LED inputs must be reversible after the user removes the lamps.
+  if (changedField === "inLedPar" && Number(parInput.value) > 0 && raw.ledCount === 0) {
+    raw.ledCount = AGC4_GEOM_DEFAULT.ledCount;
+  }
+  if (changedField === "inLedCnt" && raw.ledCount > 0 && presetInput.value === "none") {
+    presetInput.value = AGC4_GEOM_DEFAULT.ledPreset;
+  }
+  const lay = resolveGreenhouseLayout(raw, changedField);
+  app.layout = lay;
+
+  // Sync constrained values & dynamic min/max bounds back to UI inputs
+  document.getElementById("inGw").value = lay.widthM;
+  document.getElementById("inGl").value = lay.lengthM;
+  document.getElementById("inGh").value = lay.gutterHeightM;
+  const elSpans = document.getElementById("inSpans");
+  elSpans.min = lay.minSpans; elSpans.max = lay.maxSpans; elSpans.value = lay.spans;
+  const elBenches = document.getElementById("inBenches");
+  elBenches.max = Math.max(lay.benchCount, lay.maxBenchesPossible); elBenches.value = lay.benchCount;
+  const elBw = document.getElementById("inBw");
+  elBw.max = lay.maxBwPossible; elBw.value = lay.benchWidthM;
+  const elBl = document.getElementById("inBl");
+  elBl.max = lay.maxBl; elBl.value = lay.benchLengthM;
+  const elLed = document.getElementById("inLedCnt");
+  elLed.max = lay.maxLedCount; elLed.value = lay.ledCount;
+
+  // Couple installed LED PPFD physically with fixture count & greenhouse area (0 = no top LED!)
+  const preset = document.getElementById("selLedPreset").value;
+  if (changedField === "inLedPar") {
+    const parVal = parseFloat(parInput.value);
+    if (!Number.isFinite(parVal)) parInput.value = String(AGC4_GEOM_DEFAULT.ledMaxPar);
+    if (parVal <= 0 || lay.ledCount === 0) {
+      document.getElementById("inLedPar").value = "0";
+      document.getElementById("inLedCnt").value = "0";
+      document.getElementById("selLedPreset").value = "none";
+      lay.ledCount = 0; lay.ledRows = 0;
+    }
+  } else if (preset === "none" || lay.ledCount === 0) {
+    document.getElementById("inLedPar").value = "0";
+    document.getElementById("inLedCnt").value = "0";
+    document.getElementById("selLedPreset").value = "none";
+    lay.ledCount = 0; lay.ledRows = 0;
+  } else if (preset !== "custom") {
+    const ppfPerLamp = PER_LAMP_PPF[preset] || 2400;
+    const calcPar = Math.max(30, Math.min(500, Math.round((ppfPerLamp * lay.ledCount) / lay.floorAreaM2)));
+    document.getElementById("inLedPar").value = String(calcPar);
+  }
+
+  const hw = currentHwOpts();
+  scene3D.setGeometryConfig({
+    widthM: lay.widthM, lengthM: lay.lengthM, gutterHeightM: lay.gutterHeightM,
+    spans: lay.spans, benchCount: lay.benchCount, benchWidthM: lay.benchWidthM,
+    benchLengthM: lay.benchLengthM, ledCount: lay.ledCount, ledRows: lay.ledRows,
+    ventAreaScale: hw.ventAreaScale, pipeDiameterMm: hw.pipeDiameterMm,
+    esTransmittancePct: hw.esTransmittancePct, bsOpacityPct: hw.bsOpacityPct,
+    coverMaterial: hw.coverMaterial, arCoating: hw.arCoating,
+    whitewashPct: hw.whitewashPct, forcedVentM3M2H: hw.forcedVentM3M2H,
+    interLightPar: hw.interLightPar, growPipeSpec: hw.growPipeSpec,
+    hafFanSpec: hw.hafFanSpec, padFanSpec: hw.padFanSpec,
+    dehumSpec: hw.dehumSpec, extShadePct: hw.extShadePct, sideVentSpec: hw.sideVentSpec,
+  });
+
+  refreshGeometrySummary(lay);
+  document.getElementById("lblHwTag").textContent = "▸";
+  if (resetCam) scene3D.setCameraPreset("iso");
+  // In normal mode, modifying greenhouse hardware/dimensions cleanly restarts from Day 1 so history & totals stay 100% pure;
+  // in A/B Diff mode, stay at the current moment to compare instant + full-cycle deltas immediately!
+  if (changedField && !app.diffMode && app.st) {
+    resetSimulation();
+  } else {
+    recomputeInstantDiff();
+  }
+}
+
+function refreshGeometrySummary(lay) {
+  if (!lay) return;
+  const ratioPct = Math.round(lay.benchAreaRatio * 100);
+  document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
+  const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
+  document.getElementById("lblGeomSummary").innerHTML =
+    tr(`面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管`) + noteHtml;
+}
+
+["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
+ "selPipeSpec", "inMaxPipe", "selVentSpec", "selSideVent", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax",
+ "selCoverMat", "selArCoat", "inWhitewash", "inLeakage", "inForcedVent", "inInterLight",
+ "selGrowPipe", "selHafFan", "selPadFan", "selDehum", "selExtShade"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false, id));
+});
+
+document.getElementById("selLedPreset").addEventListener("change", (e) => {
+  const v = e.target.value;
+  if (v === "none") {
+    document.getElementById("inLedCnt").value = "0";
+    document.getElementById("inLedPar").value = "0";
+  } else {
+    if (parseInt(document.getElementById("inLedCnt").value, 10) <= 0) document.getElementById("inLedCnt").value = "8";
+    if (v === "custom" && !(Number(document.getElementById("inLedPar").value) > 0)) {
+      document.getElementById("inLedPar").value = String(AGC4_GEOM_DEFAULT.ledMaxPar);
+    }
+    if (v === "agc") { document.getElementById("inLedEff").value = "3.2"; }
+    else if (v === "high") { document.getElementById("inLedEff").value = "3.4"; }
+    else if (v === "eco") { document.getElementById("inLedEff").value = "2.8"; }
+  }
+  applyGeometryFromUI(false, "selLedPreset");
+});
+["inLedPar", "inLedEff"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", () => {
+    document.getElementById("selLedPreset").value = "custom";
+    applyGeometryFromUI(false, id);
+  });
+});
+
+document.getElementById("btnResetGeom").addEventListener("click", () => {
+  document.getElementById("inGw").value = AGC4_GEOM_DEFAULT.widthM;
+  document.getElementById("inGl").value = AGC4_GEOM_DEFAULT.lengthM;
+  document.getElementById("inGh").value = AGC4_GEOM_DEFAULT.gutterHeightM;
+  document.getElementById("inSpans").value = AGC4_GEOM_DEFAULT.spans;
+  document.getElementById("inBenches").value = AGC4_GEOM_DEFAULT.benchCount;
+  document.getElementById("inBw").value = AGC4_GEOM_DEFAULT.benchWidthM;
+  document.getElementById("inBl").value = AGC4_GEOM_DEFAULT.benchLengthM;
+  document.getElementById("inLedCnt").value = AGC4_GEOM_DEFAULT.ledCount;
+  document.getElementById("selLedPreset").value = AGC4_GEOM_DEFAULT.ledPreset;
+  document.getElementById("inLedPar").value = AGC4_GEOM_DEFAULT.ledMaxPar;
+  document.getElementById("inLedEff").value = AGC4_GEOM_DEFAULT.ledEfficacy;
+  document.getElementById("selPipeSpec").value = String(AGC4_GEOM_DEFAULT.pipeDiameterMm);
+  document.getElementById("inMaxPipe").value = AGC4_GEOM_DEFAULT.maxPipeTempC;
+  document.getElementById("selVentSpec").value = String(AGC4_GEOM_DEFAULT.ventAreaScale);
+  document.getElementById("inEsTrans").value = AGC4_GEOM_DEFAULT.esTransmittancePct;
+  document.getElementById("inBsOp").value = AGC4_GEOM_DEFAULT.bsOpacityPct;
+  document.getElementById("inCo2Max").value = AGC4_GEOM_DEFAULT.co2MaxRate;
+  document.getElementById("inFogMax").value = AGC4_GEOM_DEFAULT.fogMaxRate;
+  document.getElementById("selCoverMat").value = AGC4_GEOM_DEFAULT.coverMaterial;
+  document.getElementById("selArCoat").value = AGC4_GEOM_DEFAULT.arCoating;
+  document.getElementById("inWhitewash").value = AGC4_GEOM_DEFAULT.whitewashPct;
+  document.getElementById("inLeakage").value = AGC4_GEOM_DEFAULT.leakageM3M2H;
+  document.getElementById("inForcedVent").value = AGC4_GEOM_DEFAULT.forcedVentM3M2H;
+  document.getElementById("inInterLight").value = AGC4_GEOM_DEFAULT.interLightPar;
+  document.getElementById("selGrowPipe").value = AGC4_GEOM_DEFAULT.growPipeSpec;
+  document.getElementById("selHafFan").value = AGC4_GEOM_DEFAULT.hafFanSpec;
+  document.getElementById("selPadFan").value = AGC4_GEOM_DEFAULT.padFanSpec;
+  document.getElementById("selDehum").value = AGC4_GEOM_DEFAULT.dehumSpec;
+  document.getElementById("selExtShade").value = String(AGC4_GEOM_DEFAULT.extShadePct);
+  document.getElementById("selSideVent").value = AGC4_GEOM_DEFAULT.sideVentSpec;
+  applyGeometryFromUI(true, "btnResetGeom");
+});
+
+// 3D Energy Flux Overlay & Instant A/B Diff Mode (Instantaneous + Full-Cycle Cumulative Totals!)
+app.show3dFlux = false;
+app.baseline = null;
+app.diffMode = false;
+app.diffBaseStrat = null;
+app.diffBaseHw = null;
+app.diffBaseLabel = "";
+app.cumCurCache = null;
+app.cumBaseCache = null;
+
+let forecastKey = "", comparisonKey = "";
+
+function refreshFluxOverlay() {
+  if (!app.show3dFlux) return;
+  const overlay = document.getElementById("flux3dOverlay");
+  const state = app.diffMode ? app.instantB : app.st;
+  if (!state?.fluxes || app.replayTarget != null || app.scenarioDirty) {
+    overlay.replaceChildren();
+    return;
+  }
+  render3DFluxOverlay(overlay, state, app.wth, app.baseline, app.diffMode, app.cumCurCache, app.cumBaseCache);
+}
+
+function invalidateComparison() {
+  if (!comparisonKey || comparisonKey === comparisonContext()) return;
+  cancelSimJob("comparison");
+  comparisonKey = "";
+  document.getElementById("cmpBody").innerHTML = `<tr><td colspan="6">${tr("条件已变化，请重新运行策略对比。")}</td></tr>`;
+}
+
+function comparisonContext() {
+  return JSON.stringify(simulationArgs(currentStrategyObj(), currentHwOpts()));
+}
+
+function scheduleForecast() {
+  if (!app.show3dFlux) {
+    cancelSimJob("forecast");
+    forecastKey = "";
+    app.cumCurCache = app.cumBaseCache = null;
+    setStatus("forecastStatus");
+    return;
+  }
+  const runs = [simulationArgs(currentStrategyObj(), currentHwOpts())];
+  if (app.diffMode && app.diffBaseStrat && app.diffBaseHw) {
+    runs.push(simulationArgs(app.diffBaseStrat, app.diffBaseHw));
+  }
+  const key = JSON.stringify(runs);
+  if (forecastKey === key) return;
+  forecastKey = key;
+  app.cumCurCache = app.cumBaseCache = null;
+  setStatus("forecastStatus", "正在计算全周期预计值…");
+  submitSimJob("forecast", runs, true, 100).then(result => {
+    if (!result || key !== forecastKey) return;
+    if (result.error) {
+      forecastKey = "";
+      setStatus("forecastStatus", "全周期计算失败");
+      return;
+    }
+    [app.cumCurCache, app.cumBaseCache = null] = result.response;
+    setStatus("forecastStatus");
+    refreshFluxOverlay();
+  });
+}
+
+function describeSetupShort() {
+  const sName = (STRATEGIES[app.strategyKey]?.name || "自定义").replace("策略", "");
+  const hw = currentHwOpts();
+  const cMap = { single_glass: "单玻", double_glass: "双玻", poly_film: "农膜", pc_sheet: "PC板" };
+  const parts = [sName, cMap[hw.coverMaterial] || "单玻"];
+  if (hw.whitewashPct > 0) parts.push(`刷白${hw.whitewashPct}%`);
+  if (hw.forcedVentM3M2H > 0) parts.push(`风机${hw.forcedVentM3M2H}`);
+  if (hw.interLightPar > 0) parts.push(`株间${hw.interLightPar}`);
+  return parts.join("·");
+}
+
+function updateInstantPair() {
+  app.baseline = app.instantB = null;
+  if (!app.diffMode || app.replayTarget != null || app.scenarioDirty || !app.diffBaseStrat || !app.diffBaseHw) return;
+  // A and B both describe the last displayed transition (or the first
+  // pending transition at hour 0), never one historical and one future step.
+  const input = app.lastInput || currentSimulationInput();
+  const cropOpts = currentCropOpts();
+  const stratA = app.diffBaseStrat.isIdeasChampion ? { ...app.diffBaseStrat, regionKey: app.region } : app.diffBaseStrat;
+  const { state: stA } = simulateTransition(input, stratA, cropOpts, app.diffBaseHw);
+  const { state: stB } = simulateTransition(input, currentStrategyObj(), cropOpts, currentHwOpts());
+  app.baseline = { st: stA, wth: input.weather, fluxes: stA.fluxes };
+  app.instantB = stB;
+  document.getElementById("diffBanner").innerHTML =
+    tr(`基准 A：`) + `<b>${tr(app.diffBaseLabel)}</b> · ` + tr(`当前 B：`) + `<b>${tr(describeSetupShort())}</b> · ` + tr(`同一步输入`);
+}
+
+function recomputeInstantDiff() {
+  invalidateComparison();
+  if (app.replayTarget != null) jumpToHours(app.replayTarget, 60);
+  updateInstantPair();
+  scheduleForecast();
+  refreshFluxOverlay();
+}
+
+function syncViewModeUI() {
+  document.getElementById("btn3DFlux").classList.toggle("active", app.show3dFlux);
+  document.getElementById("flux3dOverlay").style.display = app.show3dFlux ? "block" : "none";
+  const btnDiff = document.getElementById("btnDiffToggle");
+  btnDiff.classList.toggle("diff-on", app.diffMode);
+  btnDiff.textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
+  document.getElementById("diffBanner").style.display = app.diffMode ? "block" : "none";
+  recomputeInstantDiff();
+}
+
+function applyPageLanguage(lang) {
+  applyDomI18n(lang);
+  const en = lang === "en";
+  const tipFlux = document.querySelector("#btn3DFlux + .vm-tip");
+  if (tipFlux) {
+    tipFlux.innerHTML = en
+      ? "<b>Live Energy & Moisture Fluxes</b><br>Overlays cover temp, sky LW/convective heat loss, roof condensation, solar/LED gain, ventilation sensible/latent heat, leaf temp/dew point & pipe heat directly on the 3D greenhouse."
+      : "<b>实时能量与湿空气通量</b><br>在 3D 温室上悬浮显示屋面温度、长波/对流散热、屋面结露、太阳/LED得热、通风显潜热、叶温露点与管道供热量，直观查看热量和水汽去向。";
+  }
+  const tipDiff = document.querySelector("#btnDiffToggle + .vm-tip");
+  if (tipDiff) {
+    tipDiff.innerHTML = en
+      ? "<b>Instant A/B Comparison (Diff)</b><br>Click to lock the current setup as Baseline A; then change any strategy, setpoint, glazing, whitewash or HVAC module to see real-time <b>+Δ / -Δ</b> (red up / blue down) on both instant fluxes and full-cycle totals."
+      : "<b>一键实时对比差异（A vs B）</b><br>点一下把当前方案记为「基准 A」；接着任意<b>切换策略、拖设定点、换玻璃/刷白/开风机</b>，3D 能量流标签会立刻显示同一时刻的 <b>+Δ / -Δ 变化量</b>（红升 / 蓝降），无论暂停或运行都能一秒看清差异。";
+  }
+  const cmpHead = document.querySelector("table.cmp thead tr");
+  if (cmpHead) {
+    cmpHead.innerHTML = en
+      ? "<th>Strategy</th><th>Yield<br>(kg/m²)</th><th>Heat<br>(MJ/m²)</th><th>Elec<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th>Rev−Cost<br>(€/m²)</th>"
+      : "<th>策略名称</th><th>产量<br>(kg/m²)</th><th>供热<br>(MJ/m²)</th><th>电耗<br>(kWh/m²)</th><th>CO₂<br>(kg/m²)</th><th>毛收益<br>(€/m²)</th>";
+  }
+  document.getElementById("btnPlay").textContent = tr(app.playing ? "⏸ 暂停" : "▶ 运行");
+  document.getElementById("btnDiffToggle").textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
+  if (app.st && app.wth) {
+    renderCalendar();
+    refreshGeometrySummary(app.layout);
+    refreshUI();
+    refreshFluxOverlay();
+  }
+}
+
+document.getElementById("btnLangToggle").addEventListener("click", () => {
+  const next = setLang(isEn() ? "zh" : "en");
+  applyPageLanguage(next);
+});
+
+document.getElementById("btn3DFlux").addEventListener("click", () => {
+  app.show3dFlux = !app.show3dFlux;
+  syncViewModeUI();
+});
+document.getElementById("btnDiffToggle").addEventListener("click", () => {
+  if (!app.diffMode) {
+    if (app.st && app.wth) {
+      app.diffBaseStrat = { ...currentStrategyObj() };
+      app.diffBaseHw = { ...currentHwOpts() };
+      app.diffBaseLabel = describeSetupShort();
+      app.diffMode = true;
+      app.show3dFlux = true;
+    }
+  } else {
+    app.diffMode = false;
+    app.baseline = null;
+    app.diffBaseStrat = null;
+    app.diffBaseHw = null;
+    app.cumBaseCache = null;
+  }
+  syncViewModeUI();
+});
+
+applyStrategySliders("balanced");
+renderCalendar();
+resetSimulation();
+applyGeometryFromUI(true);
+applyPageLanguage(getLang());
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

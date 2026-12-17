@@ -1,0 +1,214 @@
+{
+  "schema": "agc-parameter-evidence-overlay-v1",
+  "created_at": "2026-09-29",
+  "status": "source_reconciled_candidate_only",
+  "model_status": "experimental",
+  "promotion_status": "hold",
+  "purpose": "Resolve selected row-level provenance gaps for shared-airflow upstream reference seeds without editing the historical 2026-09-17 audit artifact or treating seeds as AGC calibration.",
+  "source_registry": "docs/knowledge_base/source_registry.yaml",
+  "source_records": [
+    {
+      "source_id": "greenhouses-library",
+      "resolved_commit": "89ae0e8097eb0751abce2013d304fa5f9c09b885",
+      "source_path": "C:/Users/kyle/greenhouse-reference-archive/greenhouses-library/Greenhouses/Flows/HeatAndVapourTransfer/VentilationRates/NaturalVentilationRate_2.mo",
+      "source_sha256": "42086c42b7f64107cabf7820188726702df963f6a9eefda9e1ea92f3b1d96f68",
+      "license": "Modelica Association Clear BSD License",
+      "license_sha256_from_registry": "1931ed55fb63b4494d6fb227d174c1e29cce1e167f85276e9b64d7a94455e5ed",
+      "evidence_scope": "NaturalVentilationRate_2 parameters and roof-vent equation; source calls its model Boulard and Baille (1995), while docs/flows.rst describes its default as Boulard and Baille (1993). Year attribution remains an upstream documentation conflict."
+    },
+    {
+      "source_id": "greenhouses-library",
+      "resolved_commit": "89ae0e8097eb0751abce2013d304fa5f9c09b885",
+      "source_path": "C:/Users/kyle/greenhouse-reference-archive/greenhouses-library/Greenhouses/Flows/HeatTransfer/FreeVentilation.mo",
+      "source_sha256": "269da801431986135668f0dff4118a59505358a518f71cc5784726ae1e1d5b6a",
+      "license": "Modelica Association Clear BSD License",
+      "license_sha256_from_registry": "1931ed55fb63b4494d6fb227d174c1e29cce1e167f85276e9b64d7a94455e5ed",
+      "evidence_scope": "Independent roof-window implementation with separate leeward/windward opening angles; not the AGC-specific dual-roof-window pressure interaction law."
+    },
+    {
+      "source_id": "greenlight",
+      "resolved_commit": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f",
+      "source_path": "C:/Users/kyle/greenhouse-reference-archive/greenlight/greenlight/models/katzin_2021/definition/vanthoor_2011/greenhouse_vanthoor_2011_chapter_8.json",
+      "source_sha256": "55c33c3b068ef3bfcae3e3683711e7df46161724332f445fda58d44f3db4b129",
+      "license": "Clear BSD License",
+      "license_sha256_from_registry": "4a4e5ce57c6958bb2c0a260d0e51ab1b6db339ecb15c0e8bc6e7096f4d2d3bba",
+      "evidence_scope": "Vanthoor (2011) Chapter 8 Netherlands parameter set and equations 8.65/8.71; greenhouse config describes continuous roof ventilation under insect netting, but is not the AGC compartment."
+    }
+  ],
+  "parameters": [
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[3]",
+      "parameter_name": "vent_height_m",
+      "local_model_field": "ventilation_parameters.vent_height_m",
+      "unit": "m",
+      "area_basis_status": "explicit_not_applicable",
+      "area_basis_rationale": "A geometric length in the velocity equation; not an areal flux or area-normalized parameter.",
+      "reference_values": [
+        {"source_id": "greenhouses-library", "value": 0.68, "symbol": "h_vent", "reference": "NaturalVentilationRate_2.mo parameter declaration", "runtime_role": "library typical model seed"},
+        {"source_id": "greenlight", "value": 0.68, "symbol": "hVent", "reference": "Vanthoor 2011 Table 8.2 (Netherlands)", "runtime_role": "Netherlands reference-model parameter"}
+      ],
+      "runtime_value": null,
+      "agc_calibration_status": "not_calibrated_to_AGC",
+      "identifiability_status": "not_assessed_individually; no AGC vent-height observation or dedicated identification experiment is established by the cited audit",
+      "prior_range_status": "explicit_not_applicable_reference_points_only_not_a_prior_distribution",
+      "prior_low": null,
+      "prior_high": null,
+      "agc_default_allowed": false,
+      "candidate_seed_policy": "May be selected only in a named, fingerprinted experimental scenario; default Python geometry remains unknown unless explicitly configured.",
+      "initialization_policy": "explicit_not_applicable_algebraic_geometry_parameter",
+      "fallback_policy": "Missing height must fail candidate configuration or use a separately declared model path; never silently inherit 0.68 m.",
+      "resolved_field_states": {
+        "area_basis": "explicit_not_applicable",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "explicit_unknown_or_unavailable",
+        "initialization_policy": "explicit_not_applicable",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "reference_value": "present",
+        "source_version_row_level": "present"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[5]",
+      "parameter_name": "discharge_coefficient",
+      "local_model_field": "ventilation_parameters.discharge_coefficient",
+      "unit": "dimensionless",
+      "area_basis_status": "explicit_not_applicable",
+      "area_basis_rationale": "Dimensionless discharge coefficient in the roof-opening flow equation.",
+      "reference_values": [
+        {"source_id": "greenhouses-library", "value": 0.75, "symbol": "C_d", "reference": "NaturalVentilationRate_2.mo parameter declaration", "runtime_role": "library typical model seed"},
+        {"source_id": "greenlight", "value": 0.75, "symbol": "cDgh", "reference": "Vanthoor 2011 Table 8.2 (Netherlands); cD additionally depends on shading-screen correction", "runtime_role": "Netherlands reference-model parameter"}
+      ],
+      "runtime_value": 0.75,
+      "runtime_value_source": "Python NaturalVentilationParameters dataclass default; provisional candidate default, not an AGC observation",
+      "agc_calibration_status": "not_calibrated_to_AGC",
+      "identifiability_status": "not_assessed_individually; effective opening area and discharge coefficient are structurally coupled in the flow equation; cited AGC audit did not estimate either",
+      "prior_range_status": "explicit_not_applicable_reference_points_only_not_a_prior_distribution",
+      "prior_low": null,
+      "prior_high": null,
+      "agc_default_allowed": false,
+      "candidate_seed_policy": "The code-level 0.75 default is allowed only as a disclosed experimental candidate seed and must appear in the V2 configuration fingerprint.",
+      "initialization_policy": "explicit_not_applicable_algebraic_coefficient",
+      "fallback_policy": "If a different coefficient is not supplied, the candidate dataclass currently resolves to 0.75; this is a declared software default, not an AGC fallback estimate.",
+      "resolved_field_states": {
+        "area_basis": "explicit_not_applicable",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "explicit_unknown_or_unavailable",
+        "initialization_policy": "explicit_not_applicable",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "reference_value": "present",
+        "source_version_row_level": "present"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[6]",
+      "parameter_name": "wind_pressure_coefficient",
+      "local_model_field": "ventilation_parameters.wind_pressure_coefficient",
+      "unit": "dimensionless",
+      "area_basis_status": "explicit_not_applicable",
+      "area_basis_rationale": "Dimensionless coefficient multiplying wind speed squared in the pressure/flow relation.",
+      "reference_values": [
+        {"source_id": "greenhouses-library", "value": 0.09, "symbol": "C_w", "reference": "NaturalVentilationRate_2.mo parameter declaration", "runtime_role": "library typical model seed"},
+        {"source_id": "greenlight", "value": 0.09, "symbol": "cWgh", "reference": "Vanthoor 2011 Table 8.2 (Netherlands); cW includes shading-screen correction", "runtime_role": "Netherlands reference-model parameter"}
+      ],
+      "runtime_value": 0.09,
+      "runtime_value_source": "Python NaturalVentilationParameters dataclass default; provisional candidate default, not an AGC observation",
+      "agc_calibration_status": "not_calibrated_to_AGC",
+      "identifiability_status": "not_assessed_individually; wind coefficient is not identified by the cited replay audit, which did not fit ventilation parameters",
+      "prior_range_status": "explicit_not_applicable_reference_points_only_not_a_prior_distribution",
+      "prior_low": null,
+      "prior_high": null,
+      "agc_default_allowed": false,
+      "candidate_seed_policy": "The code-level 0.09 default is allowed only as a disclosed experimental candidate seed and must appear in the V2 configuration fingerprint.",
+      "initialization_policy": "explicit_not_applicable_algebraic_coefficient",
+      "fallback_policy": "If a different coefficient is not supplied, the candidate dataclass currently resolves to 0.09; this is a declared software default, not an AGC fallback estimate.",
+      "resolved_field_states": {
+        "area_basis": "explicit_not_applicable",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "explicit_unknown_or_unavailable",
+        "initialization_policy": "explicit_not_applicable",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "reference_value": "present",
+        "source_version_row_level": "present"
+      }
+    },
+    {
+      "source_entry_id": "docs/results/v2_shared_airflow_candidate_parameters_20260917.json#parameters[7]",
+      "parameter_name": "leakage_velocity_factor",
+      "local_model_field": "ventilation_parameters.leakage_velocity_factor",
+      "unit": "dimensionless",
+      "area_basis_status": "explicit_not_applicable",
+      "area_basis_rationale": "Multiplies max(wind speed, 0.25 m/s) to produce a normalized volume flux in m3 m-2 s-1, so the factor itself is dimensionless.",
+      "reference_values": [
+        {"source_id": "greenhouses-library", "value": 0.00015, "symbol": "c_leakage", "reference": "NaturalVentilationRate_2.mo default; f_leakage=max(0.25 m/s,u)*c_leakage", "runtime_role": "library typical model seed"},
+        {"source_id": "greenlight", "value": 0.0001, "symbol": "cLeakage", "reference": "Vanthoor 2011 Table 8.2 (Netherlands); fLeakage=max(0.25 m/s,wind)*cLeakage", "runtime_role": "Netherlands reference-model parameter"}
+      ],
+      "runtime_value": null,
+      "agc_calibration_status": "not_calibrated_to_AGC",
+      "identifiability_status": "not_assessed_individually; leakage contribution was not independently measured or estimated in the cited AGC audit",
+      "prior_range_status": "explicit_not_applicable_two_model_reference_values_do_not_define_a_probability_distribution_or_AGC_prior",
+      "prior_low": null,
+      "prior_high": null,
+      "agc_default_allowed": false,
+      "candidate_seed_policy": "Do not choose between 1.0e-4 and 1.5e-4 as AGC truth. Any candidate value must identify its source scenario and be fingerprinted.",
+      "initialization_policy": "explicit_not_applicable_algebraic_coefficient",
+      "fallback_policy": "V2 SharedAirflowFluxGenerator rejects None for this field. The shared_airflow_output helper returns None when geometry or this parameter is missing; non-default V1 candidate branches retain the base legacy ventilation output and emit a numeric fallback status code. The legacy m s-1 field is never substituted into the dimensionless-factor equation.",
+      "resolved_field_states": {
+        "area_basis": "explicit_not_applicable",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "explicit_unknown_or_unavailable",
+        "initialization_policy": "explicit_not_applicable",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "reference_value": "present",
+        "source_version_row_level": "present"
+      }
+    }
+  ],
+  "unresolved_findings": [
+    {
+      "finding_id": "VENT-REF-001",
+      "status": "open",
+      "summary": "Leakage reference seed differs: Greenhouses-Library uses 1.5e-4, while GreenLight's Netherlands set uses 1.0e-4.",
+      "interpretation": "These are values in distinct model/reference configurations, not a validated range and not evidence that either is correct for AGC.",
+      "required_next_test": "Compare both explicit candidate scenarios under the same registered geometry and held-out AGC intervals; do not jointly fit leakage, vent area and wind coefficients without identifiability analysis."
+    },
+    {
+      "finding_id": "VENT-REF-002",
+      "status": "resolved_by_narrow_candidate_fallback_fix",
+      "summary": "The typed V2 generator and the shared airflow helper now reject/use-no-flow when leakage_velocity_factor is absent; the non-default V1 candidate retains its base legacy airflow and reports fallback_missing_parameter.",
+      "interpretation": "The legacy m s-1 field is no longer multiplied as if it were dimensionless. V1 default ventilation is unchanged; only explicit candidate paths are affected.",
+      "verification": "tests/test_action_effect_models.py::test_shared_airflow_candidate_reports_missing_leakage_parameter_and_keeps_legacy_output; tests/test_p1_candidates.py::test_shared_airflow_does_not_use_legacy_leakage_field_as_dimensionless_factor; tests/test_v2_shared_ventilation_flux.py strict missing-parameter test. The six-team frozen V1 replay must still be rerun before accepting this compatibility claim."
+    },
+    {
+      "finding_id": "VENT-REF-003",
+      "status": "open",
+      "summary": "The Greenhouses-Library NaturalVentilationRate_2 documentation cites Boulard and Baille (1995), while docs/flows.rst describes the default model as Boulard and Baille (1993).",
+      "interpretation": "Keep the source-year conflict unresolved; the equation-level local reference also maps the wind/thermal form to Vanthoor (2011) Eq. 8.65.",
+      "required_next_test": "Check the pinned repository bibliography and referenced publications before normalizing the citation year."
+    }
+  ],
+  "evidence_boundary": "This overlay reconciles source lineage and code semantics for four candidate parameters only. It does not estimate AGC parameters, validate the airflow equation, or promote the shared-airflow candidate."
+}

@@ -1,0 +1,873 @@
+{
+  "schema": "agc-parameter-evidence-overlay-v1",
+  "created_at_utc": "2026-09-30T02:04:12.675112+00:00",
+  "status": "scenario_rows_crosswalked_metadata_only_not_AGC_calibrated",
+  "model_status": "experimental",
+  "promotion_status": "hold",
+  "purpose": "Attach explicit field states to the nine thermal sensitivity-scenario rows using their corresponding evidence-reviewed V2 thermal parameters. Scenario values remain non-runtime sensitivity inputs, not statistical priors.",
+  "source_registry": "docs/knowledge_base/source_registry.yaml",
+  "input_sources": [
+    {
+      "path": "C:/Users/kyle/greenhouse simulation/docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json",
+      "sha256": "8fe952ccec2f189ce0371fb5edc6df42d56aa905d41d3df9b3a309ee0ee610b6"
+    },
+    {
+      "path": "C:/Users/kyle/greenhouse simulation/docs/knowledge_base/parameter_evidence/v2_thermal_prior_metadata_reconciliation_20260929_r1.json",
+      "sha256": "6e75c5bdc3e44e65d04471a735a50fae8f8d3a898d87b1b3dc1a77d34c9a7dfb"
+    }
+  ],
+  "parameters": [
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[0]",
+      "parameter_name": "top_air_volume_m3_m2",
+      "scenario_id": "top_air_effective_height",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[0]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "values": [
+            0.2,
+            0.4,
+            0.8
+          ],
+          "basis": "analyst-designed half/reference/double scenario around the GreenLight 0.4 m reference",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 0.4,
+            "derivation": "GreenLight Netherlands reference hGh - hAir = 4.2 - 3.8 m",
+            "source": "GreenLight greenhouse_vanthoor_2011_chapter_8.json, Table 8.2 (Netherlands), hGh/hAir and capTop",
+            "evidence": "reference_greenhouse_only"
+          },
+          {
+            "value": null,
+            "derivation": "Greenhouses Library Air_Top requires caller-supplied h_Top and defines a low-capacity upper-air component; it does not provide an AGC height",
+            "source": "Greenhouses/Components/Greenhouse/Air_Top.mo",
+            "evidence": "component_contract_no_AGC_value"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[0]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.top_air_volume_m3_m2"
+        ],
+        "unit": "m3 air per m2 floor",
+        "area_basis": "floor_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands: hGh=4.2 m and hAir=3.8 m; capTop=(hGh-hAir)*rhoAirCap*cPAir",
+              "source_kind": "reference_configuration_value",
+              "unit": "m height above screen (equivalent per floor m2 only if plan area equals floor area)",
+              "value": 0.4
+            },
+            {
+              "source": "Greenhouses Library Air_Top requires caller-supplied h_Top; no default",
+              "source_kind": "required_unknown_input",
+              "unit": "m height",
+              "value": null
+            }
+          ]
+        },
+        "source": [
+          "GreenLight Vanthoor 2011 Table 8.2 Netherlands: hGh=4.2 m and hAir=3.8 m; capTop=(hGh-hAir)*rhoAirCap*cPAir",
+          "Greenhouses Library Air_Top requires caller-supplied h_Top; no default"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          },
+          {
+            "id": "greenhouses-library",
+            "version": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+          }
+        ],
+        "evidence_level": "reference_point_plus_local_geometry_unknown",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; effective top-air volume is coupled to screen elevation, screen plan-area ratio, and total-air-volume partition",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[1]",
+      "parameter_name": "glass_capacity_j_m2_k",
+      "scenario_id": "glass_areal_heat_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[1]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "cover_thickness_m": [
+            0.001,
+            0.004
+          ],
+          "conversion": "capacity_per_floor_area = capacity_per_cover_area * A_cover/A_floor; A_cover/A_floor and AGC roof slope/cover-area definition must be explicit",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 2184,
+            "unit": "J m-2 cover K-1",
+            "derivation": "2600 kg m-3 * 840 J kg-1 K-1 * 0.001 m",
+            "source": "Greenhouses/Components/Greenhouse/Cover.mo default rho, c_p, h_cov",
+            "evidence": "component_default_not_AGC"
+          },
+          {
+            "value": 8736,
+            "unit": "J m-2 cover K-1",
+            "derivation": "2600 kg m-3 * 840 J kg-1 K-1 * 0.004 m",
+            "source": "Greenhouses Cover.mo documentation (4 mm commonly used) and GreenLight Table 8.2 (Netherlands), hRf/rhoRf/cPRf",
+            "evidence": "documented_reference_material_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[1]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.glass_capacity_j_m2_k"
+        ],
+        "unit": "J m-2 cover K-1",
+        "area_basis": "cover_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "source": "Greenhouses Library Cover.mo rho default",
+              "unit": "kg m-3",
+              "value": 2600
+            },
+            {
+              "source": "Greenhouses Library Cover.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPRf=0.84e3",
+              "unit": "J kg-1 K-1",
+              "value": 840
+            },
+            {
+              "source": "Greenhouses Library Cover.mo h_cov default",
+              "unit": "m",
+              "value": 0.001
+            },
+            {
+              "source": "Greenhouses Library Cover.mo inline documentation says common cover thickness is 4 mm; GreenLight Vanthoor 2011 Table 8.2 hRf=4e-3",
+              "unit": "m",
+              "value": 0.004
+            }
+          ]
+        },
+        "source": [
+          "Greenhouses Library Cover.mo rho default",
+          "Greenhouses Library Cover.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPRf=0.84e3",
+          "Greenhouses Library Cover.mo h_cov default",
+          "Greenhouses Library Cover.mo inline documentation says common cover thickness is 4 mm; GreenLight Vanthoor 2011 Table 8.2 hRf=4e-3"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          },
+          {
+            "id": "greenhouses-library",
+            "version": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+          }
+        ],
+        "evidence_level": "reference_material_properties_with_documented_model_default_disagreement",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; glass material capacity is coupled to cover construction and cover-area-to-floor-area ratio",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[2]",
+      "parameter_name": "canopy_capacity_j_m2_k",
+      "scenario_id": "canopy_leaf_heat_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[2]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "leaf_capacity_j_m2_leaf_k": [
+            600,
+            1200,
+            2400
+          ],
+          "mapping": "local floor capacity = leaf capacity * LAI_growing_area * A_growing_area/A_floor",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 1200,
+            "unit": "J m-2 leaf K-1",
+            "derivation": "source capacity relation is Cap_leaf * LAI",
+            "source": "GreenLight Vanthoor 2011 Table 8.1 capLeaf; Greenhouses/Components/Greenhouse/Canopy.mo Cap_leaf",
+            "evidence": "cross_source_nominal_agreement_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[2]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.canopy_capacity_j_m2_k"
+        ],
+        "unit": "J m-2 leaf K-1",
+        "area_basis": "leaf_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "source": "Greenhouses Library Canopy.mo Cap_leaf default; GreenLight Vanthoor 2011 Table 8.1 capLeaf=1.2e3",
+              "unit": "J m-2 leaf K-1",
+              "value": 1200
+            }
+          ]
+        },
+        "source": [
+          "Greenhouses Library Canopy.mo Cap_leaf default; GreenLight Vanthoor 2011 Table 8.1 capLeaf=1.2e3"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          },
+          {
+            "id": "greenhouses-library",
+            "version": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+          }
+        ],
+        "evidence_level": "cross_reference_agreement_with_basis_conversion_required",
+        "calibration_status": "literature_prior_not_AGC_calibrated",
+        "identifiability_status": "not_identified_from_AGC; local floor-basis capacity is coupled to time-varying LAI and leaf-area reference basis",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[3]",
+      "parameter_name": "screen_capacity_j_m2_k",
+      "scenario_id": "thermal_screen_areal_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[3]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "capacity_j_m2_screen_k": [
+            63,
+            126,
+            252
+          ],
+          "mapping": "local floor capacity = screen capacity * A_screen/A_floor; screen-area ratio and screen material are unknown",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 126,
+            "unit": "J m-2 screen K-1",
+            "derivation": "200 kg m-3 * 1800 J kg-1 K-1 * 0.00035 m",
+            "source": "GreenLight Vanthoor 2011 Table 8.2 (Netherlands) and Greenhouses/Components/Greenhouse/ThermalScreen.mo",
+            "evidence": "cross_source_reference_agreement_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[3]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.screen_capacity_j_m2_k"
+        ],
+        "unit": "J m-2 screen K-1",
+        "area_basis": "floor_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": {
+            "formula": "rho * cp * thickness",
+            "unit": "J m-2 screen K-1",
+            "value": 126
+          },
+          "reference_values": [
+            {
+              "source": "Greenhouses Library ThermalScreen.mo rho default; GreenLight Vanthoor 2011 Table 8.2 rhoThScr=0.2e3",
+              "unit": "kg m-3",
+              "value": 200
+            },
+            {
+              "source": "Greenhouses Library ThermalScreen.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPThScr=1.8e3",
+              "unit": "J kg-1 K-1",
+              "value": 1800
+            },
+            {
+              "source": "Greenhouses Library ThermalScreen.mo h default; GreenLight Vanthoor 2011 Table 8.2 hThScr=0.35e-3",
+              "unit": "m",
+              "value": 0.00035
+            }
+          ]
+        },
+        "source": [
+          "Greenhouses Library ThermalScreen.mo rho default; GreenLight Vanthoor 2011 Table 8.2 rhoThScr=0.2e3",
+          "Greenhouses Library ThermalScreen.mo c_p default; GreenLight Vanthoor 2011 Table 8.2 cPThScr=1.8e3",
+          "Greenhouses Library ThermalScreen.mo h default; GreenLight Vanthoor 2011 Table 8.2 hThScr=0.35e-3"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          },
+          {
+            "id": "greenhouses-library",
+            "version": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+          }
+        ],
+        "evidence_level": "cross_reference_agreement_with_area_basis_unresolved",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; local floor-basis capacity is coupled to deployed screen area, material identity, and area ratio",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[4]",
+      "parameter_name": "blackout_screen_capacity_j_m2_k",
+      "scenario_id": "blackout_screen_areal_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[4]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "capacity_j_m2_screen_k": [
+            63,
+            126,
+            252
+          ],
+          "mapping": "local floor capacity = screen capacity * A_blackout_screen/A_floor",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 126,
+            "unit": "J m-2 screen K-1",
+            "derivation": "GreenLight Katzin extension reuses rho=200 kg m-3, cp=1800 J kg-1 K-1, h=0.35 mm for its model blackout-screen state",
+            "source": "GreenLight extension_greenhouse_katzin_2021_vanthoor_2011.json, blackout screen capacity definition",
+            "evidence": "reference_extension_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[4]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.blackout_screen_capacity_j_m2_k"
+        ],
+        "unit": "J m-2 screen K-1",
+        "area_basis": "screen_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "source": "GreenLight Katzin 2021 extension: hBlScr=0.35e-3 m, rhoBlScr=0.2e3 kg m-3, cPBlScr=1.8e3 J kg-1 K-1",
+              "unit": "J m-2 screen K-1",
+              "value": 126
+            }
+          ]
+        },
+        "source": [
+          "GreenLight Katzin 2021 extension: hBlScr=0.35e-3 m, rhoBlScr=0.2e3 kg m-3, cPBlScr=1.8e3 J kg-1 K-1"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          }
+        ],
+        "evidence_level": "single_reference_candidate",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; material properties and deployed blackout-screen area are not established by AGC observations",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[5]",
+      "parameter_name": "floor_capacity_j_m2_k",
+      "scenario_id": "floor_areal_heat_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[5]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "capacity_j_m2_floor_k": [
+            20240,
+            40480,
+            80960
+          ],
+          "basis": "analyst-designed half/reference/double scenario",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 40480,
+            "derivation": "2300 kg m-3 * 880 J kg-1 K-1 * 0.02 m",
+            "source": "GreenLight Vanthoor 2011 Table 8.2 (Netherlands), rhoFlr/cPFlr/hFlr",
+            "evidence": "reference_floor_layer_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[5]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.floor_capacity_j_m2_k"
+        ],
+        "unit": "J m-2 floor K-1",
+        "area_basis": "floor_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": {
+            "formula": "rhoFlr * cpFlr * hFlr",
+            "unit": "J m-2 floor K-1",
+            "value": 40480
+          },
+          "reference_values": [
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoFlr",
+              "unit": "kg m-3",
+              "value": 2300
+            },
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands cPFlr",
+              "unit": "J kg-1 K-1",
+              "value": 880
+            },
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands hFlr",
+              "unit": "m",
+              "value": 0.02
+            }
+          ]
+        },
+        "source": [
+          "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoFlr",
+          "GreenLight Vanthoor 2011 Table 8.2 Netherlands cPFlr",
+          "GreenLight Vanthoor 2011 Table 8.2 Netherlands hFlr"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          }
+        ],
+        "evidence_level": "reference_configuration_not_local_material_identity",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; homogeneous reference slab capacity is not independently separable from benches, pots, substrate, and floor heat exchange",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[6]",
+      "parameter_name": "soil_capacity_j_m2_k",
+      "scenario_id": "soil_lumped_heat_capacity",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[6]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "effective_depth_m": [
+            0.04,
+            0.12,
+            0.28
+          ],
+          "derived_capacity_j_m2_soil_plan_k": [
+            69200,
+            207600,
+            484400
+          ],
+          "derivation": "rhoCpSo * sum of the first 1, 2, or 3 GreenLight reference layer depths",
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": 1730000,
+            "unit": "J m-3 K-1",
+            "source": "GreenLight Vanthoor 2011 Table 8.2 (Netherlands), rhoCpSo",
+            "evidence": "reference_material_property_not_AGC"
+          },
+          {
+            "value": [
+              0.04,
+              0.08,
+              0.16,
+              0.32,
+              0.64
+            ],
+            "unit": "m per layer",
+            "source": "GreenLight Vanthoor 2011 Table 8.1, hSo1..hSo5",
+            "evidence": "reference_layering_not_AGC"
+          }
+        ],
+        "calibration_status": "unobserved_prior_not_AGC_calibrated",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[6]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.soil_capacity_j_m2_k"
+        ],
+        "unit": "J m-3 K-1",
+        "area_basis": "soil_volume",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoCpSo",
+              "unit": "J m-3 K-1",
+              "value": 1730000
+            },
+            {
+              "source": "GreenLight Vanthoor 2011 Table 8.1 hSo1...hSo5",
+              "unit": "m layer thickness",
+              "value": [
+                0.04,
+                0.08,
+                0.16,
+                0.32,
+                0.64
+              ]
+            }
+          ]
+        },
+        "source": [
+          "GreenLight Vanthoor 2011 Table 8.2 Netherlands rhoCpSo",
+          "GreenLight Vanthoor 2011 Table 8.1 hSo1...hSo5"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          }
+        ],
+        "evidence_level": "reference_soil_profile_requires_lumping_hypothesis",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; effective soil depth/layer aggregation and volumetric capacity are confounded in the local single-soil-node representation",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[7]",
+      "parameter_name": "initial_hidden_node_temperature_c",
+      "scenario_id": "hidden_node_initial_temperature",
+      "crosswalk_counterpart_entry_id": null,
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": {
+          "offset_from_observed_air_temperature_c": [
+            -2,
+            0,
+            2
+          ],
+          "is_literature_confidence_interval": false
+        },
+        "reference_anchors": [
+          {
+            "value": "T_air at the same initialization timestamp",
+            "source": "local neutral-initialization hypothesis; not an upstream measurement",
+            "evidence": "analyst_initialization_policy"
+          }
+        ],
+        "calibration_status": "unobserved_initial_state_scenario",
+        "default_allowed": false,
+        "adoption_status": "candidate"
+      },
+      "resolved_field_states": {
+        "local_model_field": "present",
+        "unit": "present",
+        "area_basis": "explicit_not_applicable",
+        "explicit_value": "explicit_not_applicable",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "evidence_level": "present",
+        "calibration_status": "present",
+        "identifiability_status": "explicit_unknown_or_unavailable",
+        "prior_low": "explicit_not_applicable",
+        "prior_high": "explicit_not_applicable",
+        "prior_range_status": "explicit_not_applicable",
+        "default_allowed": "present",
+        "initialization_policy": "present",
+        "fallback_policy": "explicit_unknown_or_unavailable"
+      },
+      "evidence_values_and_crosswalk": {
+        "local_model_field": "initial_hidden_node_temperature_c",
+        "unit": "degC",
+        "area_basis": "state initialization scenario; not an areal parameter",
+        "reference_value": [
+          {
+            "value": "T_air at the same initialization timestamp",
+            "source": "local neutral-initialization hypothesis; not an upstream measurement",
+            "evidence": "analyst_initialization_policy"
+          }
+        ],
+        "source": "GreenLight example initial conditions are model/example-specific and are not transferred. AGC has no glass, top-air, canopy, floor or screen temperature observation to initialize these hidden states directly.",
+        "source_version_row_level": {
+          "id": "local-scenario-registry",
+          "version": "sha256:8fe952ccec2f189ce0371fb5edc6df42d56aa905d41d3df9b3a309ee0ee610b6"
+        },
+        "evidence_level": "local_initialization_hypothesis_not_measurement",
+        "identifiability_status": "AGC has no corresponding hidden-node temperature observations",
+        "initialization_policy": "GreenLight example initial conditions are model/example-specific and are not transferred. AGC has no glass, top-air, canopy, floor or screen temperature observation to initialize these hidden states directly.",
+        "fallback_policy": "No runtime fallback is defined by this scenario row; caller must supply an explicit initialization policy."
+      }
+    },
+    {
+      "source_entry_id": "docs/results/agc_v2_thermal_prior_scenario_registry_20260917.json#parameter_scenarios[8]",
+      "parameter_name": "screen_flow_coefficient",
+      "scenario_id": "screen_air_exchange_coefficient",
+      "crosswalk_counterpart_entry_id": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[7]",
+      "local_scenario_evidence": {
+        "sensitivity_scenarios": null,
+        "reference_anchors": [
+          {
+            "value": 5e-05,
+            "source": "GreenLight Vanthoor 2011 Table 8.2 kThScr metadata",
+            "evidence": "source_value_with_unit_conflict"
+          },
+          {
+            "value": "f = K * abs(deltaT)^0.66 for the closed-screen branch",
+            "source": "pinned GreenLight equation and Greenhouses AirThroughScreen equation/docs",
+            "evidence": "equation_dimension_requires_K_temperature_exponent_minus_0.66"
+          }
+        ],
+        "calibration_status": "unresolved_reference_unit_conflict",
+        "default_allowed": false,
+        "adoption_status": "watch"
+      },
+      "resolved_field_states": {
+        "area_basis": "present",
+        "calibration_status": "present",
+        "default_allowed": "present",
+        "evidence_level": "present",
+        "explicit_value": "explicit_not_applicable",
+        "fallback_policy": "present",
+        "identifiability_status": "present",
+        "initialization_policy": "present",
+        "local_model_field": "present",
+        "prior_high": "explicit_not_applicable",
+        "prior_low": "explicit_not_applicable",
+        "prior_range_status": "present",
+        "reference_value": "present",
+        "source": "present",
+        "source_version_row_level": "present",
+        "unit": "present"
+      },
+      "evidence_values_and_crosswalk": {
+        "crosswalk_counterpart": "docs/parameter_registry_v2_thermal_priors.json#parameter_entries[7]",
+        "local_model_field": [
+          "MultiNodeThermalParameters.screen_flow_coefficient_m_s_k_066",
+          "MultiNodeThermalParameters.blackout_screen_flow_coefficient_m_s_k_066"
+        ],
+        "unit": "m3 m-2 floor s-1 K-0.66",
+        "area_basis": "floor_area",
+        "explicit_value": null,
+        "reference_value": {
+          "derived_reference_value": null,
+          "reference_values": [
+            {
+              "blackout_screen": 5e-05,
+              "source": "GreenLight Vanthoor 2011 Table 8.2 kThScr=0.05e-3; Katzin 2021 extension kBlScr=5e-5",
+              "thermal_screen": 5e-05,
+              "unit": "as defined by Greenhouses Library AirThroughScreen documentation"
+            }
+          ]
+        },
+        "source": [
+          "GreenLight Vanthoor 2011 Table 8.2 kThScr=0.05e-3; Katzin 2021 extension kBlScr=5e-5"
+        ],
+        "source_version_row_level": [
+          {
+            "id": "greenlight",
+            "version": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f"
+          }
+        ],
+        "evidence_level": "reference_equation_candidate_with_source_unit_metadata_conflict",
+        "calibration_status": "not_identified_from_AGC",
+        "identifiability_status": "not_identified_from_AGC; coefficient is coupled to deployed screen geometry, opening fraction, gap leakage, and the across-screen temperature/density difference",
+        "prior_range_status": "not_applicable_no_statistical_prior_declared; reference anchors and analyst sensitivity points are not probability distributions",
+        "prior_low": null,
+        "prior_high": null,
+        "default_allowed": false,
+        "initialization_policy": "not_applicable_parameter_is_geometry_or_algebraic_coefficient; hidden thermal node initial temperatures and air inventories are initialized separately by initialize_multinode_state",
+        "fallback_policy": "MultiNodeThermalParameters requires explicit constructor values for this candidate input; missing or non-positive required geometry/capacity rejects configuration. No reference value, V1 default, or silent fallback is applied."
+      }
+    }
+  ],
+  "evidence_boundary": {
+    "scenario_values_are_runtime_values": false,
+    "sensitivity_grids_are_statistical_priors": false,
+    "agc_calibration_claimed": false,
+    "hidden_node_temperature_is_identified": false
+  }
+}

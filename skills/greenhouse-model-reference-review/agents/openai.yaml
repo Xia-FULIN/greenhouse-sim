@@ -1,0 +1,4 @@
+interface:
+  display_name: "Greenhouse Reference Review"
+  short_description: "Compare and audit greenhouse model references"
+  default_prompt: "Review the requested greenhouse model or control idea against the local knowledge base, external source evidence, licensing, and AGC validation boundaries."

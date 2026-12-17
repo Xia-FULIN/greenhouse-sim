@@ -1,0 +1,119 @@
+# B1-D 跨团队组合动作固定步长敏感性审计
+
+生成时间 UTC：2026-09-29T05:27:36.439290+00:00；步长比较 `0.5 s` / `1 s`；团队×窗口×组合配对 `108`。
+较细步长只作离散敏感性参照，不视为精确真值。温度、湿度比、CO₂和求解器残差门槛取自预先登记的 whole-state tolerance registry；根区水量仅报告诊断差，不擅自新设门槛。
+
+| 团队 | 时段 | 组合 | max ΔT (°C) | max Δw (kg/kg) | max ΔCO₂ (ppm) | Δ根区水 (kg/m²;诊断) | 检查 |
+|---|---|---|---:|---:|---:|---:|---|
+| tomatonuts | morning | independent_roof_windows | 0.0022874 | 2.459e-06 | 0.0064211 | 6.1225e-08 | 通过 |
+| tomatonuts | morning | two_independent_screens | 0.00043999 | 1.0711e-06 | 0.003777 | 8.7301e-08 | 通过 |
+| tomatonuts | morning | roof_ventilation_plus_hydronic_heating | 0.0022546 | 2.4491e-06 | 0.006389 | 6.1577e-08 | 通过 |
+| tomatonuts | morning | led_plus_blackout_screen | 0.0021443 | 1.0443e-06 | 0.004338 | 8.5326e-08 | 通过 |
+| tomatonuts | morning | ventilation_plus_fogging_pulses | 0.0062485 | 2.2596e-06 | 0.0070308 | 5.395e-08 | 通过 |
+| tomatonuts | morning | ventilation_co2_and_irrigation | 0.0022874 | 2.4591e-06 | 0.010825 | 6.1382e-08 | 通过 |
+| mugrow | morning | independent_roof_windows | 0.002411 | 2.3041e-06 | 0.0040574 | 2.0634e-08 | 通过 |
+| mugrow | morning | two_independent_screens | 0.00010372 | 9.3859e-07 | 0.00085942 | 3.9152e-08 | 通过 |
+| mugrow | morning | roof_ventilation_plus_hydronic_heating | 0.0023726 | 2.304e-06 | 0.0040579 | 2.0849e-08 | 通过 |
+| mugrow | morning | led_plus_blackout_screen | 0.0018508 | 9.4307e-07 | 0.0004306 | 3.5749e-08 | 通过 |
+| mugrow | morning | ventilation_plus_fogging_pulses | 0.0017251 | 2.4998e-06 | 0.0040136 | 2.239e-08 | 通过 |
+| mugrow | morning | ventilation_co2_and_irrigation | 0.002411 | 2.3042e-06 | 0.0025432 | 2.0812e-08 | 通过 |
+| agrifusion | morning | independent_roof_windows | 0.0022554 | 2.3645e-06 | 0.0083648 | 3.2185e-08 | 通过 |
+| agrifusion | morning | two_independent_screens | 0.00060021 | 3.5169e-07 | 0.0024841 | 5.941e-08 | 通过 |
+| agrifusion | morning | roof_ventilation_plus_hydronic_heating | 0.0022218 | 2.3613e-06 | 0.0083481 | 3.2584e-08 | 通过 |
+| agrifusion | morning | led_plus_blackout_screen | 0.00055178 | 3.4678e-07 | 0.0026143 | 5.2772e-08 | 通过 |
+| agrifusion | morning | ventilation_plus_fogging_pulses | 0.00075212 | 4.246e-06 | 0.0084778 | 2.4236e-07 | 通过 |
+| agrifusion | morning | ventilation_co2_and_irrigation | 0.0022554 | 2.3646e-06 | 0.014365 | 3.2238e-08 | 通过 |
+| reference | morning | independent_roof_windows | 0.0022088 | 2.2889e-06 | 0.0014391 | 3.1148e-10 | 通过 |
+| reference | morning | two_independent_screens | 0.00052913 | 6.2618e-08 | 0.0010797 | 1.64e-08 | 通过 |
+| reference | morning | roof_ventilation_plus_hydronic_heating | 0.0021816 | 2.2892e-06 | 0.0014403 | 1.807e-10 | 通过 |
+| reference | morning | led_plus_blackout_screen | 0.0020702 | 7.7278e-08 | 0.0013041 | 2.3405e-08 | 通过 |
+| reference | morning | ventilation_plus_fogging_pulses | 0.0061969 | 1.2121e-06 | 0.0014618 | 2.2385e-07 | 通过 |
+| reference | morning | ventilation_co2_and_irrigation | 0.0022088 | 2.289e-06 | 0.0051253 | 2.7099e-10 | 通过 |
+| ideas | morning | independent_roof_windows | 0.00241 | 2.3699e-06 | 0.0049835 | 2.3219e-08 | 通过 |
+| ideas | morning | two_independent_screens | 0.00036706 | 3.2353e-07 | 0.0019402 | 5.4331e-08 | 通过 |
+| ideas | morning | roof_ventilation_plus_hydronic_heating | 0.002377 | 2.37e-06 | 0.0049828 | 2.3689e-08 | 通过 |
+| ideas | morning | led_plus_blackout_screen | 0.0030068 | 3.3185e-07 | 0.0022973 | 5.9553e-08 | 通过 |
+| ideas | morning | ventilation_plus_fogging_pulses | 0.010079 | 4.0677e-06 | 0.0051144 | 9.1362e-08 | 通过 |
+| ideas | morning | ventilation_co2_and_irrigation | 0.00241 | 2.37e-06 | 0.011815 | 2.3268e-08 | 通过 |
+| trigger | morning | independent_roof_windows | 0.0020799 | 2.4707e-06 | 0.0034804 | 6.1116e-08 | 通过 |
+| trigger | morning | two_independent_screens | 0.00069 | 6.1634e-07 | 0.001713 | 8.8643e-08 | 通过 |
+| trigger | morning | roof_ventilation_plus_hydronic_heating | 0.0020506 | 2.4705e-06 | 0.0034806 | 6.1886e-08 | 通过 |
+| trigger | morning | led_plus_blackout_screen | 0.0014849 | 6.1375e-07 | 0.0022386 | 8.574e-08 | 通过 |
+| trigger | morning | ventilation_plus_fogging_pulses | 0.010352 | 9.5039e-06 | 0.0038095 | 2.9611e-07 | 通过 |
+| trigger | morning | ventilation_co2_and_irrigation | 0.0020799 | 2.4707e-06 | 0.0090692 | 6.119e-08 | 通过 |
+| tomatonuts | midday | independent_roof_windows | 0.0051413 | 4.4388e-06 | 0.033029 | 9.0207e-08 | 通过 |
+| tomatonuts | midday | two_independent_screens | 0.0021601 | 1.9614e-06 | 0.014216 | 2.6559e-07 | 通过 |
+| tomatonuts | midday | roof_ventilation_plus_hydronic_heating | 0.0051071 | 4.4389e-06 | 0.03303 | 9.105e-08 | 通过 |
+| tomatonuts | midday | led_plus_blackout_screen | 0.0009459 | 1.9631e-06 | 0.014347 | 2.7168e-07 | 通过 |
+| tomatonuts | midday | ventilation_plus_fogging_pulses | 0.0041856 | 4.6426e-06 | 0.030598 | 1.0314e-09 | 通过 |
+| tomatonuts | midday | ventilation_co2_and_irrigation | 0.0051413 | 4.439e-06 | 0.031289 | 9.0705e-08 | 通过 |
+| mugrow | midday | independent_roof_windows | 0.0031202 | 1.5351e-06 | 0.0015111 | 2.1788e-08 | 通过 |
+| mugrow | midday | two_independent_screens | 0.0018546 | 1.55e-06 | 0.00099623 | 7.4054e-08 | 通过 |
+| mugrow | midday | roof_ventilation_plus_hydronic_heating | 0.0030935 | 1.5351e-06 | 0.0015112 | 2.2369e-08 | 通过 |
+| mugrow | midday | led_plus_blackout_screen | 0.0022422 | 1.5501e-06 | 0.00098867 | 7.058e-08 | 通过 |
+| mugrow | midday | ventilation_plus_fogging_pulses | 0.0034076 | 2.4343e-06 | 0.0015128 | 3.461e-09 | 通过 |
+| mugrow | midday | ventilation_co2_and_irrigation | 0.0031202 | 1.5351e-06 | 0.0017206 | 2.2436e-08 | 通过 |
+| agrifusion | midday | independent_roof_windows | 0.00080226 | 7.8794e-07 | 0.0078566 | 9.3268e-09 | 通过 |
+| agrifusion | midday | two_independent_screens | 0.00083516 | 1.0264e-06 | 0.010345 | 1.1985e-08 | 通过 |
+| agrifusion | midday | roof_ventilation_plus_hydronic_heating | 0.00078259 | 7.8789e-07 | 0.007856 | 8.3653e-09 | 通过 |
+| agrifusion | midday | led_plus_blackout_screen | 0.00088787 | 1.0241e-06 | 0.010349 | 1.225e-08 | 通过 |
+| agrifusion | midday | ventilation_plus_fogging_pulses | 0.0016629 | 1.8083e-06 | 0.0080756 | 9.9331e-09 | 通过 |
+| agrifusion | midday | ventilation_co2_and_irrigation | 0.00080225 | 7.8794e-07 | 0.0084454 | 8.97e-09 | 通过 |
+| reference | midday | independent_roof_windows | 0.0019272 | 1.7011e-06 | 0.019542 | 2.0805e-08 | 通过 |
+| reference | midday | two_independent_screens | 0.0014789 | 1.9247e-06 | 0.022425 | 7.5398e-08 | 通过 |
+| reference | midday | roof_ventilation_plus_hydronic_heating | 0.0019022 | 1.7011e-06 | 0.019541 | 2.1684e-08 | 通过 |
+| reference | midday | led_plus_blackout_screen | 0.0011189 | 1.9246e-06 | 0.022464 | 7.6778e-08 | 通过 |
+| reference | midday | ventilation_plus_fogging_pulses | 0.0024793 | 2.6168e-06 | 0.019481 | 6.5555e-09 | 通过 |
+| reference | midday | ventilation_co2_and_irrigation | 0.0019272 | 1.7012e-06 | 0.019962 | 2.1323e-08 | 通过 |
+| ideas | midday | independent_roof_windows | 0.00083135 | 1.1163e-06 | 0.0024929 | 2.4271e-08 | 通过 |
+| ideas | midday | two_independent_screens | 0.00082318 | 1.1683e-06 | 0.002548 | 3.0654e-08 | 通过 |
+| ideas | midday | roof_ventilation_plus_hydronic_heating | 0.00080366 | 1.1164e-06 | 0.0024933 | 2.5193e-08 | 通过 |
+| ideas | midday | led_plus_blackout_screen | 0.00087611 | 1.1661e-06 | 0.0025628 | 3.117e-08 | 通过 |
+| ideas | midday | ventilation_plus_fogging_pulses | 0.0018325 | 1.9349e-06 | 0.0025727 | 3.0331e-08 | 通过 |
+| ideas | midday | ventilation_co2_and_irrigation | 0.00083134 | 1.1163e-06 | 0.0020726 | 2.478e-08 | 通过 |
+| trigger | midday | independent_roof_windows | 0.0045476 | 3.1824e-06 | 0.039362 | 6.8034e-08 | 通过 |
+| trigger | midday | two_independent_screens | 0.0020272 | 2.5106e-06 | 0.031607 | 1.8948e-07 | 通过 |
+| trigger | midday | roof_ventilation_plus_hydronic_heating | 0.0045171 | 3.1824e-06 | 0.039362 | 6.8616e-08 | 通过 |
+| trigger | midday | led_plus_blackout_screen | 0.0029898 | 2.5089e-06 | 0.031555 | 1.8587e-07 | 通过 |
+| trigger | midday | ventilation_plus_fogging_pulses | 0.0048971 | 3.1534e-06 | 0.033483 | 1.3376e-08 | 通过 |
+| trigger | midday | ventilation_co2_and_irrigation | 0.0045476 | 3.1825e-06 | 0.038837 | 6.8705e-08 | 通过 |
+| tomatonuts | evening | independent_roof_windows | 0.0012136 | 5.2315e-07 | 0.00658 | 1.6943e-09 | 通过 |
+| tomatonuts | evening | two_independent_screens | 0.00026943 | 1.2393e-07 | 0.00042366 | 2.3903e-09 | 通过 |
+| tomatonuts | evening | roof_ventilation_plus_hydronic_heating | 0.0011774 | 5.2303e-07 | 0.0065784 | 1.8355e-09 | 通过 |
+| tomatonuts | evening | led_plus_blackout_screen | 0.0035474 | 1.2965e-07 | 0.001527 | 6.0885e-09 | 通过 |
+| tomatonuts | evening | ventilation_plus_fogging_pulses | 0.0018169 | 8.0803e-07 | 0.006439 | 1.0471e-07 | 通过 |
+| tomatonuts | evening | ventilation_co2_and_irrigation | 0.0012136 | 5.2315e-07 | 0.0031216 | 1.6941e-09 | 通过 |
+| mugrow | evening | independent_roof_windows | 0.0016515 | 5.2496e-07 | 0.0018774 | 1.5452e-09 | 通过 |
+| mugrow | evening | two_independent_screens | 0.0019863 | 1.5553e-08 | 0.0017373 | 1.0568e-09 | 通过 |
+| mugrow | evening | roof_ventilation_plus_hydronic_heating | 0.0016832 | 5.2495e-07 | 0.0018767 | 1.7759e-09 | 通过 |
+| mugrow | evening | led_plus_blackout_screen | 0.00093373 | 3.8222e-08 | 0.0050357 | 4.269e-09 | 通过 |
+| mugrow | evening | ventilation_plus_fogging_pulses | 0.010438 | 4.0665e-06 | 0.0012229 | 1.0567e-08 | 通过 |
+| mugrow | evening | ventilation_co2_and_irrigation | 0.0016515 | 5.2496e-07 | 0.0088759 | 1.5445e-09 | 通过 |
+| agrifusion | evening | independent_roof_windows | 0.0015168 | 8.2611e-07 | 0.019938 | 8.0968e-10 | 通过 |
+| agrifusion | evening | two_independent_screens | 0.00014813 | 2.3259e-08 | 0.00039401 | 3.2555e-10 | 通过 |
+| agrifusion | evening | roof_ventilation_plus_hydronic_heating | 0.0014822 | 8.2537e-07 | 0.019921 | 9.4145e-10 | 通过 |
+| agrifusion | evening | led_plus_blackout_screen | 0.0039937 | 1.2552e-07 | 0.0019521 | 6.1696e-09 | 通过 |
+| agrifusion | evening | ventilation_plus_fogging_pulses | 0.0025462 | 2.9828e-06 | 0.019988 | 9.2305e-08 | 通过 |
+| agrifusion | evening | ventilation_co2_and_irrigation | 0.0015168 | 8.2611e-07 | 0.010347 | 8.0884e-10 | 通过 |
+| reference | evening | independent_roof_windows | 0.0014646 | 8.578e-07 | 0.06892 | 1.1526e-10 | 通过 |
+| reference | evening | two_independent_screens | 0.00014723 | 2.4232e-08 | 0.001838 | 1.4885e-08 | 通过 |
+| reference | evening | roof_ventilation_plus_hydronic_heating | 0.0014353 | 8.5338e-07 | 0.068566 | 1.5952e-10 | 通过 |
+| reference | evening | led_plus_blackout_screen | 0.0042177 | 1.6386e-08 | 0.0011767 | 7.7878e-09 | 通过 |
+| reference | evening | ventilation_plus_fogging_pulses | 0.0041851 | 1.9378e-06 | 0.070232 | 6.2078e-08 | 通过 |
+| reference | evening | ventilation_co2_and_irrigation | 0.0014646 | 8.578e-07 | 0.060386 | 1.1323e-10 | 通过 |
+| ideas | evening | independent_roof_windows | 0.0015289 | 1.0131e-06 | 0.0092254 | 3.0273e-09 | 通过 |
+| ideas | evening | two_independent_screens | 0.00016984 | 5.2321e-08 | 1.3138e-05 | 8.5556e-09 | 通过 |
+| ideas | evening | roof_ventilation_plus_hydronic_heating | 0.0014965 | 1.0109e-06 | 0.009216 | 3.142e-09 | 通过 |
+| ideas | evening | led_plus_blackout_screen | 0.0035836 | 1.5233e-07 | 0.00096005 | 3.0904e-09 | 通过 |
+| ideas | evening | ventilation_plus_fogging_pulses | 0.0016862 | 1.4793e-06 | 0.0088295 | 4.747e-08 | 通过 |
+| ideas | evening | ventilation_co2_and_irrigation | 0.0015289 | 1.0131e-06 | 0.00206 | 3.0269e-09 | 通过 |
+| trigger | evening | independent_roof_windows | 0.0014132 | 9.6285e-07 | 0.0073053 | 2.0673e-08 | 通过 |
+| trigger | evening | two_independent_screens | 0.0003102 | 2.0211e-07 | 0.00049062 | 2.782e-08 | 通过 |
+| trigger | evening | roof_ventilation_plus_hydronic_heating | 0.001376 | 9.6234e-07 | 0.0073021 | 2.1047e-08 | 通过 |
+| trigger | evening | led_plus_blackout_screen | 0.0036018 | 2.5088e-07 | 0.0016605 | 3.3576e-08 | 通过 |
+| trigger | evening | ventilation_plus_fogging_pulses | 0.0037001 | 1.5828e-06 | 0.0063174 | 2.9544e-07 | 通过 |
+| trigger | evening | ventilation_co2_and_irrigation | 0.0014132 | 9.6285e-07 | 0.0022831 | 2.0672e-08 | 通过 |
+
+完成配对 108/108；运行错误 0；门槛失败配对 0。
+所有配置和命令都是分析者候选；天气为时间戳对齐的实测值，不是当时可用天气预报。该结果检验数值离散敏感性，不是物理预测、AGC 校准或模型晋级。
+V2 候选状态仍 `experimental`，`promotion_status=hold`。

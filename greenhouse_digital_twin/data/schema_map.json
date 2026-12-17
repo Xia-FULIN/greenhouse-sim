@@ -1,0 +1,176 @@
+{
+  "schema": "agc-standard-v2",
+  "timezone": "UTC",
+  "sampling_interval_seconds": 300,
+  "canonical_state_quality_limits": {
+    "air_temperature_c": [0.0, 50.0],
+    "relative_humidity_pct": [0.0, 100.0],
+    "co2_ppm": [0.0, 5000.0],
+    "par_umol_m2_s": [0.0, 5000.0]
+  },
+  "missing_value_policy": "Preserve raw nulls; state mapping rejects missing required fields and values outside canonical limits; replay records the skipped boundary.",
+  "transition_quality_policy": "For 300-second state transitions, reject indoor temperature changes above 5 degree_Celsius; preserve raw rows and report transition rejection separately.",
+  "source_semantics": {
+    "measurement": "sensor or metered observation",
+    "setpoint": "high-level control intent",
+    "vip": "Read-only VIP channel category. Interpret each field using its official channel name, unit, and documented entry; do not infer one global control role or equate it with a setpoint.",
+    "vip_local_historical_interpretation": "Legacy local interpretation: influence/trigger threshold used by a control strategy; not confirmed as a universal official definition.",
+    "vip_semantics_status": "channel_specific_official_semantics_partially_documented; control_role_unresolved_per_channel",
+    "physical_output": "measured actuator result, not necessarily the original command",
+    "metered_observation": "resource or dosage measurement reported by the source metering system; its interval/cumulative semantics must be stated separately",
+    "disturbance": "external forcing or environmental observation supplied to the simulator",
+    "derived": "calculated value with an explicit formula"
+  },
+  "variables": {
+    "air_temperature_c": {
+      "source": "compartment/air_temperature",
+      "unit": "degree_Celsius",
+      "kind": "measurement"
+    },
+    "relative_humidity_pct": {
+      "source": "compartment/relative_humidity",
+      "unit": "percent",
+      "kind": "measurement"
+    },
+    "co2_ppm": {
+      "source": "compartment/co2_concentration",
+      "unit": "ppm",
+      "kind": "measurement"
+    },
+    "par_umol_m2_s": {
+      "source": "compartment/par",
+      "unit": "micromole / meter ** 2 / second",
+      "kind": "measurement"
+    },
+    "heating_pipe_temperature_c": {
+      "source": "compartment/heating_lower_circuit/pipe_temperature",
+      "unit": "degree_Celsius",
+      "kind": "physical_output",
+      "missing_value_policy": "retain_null_in_observation_and_actuator_adapter; V1 GreenhouseState uses numeric 0 compatibility placeholder with diagnostics; V2 conversion treats flagged placeholder as unavailable",
+      "v1_compatibility_fallback": {
+        "value": 0.0,
+        "is_measurement": false,
+        "diagnostic_flag": "pipe_temperature_missing_legacy_fallback"
+      }
+    },
+    "window_position_lee_pct": {
+      "source": "compartment/window_position_lee_side",
+      "unit": "percent",
+      "kind": "physical_output"
+    },
+    "window_position_wind_pct": {
+      "source": "compartment/window_position_wind_side",
+      "unit": "percent",
+      "kind": "physical_output"
+    },
+    "led_activation_pct": {
+      "source": "compartment/lamps_activation_percentage",
+      "unit": "percent",
+      "kind": "physical_output"
+    },
+    "co2_dosage_minutes_cumulative": {
+      "source": "compartment/co2_dosage_minutes_cumulative",
+      "unit": "minute",
+      "kind": "metered_cumulative",
+      "official_semantics": "Cumulative CO2 valve-open minutes since reset; official technical documents state daily reset.",
+      "documented_reset_boundary": "midnight",
+      "observed_reset_boundary": "counter decreases occur at local timestamps between 07:00 and 08:35 in the audited exports",
+      "conflict_status": "documented_vs_observed_reset_time_unresolved",
+      "evidence": "docs/results/agc_b2_co2_interval_dosage_semantics_20261002_r1.json"
+    },
+    "co2_dosage_kg_m2": {
+      "source": "energy/co2_dosage",
+      "unit": "kilogram / meter ** 2",
+      "kind": "metered_interval",
+      "interval_semantics": "Per-row interval dosage; across six teams it matches the adjacent cumulative valve-minute difference times 0.000125 kg/m2/min, excluding counter reset pairs.",
+      "interval_boundary": "between adjacent published timestamps; exact source-system interval boundary convention remains undocumented",
+      "official_fixed_capacity_kg_m2_per_minute": 0.000125,
+      "calibration_status": "published_derivation_identity_supported; independent valve mass-flow calibration unavailable",
+      "conflict_status": "counter_reset_time_alignment_unresolved",
+      "evidence": "docs/results/agc_b2_co2_interval_dosage_semantics_20261002_r1.json"
+    },
+    "irrigation_duration_observed": {
+      "source": "compartment/water_supply/water_flow_duration",
+      "unit": "minute",
+      "kind": "unknown",
+      "conflict_status": "document_version_or_interval_semantics_open",
+      "model_mapping": "preserve published observation; do not silently promote to command, shot count, or instantaneous flow"
+    },
+    "heating_energy_mj": {
+      "source": "energy/energy_use.heating",
+      "source_unit": "megajoule",
+      "unit": "megajoule / meter ** 2",
+      "kind": "metered_observation",
+      "record_kind": "published_resource_record",
+      "local_provenance_kind": "derived_proxy",
+      "derived_unit_interpretation": "megajoule / meter ** 2 per 300-second interval; inferred from official formula and exact six-team row identity",
+      "official_metadata_type": "measurement",
+      "availability": "required",
+      "model_mapping": "published derived heat-input proxy for historical replay; convert MJ m-2 per 300-second interval to W m-2; do not use as independent heat-meter validation or combine with pipe-temperature UA flux",
+      "semantic_status": "derived_proxy_exactly_reconciled_to_pipe_air_inputs_not_independent_calorimeter",
+      "area_interval_semantics_status": "derived_from_official_pipe_rail_formula_and_exact_six_team_csv_identity; channel_info_source_unit_is_MJ_only",
+      "interval_boundary_convention": "unresolved_from_published_records",
+      "pump_run_state_observed": false,
+      "independent_heat_meter_evidence_status": "not_independent_of_pipe_and_main_air_temperature_in_published_values",
+      "supporting_audit": "docs/reports/agc_t7_heating_input_provenance_20261020_r1.md"
+    },
+    "lighting_electricity_kwh": {
+      "source": "energy/electricity_use.lighting",
+      "source_unit": "kilowatt_hour",
+      "unit": "kilowatt_hour",
+      "kind": "metered_observation",
+      "record_kind": "published_resource_record",
+      "local_provenance_kind": "derived_proxy",
+      "derived_unit_interpretation": "kilowatt_hour / meter ** 2 per 300-second interval under the tested 96 m2 denominator hypothesis",
+      "official_metadata_type": "measurement",
+      "semantic_status": "local_inference_derived_LED_proxy_exact_cross_channel_identity; published metadata label preserved separately",
+      "model_mapping": "published lighting-energy value retained unchanged; not treated as a command; six-team audit finds an exact deterministic identity with realized LED activation, consistent with kWh m-2 per 5-minute interval under a 750 W/lamp, 8-lamp, 96 m2 assumption; not independent meter evidence",
+      "area_interval_semantics_status": "inferred_from_exact_cross_channel_identity; source metadata states kWh only",
+      "interval_boundary_convention": "unresolved_from_published_records",
+      "available_time": "unknown_without_raw_LetsGrow_log",
+      "independent_meter_evidence_status": "not_independent_of_realized_led_activation_in_published_values",
+      "supporting_audit": "docs/reports/agc_t7_lighting_meter_semantics_20261020_r3.md"
+    },
+    "plant_mass_raw": {
+      "source": "compartment/mass.plant",
+      "unit": "team-specific total mass; see channel_info.json",
+      "kind": "measurement",
+      "availability": "optional",
+      "missing_value_policy": "Preserve missing for teams without the datastream; do not impute or map to crop_biomass_kg_m2",
+      "model_mapping": "not mapped to crop_biomass_kg_m2 without area and unit normalization"
+    },
+    "drainage_volume_l_m2": {
+      "source": "compartment/water_drain/water_volume",
+      "unit": "liter / meter ** 2",
+      "kind": "measurement",
+      "conflict_status": "document_version_or_interval_semantics_open",
+      "model_mapping": "observed drainage diagnostic; not a control command"
+    },
+    "outdoor_temperature_c": {
+      "source": "weather/air_temperature.outside",
+      "unit": "degree_Celsius",
+      "kind": "disturbance"
+    },
+    "outdoor_relative_humidity_pct": {
+      "source": "weather/relative_humidity.outside",
+      "unit": "percent",
+      "kind": "disturbance"
+    },
+    "global_radiation_w_m2": {
+      "source": "weather/radiation_global",
+      "unit": "watt / meter ** 2",
+      "kind": "disturbance"
+    },
+    "wind_speed_m_s": {
+      "source": "weather/wind_speed",
+      "unit": "meter / second",
+      "kind": "disturbance"
+    },
+    "heat_emission_w_m2": {
+      "source": "weather/heat_emission",
+      "unit": "watt / meter ** 2",
+      "kind": "disturbance",
+      "model_mapping": "signed outdoor pyrgeometer heat flux; transfer gain is an explicit uncertain parameter and is zero in the runtime base profile"
+    }
+  }
+}

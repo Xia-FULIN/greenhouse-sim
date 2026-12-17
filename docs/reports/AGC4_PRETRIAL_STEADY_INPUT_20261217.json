@@ -1,0 +1,720 @@
+{
+  "provenance": {
+    "file_name": "ClimateTimeseries.xlsx",
+    "climate_workbook_sha256": "bc90207997fa37b0017fdc0dfae9072578b785756e4a0214f8686188512c26a0",
+    "raw_grid_source": "tools.agc4_pretrial_trend.grid / weather_climate sheet"
+  },
+  "protocol": {
+    "sampling": "Earliest eligible window per start date per group; max 3 dates/group. 12 successive five-minute real-valued, non-imputed samples, 55 minutes between first and last sample time.",
+    "passive": "LED status 0, rain status 0, pipe <=15 C; thermal and blackout screens up to 2% residual opening-percentage record accepted, not retuned.",
+    "ranges": {
+      "t_out": 1.0,
+      "rh_out": 5.0,
+      "rad": 100.0,
+      "wind": 3.0,
+      "t_air": 0.7,
+      "rh_air": 5.0,
+      "vent_lee": 0.1,
+      "vent_wind": 0.1
+    },
+    "vent_and_screen_in_raw_load": "fractions [0,1], corresponding percent labels separately in output",
+    "groups": {
+      "night_open": "each rad<5 W/m² and both roof positions >=95%",
+      "night_closed": "each rad<5 W/m² and both roof positions <=2%",
+      "day_low_vent": "average rad>=120 W/m² and both roof positions <=15% throughout"
+    },
+    "other_flow_assumptions": "Controller proxies from pretrial translation: no metered fog/CO2 entered; zero modeled fog and added CO2, outdoor/initial CO2 420 ppm. Window positions are measured signals, not actual airflow. Unmodified native model supplies minimum infiltration, wind-speed relation, cover condensation, adjacent buffer default 20.075 C, no independent wind-direction effect. Reported Pyrgeo is the weather sensor's signed heat-emission signal (W/m²), not an absolute sky temperature.",
+    "equilibrium": "Two different synthetic indoor temperature/humidity seeds, neither using measured indoor targets. Apply mean weather, density, and recorded actuators indefinitely (seven model days); freeze crop age via constant timestamp and its original age_steps. End-of-run steady candidate used only as asymptotic diagnostic; natural measured conditions need not have converged and no greenhouse flow rate is directly validated."
+  },
+  "inventory": {
+    "night_open": {
+      "qualifying_windows_before_date_dedup": 40,
+      "qualifying_distinct_start_dates": 5,
+      "selected_dates": 3
+    },
+    "night_closed": {
+      "qualifying_windows_before_date_dedup": 15,
+      "qualifying_distinct_start_dates": 2,
+      "selected_dates": 2
+    },
+    "day_low_vent": {
+      "qualifying_windows_before_date_dedup": 4,
+      "qualifying_distinct_start_dates": 2,
+      "selected_dates": 2
+    }
+  },
+  "cases": [
+    {
+      "group": "night_closed",
+      "date": "2023-09-05",
+      "start": "2023-09-05T01:40:00",
+      "last_sample": "2023-09-05T02:35:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 16.358333173798282,
+        "rh_out": 87.44166698545584,
+        "wind": 0.7000004819586525,
+        "rad": 0.0,
+        "par_out": 0.0,
+        "heat_em": -65.58333412403142
+      },
+      "inside_observed": {
+        "t_air": 19.475000053085726,
+        "rh_air": 85.30833351969294,
+        "co2_air": 452.91666855262173,
+        "par_in": 0.0
+      },
+      "window_observed_AH_g_m3": 14.296271825226595,
+      "window_outdoor_AH_g_m3": 12.17364276740296,
+      "actuators": {
+        "vent_lee": 0.0,
+        "vent_wind": 0.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 1.709360387068258e-05,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 48.0
+      },
+      "roof_lee_percent": 0.0,
+      "roof_wind_percent": 0.0,
+      "max_minus_min": {
+        "t_out": 0.6000000000000014,
+        "rh_out": 2.2000015892189992,
+        "rad": 0.0,
+        "wind": 1.40000320190749,
+        "t_air": 0.3000000000000007,
+        "rh_air": 0.5000025481149066,
+        "vent_lee": 0.0,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 1.0902777777777777,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 16.358333173798282,
+              "rh_percent": 87.44166698545584,
+              "absolute_humidity_g_m3": 12.173951813575975,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 14.744835648185886,
+              "rh_percent": 83.1047765971054,
+              "absolute_humidity_g_m3": 10.49180893543947,
+              "co2_ppm": 420.0
+            },
+            "drift_last_hour_t_C": -1.9103070147963308e-05,
+            "drift_last_hour_rh_pp": 4.299086327819168e-05
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 26.358333173798282,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 22.352309051479754,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 14.753402544780357,
+              "rh_percent": 83.08552550847423,
+              "absolute_humidity_g_m3": 10.49486449159518,
+              "co2_ppm": 420.0
+            },
+            "drift_last_hour_t_C": -0.0003121728858275219,
+            "drift_last_hour_rh_pp": 0.0007004203969245282
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.008566896594471629,
+          "rh_percent": 0.019251088631165203,
+          "absolute_humidity_g_m3": 0.0030555561557097377,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 1.8,
+        "model_air_changes_per_h": 0.42857142857142855
+      },
+      "native_minus_observed": {
+        "temperature_C": -4.73016440489984,
+        "rh_pp": -2.2035569225875378,
+        "absolute_humidity_g_m3": -3.804462889787125
+      }
+    },
+    {
+      "group": "night_closed",
+      "date": "2023-09-06",
+      "start": "2023-09-06T03:50:00",
+      "last_sample": "2023-09-06T04:45:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 18.449999732617123,
+        "rh_out": 82.78333378958497,
+        "wind": 0.0,
+        "rad": 0.08333279968208467,
+        "par_out": 0.7500002626270822,
+        "heat_em": -54.5000008018432
+      },
+      "inside_observed": {
+        "t_air": 19.86666677283505,
+        "rh_air": 85.64999978933805,
+        "co2_air": 488.5833344062926,
+        "par_in": 0.06666623974566775
+      },
+      "window_observed_AH_g_m3": 14.686232561495888,
+      "window_outdoor_AH_g_m3": 13.058412152743298,
+      "actuators": {
+        "vent_lee": 5.1094937008055996e-08,
+        "vent_wind": 0.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 48.0
+      },
+      "roof_lee_percent": 5.1094937008056e-06,
+      "roof_wind_percent": 0.0,
+      "max_minus_min": {
+        "t_out": 0.6999974452347999,
+        "rh_out": 2.4000012773734056,
+        "rad": 0.999993596185016,
+        "wind": 0.0,
+        "t_air": 0.30000127737340065,
+        "rh_air": 2.9000025547467914,
+        "vent_lee": 6.131392440966719e-07,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 2.1805555555555554,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 18.449999732617123,
+              "rh_percent": 82.78333378958497,
+              "absolute_humidity_g_m3": 13.059095684180768,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 16.25048846001593,
+              "rh_percent": 86.70507931706796,
+              "absolute_humidity_g_m3": 11.993202996621012,
+              "co2_ppm": 419.8948874069185
+            },
+            "drift_last_hour_t_C": -4.6094383232997416e-05,
+            "drift_last_hour_rh_pp": 0.00010814854350371661
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 28.449999732617123,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 25.0858961214499,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 16.25949470347741,
+              "rh_percent": 86.68397768576158,
+              "absolute_humidity_g_m3": 11.996796225489726,
+              "co2_ppm": 419.8948874069185
+            },
+            "drift_last_hour_t_C": -0.0003527606215953938,
+            "drift_last_hour_rh_pp": 0.0008253228841255122
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.009006243461481489,
+          "rh_percent": 0.02110163130637943,
+          "absolute_humidity_g_m3": 0.003593228868714604,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 1.800000322817812,
+        "model_air_changes_per_h": 0.42857150543281236
+      },
+      "native_minus_observed": {
+        "temperature_C": -3.6161783128191196,
+        "rh_pp": 1.0550795277299017,
+        "absolute_humidity_g_m3": -2.6930295648748768
+      }
+    },
+    {
+      "group": "night_open",
+      "date": "2023-09-06",
+      "start": "2023-09-06T22:45:00",
+      "last_sample": "2023-09-06T23:40:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 22.041666825084924,
+        "rh_out": 73.55833298855391,
+        "wind": 0.0,
+        "rad": 0.0833327997128225,
+        "par_out": 1.0,
+        "heat_em": -70.91666693212605
+      },
+      "inside_observed": {
+        "t_air": 22.84999991925844,
+        "rh_air": 73.23333333613648,
+        "co2_air": 436.83333413509985,
+        "par_in": 0.06666623977025801
+      },
+      "window_observed_AH_g_m3": 14.921009241081476,
+      "window_outdoor_AH_g_m3": 14.310781988901685,
+      "actuators": {
+        "vent_lee": 1.0,
+        "vent_wind": 1.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 48.0
+      },
+      "roof_lee_percent": 100.0,
+      "roof_wind_percent": 100.0,
+      "max_minus_min": {
+        "t_out": 0.49999743854779766,
+        "rh_out": 1.2999980889137959,
+        "rad": 0.999987192738886,
+        "wind": 0.0,
+        "t_air": 0.6000012807261008,
+        "rh_air": 4.999999359618499,
+        "vent_lee": 0.0,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 2.96875,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 22.041666825084924,
+              "rh_percent": 73.55833298855391,
+              "absolute_humidity_g_m3": 14.310709693678705,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 18.777446777247235,
+              "rh_percent": 86.78472685103046,
+              "absolute_humidity_g_m3": 13.958042406426625,
+              "co2_ppm": 419.9739021783871
+            },
+            "drift_last_hour_t_C": -4.192127410007629e-05,
+            "drift_last_hour_rh_pp": 0.0001551516048294843
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 32.041666825084924,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 30.450459986895382,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 18.78122440022869,
+              "rh_percent": 86.77074918085124,
+              "absolute_humidity_g_m3": 13.958908633860949,
+              "co2_ppm": 419.9739021783871
+            },
+            "drift_last_hour_t_C": -0.00018059075594933915,
+            "drift_last_hour_rh_pp": 0.0006680358179949053
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.003777622981456119,
+          "rh_percent": 0.013977670179215806,
+          "absolute_humidity_g_m3": 0.0008662274343240739,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 11.520000000000001,
+        "model_air_changes_per_h": 2.742857142857143
+      },
+      "native_minus_observed": {
+        "temperature_C": -4.0725531420112056,
+        "rh_pp": 13.551393514893974,
+        "absolute_humidity_g_m3": -0.9629668346548517
+      }
+    },
+    {
+      "group": "night_open",
+      "date": "2023-09-07",
+      "start": "2023-09-07T22:00:00",
+      "last_sample": "2023-09-07T22:55:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 22.483333336406698,
+        "rh_out": 73.57499999329447,
+        "wind": 1.0416666666666667,
+        "rad": 0.08333333053936547,
+        "par_out": 1.0,
+        "heat_em": -71.91666666666667
+      },
+      "inside_observed": {
+        "t_air": 22.98333325370704,
+        "rh_air": 71.0083333067912,
+        "co2_air": 445.7500026709583,
+        "par_in": 0.0666666644314924
+      },
+      "window_observed_AH_g_m3": 14.580067803863518,
+      "window_outdoor_AH_g_m3": 14.681312651890043,
+      "actuators": {
+        "vent_lee": 1.0,
+        "vent_wind": 1.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 48.0
+      },
+      "roof_lee_percent": 100.0,
+      "roof_wind_percent": 100.0,
+      "max_minus_min": {
+        "t_out": 0.5999999999999979,
+        "rh_out": 1.899999986589009,
+        "rad": 0.999999932944771,
+        "wind": 1.0,
+        "t_air": 0.6999996781328974,
+        "rh_air": 2.199998722626603,
+        "vent_lee": 0.0,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 3.9375,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 22.483333336406698,
+              "rh_percent": 73.57499999329447,
+              "absolute_humidity_g_m3": 14.681740792677685,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 19.889421498398452,
+              "rh_percent": 85.06932235265101,
+              "absolute_humidity_g_m3": 14.606697983081563,
+              "co2_ppm": 419.98279936716733
+            },
+            "drift_last_hour_t_C": -2.419753489135701e-05,
+            "drift_last_hour_rh_pp": 9.683734975851621e-05
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 32.4833333364067,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 31.17335282827296,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 19.891925071093706,
+              "rh_percent": 85.05930450882403,
+              "absolute_humidity_g_m3": 14.607118564461675,
+              "co2_ppm": 419.98279936716733
+            },
+            "drift_last_hour_t_C": -0.00011877880574573396,
+            "drift_last_hour_rh_pp": 0.0004752169767243686
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.0025035726952538084,
+          "rh_percent": 0.01001784382698645,
+          "absolute_humidity_g_m3": 0.0004205813801121394,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 19.395,
+        "model_air_changes_per_h": 4.617857142857143
+      },
+      "native_minus_observed": {
+        "temperature_C": -3.0939117553085893,
+        "rh_pp": 14.060989045859813,
+        "absolute_humidity_g_m3": 0.02663017921804567
+      }
+    },
+    {
+      "group": "night_open",
+      "date": "2023-09-09",
+      "start": "2023-09-09T22:10:00",
+      "last_sample": "2023-09-09T23:05:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 22.65000000027939,
+        "rh_out": 79.93333331321678,
+        "wind": 0.15833333305393657,
+        "rad": 0.16666666107873082,
+        "par_out": 1.0,
+        "heat_em": -58.25000003073363
+      },
+      "inside_observed": {
+        "t_air": 23.566666586480817,
+        "rh_air": 75.55000018914735,
+        "co2_air": 463.5833296089813,
+        "par_in": 0.13333332886298502
+      },
+      "window_observed_AH_g_m3": 16.036253965210943,
+      "window_outdoor_AH_g_m3": 16.101108392117972,
+      "actuators": {
+        "vent_lee": 1.0,
+        "vent_wind": 1.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 48.0
+      },
+      "roof_lee_percent": 100.0,
+      "roof_wind_percent": 100.0,
+      "max_minus_min": {
+        "t_out": 0.7999999932943993,
+        "rh_out": 4.499999979883498,
+        "rad": 1.99999993294477,
+        "wind": 0.5,
+        "t_air": 0.699998397406798,
+        "rh_air": 3.599991665166513,
+        "vent_lee": 0.0,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 5.944444444444445,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 22.65000000027939,
+              "rh_percent": 79.93333331321678,
+              "absolute_humidity_g_m3": 16.103596759462754,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 19.883884380677834,
+              "rh_percent": 91.62492769670312,
+              "absolute_humidity_g_m3": 15.727219251315665,
+              "co2_ppm": 419.96885198883626
+            },
+            "drift_last_hour_t_C": -3.523019721995979e-05,
+            "drift_last_hour_rh_pp": 0.00014065050204692398
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 32.65000000027939,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 31.449931711936525,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 19.8873802856185,
+              "rh_percent": 91.61097416041663,
+              "absolute_humidity_g_m3": 15.728042751530145,
+              "co2_ppm": 419.96885198883626
+            },
+            "drift_last_hour_t_C": -0.00016428931784773226,
+            "drift_last_hour_rh_pp": 0.0006555813277060452
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.003495904940667316,
+          "rh_percent": 0.013953536286493318,
+          "absolute_humidity_g_m3": 0.0008235002144800774,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 12.716999997887761,
+        "model_air_changes_per_h": 3.027857142354229
+      },
+      "native_minus_observed": {
+        "temperature_C": -3.682782205802983,
+        "rh_pp": 16.07492750755577,
+        "absolute_humidity_g_m3": -0.3090347138952776
+      }
+    },
+    {
+      "group": "day_low_vent",
+      "date": "2023-10-23",
+      "start": "2023-10-23T14:15:00",
+      "last_sample": "2023-10-23T15:10:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 12.308333412961941,
+        "rh_out": 89.81666627132678,
+        "wind": 3.208333199222025,
+        "rad": 230.08332444270349,
+        "par_out": 451.6666560855073,
+        "heat_em": -59.083335451136264
+      },
+      "inside_observed": {
+        "t_air": 22.33333293295596,
+        "rh_air": 77.4166666135779,
+        "co2_air": 524.8333541847687,
+        "par_in": 184.06665955416275
+      },
+      "window_observed_AH_g_m3": 15.316388126387107,
+      "window_outdoor_AH_g_m3": 9.757550485258594,
+      "actuators": {
+        "vent_lee": 0.08649997322286695,
+        "vent_wind": 0.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 20.0
+      },
+      "roof_lee_percent": 8.649997322286696,
+      "roof_wind_percent": 0.0,
+      "max_minus_min": {
+        "t_out": 0.39999967813290027,
+        "rh_out": 2.200000000000003,
+        "rad": 80.99989170511799,
+        "wind": 0.5,
+        "t_air": 0.49999839066429885,
+        "rh_air": 2.5999964830322995,
+        "vent_lee": 0.07299953919354371,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 49.614583333333336,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 12.308333412961941,
+              "rh_percent": 89.81666627132678,
+              "absolute_humidity_g_m3": 9.757655702560236,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 22.29370149255918,
+              "rh_percent": 70.14337629767134,
+              "absolute_humidity_g_m3": 13.84548142549055,
+              "co2_ppm": 362.2579149049813
+            },
+            "drift_last_hour_t_C": 0.00033271478186236436,
+            "drift_last_hour_rh_pp": -0.0006191134241078089
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 22.308333412961943,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 17.77987919462596,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 22.297855174237384,
+              "rh_percent": 70.13564850229908,
+              "absolute_humidity_g_m3": 13.847258629429222,
+              "co2_ppm": 362.2579149049813
+            },
+            "drift_last_hour_t_C": 0.0001811913848470681,
+            "drift_last_hour_rh_pp": -0.0003370488844609554
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.00415368167820418,
+          "rh_percent": 0.007727795372261426,
+          "absolute_humidity_g_m3": 0.0017772039386709793,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 3.7102437266550186,
+        "model_air_changes_per_h": 0.8833913634892901
+      },
+      "native_minus_observed": {
+        "temperature_C": -0.03963144039677857,
+        "rh_pp": -7.273290315906564,
+        "absolute_humidity_g_m3": -1.4709067008965562
+      }
+    },
+    {
+      "group": "day_low_vent",
+      "date": "2023-11-07",
+      "start": "2023-11-07T10:15:00",
+      "last_sample": "2023-11-07T11:10:00",
+      "n_5min_samples": 12,
+      "outside": {
+        "t_out": 10.433333279967433,
+        "rh_out": 83.0500004791647,
+        "wind": 7.008333066507709,
+        "rad": 291.1666738302317,
+        "par_out": 557.7500132794771,
+        "heat_em": -89.4999965523288
+      },
+      "inside_observed": {
+        "t_air": 22.4083335208113,
+        "rh_air": 72.14166706620279,
+        "co2_air": 530.5832915329277,
+        "par_in": 232.93333906418542
+      },
+      "window_observed_AH_g_m3": 14.333405878930689,
+      "window_outdoor_AH_g_m3": 8.020447781378255,
+      "actuators": {
+        "vent_lee": 0.07633334552317139,
+        "vent_wind": 0.0,
+        "en_scr": 0.0,
+        "blk_scr": 0.0,
+        "pipe_low": 0.0,
+        "led": 0.0,
+        "rain": 0.0,
+        "density": 20.0
+      },
+      "roof_lee_percent": 7.633334552317139,
+      "roof_wind_percent": 0.0,
+      "max_minus_min": {
+        "t_out": 0.5999977570160997,
+        "rh_out": 3.199994233269109,
+        "rad": 44.99963499250498,
+        "wind": 0.8999967980925101,
+        "t_air": 0.29999871927389776,
+        "rh_air": 4.699993589590306,
+        "vent_lee": 0.0759995894971068,
+        "vent_wind": 0.0
+      },
+      "native_static_boundary": {
+        "days_of_fixed_boundary": 7,
+        "age_days_fixed": 64.44791666666667,
+        "runs": {
+          "ambient": {
+            "indoor_seed": {
+              "temperature_C": 10.433333279967433,
+              "rh_percent": 83.0500004791647,
+              "absolute_humidity_g_m3": 8.020927908763962,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 21.64978761322101,
+              "rh_percent": 62.24763338392039,
+              "absolute_humidity_g_m3": 11.839780588046116,
+              "co2_ppm": 371.32913029851375
+            },
+            "drift_last_hour_t_C": 0.00032869554767955833,
+            "drift_last_hour_rh_pp": -0.000647954953045371
+          },
+          "warm_humid": {
+            "indoor_seed": {
+              "temperature_C": 20.433333279967435,
+              "rh_percent": 90.0,
+              "absolute_humidity_g_m3": 15.952177607928963,
+              "co2_ppm": 420.0
+            },
+            "final": {
+              "temperature_C": 21.653105336771535,
+              "rh_percent": 62.24109398929965,
+              "absolute_humidity_g_m3": 11.840804111583696,
+              "co2_ppm": 371.32913029851375
+            },
+            "drift_last_hour_t_C": 0.00020561734691071365,
+            "drift_last_hour_rh_pp": -0.0004052390772599779
+          }
+        },
+        "final_spread": {
+          "temperature_C": 0.0033177235505235103,
+          "rh_percent": 0.006539394620737937,
+          "absolute_humidity_g_m3": 0.001023523537579507,
+          "co2_ppm": 0.0
+        },
+        "model_airflow_m3_per_m2_floor_per_h": 4.91111424673378,
+        "model_air_changes_per_h": 1.169312915888995
+      },
+      "native_minus_observed": {
+        "temperature_C": -0.758545907590289,
+        "rh_pp": -9.894033682282398,
+        "absolute_humidity_g_m3": -2.493625290884573
+      }
+    }
+  ]
+}

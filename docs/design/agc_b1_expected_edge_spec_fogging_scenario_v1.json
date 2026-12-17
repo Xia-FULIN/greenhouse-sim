@@ -1,0 +1,30 @@
+{
+  "schema": "agc-b1-independent-expected-edge-spec-v1",
+  "specification_status": "candidate_scenario_contract_not_AGC_truth",
+  "coverage_scope": "subset_only",
+  "profile_id": "b7_multinode_hypothetical_fogging_5s_per_minute",
+  "profile_scope": "Six-team, three-period B7 candidate replay with an explicit 5 s/min fogging pulse scenario. The pulse is hypothetical and is not a published AGC realized output.",
+  "area_basis": "floor_area",
+  "source_pins": {
+    "greenlight": "e796d6d27031c61aba1cdb3bf5a5a20010ff8c8f",
+    "greenhouses_library": "89ae0e8097eb0751abce2013d304fa5f9c09b885"
+  },
+  "contract_semantics": {
+    "activation": "The fogging pathway is expected because the explicit scenario pulse is nonzero. Individual evaporation and drainage fractions may be zero under their configured bounds.",
+    "not_an_oracle": "This scenario contract tests declared local pathway wiring only; it is not proof of the physical AGC fogger output, capacity, or evaporation efficiency."
+  },
+  "contracts": [
+    {
+      "id": "fogging_water_and_evaporation",
+      "component_id": "candidate_fogging_scenario",
+      "category_endpoint_rows": [
+        ["water_mass", "fogging.water_vapor_evaporation", "fogging.air_water_vapor_delivery", "fogging", "indoor_air"],
+        ["water_mass", "fogging.un_evaporated_liquid_drainage", "fogging.un_evaporated_liquid_outflow", "fogging", "drainage"],
+        ["latent_heat", "fogging.water_vapor_evaporation", "fogging.air_water_vapor_delivery", "indoor_air", "evaporative_cooling"]
+      ],
+      "activation_policy": "conditional on explicit nonzero hypothetical fogging pulse; evaporated water and latent cooling must share the same phase_change_id",
+      "reference_basis": ["AGC fogging upper-capacity documentation", "local V2 explicit pulse candidate"],
+      "local_limit": "Actual fogging output is not confirmed in the published dataset; all pulse and partition parameters remain scenario assumptions."
+    }
+  ]
+}

@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>四届自主温室挑战赛 · 温室模拟平台</title>
+<style>
+  :root {
+    --bg: #eef3f0; --panel: #ffffff; --soft: #f6f9f7; --border: #d8e2dc;
+    --ink: #16261f; --muted: #5a6f66; --accent: #14805a; --accent-soft: #e6f6ef;
+    --blue: #0284c7; --orange: #ea580c; --purple: #9333ea; --amber: #ca8a04;
+  }
+  * { box-sizing: border-box; }
+  html {
+    font-size: clamp(13px, 0.72vw + 4px, 18px);
+  }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 0.92rem;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    min-height: 3.6rem; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 1.2rem; gap: 0.8rem; flex-wrap: wrap;
+    box-shadow: 0 1px 6px rgba(16,40,28,0.05);
+  }
+  .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+  .brand-icon { width: 2rem; height: 2rem; border-radius: 0.55rem; background: linear-gradient(135deg, #14805a, #22b57f); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+  .nav-tabs { display: flex; gap: 0.45rem; margin-left: 0.5rem; }
+  .nav-link {
+    text-decoration: none; font-size: 0.86rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 0.55rem;
+    color: var(--muted); background: var(--soft); border: 1px solid var(--border);
+  }
+  .nav-link.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .btn {
+    background: var(--soft); color: var(--ink); border: 1px solid var(--border);
+    padding: 0.36rem 0.72rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 700;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  select, input[type="date"] {
+    background: #fff; border: 1px solid var(--border); border-radius: 0.48rem; padding: 0.32rem 0.55rem; font-size: 0.85rem; color: var(--ink);
+  }
+  .clock { font-family: monospace; font-weight: 800; font-size: 0.9rem; color: var(--accent); background: var(--soft); border: 1px solid var(--border); padding: 0.3rem 0.65rem; border-radius: 0.5rem; }
+
+  .wrap { max-width: min(98vw, 2200px); margin: 0.85rem auto 2rem; padding: 0 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+  .toolbar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.7rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+  }
+  .metric-pills { display: flex; gap: 0.42rem; flex-wrap: wrap; }
+  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+  @media (max-width: 1120px) { .grid6 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .grid6 { grid-template-columns: 1fr; } }
+
+  .tcard {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.75rem 0.85rem;
+    box-shadow: 0 2px 10px rgba(16,40,28,0.04); display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .thdr { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+  .tname { font-size: 1.02rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+  .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block; }
+  .badges { display: flex; gap: 0.35rem; font-size: 0.78rem; font-family: monospace; flex-wrap: wrap; }
+  .badge { padding: 0.14rem 0.45rem; border-radius: 0.4rem; background: var(--soft); border: 1px solid var(--border); color: var(--ink); font-weight: 700; }
+  .badge.dens { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+  .anim-svg { width: 100%; height: clamp(136px, 15vh, 198px); border-radius: 0.6rem; border: 1px solid var(--border); display: block; }
+  .chart-svg { width: 100%; height: clamp(104px, 12vh, 162px); display: block; background: #fbfdfc; border-radius: 0.55rem; border: 1px solid var(--border); cursor: crosshair; }
+  .chart-tip {
+    display: none; position: fixed; z-index: 99; pointer-events: none;
+    background: rgba(18, 28, 24, 0.94); color: #f1f5f9; border: 1px solid #334155;
+    border-radius: 0.5rem; padding: 0.45rem 0.65rem; font-size: 0.82rem; line-height: 1.5;
+    font-family: monospace; box-shadow: 0 6px 18px rgba(0,0,0,0.28); white-space: nowrap;
+  }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.38rem; }
+  .kbox { background: var(--soft); border: 1px solid var(--border); border-radius: 0.48rem; padding: 0.3rem 0.35rem; text-align: center; }
+  .kbox span { display: block; font-size: 0.72rem; color: var(--muted); }
+  .kbox b { font-family: monospace; font-size: 0.84rem; }
+
+  .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.85rem 1rem; }
+  .summary-card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 0.52rem 0.65rem; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child, td.left, th.left { text-align: left; }
+  th { background: var(--soft); color: var(--muted); font-weight: 700; line-height: 1.35; }
+  .unit-sub { display: block; font-size: 0.74rem; font-weight: 600; opacity: 0.82; }
+  .legend-note { font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌱</div>
+    <span>温室模拟平台</span>
+    <div class="nav-tabs">
+      <a class="nav-link" href="./greenhouse_platform.html">单温室模拟</a>
+      <a class="nav-link active" href="./six_compartments.html">四届自主温室挑战赛</a>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn primary" id="btnPlay">⏸ 暂停</button>
+    <select id="selSpeed">
+      <option value="2">1× 慢速</option>
+      <option value="8" selected>4× 常规</option>
+      <option value="24">12× 快速</option>
+      <option value="72">36× 极速</option>
+    </select>
+    <span class="clock" id="lblTime">加载中...</span>
+    <input type="range" id="sliderTime" min="0" max="100" value="0" style="width:clamp(160px, 14vw, 280px); accent-color:var(--accent);" aria-label="回放时间" title="拖动查看全周期任意时刻" />
+    <button type="button" class="btn" id="btnLangToggle" style="font-weight:800; min-width:48px;" title="Switch Language / 切换中英文">EN</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="toolbar" style="padding:0.55rem 0.95rem;">
+    <div class="metric-pills" id="editionBtns">
+      <button class="btn active" data-ed="agc4">第 4 届 · 矮生番茄 (2024)</button>
+      <button class="btn" data-ed="agc3">第 3 届 · 水培生菜 (2022)</button>
+      <button class="btn" data-ed="agc2">第 2 届 · 樱桃番茄 (2019–20)</button>
+      <button class="btn" data-ed="agc1">第 1 届 · 黄瓜 (2018)</button>
+    </div>
+    <div class="metric-pills" id="agc3SeasonBtns" style="display:none; padding-left:6px; border-left:2px solid var(--border);">
+      <button class="btn active" data-season="agc3_exp1">冬季 (Exp 1)</button>
+      <button class="btn" data-season="agc3_exp2">夏季 (Exp 2)</button>
+    </div>
+    <span id="lblEditionMeta" style="font-size:0.82rem; color:var(--muted); font-weight:600;">96 m² Venlo · 有效种植 31% · 矮生番茄</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="controls">
+      <span style="font-weight:700; color:var(--accent);">时间窗口：</span>
+      <input type="date" id="inpStart" value="2024-09-03" min="2024-09-03" max="2024-11-18" />
+      <select id="selWin">
+        <option value="all" selected>全生育周期（70~79 天）</option>
+        <option value="48">48 小时</option>
+        <option value="168">7 天</option>
+        <option value="336">14 天</option>
+        <option value="720">30 天</option>
+      </select>
+    </div>
+    <div class="metric-pills" id="metricBtns">
+      <button class="btn active" data-m="t">🌡️ 温度</button>
+      <button class="btn" data-m="rh">💧 湿度</button>
+      <button class="btn" data-m="par">☀️ 光照</button>
+      <button class="btn" data-m="co2"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="9.5" r="3.2"/><circle cx="11" cy="6" r="2.6"/><circle cx="10.8" cy="11.8" r="1.6"/></svg>CO₂</button>
+      <button class="btn" data-m="vent"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 9.5L8 3.5l6.5 6"/><line x1="2" y1="13" x2="14" y2="13"/></svg>天窗</button>
+      <button class="btn" data-m="pipe">🔥 加热管温</button>
+      <button class="btn" data-m="es"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8"/><line x1="2" y1="10" x2="14" y2="10" stroke-dasharray="2 2"/></svg>保温幕</button>
+      <button class="btn" data-m="bs"><svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="3.5" rx="0.8" fill="currentColor" fill-opacity="0.25"/><rect x="2" y="9" width="12" height="3.5" rx="0.8" fill="currentColor" fill-opacity="0.65"/></svg>遮光幕</button>
+      <button class="btn" data-m="energy">⚡ 累计能耗</button>
+      <button class="btn" data-m="yield">🍅 产量密度</button>
+      <button class="btn" id="btnSimMode" style="border-color:#3b4f9c; color:#3b4f9c;" title="一键切换：解耦独立检验 vs 基于实况天气、设定点和部分历史输入的条件回放">模式：解耦校验</button>
+      <button class="btn" id="btnErrMode" style="border-color:#e11d48; color:#e11d48;">📉 误差模式</button>
+    </div>
+  </div>
+
+  <div class="grid6" id="grid6"></div>
+
+  <div class="summary-card">
+    <h3>
+      <span id="summaryTitle">六温室全周期参照值与模拟汇总 · 解耦校验</span>
+      <span class="legend-note">图例：<b style="color:var(--accent);">实线 = 观测或推算</b> · <b style="color:#e11d48;">玫红虚线 = 模型模拟</b> · <span style="background:rgba(225,29,72,0.18);padding:1px 5px;border-radius:4px;color:#be123c;">浅红阴影 = 误差带</span> · <b style="color:#111;">黑线 = 室外</b></span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <p id="scopeNote" style="color:var(--muted);font-size:.85rem"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>温室 / 队伍</th>
+            <th class="left" id="thSched">生育期与扩距密度轨迹 (盆/m²)</th>
+            <th>供热能耗 参照/模<span class="unit-sub">(kWh/m²)</span></th>
+            <th>LED电耗 参照/模<span class="unit-sub">(kWh/m²)</span></th>
+            <th id="thYield">单盆红果 模/实<span class="unit-sub">(g/盆)</span></th>
+            <th id="thExtra">比赛净利润<span class="unit-sub">(€/m²/天)</span></th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { getLang, setLang, tr, applyDomI18n } from "./js/i18n.js?v=6";
+
+let language = getLang();
+const en = () => language === "en";
+const msg = (zh, english) => en() ? english : zh;
+const translate = (text) => tr(text, language);
+
+const EDITIONS = {
+  agc4: {
+    url: "./vendor/six_teams_full_cycle.json?v=20261217",
+    title: "第 4 届 (2024 · 矮生番茄)",
+    cropType: "dwarf_tomato",
+    facility: "96 m² Venlo · 有效种植 31% · 底层轨管 · 8盏 Fluence LED",
+    yieldTitle: "单盆红果 模/实",
+    yieldUnit: "g/盆",
+    densUnit: "盆/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2024-09-03",
+    minDate: "2024-09-03",
+    maxDate: "2024-11-18",
+    fullLabel: "全生育周期（70~79 天）",
+  },
+  agc3_exp1: {
+    url: "./vendor/agc3_exp1_full_cycle.json?v=20261217",
+    title: "第 3 届 · 水培生菜 冬季 (2022)",
+    cropType: "lettuce",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型 · 冬季",
+    yieldTitle: "单株鲜重 模/实",
+    yieldUnit: "g/颗",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2022-02-01",
+    minDate: "2022-02-01",
+    maxDate: "2022-03-21",
+    fullLabel: "全生育周期（按队采收 42~53 天）",
+  },
+  agc3_exp2: {
+    url: "./vendor/agc3_exp2_full_cycle.json?v=20261217b",
+    title: "第 3 届 · 水培生菜 夏季 (2022)",
+    cropType: "lettuce",
+    facility: "96 m² Venlo · 有效种植 16.7% · Van Henten 生菜模型 · 夏季",
+    yieldTitle: "单株鲜重 模/实",
+    yieldUnit: "g/颗",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: true,
+    defaultStart: "2022-05-02",
+    minDate: "2022-05-02",
+    maxDate: "2022-06-17",
+    fullLabel: "全生育周期（按队采收 37~45 天）",
+  },
+  agc2: {
+    url: "./vendor/agc2_full_cycle.json?v=20261217",
+    title: "第 2 届 (2019–20 · 樱桃番茄)",
+    cropType: "cherry_tomato",
+    facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
+    yieldTitle: "累计鲜果 模/实",
+    yieldUnit: "kg/m²",
+    densUnit: "株/m²",
+    hasPar: true,
+    hasCL: true,
+    hasDateTs: false,
+    defaultStart: "2019-12-16",
+    minDate: "2019-12-16",
+    maxDate: "2020-05-29",
+    fullLabel: "全生育周期（165 天）",
+  },
+  agc1: {
+    url: "./vendor/agc1_full_cycle.json?v=20261217",
+    title: "第 1 届 (2018 · 黄瓜)",
+    cropType: "cucumber",
+    facility: "96 m² Venlo · 有效种植 65% · 轨管+生长管 · HPS+LED",
+    yieldTitle: "累计鲜果 模/实",
+    yieldUnit: "kg/m²",
+    densUnit: "株/m²",
+    hasPar: false,
+    hasCL: true,
+    hasDateTs: false,
+    defaultStart: "2018-08-14",
+    minDate: "2018-08-14",
+    maxDate: "2018-12-06",
+    fullLabel: "全生育周期（114 天）",
+  },
+};
+
+const EDITION_CACHE = {};
+let activeEdition = "agc4";
+let TEAM_ORDER = ["agrifusion", "ideas", "mugrow", "reference", "tomatonuts", "trigger"];
+let CARD_REFS = {};
+let DATA = null;
+let playing = true;
+let metric = "t";
+let errMode = false;
+let simMode = "decoupled"; // "decoupled" | "closed_loop"
+const simVal = (r, decKey, clKey) => (simMode === "closed_loop" ? (r[clKey] ?? r[decKey] ?? 0) : (r[decKey] ?? 0));
+let winStartDate = "2024-09-03";
+let winHours = "all";
+let curIdx = 0;
+let maxWindowLen = 1;
+let teamSlices = {};
+let timeline = [], byTime = {};
+let tickStarted = false;
+let loadGeneration = 0;
+let loadState = "loading";
+const errorMetrics = ["t", "rh", "par", "co2", "vent", "pipe", "es", "bs"];
+const isErrorView = () => errMode && errorMetrics.includes(metric);
+
+
+function displayYield(r) {
+  return activeEdition === "agc4" ? simVal(r, "fw_pot", "fw_pot_cl") : simVal(r, "yield_m2", "yield_cl");
+}
+
+function fmtTs(ts) {
+  if (typeof ts === "string" && ts.startsWith("d")) {
+    const serial = parseFloat(ts.slice(1));
+    if (Number.isFinite(serial)) {
+      const ms = Math.round((serial - 25569) * 288) * 300000;
+      return new Date(ms).toISOString().slice(0, 16).replace("T", " ");
+    }
+  }
+  return ts;
+}
+
+function fmtDensSched(sched) {
+  if (!sched || !sched.length) return "—";
+  return sched.map(s => `${s.density}(${String(s.date).slice(5)})`).join(" → ");
+}
+
+function rebuildWindow() {
+  if (!DATA) return;
+  tipEl.style.display = "none";
+  teamSlices = {};
+  const times = new Set();
+  byTime = {};
+  for (const tid of TEAM_ORDER) {
+    const t = DATA.teams[tid];
+    let startIdx = 0;
+    let endIdx = t.series.length;
+    if (winHours !== "all" && winStartDate) {
+      const first = winStartDate + " 00:00";
+      const until = new Date(Date.parse(winStartDate + "T00:00:00Z") + Number(winHours)*3600000)
+        .toISOString().slice(0,16).replace("T"," ");
+      startIdx = t.series.findIndex(r => fmtTs(r.ts) >= first);
+      if (startIdx < 0) startIdx = t.series.length;
+      const stop = t.series.findIndex(r => fmtTs(r.ts) >= until);
+      if (stop >= 0) endIdx = stop;
+    }
+    const slice = t.series.slice(startIdx, endIdx);
+    teamSlices[tid] = slice;
+    byTime[tid] = new Map();
+    slice.forEach((r,i) => {
+      const time = fmtTs(r.ts);
+      times.add(time);
+      byTime[tid].set(time,i);
+    });
+  }
+  timeline = [...times].sort();
+  maxWindowLen = Math.max(1,timeline.length);
+  curIdx = Math.min(curIdx, maxWindowLen - 1);
+  const sl = document.getElementById("sliderTime");
+  sl.max = String(Math.max(0, maxWindowLen - 1));
+  sl.disabled = timeline.length < 2;
+  sl.value = String(curIdx);
+  renderSummaryTable();
+  renderFrame();
+}
+
+function drawGreenhouseAnim(svgEl, row, progress) {
+  const ed = EDITIONS[activeEdition];
+  const isDay = (row.par_out ?? 0) > 25;
+  const ventPct = Math.round(row.vent ?? row.vl_act ?? 0);
+  const sePct = Math.round(row.se ?? 0);
+  const sbPct = Math.round(row.sb ?? 0);
+  const ledPct = Math.round(row.led ?? 0);
+  const pipeInt = row.pipe > 15 ? Math.round(row.pipe) : 0;
+  const progBucket = Math.round(progress * 25);
+  const animSig = `${language}|${ed.cropType}|${isDay?1:0}|${row.rain?1:0}|${row.dens}|${ventPct}|${sePct}|${sbPct}|${ledPct}|${pipeInt}|${progBucket}`;
+  if (svgEl._animSig === animSig) return;
+  svgEl._animSig = animSig;
+
+  const sky = row.rain ? "#6b7f92" : isDay ? "#89c4ea" : "#182436";
+  svgEl.setAttribute("aria-label", msg("记录设备状态", "Recorded actuator state"));
+  const ventAng = (ventPct / 100) * 32;
+  const esW = (sePct / 100) * 212;
+  const bsW = (sbPct / 100) * 212;
+  const ledAlpha = (ledPct / 100) * 0.42;
+  const pipeGlow = row.pipe > 26 ? Math.min(1, (row.pipe - 24) / 35) : 0;
+  const pipeColor = pipeGlow > 0.1 ? `rgb(${Math.round(140 + 115*pipeGlow)},${Math.round(70 - 20*pipeGlow)},50)` : "#64748b";
+
+  let cropsHtml = "";
+  if (ed.cropType === "lettuce") {
+    const heads = 9;
+    const hr = 4 + progress * 7.5;
+    cropsHtml += `<rect x="40" y="117" width="200" height="6" rx="1.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>`;
+    for (let i = 0; i < heads; i++) {
+      const px = 44 + ((i + 0.5) / heads) * 192;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(117 - hr * 0.45).toFixed(1)}" rx="${(hr * 1.15).toFixed(1)}" ry="${(hr * 0.72).toFixed(1)}" fill="#65a30d" opacity="0.92"/>`;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(117 - hr * 0.55).toFixed(1)}" rx="${(hr * 0.65).toFixed(1)}" ry="${(hr * 0.48).toFixed(1)}" fill="#bef264" opacity="0.9"/>`;
+    }
+  } else if (ed.cropType === "cherry_tomato" || ed.cropType === "cucumber") {
+    const isCuc = ed.cropType === "cucumber";
+    const vines = 7;
+    const vh = 14 + progress * 38;
+    cropsHtml += `<rect x="40" y="118" width="200" height="5" rx="1" fill="#f8fafc"/>`;
+    for (let i = 0; i < vines; i++) {
+      const px = 46 + ((i + 0.5) / vines) * 188;
+      cropsHtml += `<line x1="${px.toFixed(1)}" y1="75" x2="${px.toFixed(1)}" y2="118" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2 2"/>`;
+      cropsHtml += `<line x1="${px.toFixed(1)}" y1="118" x2="${px.toFixed(1)}" y2="${(118 - vh).toFixed(1)}" stroke="#2e7d32" stroke-width="2.2"/>`;
+      for (let k = 0; k < 4; k++) {
+        const ly = 116 - ((k + 0.6) / 4) * vh;
+        cropsHtml += `<ellipse cx="${(px - 6).toFixed(1)}" cy="${ly.toFixed(1)}" rx="6.5" ry="3.2" fill="${isCuc ? '#15803d' : '#2e7d32'}" opacity="0.9"/>`;
+        cropsHtml += `<ellipse cx="${(px + 6).toFixed(1)}" cy="${(ly - 2).toFixed(1)}" rx="6.5" ry="3.2" fill="${isCuc ? '#16a34a' : '#388e3c'}" opacity="0.9"/>`;
+      }
+      if (progress > 0.35) {
+        if (isCuc) {
+          cropsHtml += `<rect x="${(px + 2).toFixed(1)}" y="${(114 - vh * 0.55).toFixed(1)}" width="3.2" height="10" rx="1.5" fill="#14532d"/>`;
+        } else {
+          cropsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(114 - vh * 0.52).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
+          cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(114 - vh * 0.34).toFixed(1)}" r="2.4" fill="#ef4444"/>`;
+        }
+      }
+    }
+  } else {
+    const pots = row.dens >= 50 ? 10 : row.dens >= 38 ? 7 : row.dens >= 26 ? 5 : 3;
+    const bushR = 5 + progress * 9.5;
+    const showRed = progress > 0.58;
+    const showGreen = progress > 0.35 && progress <= 0.78;
+    for (let i = 0; i < pots; i++) {
+      const px = 42 + ((i + 0.5) / pots) * 196;
+      cropsHtml += `<rect x="${(px - 6).toFixed(1)}" y="114" width="12" height="10" rx="1.5" fill="#3a4248"/>`;
+      cropsHtml += `<ellipse cx="${px.toFixed(1)}" cy="${(112 - bushR * 0.55).toFixed(1)}" rx="${(bushR * 1.15).toFixed(1)}" ry="${(bushR * 0.85).toFixed(1)}" fill="#2e7d32" opacity="0.92"/>`;
+      if (showGreen) cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(111 - bushR * 0.4).toFixed(1)}" r="2.2" fill="#84cc16"/>`;
+      if (showRed) {
+        cropsHtml += `<circle cx="${(px + 3).toFixed(1)}" cy="${(110 - bushR * 0.5).toFixed(1)}" r="2.6" fill="#dc2626"/>`;
+        cropsHtml += `<circle cx="${(px - 3).toFixed(1)}" cy="${(112 - bushR * 0.3).toFixed(1)}" r="2.3" fill="#ef4444"/>`;
+      }
+    }
+  }
+  let rainHtml = "";
+  if (row.rain) {
+    for (let i = 0; i < 12; i++) {
+      const rx = 18 + i * 23;
+      rainHtml += `<line x1="${rx}" y1="6" x2="${rx - 4}" y2="24" stroke="#cbd5e1" stroke-width="1.2" opacity="0.75"/>`;
+    }
+  }
+
+  svgEl.innerHTML = `
+    <rect width="280" height="142" fill="${sky}"/>
+    ${isDay && !row.rain ? `<circle cx="248" cy="22" r="11" fill="#fde047" opacity="0.9"/>` : ""}
+    ${rainHtml}
+    <polygon points="32,54 88,24 140,54 192,24 248,54 248,132 32,132" fill="#2f6f96" fill-opacity="0.30" stroke="#334155" stroke-width="2"/>
+    <line x1="88" y1="24" x2="${(88 - 22*Math.cos(ventAng*Math.PI/180)).toFixed(1)}" y2="${(24 + 10 - 22*Math.sin(ventAng*Math.PI/180)).toFixed(1)}" stroke="#1e567a" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="192" y1="24" x2="${(192 + 22*Math.cos(ventAng*Math.PI/180)).toFixed(1)}" y2="${(24 + 10 - 22*Math.sin(ventAng*Math.PI/180)).toFixed(1)}" stroke="#1e567a" stroke-width="3.5" stroke-linecap="round"/>
+    ${ledAlpha > 0.02 ? `<polygon points="44,72 236,72 246,126 34,126" fill="#d946ef" opacity="${ledAlpha.toFixed(2)}"/>` : ""}
+    <rect x="34" y="56" width="${esW.toFixed(1)}" height="5" fill="#475569" opacity="0.88"/>
+    <rect x="34" y="63" width="${bsW.toFixed(1)}" height="5" fill="#0b0f14" opacity="0.96"/>
+    <rect x="48" y="72" width="184" height="4" rx="2" fill="${ledPct > 5 ? '#e879f9' : '#334155'}"/>
+    <rect x="38" y="123" width="204" height="4" fill="#cbd5e1"/>
+    <line x1="42" y1="130" x2="238" y2="130" stroke="${pipeColor}" stroke-width="3.2"/>
+    ${cropsHtml}
+    <text x="6" y="14" font-size="9.5" font-weight="700" fill="#fff">${en()
+      ? `D${row.dens} · V${ventPct}% · E${sePct}% · B${sbPct}% · P:${pipeInt > 15 ? pipeInt + '°C' : 'Off'}`
+      : `密${row.dens} · 窗${ventPct}% · 保${sePct}% · 遮${sbPct}% · 管${pipeInt > 15 ? pipeInt + '°C' : '关'}`}</text>
+  `;
+}
+
+const dailyCache = new WeakMap();
+function aggregatePlotSeries(slice) {
+  if (dailyCache.has(slice)) return dailyCache.get(slice);
+  if (slice.length <= 360) return { data: slice, isDaily: false };
+  const out = [];
+  const days = new Map();
+  const indices = [];
+  for (const r of slice) {
+    const date = fmtTs(r.ts).slice(0,10);
+    if (!days.has(date)) days.set(date, []);
+    days.get(date).push(r);
+    indices.push(days.size-1);
+  }
+  for (const chunk of days.values()) {
+    const n = chunk.length;
+    const avg = (k) => chunk.reduce((a, r) => a + (r[k] ?? 0), 0) / n;
+    const last = chunk[n - 1];
+    out.push({
+      ts: fmtTs(chunk[0].ts).slice(0, 10),
+      t_act: avg("t_act"), t_sim: avg("t_sim"), t_cl: avg("t_cl"), t_out: avg("t_out"),
+      rh_act: avg("rh_act"), rh_sim: avg("rh_sim"), rh_cl: avg("rh_cl"), rh_out: avg("rh_out"),
+      par_act: avg("par_act"), par_sim: avg("par_sim"), par_cl: avg("par_cl"), par_out: avg("par_out"),
+      co2_act: avg("co2_act"), co2_sim: avg("co2_sim"), co2_cl: avg("co2_cl"),
+      vl_act: avg("vl_act"), vl_sim: avg("vl_sim"), vl_cl: avg("vl_cl"),
+      pipe: avg("pipe"), tp_sim: avg("tp_sim"), tp_cl: avg("tp_cl"),
+      se: avg("se"), se_sim: avg("se_sim"), se_cl: avg("se_cl"),
+      sb: avg("sb"), sb_sim: avg("sb_sim"), sb_cl: avg("sb_cl"),
+      dens: last.dens,
+      heat_act: last.heat_act, heat_sim: last.heat_sim, heat_cl: last.heat_cl,
+      led_act: last.led_act, led_sim: last.led_sim, led_cl: last.led_cl,
+      yield_m2: last.yield_m2, yield_cl: last.yield_cl, fw_pot: last.fw_pot, fw_pot_cl: last.fw_pot_cl,
+    });
+  }
+  dailyCache.set(slice, { data: out, isDaily: true, indices });
+  return dailyCache.get(slice);
+}
+
+function drawMetricChart(svgEl, slice, curI, color) {
+  const W = 400, H = 106, padL = 36, padR = 8, padT = 8, padB = 14;
+  const agg = aggregatePlotSeries(slice);
+  const arr = agg.data;
+  const n = arr.length;
+  const curPlotI = curI == null ? null : (agg.isDaily ? agg.indices[curI] : curI);
+  const xMap = idx => padL + (idx / Math.max(1, n - 1)) * (W - padL - padR);
+
+  // Fast path: reuse rendered SVG polylines and only move the time cursor during playback/scrubbing!
+  const chartKey = `${activeEdition}|${metric}|${errMode?1:0}|${simMode}|${winStartDate}|${winHours}|${n}|${color}`;
+  if (svgEl._chartKey === chartKey && svgEl._cursorEl) {
+    if (curPlotI != null) {
+      const cx = xMap(Math.min(curPlotI, n - 1)).toFixed(1);
+      svgEl._cursorEl.setAttribute("x1", cx);
+      svgEl._cursorEl.setAttribute("x2", cx);
+      svgEl._cursorEl.setAttribute("opacity", "0.8");
+    } else {
+      svgEl._cursorEl.setAttribute("opacity", "0");
+    }
+    return;
+  }
+
+  let lines = [];
+  let gapPair = null;
+  let yMin = 0, yMax = 35;
+
+  if (isErrorView()) {
+    const diffFn = metric === "t" ? (r => simVal(r, "t_sim", "t_cl") - r.t_act)
+      : metric === "rh" ? (r => simVal(r, "rh_sim", "rh_cl") - r.rh_act)
+      : metric === "par" ? (r => simVal(r, "par_sim", "par_cl") - r.par_act)
+      : metric === "co2" ? (r => simVal(r, "co2_sim", "co2_cl") - r.co2_act)
+      : metric === "vent" ? (r => simVal(r, "vl_sim", "vl_cl") - (r.vl_act ?? 0))
+      : metric === "pipe" ? (r => simVal(r, "tp_sim", "tp_cl") - (r.pipe ?? 0))
+      : metric === "es" ? (r => simVal(r, "se_sim", "se_cl") - (r.se ?? 0))
+      : (r => simVal(r, "sb_sim", "sb_cl") - (r.sb ?? 0));
+    const maxAbs = metric === "t" ? 6 : metric === "rh" ? 25 : metric === "par" ? 220 : metric === "co2" ? 400 : metric === "vent" ? 60 : metric === "pipe" ? 35 : 30;
+    const range = Math.max(maxAbs, ...arr.map(r => Math.abs(diffFn(r))));
+    yMin = -range; yMax = range;
+    lines = [
+      { fn: () => 0, color: "#64748b", w: 1.1, dash: true },
+      { fn: diffFn, color: "#e11d48", w: 2.0, dash: false },
+    ];
+    gapPair = [() => 0, diffFn];
+  } else if (metric === "t") {
+    yMin = agg.isDaily ? 4 : 0; yMax = agg.isDaily ? 30 : 38;
+    lines = [
+      { fn: r => r.t_out, color: "#111111", w: 1.15, dash: false },
+      { fn: r => r.t_act, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "t_sim", "t_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.t_act, r => simVal(r, "t_sim", "t_cl")];
+  } else if (metric === "rh") {
+    yMin = 30; yMax = 100;
+    lines = [
+      { fn: r => r.rh_out, color: "#111111", w: 1.1, dash: false },
+      { fn: r => r.rh_act, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "rh_sim", "rh_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.rh_act, r => simVal(r, "rh_sim", "rh_cl")];
+  } else if (metric === "par") {
+    yMin = 0; yMax = agg.isDaily ? 520 : 1100;
+    lines = [
+      { fn: r => r.par_out, color: "#111111", w: 1.1, dash: false },
+      { fn: r => r.par_act, color: color, w: 2.0, dash: false },
+      { fn: r => simVal(r, "par_sim", "par_cl"), color: "#e11d48", w: 1.8, dash: true },
+    ];
+    gapPair = [r => r.par_act, r => simVal(r, "par_sim", "par_cl")];
+  } else if (metric === "co2") {
+    yMin = 350; yMax = 1150;
+    lines = [
+      { fn: () => 420, color: "#111111", w: 1.0, dash: true },
+      { fn: r => r.co2_act, color: color, w: 2.0, dash: false },
+      { fn: r => simVal(r, "co2_sim", "co2_cl"), color: "#e11d48", w: 1.8, dash: true },
+    ];
+    gapPair = [r => r.co2_act, r => simVal(r, "co2_sim", "co2_cl")];
+  } else if (metric === "vent") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.vl_act ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "vl_sim", "vl_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.vl_act ?? 0, r => simVal(r, "vl_sim", "vl_cl")];
+  } else if (metric === "pipe") {
+    yMin = 0; yMax = agg.isDaily ? 45 : 70;
+    lines = [
+      { fn: r => r.pipe ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "tp_sim", "tp_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.pipe ?? 0, r => simVal(r, "tp_sim", "tp_cl")];
+  } else if (metric === "es") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.se ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "se_sim", "se_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.se ?? 0, r => simVal(r, "se_sim", "se_cl")];
+  } else if (metric === "bs") {
+    yMin = 0; yMax = 100;
+    lines = [
+      { fn: r => r.sb ?? 0, color: color, w: 2.1, dash: false },
+      { fn: r => simVal(r, "sb_sim", "sb_cl"), color: "#e11d48", w: 1.85, dash: true },
+    ];
+    gapPair = [r => r.sb ?? 0, r => simVal(r, "sb_sim", "sb_cl")];
+  } else if (metric === "energy") {
+    const maxE = Math.max(20, ...arr.map(r => Math.max(r.heat_act + r.led_act, simVal(r, "heat_sim", "heat_cl") + simVal(r, "led_sim", "led_cl"))));
+    yMin = 0; yMax = Math.ceil(maxE / 10) * 10;
+    lines = [
+      { fn: r => r.heat_act, color: "#ea580c", w: 2.0, dash: false },
+      { fn: r => simVal(r, "heat_sim", "heat_cl"), color: "#e11d48", w: 1.7, dash: true },
+      { fn: r => r.led_act, color: "#7c3aed", w: 2.0, dash: false },
+      { fn: r => simVal(r, "led_sim", "led_cl"), color: "#0284c7", w: 1.7, dash: true },
+    ];
+  } else {
+    const ed = EDITIONS[activeEdition];
+    const maxY = Math.max(7.0, ...arr.map(r => displayYield(r)));
+    yMin = 0;
+    yMax = ed.yieldUnit.startsWith("g/") ? Math.ceil(maxY / 50) * 50 : Math.ceil(maxY / 5) * 5;
+    lines = [
+      { fn: r => r.dens / (ed.yieldUnit.startsWith("g/") ? 0.2 : 10.0), color: "#111111", w: 1.4, dash: true },
+      { fn: r => displayYield(r), color: color, w: 2.1, dash: false },
+    ];
+  }
+
+  const yMap = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / Math.max(1e-6, yMax - yMin)) * (H - padT - padB);
+
+  let out = "";
+  for (let g = 0; g <= 2; g++) {
+    const val = yMin + (g / 2) * (yMax - yMin);
+    const y = yMap(val);
+    out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5ede8" stroke-width="1"/>`;
+    out += `<text x="${padL - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val.toFixed(metric === "yield" ? 1 : 0)}</text>`;
+  }
+  if (gapPair && n >= 2) {
+    const topPts = arr.map((r, i) => `${xMap(i).toFixed(1)},${yMap(gapPair[0](r)).toFixed(1)}`).join(" ");
+    const botPts = arr.map((r, i) => `${xMap(i).toFixed(1)},${yMap(gapPair[1](r)).toFixed(1)}`).reverse().join(" ");
+    out += `<polygon points="${topPts} ${botPts}" fill="#e11d48" opacity="0.18"/>`;
+  }
+  for (const ln of lines) {
+    const poly = arr.map((r, i) => `${xMap(i).toFixed(1)},${yMap(ln.fn(r)).toFixed(1)}`).join(" ");
+    out += `<polyline fill="none" stroke="${ln.color}" stroke-width="${ln.w}" ${ln.dash ? 'stroke-dasharray="5 3"' : ""} points="${poly}"/>`;
+  }
+  const cxInit = curPlotI != null ? xMap(Math.min(curPlotI, n - 1)).toFixed(1) : "0";
+  out += `<line class="time-cursor" x1="${cxInit}" y1="${padT}" x2="${cxInit}" y2="${H - padB}" stroke="#dc2626" stroke-width="1.3" opacity="${curPlotI != null ? "0.8" : "0"}"/>`;
+  out += `<line class="hover-line" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2 2" opacity="0"/>`;
+  svgEl.innerHTML = out;
+  svgEl._chartKey = chartKey;
+  svgEl._cursorEl = svgEl.querySelector(".time-cursor");
+  svgEl._plotArr = arr;
+  svgEl._plotDaily = agg.isDaily;
+}
+
+const tipEl = document.createElement("div");
+tipEl.className = "chart-tip";
+document.body.appendChild(tipEl);
+
+function bindChartHover(tid) {
+  const svg = document.getElementById(`chart_${tid}`);
+  svg.addEventListener("mousemove", (ev) => {
+    const arr = svg._plotArr || teamSlices[tid];
+    if (!arr || arr.length < 2) {
+      tipEl.style.display = "none";
+      return;
+    }
+    const transform = svg.getScreenCTM();
+    if (!transform) return;
+    const W = 400, padL = 36, padR = 8;
+    // SVG may be letterboxed or CSS-scaled; use its actual client-to-plot transform.
+    const rx = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(transform.inverse()).x;
+    const frac = Math.max(0, Math.min(1, (rx - padL) / (W - padL - padR)));
+    const idx = Math.round(frac * (arr.length - 1));
+    const cx = padL + (idx / (arr.length - 1)) * (W - padL - padR);
+    const hl = svg.querySelector(".hover-line");
+    if (hl) { hl.setAttribute("x1", cx.toFixed(1)); hl.setAttribute("x2", cx.toFixed(1)); hl.setAttribute("opacity", "0.9"); }
+    const r = arr[idx];
+    const tName = translate(DATA.teams[tid].name);
+    const ed = EDITIONS[activeEdition];
+    const isDaily = svg._plotDaily;
+    let body = `<b>${tName}</b> · ${fmtTs(r.ts)}${isDaily ? msg(" (日汇总)", " (Daily summary)") : ""}<br>`;
+    const mTag = simMode === "closed_loop" ? msg("条件闭环模拟", "Conditional replay") : msg("模拟", "Sim");
+    const ref = msg("参照", "Reference"), actual = msg("实测", "Measured");
+    const outdoor = msg("室外", "Outdoor");
+    const compare = (label, observed, simulated, unit, decimals = 1) => {
+      const shown = `${label}: ${observed.toFixed(decimals)}${unit} · ${mTag}: ${simulated.toFixed(decimals)}${unit}`;
+      const delta = simulated - observed;
+      const deltaUnit = unit === "%" ? " pp" : unit;
+      return isErrorView() ? shown + `<br>${msg("误差 (模拟 − 参照)", "Error (sim − reference)")}: ${delta > 0 ? "+" : ""}${delta.toFixed(decimals)}${deltaUnit}` : shown;
+    };
+    if (metric === "t") body += compare(actual, r.t_act, simVal(r, "t_sim", "t_cl"), "°C") + `<br>${outdoor}: ${r.t_out.toFixed(1)}°C`;
+    else if (metric === "rh") body += compare(actual, r.rh_act, simVal(r, "rh_sim", "rh_cl"), "%") + `<br>${outdoor}: ${r.rh_out.toFixed(1)}%`;
+    else if (metric === "par") body += compare(ref, r.par_act, simVal(r, "par_sim", "par_cl"), " µmol/m²/s", 0) + `<br>${outdoor} PAR: ${r.par_out.toFixed(0)} µmol/m²/s`;
+    else if (metric === "co2") body += compare(actual, r.co2_act, simVal(r, "co2_sim", "co2_cl"), " ppm", 0);
+    else if (metric === "vent") body += compare(msg("背风天窗 实测", "Leeward vent measured"), r.vl_act ?? 0, simVal(r, "vl_sim", "vl_cl"), "%");
+    else if (metric === "pipe") body += compare(msg("加热管温 实测", "Pipe temperature measured"), r.pipe ?? 0, simVal(r, "tp_sim", "tp_cl"), "°C");
+    else if (metric === "es") body += compare(msg("保温幕 实测", "Energy screen measured"), r.se ?? 0, simVal(r, "se_sim", "se_cl"), "%");
+    else if (metric === "bs") body += compare(msg("遮光幕 实测", "Blackout screen measured"), r.sb ?? 0, simVal(r, "sb_sim", "sb_cl"), "%");
+    else if (metric === "energy") body += `${msg("供热", "Heat")} ${ref}/${mTag}: ${r.heat_act.toFixed(1)} / ${simVal(r, "heat_sim", "heat_cl").toFixed(1)} kWh/m²<br>LED ${ref}/${mTag}: ${r.led_act.toFixed(1)} / ${simVal(r, "led_sim", "led_cl").toFixed(1)} kWh/m²`;
+    else body += `${msg("密度", "Density")}: ${r.dens} ${translate(ed.densUnit)} · ${msg("预估产量", "Model yield")}: ${displayYield(r).toFixed(ed.yieldUnit.startsWith("g/") ? 0 : 2)} ${translate(ed.yieldUnit)}`;
+    tipEl.innerHTML = body;
+    tipEl.style.display = "block";
+    tipEl.style.left = `${Math.max(0, Math.min(window.innerWidth - tipEl.offsetWidth - 8, ev.clientX + 12))}px`;
+    tipEl.style.top = `${Math.max(10, ev.clientY - 64)}px`;
+  });
+  svg.addEventListener("mouseleave", () => {
+    const hl = svg.querySelector(".hover-line");
+    if (hl) hl.setAttribute("opacity", "0");
+    tipEl.style.display = "none";
+  });
+}
+
+function metricBadgeText(t) {
+  const isCL = simMode === "closed_loop";
+  const r = (isCL ? t.rmse_cl : t.rmse_full) || {};
+  const e = (isCL ? t.rmse_cl : t.iisi_err) || {};
+  const pfx = isCL ? "闭环RMSE " : "RMSE ";
+  if (metric === "t") return `${pfx}${r.t ?? "—"}°C`;
+  if (metric === "rh") return `${pfx}${r.rh ?? "—"}pp`;
+  if (metric === "par") return `${pfx}${r.par ?? "—"}`;
+  if (metric === "co2") return `${pfx}${r.co2 ?? "—"}ppm`;
+  if (metric === "vent") return `天窗${pfx}${e.lee_vent_rmse ?? "—"}%`;
+  if (metric === "pipe") return `管温${pfx}${e.pipe_temp_rmse ?? "—"}°C`;
+  if (metric === "es") return `保温幕${pfx}${e.energy_screen_rmse ?? "—"}%`;
+  if (metric === "bs") return `遮光幕${pfx}${e.blackout_screen_rmse ?? "—"}%`;
+  return `${t.days}天`;
+}
+
+function buildCards() {
+  const grid = document.getElementById("grid6");
+  grid.innerHTML = TEAM_ORDER.map(tid => {
+    const t = DATA.teams[tid];
+    return `
+      <div class="tcard" id="card_${tid}">
+        <div class="thdr">
+          <div class="tname"><span class="dot" style="background:${t.color}"></span>${t.name}</div>
+          <div class="badges">
+            <span class="badge dens" id="bd_${tid}">56 盆/m²</span>
+            <span class="badge" id="br_${tid}">${metricBadgeText(t)}</span>
+          </div>
+        </div>
+        <svg class="anim-svg" id="anim_${tid}" viewBox="0 0 280 142"></svg>
+        <svg class="chart-svg" id="chart_${tid}" viewBox="0 0 400 106"></svg>
+        <div class="kpi-row">
+          <div class="kbox"><span>温度 实/模</span><b id="kt_${tid}">—</b></div>
+          <div class="kbox"><span>湿度 实/模</span><b id="krh_${tid}">—</b></div>
+          <div class="kbox"><span>光照 实/模</span><b id="kpar_${tid}">—</b></div>
+          <div class="kbox"><span>预估产量</span><b id="ky_${tid}">—</b></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  CARD_REFS = {};
+  TEAM_ORDER.forEach(tid => {
+    CARD_REFS[tid] = {
+      bd: document.getElementById(`bd_${tid}`),
+      br: document.getElementById(`br_${tid}`),
+      kt: document.getElementById(`kt_${tid}`),
+      krh: document.getElementById(`krh_${tid}`),
+      kpar: document.getElementById(`kpar_${tid}`),
+      ky: document.getElementById(`ky_${tid}`),
+      anim: document.getElementById(`anim_${tid}`),
+      chart: document.getElementById(`chart_${tid}`),
+    };
+    bindChartHover(tid);
+  });
+}
+
+function renderSummaryTable() {
+  const ed = EDITIONS[activeEdition];
+  const notes = {
+    agc1: msg("幕布、补光、生长管沿用记录。按每日 CO₂ 总量优先分配到有光时段，阀门时序为估算。", "Screens, lighting and grow pipes use historical records. Daily CO₂ totals are preferentially assigned to light hours; valve timing is estimated."),
+    agc2: msg("补光、生长管、CO₂ 使用历史记录。施用速率按 5 分钟积分。室内 PAR 为数据集计算值。", "Lighting, grow pipes and CO₂ use historical records. Dosing rates are integrated over five minutes. Indoor PAR is calculated by the published dataset."),
+    agc4: msg("使用实测 CO₂ 投放和扩距记录。产量为单盆红果鲜重，利润来自比赛记录。", "CO₂ dosing and plant-spacing records are used. Yield is fresh red-fruit mass per pot; profit is from competition records."),
+  };
+  const scope = msg(
+    "Reference 标定，其余队伍用于跨隔间验证。条件闭环仍使用历史天气及管理记录，不能用于验证独立投加策略或未来预测。",
+    "Calibration uses the Reference compartment; other teams provide cross-compartment validation. Conditional replay uses historical weather and management records and does not validate independent dosing strategies or future forecasts."
+  );
+  document.getElementById("scopeNote").textContent = scope + " " + (notes[activeEdition] || msg(
+    "生菜供暖和灯电由设备记录推算，非独立计量。CO₂ 投放缺失，部分补光由 PAR 重建。",
+    "Lettuce heating and lighting energy are estimated from device records, not independently metered. CO₂ dosing is missing and some lighting is reconstructed from PAR."
+  ));
+  const titleEl = document.getElementById("summaryTitle");
+  if (titleEl) {
+    titleEl.textContent = `${ed.title} · 全周期参照值与模拟汇总（${simMode === "closed_loop" ? "条件闭环回放" : "解耦校验"}）`;
+  }
+  document.getElementById("thSched").textContent = `生育期与种植密度 (${ed.densUnit})`;
+  document.getElementById("thYield").innerHTML = `${ed.yieldTitle}<span class="unit-sub">(${ed.yieldUnit})</span>`;
+  document.getElementById("thExtra").innerHTML = activeEdition === "agc4"
+    ? `比赛净利润<span class="unit-sub">(€/m²/天)</span>`
+    : `温度 / 湿度误差<span class="unit-sub">(RMSE °C / pp)</span>`;
+
+  document.getElementById("summaryBody").innerHTML = TEAM_ORDER.map(tid => {
+    const t = DATA.teams[tid];
+    const last = t.series[t.series.length - 1];
+    const off = t.official_harvest || {};
+    const hSim = simVal(last, "heat_sim", "heat_cl");
+    const lSim = simVal(last, "led_sim", "led_cl");
+    const ySim = displayYield(last);
+    const yAct = activeEdition === "agc4" ? (off.red_fw_pot ?? "—") : (off.yield_act != null ? off.yield_act.toFixed(1) : "—");
+    const ySimFmt = ed.yieldUnit === "kg/m²" ? ySim.toFixed(1) : ySim.toFixed(0);
+    const rm = (simMode === "closed_loop" && t.rmse_cl) ? t.rmse_cl : t.rmse_full;
+    const extraTd = activeEdition === "agc4"
+      ? `<td style="color:var(--accent); font-weight:700;">€${(off.profit_m2_day ?? 0).toFixed(2)}</td>`
+      : `<td style="color:var(--accent); font-weight:700;">${rm.t.toFixed(2)}°C / ${rm.rh.toFixed(1)}pp</td>`;
+    return `
+      <tr>
+        <td class="left"><span class="dot" style="background:${t.color}; margin-right:6px;"></span><b>${t.name}</b></td>
+        <td class="left" style="font-size:0.8rem; color:var(--muted);">${t.days}天 · ${fmtDensSched(t.density_schedule)}</td>
+        <td>${last.heat_act.toFixed(1)} / ${hSim.toFixed(1)}</td>
+        <td>${last.led_act.toFixed(1)} / ${lSim.toFixed(1)}</td>
+        <td>${ySimFmt} / <b>${yAct}</b></td>
+        ${extraTd}
+      </tr>
+    `;
+  }).join("");
+  applyPageLanguage();
+}
+
+function renderFrame() {
+  if (!DATA) return;
+  const ed = EDITIONS[activeEdition];
+  const curTs = timeline[curIdx];
+  const label = curTs ? `${curTs} (${curIdx + 1}/${timeline.length})` : msg("该时段无记录", "No records in this window");
+  document.getElementById("lblTime").textContent = label;
+  document.getElementById("sliderTime").setAttribute("aria-valuetext", label);
+  document.getElementById("sliderTime").value = String(curIdx);
+
+  for (const tid of TEAM_ORDER) {
+    const t = DATA.teams[tid];
+    const slice = teamSlices[tid];
+    const refs = CARD_REFS[tid];
+    const i = byTime[tid].get(curTs);
+    if (i === undefined) {
+      refs.kt.textContent = "—";
+      refs.krh.textContent = "—";
+      refs.kpar.textContent = "—";
+      refs.ky.textContent = "—";
+      refs.bd.textContent = "—";
+      refs.br.textContent = translate("此时无记录");
+      refs.anim.innerHTML = "";
+      refs.anim._animSig = "";
+      const chart = refs.chart;
+      if (slice.length) {
+        // Preserve useful historical context after a team's last recorded timestamp.
+        drawMetricChart(chart, slice, null, t.color);
+      } else {
+        chart.replaceChildren();
+        chart._chartKey = "";
+        chart._cursorEl = null;
+        chart._plotArr = [];
+        chart._plotDaily = false;
+      }
+      continue;
+    }
+    const r = slice[i];
+    const totalIdx = r._origIdx ?? i;
+    const progress = Math.max(0.02, Math.min(1.0, totalIdx / Math.max(1, t.series.length - 1)));
+
+    refs.bd.textContent = `${r.dens} ${translate(ed.densUnit)}`;
+    refs.br.textContent = translate(metricBadgeText(t));
+    refs.kt.textContent = `${r.t_act.toFixed(1)}/${simVal(r, "t_sim", "t_cl").toFixed(1)}°`;
+    refs.krh.textContent = `${r.rh_act.toFixed(0)}/${simVal(r, "rh_sim", "rh_cl").toFixed(0)}%`;
+    refs.kpar.textContent = ed.hasPar
+      ? `${r.par_act.toFixed(0)}/${simVal(r, "par_sim", "par_cl").toFixed(0)}`
+      : "—";
+    const yNow = displayYield(r);
+    refs.ky.textContent = `${yNow.toFixed(ed.yieldUnit === "kg/m²" ? 2 : 0)} ${translate(ed.yieldUnit)}`;
+
+    drawGreenhouseAnim(refs.anim, r, progress);
+    drawMetricChart(refs.chart, slice, i, t.color);
+  }
+}
+
+let lastMs = performance.now(), acc = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.1, (now - lastMs) / 1000);
+  lastMs = now;
+  if (playing && DATA && timeline.length > 1) {
+    const spd = parseFloat(document.getElementById("selSpeed").value);
+    acc += dt * spd;
+    if (acc >= 1) {
+      const steps = Math.floor(acc);
+      acc -= steps;
+      curIdx = (curIdx + steps) % Math.max(1, maxWindowLen);
+      renderFrame();
+    }
+  }
+}
+
+function applyPageLanguage() {
+  applyDomI18n(language);
+  document.title = msg("四届自主温室挑战赛 · 全周期对比", "4 AGC Editions Benchmark · Greenhouse Digital Twin");
+  document.getElementById("sliderTime").setAttribute("aria-label", msg("回放时间", "Replay timestamp"));
+  document.getElementById("sliderTime").title = msg("拖动查看全周期任意时刻", "Scrub to any timestamp");
+  document.getElementById("selSpeed").setAttribute("aria-label", msg("播放速度", "Playback speed"));
+  document.getElementById("inpStart").setAttribute("aria-label", msg("窗口起始日期", "Window start date"));
+  document.getElementById("selWin").setAttribute("aria-label", msg("时间窗口", "Time window"));
+  document.getElementById("btnSimMode").title = msg(
+    "切换解耦校验与使用历史天气、设定点和部分实测输入的条件回放",
+    "Switch between decoupled physics and conditional replay using historical weather, setpoints and some observed inputs"
+  );
+}
+
+function setPlaying(next) {
+  playing = next;
+  acc = 0;
+  document.getElementById("btnPlay").textContent =
+    playing ? msg("⏸ 暂停", "⏸ Pause") : msg("▶ 播放", "▶ Play");
+}
+
+function updateModeControls() {
+  const sim = document.getElementById("btnSimMode");
+  const closed = simMode === "closed_loop";
+  sim.textContent = translate(closed ? "模式：条件闭环" : "模式：解耦校验");
+  sim.style.background = closed ? "#3b4f9c" : "";
+  sim.style.color = closed ? "#fff" : "#3b4f9c";
+  sim.setAttribute("aria-pressed", String(closed));
+  const err = document.getElementById("btnErrMode");
+  const active = isErrorView();
+  err.disabled = !DATA || !errorMetrics.includes(metric);
+  err.style.background = active ? "#e11d48" : "";
+  err.style.color = active ? "#fff" : "#e11d48";
+  err.setAttribute("aria-pressed", String(active));
+}
+
+document.getElementById("btnPlay").addEventListener("click", () => setPlaying(!playing));
+document.getElementById("sliderTime").addEventListener("input", (e) => {
+  if (!DATA) return;
+  setPlaying(false);
+  curIdx = Math.max(0, Math.min(maxWindowLen - 1, Number(e.currentTarget.value) || 0));
+  tipEl.style.display = "none";
+  renderFrame();
+});
+document.getElementById("inpStart").addEventListener("change", (e) => {
+  const inp = e.currentTarget;
+  if (!inp.value || !inp.validity.valid) {
+    inp.value = winStartDate;
+    return;
+  }
+  winStartDate = inp.value;
+  setPlaying(false);
+  curIdx = 0;
+  rebuildWindow();
+});
+document.getElementById("selWin").addEventListener("change", (e) => {
+  winHours = e.currentTarget.value;
+  document.getElementById("inpStart").disabled = winHours === "all";
+  setPlaying(false);
+  curIdx = 0;
+  rebuildWindow();
+});
+document.querySelectorAll("#metricBtns .btn[data-m]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#metricBtns .btn[data-m]").forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    metric = btn.dataset.m;
+    tipEl.style.display = "none";
+    updateModeControls();
+    renderFrame();
+  });
+});
+document.getElementById("btnSimMode").addEventListener("click", () => {
+  if (!DATA) return;
+  simMode = simMode === "decoupled" ? "closed_loop" : "decoupled";
+  updateModeControls();
+  tipEl.style.display = "none";
+  renderSummaryTable();
+  renderFrame();
+});
+document.getElementById("btnErrMode").addEventListener("click", () => {
+  errMode = !errMode;
+  updateModeControls();
+  tipEl.style.display = "none";
+  renderFrame();
+});
+
+let lastAgc3Season = "agc3_exp1";
+
+function loadEdition(edKey) {
+  if (edKey === "agc3") edKey = lastAgc3Season;
+  const isAgc3 = edKey === "agc3_exp1" || edKey === "agc3_exp2";
+  if (isAgc3) lastAgc3Season = edKey;
+  const ed = EDITIONS[edKey];
+  if (!ed) return;
+  const requestId = ++loadGeneration;
+  activeEdition = edKey;
+  DATA = null; // Prevent old series being rendered with new edition metadata.
+  loadState = "loading";
+  tipEl.style.display = "none";
+  document.getElementById("grid6").replaceChildren();
+  document.getElementById("summaryBody").replaceChildren();
+  document.getElementById("scopeNote").textContent = "";
+  document.getElementById("summaryTitle").textContent = "";
+  for (const id of ["inpStart", "selWin", "sliderTime", "btnSimMode", "btnErrMode", "btnPlay"]) {
+    document.getElementById(id).disabled = true;
+  }
+  renderLoadStatus();
+  document.querySelectorAll("#editionBtns .btn").forEach(b => {
+    const match = isAgc3 ? b.dataset.ed === "agc3" : b.dataset.ed === edKey;
+    b.classList.toggle("active", match);
+    b.setAttribute("aria-pressed", String(match));
+  });
+  const seasonBar = document.getElementById("agc3SeasonBtns");
+  if (seasonBar) {
+    seasonBar.style.display = isAgc3 ? "flex" : "none";
+    seasonBar.querySelectorAll(".btn").forEach(b => {
+      const selected = b.dataset.season === edKey;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
+  }
+  document.getElementById("lblEditionMeta").textContent = ed.facility;
+
+  // Adapt controls to edition capabilities
+  const inpStart = document.getElementById("inpStart");
+  inpStart.min = ed.minDate; inpStart.max = ed.maxDate; inpStart.value = ed.defaultStart;
+  winStartDate = ed.defaultStart;
+  document.querySelector('#selWin option[value="all"]').textContent = ed.fullLabel;
+  document.getElementById("selWin").value = "all";
+  winHours = "all";
+
+  const parBtn = document.querySelector('#metricBtns .btn[data-m="par"]');
+  if (parBtn) parBtn.style.display = ed.hasPar ? "" : "none";
+  if (!ed.hasPar && metric === "par") {
+    metric = "t";
+    document.querySelectorAll("#metricBtns .btn[data-m]").forEach(b => b.classList.toggle("active", b.dataset.m === "t"));
+  }
+  const simBtn = document.getElementById("btnSimMode");
+  simBtn.style.display = ed.hasCL ? "" : "none";
+  if (!ed.hasCL && simMode === "closed_loop") simMode = "decoupled";
+  document.querySelectorAll("#metricBtns .btn[data-m]").forEach(b => {
+    b.setAttribute("aria-pressed", String(metric === b.dataset.m));
+  });
+  updateModeControls();
+  applyPageLanguage();
+
+  const applyJson = (json) => {
+    if (requestId !== loadGeneration) return;
+    const allTeams = Object.values(json?.teams ?? {});
+    if (!allTeams.length || allTeams.some(t => !Array.isArray(t.series) || !t.series.length)) {
+      throw new Error("invalid edition dataset");
+    }
+    DATA = json;
+    loadState = "ready";
+    document.getElementById("selWin").disabled = false;
+    document.getElementById("btnSimMode").disabled = !ed.hasCL;
+    document.getElementById("btnPlay").disabled = false;
+    updateModeControls();
+    inpStart.min = allTeams.map(t=>fmtTs(t.series[0].ts).slice(0,10)).sort()[0];
+    inpStart.max = allTeams.map(t=>fmtTs(t.series.at(-1).ts).slice(0,10)).sort().at(-1);
+    inpStart.value = winStartDate = inpStart.min;
+    TEAM_ORDER = Object.keys(json.teams);
+    for (const tid of TEAM_ORDER) {
+      const s = json.teams[tid].series;
+      for (let idx = 0; idx < s.length; idx++) s[idx]._origIdx = idx;
+    }
+    curIdx = 0;
+    acc = 0;
+    buildCards();
+    rebuildWindow();
+    if (!tickStarted) {
+      tickStarted = true;
+      requestAnimationFrame(tick);
+    }
+  };
+
+  if (EDITION_CACHE[edKey]) {
+    applyJson(EDITION_CACHE[edKey]);
+    return;
+  }
+  fetch(ed.url)
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then(json => {
+      if (requestId !== loadGeneration) return;
+      applyJson(json);
+      EDITION_CACHE[edKey] = json;
+    })
+    .catch(() => {
+      if (requestId !== loadGeneration) return;
+      loadState = "error";
+      DATA = null;
+      renderLoadStatus();
+    });
+}
+
+function renderLoadStatus() {
+  const el = document.getElementById("lblTime");
+  el.textContent = loadState === "error"
+    ? msg("数据加载失败，请重选届次重试", "Could not load data. Re-select the edition to retry.")
+    : msg(`加载 ${EDITIONS[activeEdition].title}…`, `Loading ${translate(EDITIONS[activeEdition].title)}…`);
+}
+
+document.querySelectorAll("#editionBtns .btn").forEach(btn => {
+  btn.addEventListener("click", () => loadEdition(btn.dataset.ed));
+});
+document.querySelectorAll("#agc3SeasonBtns .btn").forEach(btn => {
+  btn.addEventListener("click", () => loadEdition(btn.dataset.season));
+});
+
+document.getElementById("btnLangToggle").addEventListener("click", () => {
+  language = setLang(en() ? "zh" : "en");
+  applyPageLanguage();
+  setPlaying(playing);
+  updateModeControls();
+  tipEl.style.display = "none";
+  if (DATA) {
+    renderSummaryTable();
+    renderFrame();
+  } else {
+    renderLoadStatus();
+  }
+});
+
+applyPageLanguage();
+setPlaying(playing);
+loadEdition("agc4");
+</script>
+</body>
+</html>

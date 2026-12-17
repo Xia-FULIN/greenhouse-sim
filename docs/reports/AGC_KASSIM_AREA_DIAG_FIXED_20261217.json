@@ -1,0 +1,3770 @@
+{
+  "scope": "Native original AGC3 simulator; not Kassim responses/controls or actual greenhouse observations",
+  "mode": "fixed",
+  "crop_mode": "fixed canopy LAI, original lettuce flux equations",
+  "weather": "Constant recorded/provided outdoor boundaries; city/season labels are not sites of this native model.",
+  "model_sha256": "b66f26c8ced46c5f6ed3a016953d2ae21d0fe1f4493e6df707d362c32c6fa472",
+  "hardware": {
+    "edition": "agc3_lettuce",
+    "growing_area_ratio": 0.167,
+    "has_grow_pipe": false,
+    "lamp_max_par_umol": 270.0,
+    "lamp_max_elec_w_m2": 95.0,
+    "lamp_heat_frac": 0.58,
+    "par_sol_trans": 0.38,
+    "par_sensor_shade": 0.0,
+    "default_t_adj_c": 18.0
+  },
+  "parameters": {
+    "cap_th": 84000.0,
+    "u_cov": 3.875,
+    "u_cov_scale": 1.28,
+    "k_vent": 0.006,
+    "tau_sol": 0.466,
+    "k_fog": 0.011,
+    "k_pipe_low": 1.83,
+    "k_pipe_grow": 0.72,
+    "k_co2_v": 0.835,
+    "u_adj": 2.85,
+    "h_mass": 1.8,
+    "cap_mass": 197500.0,
+    "k_sky": 0.4,
+    "h_mean": 4.2
+  },
+  "research_area_ratio_override": 1.0,
+  "area_ratio_note": "A value other than null is an explicit sensitivity, not stock native hardware nor an established Kassim parameter.",
+  "notes": {
+    "action_alternatives": "fixed=provided achieved vents, rail temperature, screens/light; iisi=original local temperate AGC control with setpoints, not Kassim; prescribed-flow=provided effective flow (unprovable airflow match), fixed rail temperature",
+    "humidity_control": "The original IISI uses humidity deficit, not a direct RH setpoint. A nonzero hd_sp may also induce its native fog rule; 0 disables this feature intentionally.",
+    "drift": "Report tail even if not steady, but flag as unfit for a single equilibrium comparison. Alternate initial state criterion included unless explicitly disabled.",
+    "crop_flux": "Plant-only split plus NFT is an algebraic diagnostic of same original crop-water term. Transpiration fractions are not measured.",
+    "rail_heat": "Rail Watts is a diagnostic reconstruction of original k_pipe_low and pipe hold/cooling. It is not a measured flow or applied future Kassim power.",
+    "normalization": "Native ACH uses 4.2 m effective mean height. Crop fluxes and volumetric flow per greenhouse floor m².",
+    "steady_tail_metrics": {
+      "t_air_C": 0.05,
+      "rh_pct": 0.2,
+      "ah_gm3": 0.05,
+      "mass_C": 0.075,
+      "vent_ach": 0.075,
+      "crop_water_g_m2_s": 0.0005
+    },
+    "dual_start_metrics": {
+      "t_air_C": 0.1,
+      "rh_pct": 0.4,
+      "ah_gm3": 0.1,
+      "mass_C": 0.15,
+      "vent_ach": 0.15,
+      "crop_water_g_m2_s": 0.001
+    }
+  },
+  "cases": {
+    "bleiswijk_spring": {
+      "effective": {
+        "id": "bleiswijk_spring",
+        "t_out_c": 14.1,
+        "rh_out_pct": 48,
+        "wind_m_s": 2.1,
+        "rad_w_m2": 619,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -54.73999999999999,
+        "comparison_sky_c": 2.2,
+        "rain": 0.0,
+        "vent_lee_pct": 82.5,
+        "vent_wind_pct": 32.5,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 26.357254741370717,
+        "rh_pct": 56.65646263007671,
+        "ah_gm3": 14.07029792260403,
+        "co2_ppm": 401.74860400535954,
+        "mass_C": 60.855338579949425,
+        "vent_ach": 4.389857142857144,
+        "vent_m3_m2_h": 18.437400000000004,
+        "vent_lee_pct": 82.5,
+        "vent_wind_pct": 32.5,
+        "crop_water_g_m2_s": 0.045252298908223604,
+        "plant_transpiration_g_m2_s_derived": 0.04197249849778641,
+        "nft_water_g_m2_s_derived": 0.0032798004104371867,
+        "plant_transpiration_kg_m2_h_derived": 0.1511009945920311,
+        "crop_water_kg_m2_h": 0.16290827606960495,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.003026120126922859,
+        "cover_C": 14.188089265125596,
+        "sky_C": 2.200000000000001,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 26.35719031409535,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 554.8288049382714,
+        "canopy_PAR_umol_m2_s": 554.8288049382714,
+        "solar_net_heat_W_m2": 288.454,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0008262613773837302,
+        "rh_pct": 0.0012522591964483354,
+        "ah_gm3": 0.00033554870004692816,
+        "co2_ppm": 0.0,
+        "mass_C": 0.002011145427651684,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.793495988784699e-06,
+        "plant_transpiration_g_m2_s_derived": 1.5478560286275034e-06,
+        "nft_water_g_m2_s_derived": 2.4563996015762937e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.572281703059012e-06,
+        "crop_water_kg_m2_h": 6.45658555961659e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 7.77154307335555e-08,
+        "cover_C": 0.00029917288803282815,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0008294753559674461,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0008262613773837302,
+          "delta_from_prior_window": 0.0008594696017993897,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0012522591964483354,
+          "delta_from_prior_window": -0.001302624002782693,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00033554870004692816,
+          "delta_from_prior_window": 0.00034902760221200424,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.002011145427651684,
+          "delta_from_prior_window": 0.002094170798947914,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.793495988784699e-06,
+          "delta_from_prior_window": 1.8655412301893382e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 1.231601029161311e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -1.857738901378525e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 5.023549967120289e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 1.3375042676955218e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 2.675039460775519e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 2.2,
+        "native_sky_C": 2.200000000000001,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_spring",
+        "t": 14.1,
+        "rh": 48,
+        "wind": 2.1,
+        "rad": 619,
+        "indoor_T": 23.6,
+        "indoor_RH": 94,
+        "dewpoint_c": 22.9,
+        "co2_ppm": 805,
+        "vent_heat_wm2": 115.2,
+        "rail_T": 26.5,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 25.4,
+        "transp_gm2_h": 292,
+        "floor_T": 24,
+        "sky_T": 2.2,
+        "vent_lee_pct": 82.5,
+        "vent_wind_pct": 32.5,
+        "pipe_low_c": 0,
+        "heat_em": -54.73999999999999,
+        "comparison_sky_c": 2.2,
+        "heat_em_w_m2": -54.73999999999999,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 18
+      }
+    },
+    "bleiswijk_summer": {
+      "effective": {
+        "id": "bleiswijk_summer",
+        "t_out_c": 19,
+        "rh_out_pct": 58,
+        "wind_m_s": 1.58,
+        "rad_w_m2": 615,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -51.98,
+        "comparison_sky_c": 7.7,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 54.5,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 29.319220577705778,
+        "rh_pct": 60.535829392825256,
+        "ah_gm3": 17.692260458434326,
+        "co2_ppm": 403.21791873284906,
+        "mass_C": 62.993162627142084,
+        "vent_ach": 4.765400142857143,
+        "vent_m3_m2_h": 20.0146806,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 54.50000000000001,
+        "crop_water_g_m2_s": 0.0468270272093385,
+        "plant_transpiration_g_m2_s_derived": 0.04331269322298043,
+        "nft_water_g_m2_s_derived": 0.0035143339863580665,
+        "plant_transpiration_kg_m2_h_derived": 0.15592569560272956,
+        "crop_water_kg_m2_h": 0.16857729795361862,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0010128671471870067,
+        "cover_C": 18.25028034850239,
+        "sky_C": 7.699999999999999,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 29.319160243688685,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 551.2434814814815,
+        "canopy_PAR_umol_m2_s": 551.2434814814815,
+        "solar_net_heat_W_m2": 286.59000000000003,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0007737662199396311,
+        "rh_pct": 0.0012993151113889212,
+        "ah_gm3": 0.00036419772922613447,
+        "co2_ppm": 0.0,
+        "mass_C": 0.001958612902107859,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.9250962821001916e-06,
+        "plant_transpiration_g_m2_s_derived": 1.6614321440219793e-06,
+        "nft_water_g_m2_s_derived": 2.636641380812481e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.981155718481901e-06,
+        "crop_water_kg_m2_h": 6.930346615557914e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 9.679272986742003e-08,
+        "cover_C": 0.0002608374464969643,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0007767763227484181,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0007737662199396311,
+          "delta_from_prior_window": 0.0008048669637723549,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0012993151113889212,
+          "delta_from_prior_window": -0.001351574034615055,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00036419772922613447,
+          "delta_from_prior_window": 0.0003788290382260584,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.001958612902107859,
+          "delta_from_prior_window": 0.002039559415159431,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.9250962821001916e-06,
+          "delta_from_prior_window": 2.0024378244096197e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.389892220122647e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -3.995456552274845e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 1.1300438949035652e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 2.7608889602959152e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 5.9492061069144064e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 7.7,
+        "native_sky_C": 7.699999999999999,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_summer",
+        "t": 19,
+        "rh": 58,
+        "wind": 1.58,
+        "rad": 615,
+        "indoor_T": 26.2,
+        "indoor_RH": 92,
+        "dewpoint_c": 25.3,
+        "co2_ppm": 752,
+        "vent_heat_wm2": 98.3,
+        "rail_T": 29,
+        "pipe_heat_wm2": 0,
+        "crop_T": 27.8,
+        "transp_gm2_h": 326,
+        "floor_T": 26.7,
+        "sky_T": 7.7,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 54.5,
+        "pipe_low_c": 0,
+        "heat_em": -51.98,
+        "comparison_sky_c": 7.7,
+        "heat_em_w_m2": -51.98,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 22.3
+      }
+    },
+    "bleiswijk_autumn": {
+      "effective": {
+        "id": "bleiswijk_autumn",
+        "t_out_c": 16.8,
+        "rh_out_pct": 54,
+        "wind_m_s": 1.14,
+        "rad_w_m2": 521,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -52.9,
+        "comparison_sky_c": 5.3,
+        "rain": 0.0,
+        "vent_lee_pct": 84.2,
+        "vent_wind_pct": 34.2,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 27.65972579249626,
+        "rh_pct": 63.773613248893454,
+        "ah_gm3": 17.021300278545848,
+        "co2_ppm": 397.2339062871271,
+        "mass_C": 56.21376798166859,
+        "vent_ach": 3.340884000000001,
+        "vent_m3_m2_h": 14.031712800000005,
+        "vent_lee_pct": 84.2,
+        "vent_wind_pct": 34.2,
+        "crop_water_g_m2_s": 0.03944269295804601,
+        "plant_transpiration_g_m2_s_derived": 0.03649660393056825,
+        "nft_water_g_m2_s_derived": 0.002946089027477764,
+        "plant_transpiration_kg_m2_h_derived": 0.1313877741500457,
+        "crop_water_kg_m2_h": 0.14199369464896566,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.003190547247101845,
+        "cover_C": 16.38607786181505,
+        "sky_C": 5.300000000000001,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 27.659653399068457,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 466.98838024691355,
+        "canopy_PAR_umol_m2_s": 466.98838024691355,
+        "solar_net_heat_W_m2": 242.786,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0009284260547701706,
+        "rh_pct": 0.0013834762772617637,
+        "ah_gm3": 0.0005006890758636473,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0021130236280697545,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.9221963459617464e-06,
+        "plant_transpiration_g_m2_s_derived": 1.6589293875823863e-06,
+        "nft_water_g_m2_s_derived": 2.632669583810948e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.972145795313244e-06,
+        "crop_water_kg_m2_h": 6.91990684545396e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 2.507182400969879e-08,
+        "cover_C": 0.0003293092363172434,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0009320362788081127,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0009284260547701706,
+          "delta_from_prior_window": 0.0009657319480425031,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0013834762772617637,
+          "delta_from_prior_window": -0.0014391160704647632,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0005006890758636473,
+          "delta_from_prior_window": 0.0005207943607423715,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0021130236280697545,
+          "delta_from_prior_window": 0.002200041165686173,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.9221963459617464e-06,
+          "delta_from_prior_window": 1.999392790809351e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.573969052122038e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -3.808299162244566e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 1.3953841921932053e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 2.5050444435237296e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 5.325882922180281e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 5.3,
+        "native_sky_C": 5.300000000000001,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_autumn",
+        "t": 16.8,
+        "rh": 54,
+        "wind": 1.14,
+        "rad": 521,
+        "indoor_T": 24.7,
+        "indoor_RH": 94,
+        "dewpoint_c": 24.1,
+        "co2_ppm": 805,
+        "vent_heat_wm2": 91.6,
+        "rail_T": 27.2,
+        "pipe_heat_wm2": 0,
+        "crop_T": 26.3,
+        "transp_gm2_h": 253,
+        "floor_T": 25.2,
+        "sky_T": 5.3,
+        "vent_lee_pct": 84.2,
+        "vent_wind_pct": 34.2,
+        "pipe_low_c": 0,
+        "heat_em": -52.9,
+        "comparison_sky_c": 5.3,
+        "heat_em_w_m2": -52.9,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 16.2
+      }
+    },
+    "bleiswijk_winter": {
+      "effective": {
+        "id": "bleiswijk_winter",
+        "t_out_c": 8.5,
+        "rh_out_pct": 90,
+        "wind_m_s": 5.81,
+        "rad_w_m2": 159,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -58.419999999999995,
+        "comparison_sky_c": -4.2,
+        "rain": 0.0,
+        "vent_lee_pct": 12,
+        "vent_wind_pct": 0,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 66.6,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 22.00990043183224,
+        "rh_pct": 65.12036071194795,
+        "ah_gm3": 12.645969762056788,
+        "co2_ppm": 389.12734826441766,
+        "mass_C": 30.70076070571747,
+        "vent_ach": 1.4248097142857141,
+        "vent_m3_m2_h": 5.9842008,
+        "vent_lee_pct": 12.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 0.020541406142787037,
+        "plant_transpiration_g_m2_s_derived": 0.018477564518916852,
+        "nft_water_g_m2_s_derived": 0.002063841623870185,
+        "plant_transpiration_kg_m2_h_derived": 0.06651923226810068,
+        "crop_water_kg_m2_h": 0.07394906211403335,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.012293280116032817,
+        "cover_C": 9.654216610019171,
+        "sky_C": -4.199999999999999,
+        "pipe_rail_action_C": 66.6,
+        "pipe_rail_effective_C_derived": 66.6,
+        "pipe_heat_W_m2_derived": 81.5999088786255,
+        "indoor_PAR_umol_m2_s": 142.5166074074074,
+        "canopy_PAR_umol_m2_s": 142.5166074074074,
+        "solar_net_heat_W_m2": 74.09400000000001,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0010343306342015524,
+        "rh_pct": 0.0015915306149594244,
+        "ah_gm3": 0.00044378445248760556,
+        "co2_ppm": 0.0,
+        "mass_C": 0.002201834267658853,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.5857674977720615e-06,
+        "plant_transpiration_g_m2_s_derived": 1.3685783502026538e-06,
+        "nft_water_g_m2_s_derived": 2.171891475685403e-07,
+        "plant_transpiration_kg_m2_h_derived": 4.926882060732329e-06,
+        "crop_water_kg_m2_h": 5.708762991968319e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 8.52149813145367e-07,
+        "cover_C": 0.0003664945241883544,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0,
+        "pipe_heat_W_m2_derived": 0.0018941448270197725,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0010343306342015524,
+          "delta_from_prior_window": 0.0010756723780325217,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0015915306149594244,
+          "delta_from_prior_window": -0.0016552049178386596,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00044378445248760556,
+          "delta_from_prior_window": 0.0004615093945705695,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.002201834267658853,
+          "delta_from_prior_window": 0.0022904834226267212,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.5857674977720615e-06,
+          "delta_from_prior_window": 1.6491076283084438e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": -7.128640113762685e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": 1.0885420209660879e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": -3.074784000745012e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": -6.264641353226352e-06,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": -1.09194105493704e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": -4.2,
+        "native_sky_C": -4.199999999999999,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_winter",
+        "t": 8.5,
+        "rh": 90,
+        "wind": 5.81,
+        "rad": 159,
+        "indoor_T": 18,
+        "indoor_RH": 91,
+        "dewpoint_c": 16.7,
+        "co2_ppm": 795,
+        "vent_heat_wm2": 72.8,
+        "rail_T": 66.6,
+        "pipe_heat_wm2": 97.2,
+        "crop_T": 18.8,
+        "transp_gm2_h": 70,
+        "floor_T": 19.5,
+        "sky_T": -4.2,
+        "vent_lee_pct": 12,
+        "vent_wind_pct": 0,
+        "pipe_low_c": 66.6,
+        "heat_em": -58.419999999999995,
+        "comparison_sky_c": -4.2,
+        "heat_em_w_m2": -58.419999999999995,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 4.4
+      }
+    },
+    "shanghai_spring": {
+      "effective": {
+        "id": "shanghai_spring",
+        "t_out_c": 8.3,
+        "rh_out_pct": 91,
+        "wind_m_s": 7.09,
+        "rad_w_m2": 71,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -58.42,
+        "comparison_sky_c": -4.4,
+        "rain": 0.0,
+        "vent_lee_pct": 0,
+        "vent_wind_pct": 0,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 75,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 22.298231219763345,
+        "rh_pct": 66.36265288200303,
+        "ah_gm3": 13.102618734128248,
+        "co2_ppm": 365.6531989109552,
+        "mass_C": 25.82767622187349,
+        "vent_ach": 0.42857142857142855,
+        "vent_m3_m2_h": 1.8,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 0.017218722536120598,
+        "plant_transpiration_g_m2_s_derived": 0.015195120532573114,
+        "nft_water_g_m2_s_derived": 0.002023602003547485,
+        "plant_transpiration_kg_m2_h_derived": 0.05470243391726321,
+        "crop_water_kg_m2_h": 0.061987401130034155,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.014502367197625838,
+        "cover_C": 9.70168654544106,
+        "sky_C": -4.4,
+        "pipe_rail_action_C": 75,
+        "pipe_rail_effective_C_derived": 75,
+        "pipe_heat_W_m2_derived": 96.44426694409975,
+        "indoor_PAR_umol_m2_s": 63.63949135802468,
+        "canopy_PAR_umol_m2_s": 63.63949135802468,
+        "solar_net_heat_W_m2": 33.086,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0011664839818195105,
+        "rh_pct": 0.0015143925796792246,
+        "ah_gm3": 0.0005786795643381026,
+        "co2_ppm": 0.0,
+        "mass_C": 0.002331168936841266,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.6560422931403973e-06,
+        "plant_transpiration_g_m2_s_derived": 1.4292282018626284e-06,
+        "nft_water_g_m2_s_derived": 2.2681409127733518e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.1452215267047685e-06,
+        "crop_water_kg_m2_h": 5.96175225530543e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 1.3722369774891996e-06,
+        "cover_C": 0.0004228362503848615,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0,
+        "pipe_rail_effective_C_derived": 0,
+        "pipe_heat_W_m2_derived": 0.002136152026579907,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0011664839818195105,
+          "delta_from_prior_window": 0.0012130629189748277,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0015143925796792246,
+          "delta_from_prior_window": -0.0015749249788115094,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0005786795643381026,
+          "delta_from_prior_window": 0.0006017690593402847,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.002331168936841266,
+          "delta_from_prior_window": 0.0024246189308883004,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.6560422931403973e-06,
+          "delta_from_prior_window": 1.7221176919456072e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": -1.0510152819165341e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": 1.3498775643938643e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": -5.242807539218575e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": -8.264515678035877e-06,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": -1.4892303779046046e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": -4.4,
+        "native_sky_C": -4.4,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_spring",
+        "t": 8.3,
+        "rh": 91,
+        "wind": 7.09,
+        "rad": 71,
+        "indoor_T": 17.2,
+        "indoor_RH": 84,
+        "dewpoint_c": 14.7,
+        "co2_ppm": 803,
+        "vent_heat_wm2": 61.2,
+        "rail_T": 75,
+        "pipe_heat_wm2": 120.8,
+        "crop_T": 17.5,
+        "transp_gm2_h": 43,
+        "floor_T": 18.9,
+        "sky_T": -4.4,
+        "vent_lee_pct": 0,
+        "vent_wind_pct": 0,
+        "pipe_low_c": 75,
+        "heat_em": -58.42,
+        "comparison_sky_c": -4.4,
+        "heat_em_w_m2": -58.42,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 2.1
+      }
+    },
+    "shanghai_summer": {
+      "effective": {
+        "id": "shanghai_summer",
+        "t_out_c": 29.2,
+        "rh_out_pct": 69,
+        "wind_m_s": 3.96,
+        "rad_w_m2": 792,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 36.24438675402712,
+        "rh_pct": 60.72162546779817,
+        "ah_gm3": 25.60215747654511,
+        "co2_ppm": 411.3463677994888,
+        "mass_C": 78.79887279677843,
+        "vent_ach": 9.870857142857142,
+        "vent_m3_m2_h": 41.4576,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.06410313831633087,
+        "plant_transpiration_g_m2_s_derived": 0.05905703620151887,
+        "nft_water_g_m2_s_derived": 0.005046102114811994,
+        "plant_transpiration_kg_m2_h_derived": 0.21260533032546794,
+        "crop_water_kg_m2_h": 0.23077129793879111,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 27.94446542856176,
+        "sky_C": 19.1,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 36.244348277257714,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 709.8940444444444,
+        "canopy_PAR_umol_m2_s": 709.8940444444444,
+        "solar_net_heat_W_m2": 369.072,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0004934521885431309,
+        "rh_pct": 0.001131993063346215,
+        "ah_gm3": 0.00017377947794727788,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0016785584760867778,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 2.0001421448812007e-06,
+        "plant_transpiration_g_m2_s_derived": 1.7261996103842825e-06,
+        "nft_water_g_m2_s_derived": 2.739425344969182e-07,
+        "plant_transpiration_kg_m2_h_derived": 6.214318597402846e-06,
+        "crop_water_kg_m2_h": 7.200511721566771e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00014422469713082364,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0004953731165358022,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0004934521885431309,
+          "delta_from_prior_window": 0.0005132956086768559,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.001131993063346215,
+          "delta_from_prior_window": -0.0011775317548554654,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00017377947794727788,
+          "delta_from_prior_window": 0.00018076593810789632,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0016785584760867778,
+          "delta_from_prior_window": 0.0017484734489841003,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 2.0001421448812007e-06,
+          "delta_from_prior_window": 2.0805525295375382e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.350315725152541e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -5.3841383831354506e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 8.308972212489607e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 4.175213106805131e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 9.544061513322433e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 19.1,
+        "native_sky_C": 19.1,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_summer",
+        "t": 29.2,
+        "rh": 69,
+        "wind": 3.96,
+        "rad": 792,
+        "indoor_T": 34.2,
+        "indoor_RH": 91,
+        "dewpoint_c": 33,
+        "co2_ppm": 645,
+        "vent_heat_wm2": 86.4,
+        "rail_T": 37.4,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 35.5,
+        "transp_gm2_h": 503,
+        "floor_T": 34.5,
+        "sky_T": 19.1,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "heat_em_w_m2": -46.45999999999999,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 33
+      }
+    },
+    "shanghai_autumn": {
+      "effective": {
+        "id": "shanghai_autumn",
+        "t_out_c": 24.1,
+        "rh_out_pct": 58,
+        "wind_m_s": 3.68,
+        "rad_w_m2": 494,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -48.760000000000005,
+        "comparison_sky_c": 13.5,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 83.9,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 28.55404834162095,
+        "rh_pct": 59.78815665879253,
+        "ah_gm3": 16.759981908349925,
+        "co2_ppm": 411.5661774951154,
+        "mass_C": 55.36492516745679,
+        "vent_ach": 8.863184742857143,
+        "vent_m3_m2_h": 37.225375920000005,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 83.9,
+        "crop_water_g_m2_s": 0.04208046876872662,
+        "plant_transpiration_g_m2_s_derived": 0.03864582540021372,
+        "nft_water_g_m2_s_derived": 0.0034346433685129006,
+        "plant_transpiration_kg_m2_h_derived": 0.1391249714407694,
+        "crop_water_kg_m2_h": 0.15148968756741585,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 21.928409853563753,
+        "sky_C": 13.5,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 28.554002964712605,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 442.7874469135802,
+        "canopy_PAR_umol_m2_s": 442.7874469135802,
+        "solar_net_heat_W_m2": 230.204,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.000581953089881182,
+        "rh_pct": 0.0013381803009409055,
+        "ah_gm3": 0.00015807209571150338,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0017578705877738798,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.6334791063180032e-06,
+        "plant_transpiration_g_m2_s_derived": 1.4097553036954147e-06,
+        "nft_water_g_m2_s_derived": 2.2372380261868538e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.0751190933118195e-06,
+        "crop_water_kg_m2_h": 5.880524782758689e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00016448052133100077,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0005842088276004631,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.000581953089881182,
+          "delta_from_prior_window": 0.0006052859507015285,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0013381803009409055,
+          "delta_from_prior_window": -0.0013918592021582299,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00015807209571150338,
+          "delta_from_prior_window": 0.00016440765204706054,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0017578705877738798,
+          "delta_from_prior_window": 0.00182990601421551,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.6334791063180032e-06,
+          "delta_from_prior_window": 1.6989483887647205e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.2573432687522654e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -5.181889569882969e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 6.156119916056468e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 3.417920163428789e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 6.346746912744283e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 13.5,
+        "native_sky_C": 13.5,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_autumn",
+        "t": 24.1,
+        "rh": 58,
+        "wind": 3.68,
+        "rad": 494,
+        "indoor_T": 27.7,
+        "indoor_RH": 89,
+        "dewpoint_c": 26,
+        "co2_ppm": 714,
+        "vent_heat_wm2": 53.8,
+        "rail_T": 30,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 28.6,
+        "transp_gm2_h": 304,
+        "floor_T": 28.2,
+        "sky_T": 13.5,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 83.9,
+        "pipe_low_c": 0,
+        "heat_em": -48.760000000000005,
+        "comparison_sky_c": 13.5,
+        "heat_em_w_m2": -48.760000000000005,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 26.4
+      }
+    },
+    "shanghai_winter": {
+      "effective": {
+        "id": "shanghai_winter",
+        "t_out_c": 11.4,
+        "rh_out_pct": 33,
+        "wind_m_s": 6.91,
+        "rad_w_m2": 575,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -56.58,
+        "comparison_sky_c": -0.9,
+        "rain": 0.0,
+        "vent_lee_pct": 58.7,
+        "vent_wind_pct": 8.7,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 21.242736134366602,
+        "rh_pct": 47.61789916953723,
+        "ah_gm3": 8.846475581773685,
+        "co2_ppm": 407.94788542967234,
+        "mass_C": 54.21261996161482,
+        "vent_ach": 6.506513142857144,
+        "vent_m3_m2_h": 27.327355200000007,
+        "vent_lee_pct": 58.70000000000001,
+        "vent_wind_pct": 8.7,
+        "crop_water_g_m2_s": 0.04144077448992767,
+        "plant_transpiration_g_m2_s_derived": 0.038475586196951496,
+        "nft_water_g_m2_s_derived": 0.0029651882929761673,
+        "plant_transpiration_kg_m2_h_derived": 0.13851211030902538,
+        "crop_water_kg_m2_h": 0.1491867881637396,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 10.574676925746441,
+        "sky_C": -0.9000000000000004,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 21.24268074847506,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 515.3902469135802,
+        "canopy_PAR_umol_m2_s": 515.3902469135802,
+        "solar_net_heat_W_m2": 267.95,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0007103154559118252,
+        "rh_pct": 0.0010252246737465498,
+        "ah_gm3": 0.0001734288008439222,
+        "co2_ppm": 0.0,
+        "mass_C": 0.001888197260946356,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.3152054151865933e-06,
+        "plant_transpiration_g_m2_s_derived": 1.1350728652409492e-06,
+        "nft_water_g_m2_s_derived": 1.801325499499809e-07,
+        "plant_transpiration_kg_m2_h_derived": 4.086262314850764e-06,
+        "crop_water_kg_m2_h": 4.734739494666185e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00018330498043539478,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0007130704746920458,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0007103154559118252,
+          "delta_from_prior_window": 0.0007388070981697581,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0010252246737465498,
+          "delta_from_prior_window": -0.0010663726769521986,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0001734288008439222,
+          "delta_from_prior_window": 0.00018038210767912233,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.001888197260946356,
+          "delta_from_prior_window": 0.0019655966867873076,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.3152054151865933e-06,
+          "delta_from_prior_window": 1.3679350624670739e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 3.164998680915687e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -4.5488354061262726e-07,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 7.763483012013239e-08,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 3.963117002570016e-06,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 5.866926180986276e-10,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": -0.9,
+        "native_sky_C": -0.9000000000000004,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_winter",
+        "t": 11.4,
+        "rh": 33,
+        "wind": 6.91,
+        "rad": 575,
+        "indoor_T": 20.6,
+        "indoor_RH": 93,
+        "dewpoint_c": 19.7,
+        "co2_ppm": 803,
+        "vent_heat_wm2": 106.2,
+        "rail_T": 23.3,
+        "pipe_heat_wm2": 0,
+        "crop_T": 22.4,
+        "transp_gm2_h": 256,
+        "floor_T": 21.1,
+        "sky_T": -0.9,
+        "vent_lee_pct": 58.7,
+        "vent_wind_pct": 8.7,
+        "pipe_low_c": 0,
+        "heat_em": -56.58,
+        "comparison_sky_c": -0.9,
+        "heat_em_w_m2": -56.58,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 16.2
+      }
+    },
+    "riyadh_spring": {
+      "effective": {
+        "id": "riyadh_spring",
+        "t_out_c": 29.6,
+        "rh_out_pct": 12,
+        "wind_m_s": 5.16,
+        "rad_w_m2": 829,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -46,
+        "comparison_sky_c": 19.6,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 33.892862153176814,
+        "rh_pct": 26.622980705586297,
+        "ah_gm3": 9.933155088710176,
+        "co2_ppm": 412.8242554102323,
+        "mass_C": 79.06345791008665,
+        "vent_ach": 12.030857142857142,
+        "vent_m3_m2_h": 50.5296,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.08943963841979807,
+        "plant_transpiration_g_m2_s_derived": 0.08109783186476217,
+        "nft_water_g_m2_s_derived": 0.008341806555035901,
+        "plant_transpiration_kg_m2_h_derived": 0.2919521947131438,
+        "crop_water_kg_m2_h": 0.3219826983112731,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 27.752207927103875,
+        "sky_C": 19.6,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 33.89282614541883,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 743.058286419753,
+        "canopy_PAR_umol_m2_s": 743.058286419753,
+        "solar_net_heat_W_m2": 386.314,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0004617884580611076,
+        "rh_pct": 0.0003132208877119069,
+        "ah_gm3": 0.0001237894202219536,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0016460204716679527,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.7368005075096837e-06,
+        "plant_transpiration_g_m2_s_derived": 1.4989256473807444e-06,
+        "nft_water_g_m2_s_derived": 2.3787486012200043e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.396132330526271e-06,
+        "crop_water_kg_m2_h": 6.252481827062617e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00011562476004556288,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.00046358552348380044,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0004617884580611076,
+          "delta_from_prior_window": 0.0004803543119678011,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0003132208877119069,
+          "delta_from_prior_window": -0.00032581801432129964,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0001237894202219536,
+          "delta_from_prior_window": 0.00012876503657999194,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0016460204716679527,
+          "delta_from_prior_window": 0.0017145541283696275,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.7368005075096837e-06,
+          "delta_from_prior_window": 1.8066089467611013e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.1609620119988904e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -1.4602654161421924e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 5.813186465530862e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 4.0925640476530134e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 8.143855631526087e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 19.6,
+        "native_sky_C": 19.6,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_spring",
+        "t": 29.6,
+        "rh": 12,
+        "wind": 5.16,
+        "rad": 829,
+        "indoor_T": 31.3,
+        "indoor_RH": 73,
+        "dewpoint_c": 26.3,
+        "co2_ppm": 646,
+        "vent_heat_wm2": 27.9,
+        "rail_T": 34.3,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 31.4,
+        "transp_gm2_h": 652,
+        "floor_T": 31.4,
+        "sky_T": 19.6,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -46,
+        "comparison_sky_c": 19.6,
+        "heat_em_w_m2": -46,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 31.4
+      }
+    },
+    "riyadh_summer": {
+      "effective": {
+        "id": "riyadh_summer",
+        "t_out_c": 45.2,
+        "rh_out_pct": 10,
+        "wind_m_s": 8.11,
+        "rad_w_m2": 975,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 44.654592440817524,
+        "rh_pct": 21.485603965086383,
+        "ah_gm3": 13.788062406018241,
+        "co2_ppm": 414.84523290724155,
+        "mass_C": 96.14004361825457,
+        "vent_ach": 17.340857142857143,
+        "vent_m3_m2_h": 72.83160000000001,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.14565096595709026,
+        "plant_transpiration_g_m2_s_derived": 0.13029862744557477,
+        "nft_water_g_m2_s_derived": 0.015352338511515512,
+        "plant_transpiration_kg_m2_h_derived": 0.46907505880406913,
+        "crop_water_kg_m2_h": 0.524343477445525,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 43.11123422784611,
+        "sky_C": 36.7,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 44.65456616567483,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 873.9225925925924,
+        "canopy_PAR_umol_m2_s": 873.9225925925924,
+        "solar_net_heat_W_m2": 454.35,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.00033696850218944974,
+        "rh_pct": 0.00018871138792064812,
+        "ah_gm3": 0.00010377984509268856,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0015244937129779146,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 2.0991140456394497e-06,
+        "plant_transpiration_g_m2_s_derived": 1.811616167884944e-06,
+        "nft_water_g_m2_s_derived": 2.8749787774930147e-07,
+        "plant_transpiration_kg_m2_h_derived": 6.521818204374696e-06,
+        "crop_water_kg_m2_h": 7.556810564302019e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 4.824877785836179e-05,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.00033828218578690894,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.00033696850218944974,
+          "delta_from_prior_window": 0.00035053302510590356,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.00018871138792064812,
+          "delta_from_prior_window": -0.000196309612881862,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00010377984509268856,
+          "delta_from_prior_window": 0.00010795680345054848,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0015244937129779146,
+          "delta_from_prior_window": 0.00158859131356337,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 2.0991140456394497e-06,
+          "delta_from_prior_window": 2.1835990875740396e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.423642676774307e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -1.353715024521307e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 7.487392998939413e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 6.2382162184349e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 1.513222039339901e-08,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 36.7,
+        "native_sky_C": 36.7,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_summer",
+        "t": 45.2,
+        "rh": 10,
+        "wind": 8.11,
+        "rad": 975,
+        "indoor_T": 41.1,
+        "indoor_RH": 49,
+        "dewpoint_c": 29,
+        "co2_ppm": 587,
+        "vent_heat_wm2": -93.6,
+        "rail_T": 43.8,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 39.2,
+        "transp_gm2_h": 1020,
+        "floor_T": 40.7,
+        "sky_T": 36.7,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "heat_em_w_m2": -39.099999999999994,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 49.3
+      }
+    },
+    "riyadh_autumn": {
+      "effective": {
+        "id": "riyadh_autumn",
+        "t_out_c": 36.8,
+        "rh_out_pct": 20,
+        "wind_m_s": 3.5,
+        "rad_w_m2": 892,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -42.77999999999999,
+        "comparison_sky_c": 27.5,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 40.33657159431254,
+        "rh_pct": 35.854615033184665,
+        "ah_gm3": 18.60672077431991,
+        "co2_ppm": 410.2966436479583,
+        "mass_C": 87.8717219984348,
+        "vent_ach": 9.042857142857143,
+        "vent_m3_m2_h": 37.980000000000004,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.10475798225232397,
+        "plant_transpiration_g_m2_s_derived": 0.09461513972707429,
+        "nft_water_g_m2_s_derived": 0.010142842525249676,
+        "plant_transpiration_kg_m2_h_derived": 0.3406145030174675,
+        "crop_water_kg_m2_h": 0.37712873610836634,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 34.71258161586999,
+        "sky_C": 27.5,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 40.33653326063542,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 799.5271308641975,
+        "canopy_PAR_umol_m2_s": 799.5271308641975,
+        "solar_net_heat_W_m2": 415.672,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0004916137276680388,
+        "rh_pct": 0.0004525604492826574,
+        "ah_gm3": 0.0002222774176807718,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0016809333545637628,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 2.343557931633322e-06,
+        "plant_transpiration_g_m2_s_derived": 2.0225806445089978e-06,
+        "nft_water_g_m2_s_derived": 3.209772871260591e-07,
+        "plant_transpiration_kg_m2_h_derived": 7.281290320237943e-06,
+        "crop_water_kg_m2_h": 8.436808553891062e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00013537390388052017,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0004935311771205875,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0004916137276680388,
+          "delta_from_prior_window": 0.0005114094965321669,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0004525604492826574,
+          "delta_from_prior_window": -0.0004707899061102694,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0002222774176807718,
+          "delta_from_prior_window": 0.00023122567900557556,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0016809333545637628,
+          "delta_from_prior_window": 0.0017514063126924384,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 2.343557931633322e-06,
+          "delta_from_prior_window": 2.437900845767005e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 3.2624724397578575e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -2.991890688974763e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 1.4810125286146558e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 5.819369798132357e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 1.5579173229252063e-08,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 27.5,
+        "native_sky_C": 27.5,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_autumn",
+        "t": 36.8,
+        "rh": 20,
+        "wind": 3.5,
+        "rad": 892,
+        "indoor_T": 38.5,
+        "indoor_RH": 80,
+        "dewpoint_c": 34.9,
+        "co2_ppm": 749,
+        "vent_heat_wm2": 23.6,
+        "rail_T": 41.5,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 38.6,
+        "transp_gm2_h": 715,
+        "floor_T": 38.5,
+        "sky_T": 27.5,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -42.77999999999999,
+        "comparison_sky_c": 27.5,
+        "heat_em_w_m2": -42.77999999999999,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 23.8
+      }
+    },
+    "riyadh_winter": {
+      "effective": {
+        "id": "riyadh_winter",
+        "t_out_c": 22.1,
+        "rh_out_pct": 28,
+        "wind_m_s": 3.39,
+        "rad_w_m2": 699,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -50.14000000000001,
+        "comparison_sky_c": 11.2,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 72.6,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 29.30429029501592,
+        "rh_pct": 41.40374434347743,
+        "ah_gm3": 12.090884097695572,
+        "co2_ppm": 409.69708781444064,
+        "mass_C": 67.85319128967126,
+        "vent_ach": 8.037735342857143,
+        "vent_m3_m2_h": 33.75848844,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 72.6,
+        "crop_water_g_m2_s": 0.06212687075034882,
+        "plant_transpiration_g_m2_s_derived": 0.05691303058373047,
+        "nft_water_g_m2_s_derived": 0.005213840166618348,
+        "plant_transpiration_kg_m2_h_derived": 0.2048869101014297,
+        "crop_water_kg_m2_h": 0.22365673470125574,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 20.61807353378094,
+        "sky_C": 11.2,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 29.304243454772003,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 626.535274074074,
+        "canopy_PAR_umol_m2_s": 626.535274074074,
+        "solar_net_heat_W_m2": 325.73400000000004,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0006007137688932573,
+        "rh_pct": 0.0007250022218414642,
+        "ah_gm3": 0.00018302906790879092,
+        "co2_ppm": 0.0,
+        "mass_C": 0.001783471571442874,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.7150658258094365e-06,
+        "plant_transpiration_g_m2_s_derived": 1.480167781009456e-06,
+        "nft_water_g_m2_s_derived": 2.3489804479737836e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.328604011645144e-06,
+        "crop_water_kg_m2_h": 6.174236972911196e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.0001847795604206226,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0006030492720441316,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0006007137688932573,
+          "delta_from_prior_window": 0.0006248491394487132,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0007250022218414642,
+          "delta_from_prior_window": -0.000754145074907342,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00018302906790879092,
+          "delta_from_prior_window": 0.0001903802372886787,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.001783471571442874,
+          "delta_from_prior_window": 0.001857271233177471,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.7150658258094365e-06,
+          "delta_from_prior_window": 1.7839482474787949e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.043415864960707e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -2.4572224504026963e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 6.252223343494734e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 3.0036846013103968e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 5.843003421379667e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 11.2,
+        "native_sky_C": 11.2,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_winter",
+        "t": 22.1,
+        "rh": 28,
+        "wind": 3.39,
+        "rad": 699,
+        "indoor_T": 27.1,
+        "indoor_RH": 85,
+        "dewpoint_c": 24.7,
+        "co2_ppm": 697,
+        "vent_heat_wm2": 74.7,
+        "rail_T": 30.1,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 28.3,
+        "transp_gm2_h": 440,
+        "floor_T": 27.5,
+        "sky_T": 11.2,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 72.6,
+        "pipe_low_c": 0,
+        "heat_em": -50.14000000000001,
+        "comparison_sky_c": 11.2,
+        "heat_em_w_m2": -50.14000000000001,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 26
+      }
+    },
+    "bleiswijk_summer_humidity_plus10": {
+      "effective": {
+        "id": "bleiswijk_summer_humidity_plus10",
+        "t_out_c": 19,
+        "rh_out_pct": 68,
+        "wind_m_s": 1.58,
+        "rad_w_m2": 615,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -51.98,
+        "comparison_sky_c": 7.7,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 58.5,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 29.59941287815349,
+        "rh_pct": 63.1773325744454,
+        "ah_gm3": 18.747255800579016,
+        "co2_ppm": 403.4684418717256,
+        "mass_C": 63.21734589095214,
+        "vent_ach": 4.837616142857142,
+        "vent_m3_m2_h": 20.317987799999997,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 58.5,
+        "crop_water_g_m2_s": 0.04547647891698241,
+        "plant_transpiration_g_m2_s_derived": 0.04214711809521412,
+        "nft_water_g_m2_s_derived": 0.003329360821768291,
+        "plant_transpiration_kg_m2_h_derived": 0.15172962514277083,
+        "crop_water_kg_m2_h": 0.16371532410113668,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.002211132071160268,
+        "cover_C": 18.452342313684017,
+        "sky_C": 7.699999999999999,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 29.599353098288557,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 551.2434814814815,
+        "canopy_PAR_umol_m2_s": 551.2434814814815,
+        "solar_net_heat_W_m2": 286.59000000000003,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0007666594038653329,
+        "rh_pct": 0.0013855295414657576,
+        "ah_gm3": 0.00036822060500796283,
+        "co2_ppm": 0.0,
+        "mass_C": 0.001951451126494419,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.9265855169744994e-06,
+        "plant_transpiration_g_m2_s_derived": 1.6627174109981602e-06,
+        "nft_water_g_m2_s_derived": 2.6386810597156876e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.985782679601703e-06,
+        "crop_water_kg_m2_h": 6.935707861088769e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 1.4866981894829864e-07,
+        "cover_C": 0.00024889241192838085,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.000769641833120005,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0007666594038653329,
+          "delta_from_prior_window": 0.0007974743174123944,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0013855295414657576,
+          "delta_from_prior_window": -0.0014412559104641787,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00036822060500796283,
+          "delta_from_prior_window": 0.00038301333886892053,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.001951451126494419,
+          "delta_from_prior_window": 0.002032108748501571,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.9265855169744994e-06,
+          "delta_from_prior_window": 2.0039872943022896e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.3492450047513103e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -4.227952572932736e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 1.1335686700419956e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 2.7376543805246456e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 5.906551095447021e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 7.7,
+        "native_sky_C": 7.699999999999999,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_summer_humidity_plus10",
+        "t": 19,
+        "rh": 68,
+        "wind": 1.58,
+        "rad": 615,
+        "indoor_T": 26.4,
+        "indoor_RH": 94,
+        "dewpoint_c": 25.7,
+        "co2_ppm": 738,
+        "vent_heat_wm2": 103.6,
+        "rail_T": 29.3,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 28.1,
+        "transp_gm2_h": 317,
+        "floor_T": 26.9,
+        "sky_T": 7.7,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 58.5,
+        "pipe_low_c": 0,
+        "heat_em": -51.98,
+        "comparison_sky_c": 7.7,
+        "heat_em_w_m2": -51.98,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 23.3
+      }
+    },
+    "bleiswijk_summer_wind_plus2": {
+      "effective": {
+        "id": "bleiswijk_summer_wind_plus2",
+        "t_out_c": 19,
+        "rh_out_pct": 58,
+        "wind_m_s": 3.58,
+        "rad_w_m2": 615,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -51.98,
+        "comparison_sky_c": 7.7,
+        "rain": 0.0,
+        "vent_lee_pct": 97,
+        "vent_wind_pct": 47,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 27.20829853142731,
+        "rh_pct": 56.86314555568886,
+        "ah_gm3": 14.803726279147241,
+        "co2_ppm": 409.1802311162912,
+        "mass_C": 61.30499151888274,
+        "vent_ach": 7.391408571428572,
+        "vent_m3_m2_h": 31.043916000000003,
+        "vent_lee_pct": 97.0,
+        "vent_wind_pct": 47.0,
+        "crop_water_g_m2_s": 0.04615159692468596,
+        "plant_transpiration_g_m2_s_derived": 0.04272977090558762,
+        "nft_water_g_m2_s_derived": 0.003421826019098343,
+        "plant_transpiration_kg_m2_h_derived": 0.15382717526011544,
+        "crop_water_kg_m2_h": 0.16614574892886946,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 17.726603436949652,
+        "sky_C": 7.699999999999999,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 27.208248595976112,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 551.2434814814815,
+        "canopy_PAR_umol_m2_s": 551.2434814814815,
+        "solar_net_heat_W_m2": 286.59000000000003,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0006404116459641784,
+        "rh_pct": 0.001285317462070168,
+        "ah_gm3": 0.00018911584387737435,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0018207227192448272,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.6294614347614478e-06,
+        "plant_transpiration_g_m2_s_derived": 1.406287898596259e-06,
+        "nft_water_g_m2_s_derived": 2.2317353616518876e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.062636434932655e-06,
+        "crop_water_kg_m2_h": 5.866061165149539e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00019672306321183441,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.000642898567424055,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0006404116459641784,
+          "delta_from_prior_window": 0.0006661210720437793,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.001285317462070168,
+          "delta_from_prior_window": -0.0013369439721202525,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00018911584387737435,
+          "delta_from_prior_window": 0.0001967050431002093,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0018207227192448272,
+          "delta_from_prior_window": 0.0018957243230204313,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.6294614347614478e-06,
+          "delta_from_prior_window": 1.6948502436775481e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 1.6965387814593669e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -3.396557154644597e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 5.031878878014595e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 2.345054129904156e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 4.32268042194206e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 7.7,
+        "native_sky_C": 7.699999999999999,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "bleiswijk_summer_wind_plus2",
+        "t": 19,
+        "rh": 58,
+        "wind": 3.58,
+        "rad": 615,
+        "indoor_T": 25.8,
+        "indoor_RH": 92,
+        "dewpoint_c": 24.8,
+        "co2_ppm": 736,
+        "vent_heat_wm2": 95.7,
+        "rail_T": 28.7,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 27.4,
+        "transp_gm2_h": 327,
+        "floor_T": 26.3,
+        "sky_T": 7.7,
+        "vent_lee_pct": 97,
+        "vent_wind_pct": 47,
+        "pipe_low_c": 0,
+        "heat_em": -51.98,
+        "comparison_sky_c": 7.7,
+        "heat_em_w_m2": -51.98,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 23.4
+      }
+    },
+    "shanghai_summer_humidity_plus10": {
+      "effective": {
+        "id": "shanghai_summer_humidity_plus10",
+        "t_out_c": 29.2,
+        "rh_out_pct": 79,
+        "wind_m_s": 3.96,
+        "rad_w_m2": 792,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 36.697515393746215,
+        "rh_pct": 65.33438394795328,
+        "ah_gm3": 28.1967622474704,
+        "co2_ppm": 411.3463677994888,
+        "mass_C": 79.16138991533731,
+        "vent_ach": 9.870857142857142,
+        "vent_m3_m2_h": 41.4576,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.06054328405754501,
+        "plant_transpiration_g_m2_s_derived": 0.05598474503947891,
+        "nft_water_g_m2_s_derived": 0.004558539018066104,
+        "plant_transpiration_kg_m2_h_derived": 0.20154508214212408,
+        "crop_water_kg_m2_h": 0.21795582260716204,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 28.009093698419395,
+        "sky_C": 19.1,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 36.69747719205075,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 709.8940444444444,
+        "canopy_PAR_umol_m2_s": 709.8940444444444,
+        "solar_net_heat_W_m2": 369.072,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.0004899243854552537,
+        "rh_pct": 0.0012361216377740902,
+        "ah_gm3": 0.0001760024711607855,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0016751003549728694,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 2.0257279851054744e-06,
+        "plant_transpiration_g_m2_s_derived": 1.7482811747113192e-06,
+        "nft_water_g_m2_s_derived": 2.774468103967573e-07,
+        "plant_transpiration_kg_m2_h_derived": 6.293812228969076e-06,
+        "crop_water_kg_m2_h": 7.292620746363054e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00014393858814187865,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0004918316553101931,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.0004899243854552537,
+          "delta_from_prior_window": 0.00050962648045072,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0012361216377740902,
+          "delta_from_prior_window": -0.001285850508566,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.0001760024711607855,
+          "delta_from_prior_window": 0.0001830785196794693,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0016751003549728694,
+          "delta_from_prior_window": 0.001744886438146409,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 2.0257279851054744e-06,
+          "delta_from_prior_window": 2.1071694761842785e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.324855799429315e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -5.8583656539212825e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 8.384054517307504e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 4.158624510353093e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 9.630296393670079e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 19.1,
+        "native_sky_C": 19.1,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_summer_humidity_plus10",
+        "t": 29.2,
+        "rh": 79,
+        "wind": 3.96,
+        "rad": 792,
+        "indoor_T": 34.7,
+        "indoor_RH": 93,
+        "dewpoint_c": 34,
+        "co2_ppm": 641,
+        "vent_heat_wm2": 96.7,
+        "rail_T": 38,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 36.2,
+        "transp_gm2_h": 485,
+        "floor_T": 35.1,
+        "sky_T": 19.1,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "heat_em_w_m2": -46.45999999999999,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 33.9
+      }
+    },
+    "shanghai_summer_wind_plus2": {
+      "effective": {
+        "id": "shanghai_summer_wind_plus2",
+        "t_out_c": 29.2,
+        "rh_out_pct": 69,
+        "wind_m_s": 5.96,
+        "rad_w_m2": 792,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 35.115451911902426,
+        "rh_pct": 60.35246794031055,
+        "ah_gm3": 24.002294442618414,
+        "co2_ppm": 413.658995391888,
+        "mass_C": 77.89602088669315,
+        "vent_ach": 13.470857142857144,
+        "vent_m3_m2_h": 56.577600000000004,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.06233872591677632,
+        "plant_transpiration_g_m2_s_derived": 0.05753428042915362,
+        "nft_water_g_m2_s_derived": 0.004804445487622692,
+        "plant_transpiration_kg_m2_h_derived": 0.20712340954495306,
+        "crop_water_kg_m2_h": 0.22441941330039475,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 27.815166715692257,
+        "sky_C": 19.1,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 35.11541885829315,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 709.8940444444444,
+        "canopy_PAR_umol_m2_s": 709.8940444444444,
+        "solar_net_heat_W_m2": 369.072,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.00042390339726949833,
+        "rh_pct": 0.0010563117200135252,
+        "ah_gm3": 0.00010876060415299094,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0016065226271138044,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.7087024399495276e-06,
+        "plant_transpiration_g_m2_s_derived": 1.4746759342335047e-06,
+        "nft_water_g_m2_s_derived": 2.3402650571428818e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.308833363248944e-06,
+        "crop_water_kg_m2_h": 6.151328783815524e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 0.00010530353905480183,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.00042555194308135924,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.00042390339726949833,
+          "delta_from_prior_window": 0.0004409383682286716,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0010563117200135252,
+          "delta_from_prior_window": -0.001098774786953527,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00010876060415299094,
+          "delta_from_prior_window": 0.00011313026215020727,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0016065226271138044,
+          "delta_from_prior_window": 0.0016733186621422647,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.7087024399495276e-06,
+          "delta_from_prior_window": 1.7773520421260347e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 1.8576315952145706e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -4.624938675590329e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 4.782168439021461e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 3.8215805417962656e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 7.503705115596837e-09,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 19.1,
+        "native_sky_C": 19.1,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "shanghai_summer_wind_plus2",
+        "t": 29.2,
+        "rh": 69,
+        "wind": 5.96,
+        "rad": 792,
+        "indoor_T": 33.4,
+        "indoor_RH": 89,
+        "dewpoint_c": 31.9,
+        "co2_ppm": 606,
+        "vent_heat_wm2": 81.5,
+        "rail_T": 36.6,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 34.6,
+        "transp_gm2_h": 512,
+        "floor_T": 33.7,
+        "sky_T": 19.1,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -46.45999999999999,
+        "comparison_sky_c": 19.1,
+        "heat_em_w_m2": -46.45999999999999,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 39.5
+      }
+    },
+    "riyadh_summer_humidity_plus10": {
+      "effective": {
+        "id": "riyadh_summer_humidity_plus10",
+        "t_out_c": 45.2,
+        "rh_out_pct": 20,
+        "wind_m_s": 8.11,
+        "rad_w_m2": 975,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 45.35403292446765,
+        "rh_pct": 30.043832271517807,
+        "ah_gm3": 19.942336689601827,
+        "co2_ppm": 414.84523290724155,
+        "mass_C": 96.69961831277094,
+        "vent_ach": 17.340857142857143,
+        "vent_m3_m2_h": 72.83160000000001,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.1368627553978965,
+        "plant_transpiration_g_m2_s_derived": 0.1227140636774035,
+        "nft_water_g_m2_s_derived": 0.014148691720492991,
+        "plant_transpiration_kg_m2_h_derived": 0.4417706292386526,
+        "crop_water_kg_m2_h": 0.4927059194324274,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 43.21636987954182,
+        "sky_C": 36.7,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 45.354007075205246,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 873.9225925925924,
+        "canopy_PAR_umol_m2_s": 873.9225925925924,
+        "solar_net_heat_W_m2": 454.35,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.00033150674187965024,
+        "rh_pct": 0.0003213203084655447,
+        "ah_gm3": 0.00010506332669280027,
+        "co2_ppm": 0.0,
+        "mass_C": 0.001519063856790126,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 2.125074515468839e-06,
+        "plant_transpiration_g_m2_s_derived": 1.8340210519718347e-06,
+        "nft_water_g_m2_s_derived": 2.9105346350047356e-07,
+        "plant_transpiration_kg_m2_h_derived": 6.602475787098605e-06,
+        "crop_water_kg_m2_h": 7.650268255665615e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 5.206203618968175e-05,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.00033279914454453774,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.00033150674187965024,
+          "delta_from_prior_window": 0.00034485150028729095,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.0003213203084655447,
+          "delta_from_prior_window": -0.0003342580261715966,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 0.00010506332669280027,
+          "delta_from_prior_window": 0.00010929199088849373,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.001519063856790126,
+          "delta_from_prior_window": 0.0015829505715316827,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 2.125074515468839e-06,
+          "delta_from_prior_window": 2.210605381053332e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.3684029173409726e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -2.2921353703964087e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 7.529281802476362e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 6.194135721671046e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 1.5216870874468214e-08,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 36.7,
+        "native_sky_C": 36.7,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_summer_humidity_plus10",
+        "t": 45.2,
+        "rh": 20,
+        "wind": 8.11,
+        "rad": 975,
+        "indoor_T": 41.1,
+        "indoor_RH": 61,
+        "dewpoint_c": 32.8,
+        "co2_ppm": 588,
+        "vent_heat_wm2": -91.8,
+        "rail_T": 43.8,
+        "pipe_heat_wm2": 0,
+        "crop_T": 39.3,
+        "transp_gm2_h": 1017,
+        "floor_T": 40.8,
+        "sky_T": 36.7,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "heat_em_w_m2": -39.099999999999994,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 49.2
+      }
+    },
+    "riyadh_summer_wind_plus2": {
+      "effective": {
+        "id": "riyadh_summer_wind_plus2",
+        "t_out_c": 45.2,
+        "rh_out_pct": 10,
+        "wind_m_s": 10.11,
+        "rad_w_m2": 975,
+        "par_out_umol_m2_s": null,
+        "heat_em_w_m2": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "rain": 0.0,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "pipe_low_c": 0,
+        "flow_boundary_m3_m2_h": null,
+        "heating_sp_c": 18.0,
+        "vent_lee_sp_c": 21.0,
+        "vent_wind_sp_c": 22.5,
+        "min_lee_vent_pct": 0.0,
+        "min_pipe_c": 0.0,
+        "hd_sp_g_m3": 0,
+        "co2_dose_kg_m2_5min": 0.0,
+        "density_heads_m2_bed": 25.0,
+        "lai": 2.0
+      },
+      "mode": "fixed",
+      "dynamic_crop": false,
+      "steady": true,
+      "research_area_ratio_override": 1.0,
+      "initial_t_rh_co2": [
+        20.0,
+        70.0,
+        420.0
+      ],
+      "integration_hours": 336,
+      "tail_hours": 6,
+      "tail_mean": {
+        "t_air_C": 44.60305543060712,
+        "rh_pct": 19.746348911856536,
+        "ah_gm3": 12.640345090780817,
+        "co2_ppm": 415.7314030103722,
+        "mass_C": 96.0989604956315,
+        "vent_ach": 20.94085714285714,
+        "vent_m3_m2_h": 87.9516,
+        "vent_lee_pct": 100.0,
+        "vent_wind_pct": 100.0,
+        "crop_water_g_m2_s": 0.1478485390999484,
+        "plant_transpiration_g_m2_s_derived": 0.13219521760178024,
+        "nft_water_g_m2_s_derived": 0.01565332149816816,
+        "plant_transpiration_kg_m2_h_derived": 0.4759027833664089,
+        "crop_water_kg_m2_h": 0.5322547407598143,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 43.32955576359716,
+        "sky_C": 36.7,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 44.60303184245379,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 873.9225925925924,
+        "canopy_PAR_umol_m2_s": 873.9225925925924,
+        "solar_net_heat_W_m2": 454.35,
+        "neighbor_buffer_C": 19.406498515864996,
+        "LAI": 1.9999999999999998,
+        "RH_report_clipped": 0
+      },
+      "tail_span": {
+        "t_air_C": 0.00030250941551202004,
+        "rh_pct": 0.00016689151208737485,
+        "ah_gm3": 7.831753841358591e-05,
+        "co2_ppm": 0.0,
+        "mass_C": 0.0014888399182098055,
+        "vent_ach": 0.0,
+        "vent_m3_m2_h": 0.0,
+        "vent_lee_pct": 0.0,
+        "vent_wind_pct": 0.0,
+        "crop_water_g_m2_s": 1.913090840466314e-06,
+        "plant_transpiration_g_m2_s_derived": 1.6510709860972916e-06,
+        "nft_water_g_m2_s_derived": 2.6201985438636943e-07,
+        "plant_transpiration_kg_m2_h_derived": 5.943855549972454e-06,
+        "crop_water_kg_m2_h": 6.88712702567873e-06,
+        "fog_evap_g_m2_s_derived": 0.0,
+        "condensation_g_m2_s": 0.0,
+        "cover_C": 3.658609437451332e-05,
+        "sky_C": 0.0,
+        "pipe_rail_action_C": 0.0,
+        "pipe_rail_effective_C_derived": 0.0003036882002120933,
+        "pipe_heat_W_m2_derived": 0.0,
+        "indoor_PAR_umol_m2_s": 0.0,
+        "canopy_PAR_umol_m2_s": 0.0,
+        "solar_net_heat_W_m2": 0.0,
+        "neighbor_buffer_C": 0.004610129466854573,
+        "LAI": 0.0,
+        "RH_report_clipped": 0
+      },
+      "step_count": 4032,
+      "tail_convergence": {
+        "t_air_C": {
+          "span": 0.00030250941551202004,
+          "delta_from_prior_window": 0.0003146828328581819,
+          "limit": 0.05,
+          "pass": true
+        },
+        "rh_pct": {
+          "span": 0.00016689151208737485,
+          "delta_from_prior_window": -0.00017360886088724214,
+          "limit": 0.2,
+          "pass": true
+        },
+        "ah_gm3": {
+          "span": 7.831753841358591e-05,
+          "delta_from_prior_window": 8.146870733760636e-05,
+          "limit": 0.05,
+          "pass": true
+        },
+        "mass_C": {
+          "span": 0.0014888399182098055,
+          "delta_from_prior_window": 0.0015513977983800942,
+          "limit": 0.075,
+          "pass": true
+        },
+        "vent_ach": {
+          "span": 0.0,
+          "delta_from_prior_window": 0.0,
+          "limit": 0.075,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "span": 1.913090840466314e-06,
+          "delta_from_prior_window": 1.990065189472201e-06,
+          "limit": 0.0005,
+          "pass": true
+        }
+      },
+      "alternative_initial_cross_check": {
+        "t_air_C": {
+          "delta": 2.0859999239064564e-06,
+          "limit": 0.1,
+          "pass": true
+        },
+        "rh_pct": {
+          "delta": -1.1483634771991547e-06,
+          "limit": 0.4,
+          "pass": true
+        },
+        "ah_gm3": {
+          "delta": 5.416269388547335e-07,
+          "limit": 0.1,
+          "pass": true
+        },
+        "mass_C": {
+          "delta": 5.965420992026793e-05,
+          "limit": 0.15,
+          "pass": true
+        },
+        "vent_ach": {
+          "delta": 0.0,
+          "limit": 0.15,
+          "pass": true
+        },
+        "crop_water_g_m2_s": {
+          "delta": 1.3223154987640484e-08,
+          "limit": 0.001,
+          "pass": true
+        }
+      },
+      "inputs_assumptions": {
+        "outdoor_PAR": "approximated 2.05 x global W/m2",
+        "sky_longwave": "equivalent requested comparison sky temperature, not observed",
+        "comparison_sky_C": 36.7,
+        "native_sky_C": 36.7,
+        "requested_sky_matched": true,
+        "flow_equivalent": "native model"
+      },
+      "source": {
+        "id": "riyadh_summer_wind_plus2",
+        "t": 45.2,
+        "rh": 10,
+        "wind": 10.11,
+        "rad": 975,
+        "indoor_T": 41.1,
+        "indoor_RH": 44,
+        "dewpoint_c": 26.9,
+        "co2_ppm": 560,
+        "vent_heat_wm2": -105.2,
+        "rail_T": 43.8,
+        "pipe_heat_wm2": 0.1,
+        "crop_T": 39.1,
+        "transp_gm2_h": 1038,
+        "floor_T": 40.8,
+        "sky_T": 36.7,
+        "vent_lee_pct": 100,
+        "vent_wind_pct": 100,
+        "pipe_low_c": 0,
+        "heat_em": -39.099999999999994,
+        "comparison_sky_c": 36.7,
+        "heat_em_w_m2": -39.099999999999994,
+        "en_screen_pct": 0,
+        "blackout_screen_pct": 0,
+        "led_pct": 0,
+        "hd_sp_g_m3": 0,
+        "kassim_flow_not_used_m3_m2_h": 58.9
+      }
+    }
+  }
+}

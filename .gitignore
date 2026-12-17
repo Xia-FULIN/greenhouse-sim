@@ -1,0 +1,42 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.analysis_venv/
+.env
+
+# Local runtime outputs and third-party archives
+greenhouse-reference-archive/
+reference_archive/
+third_party/
+*.log
+tmp/
+temp/
+docs/results/generated/
+
+# Large generated outputs, datasets, static site builds, and packaging metadata
+*.egg-info/
+outputs/
+docs/results/
+# Ignore generated pages by default, but keep the standalone 3D runtime deployable.
+docs/site/*
+!docs/site/vendor/
+docs/site/vendor/*
+!docs/site/vendor/three.module.min.js
+!docs/site/vendor/OrbitControls.js
+!docs/site/vendor/GLTFLoader.js
+!docs/site/vendor/THREE-LICENSE.txt
+!docs/site/vendor/outdoor_ibl_1k.hdr
+!docs/site/vendor/agc_weather_24h.json
+!docs/site/utils/
+docs/site/utils/*
+!docs/site/utils/BufferGeometryUtils.js
+sites/
+autonomous_greenhouse_challenge4_timeseries/
+agc_editions_1_2_3/
+challenge documents/
+
+

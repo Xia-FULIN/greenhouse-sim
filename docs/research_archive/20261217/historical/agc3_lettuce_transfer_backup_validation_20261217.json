@@ -1,0 +1,760 @@
+{
+  "mode": "observed-input, known harvest date; no target labels enter prediction",
+  "include_harvest_day": false,
+  "pooled_non_reference": {
+    "reference_fresh_constant": {
+      "n": 10,
+      "mape_pct": 29.27,
+      "mae_g": 80.36,
+      "bias_g": -40.14
+    },
+    "stock_unfitted": {
+      "n": 10,
+      "mape_pct": 48.96,
+      "mae_g": 160.67,
+      "bias_g": -160.67
+    },
+    "stock_fit_ref_fresh": {
+      "n": 10,
+      "mape_pct": 37.52,
+      "mae_g": 93.26,
+      "bias_g": 23.5
+    },
+    "ref_dry_constant_dm": {
+      "n": 10,
+      "mape_pct": 38.79,
+      "mae_g": 95.56,
+      "bias_g": 32.54
+    },
+    "ref_dry_bounded_dm": {
+      "n": 10,
+      "mape_pct": 38.33,
+      "mae_g": 94.99,
+      "bias_g": 27.69
+    },
+    "ref_dry_bounded_dm_vpd": {
+      "n": 10,
+      "mape_pct": 40.78,
+      "mae_g": 101.34,
+      "bias_g": 28.73
+    }
+  },
+  "target_seasons": {
+    "winter": {
+      "trained_only_on": "summer_reference",
+      "fit": {
+        "reference_fresh": 271.18055555555554,
+        "reference_paired_dm": 0.03916256157635468,
+        "reference_dry_proxy": 10.620125205254515,
+        "reference_paired_n": 10,
+        "stock_gain": 0.1942733192443848,
+        "dry_gain": 0.20631292343139646,
+        "vpd_gain": 0.21307241439819335,
+        "bound_hits": [
+          null,
+          null,
+          null
+        ],
+        "reference_model_dm": 0.036883761028564346
+      },
+      "scores": {
+        "reference_fresh_constant": {
+          "n": 5,
+          "mape_pct": 30.0,
+          "mae_g": 53.29,
+          "bias_g": 27.14
+        },
+        "stock_unfitted": {
+          "n": 5,
+          "mape_pct": 34.47,
+          "mae_g": 91.07,
+          "bias_g": -91.07
+        },
+        "stock_fit_ref_fresh": {
+          "n": 5,
+          "mape_pct": 55.46,
+          "mae_g": 116.75,
+          "bias_g": 116.75
+        },
+        "ref_dry_constant_dm": {
+          "n": 5,
+          "mape_pct": 59.77,
+          "mae_g": 128.1,
+          "bias_g": 128.1
+        },
+        "ref_dry_bounded_dm": {
+          "n": 5,
+          "mape_pct": 57.71,
+          "mae_g": 122.68,
+          "bias_g": 122.68
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "n": 5,
+          "mape_pct": 61.14,
+          "mae_g": 130.07,
+          "bias_g": 130.07
+        }
+      }
+    },
+    "summer": {
+      "trained_only_on": "winter_reference",
+      "fit": {
+        "reference_fresh": 256.67625,
+        "reference_paired_dm": 0.03407885787006224,
+        "reference_dry_proxy": 8.747233442370563,
+        "reference_paired_n": 10,
+        "stock_gain": 0.17917680740356445,
+        "dry_gain": 0.1654792594909668,
+        "vpd_gain": 0.16620061874389647,
+        "bound_hits": [
+          null,
+          null,
+          null
+        ],
+        "reference_model_dm": 0.036888485853756536
+      },
+      "scores": {
+        "reference_fresh_constant": {
+          "n": 5,
+          "mape_pct": 28.54,
+          "mae_g": 107.42,
+          "bias_g": -107.42
+        },
+        "stock_unfitted": {
+          "n": 5,
+          "mape_pct": 63.44,
+          "mae_g": 230.27,
+          "bias_g": -230.27
+        },
+        "stock_fit_ref_fresh": {
+          "n": 5,
+          "mape_pct": 19.59,
+          "mae_g": 69.76,
+          "bias_g": -69.76
+        },
+        "ref_dry_constant_dm": {
+          "n": 5,
+          "mape_pct": 17.81,
+          "mae_g": 63.02,
+          "bias_g": -63.02
+        },
+        "ref_dry_bounded_dm": {
+          "n": 5,
+          "mape_pct": 18.95,
+          "mae_g": 67.29,
+          "bias_g": -67.29
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "n": 5,
+          "mape_pct": 20.43,
+          "mae_g": 72.61,
+          "bias_g": -72.61
+        }
+      }
+    }
+  },
+  "minimum_complete_observation_pct": 99.7,
+  "minimum_paired_dry_count": 0,
+  "teams": [
+    {
+      "season": "winter",
+      "team": "cva",
+      "scored": true,
+      "coverage_pct": 99.76,
+      "accepted_steps": 12354,
+      "expected_steps": 12384,
+      "invalid_rows": 30,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-17T23:55:00.019000",
+      "harvest_date": "2022-03-18",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 319.522,
+      "observed_paired_dm": 0.0459487469380064,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 171.107,
+          "dry_g": 6.498115477707877,
+          "dm": 0.03797685486525306
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 404.828,
+          "dry_g": 15.374099589633584,
+          "dm": 0.03797685486525306
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 417.018,
+          "dry_g": 16.331486985800087,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 411.278,
+          "dry_g": 16.331486985800087,
+          "dm": 0.03970910849469904
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 423.078,
+          "dry_g": 16.80003078858354,
+          "dm": 0.03970910849469904
+        }
+      }
+    },
+    {
+      "season": "winter",
+      "team": "digital-cucumbers",
+      "scored": true,
+      "coverage_pct": 99.7,
+      "accepted_steps": 10050,
+      "expected_steps": 10080,
+      "invalid_rows": 30,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-09T23:55:00.019000",
+      "harvest_date": "2022-03-10",
+      "fresh_n": 72,
+      "dry_pairs": 0,
+      "observed_fresh_g": 138.543,
+      "observed_paired_dm": null,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 102.007,
+          "dry_g": 3.715285577386796,
+          "dm": 0.036421899397095676
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 254.472,
+          "dry_g": 9.268340318136595,
+          "dm": 0.036421899397095676
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 251.266,
+          "dry_g": 9.840202008950346,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 252.756,
+          "dry_g": 9.840202008950346,
+          "dm": 0.03893163076062034
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 260.92,
+          "dry_g": 10.1580599243169,
+          "dm": 0.03893163076062034
+        }
+      }
+    },
+    {
+      "season": "winter",
+      "team": "koala",
+      "scored": true,
+      "coverage_pct": 99.74,
+      "accepted_steps": 11490,
+      "expected_steps": 11520,
+      "invalid_rows": 30,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-14T23:55:00.019000",
+      "harvest_date": "2022-03-15",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 288.218,
+      "observed_paired_dm": 0.04290414286725611,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 179.563,
+          "dry_g": 6.867112498273698,
+          "dm": 0.03824348928338434
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 415.822,
+          "dry_g": 15.902488268973075,
+          "dm": 0.03824348928338434
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 431.186,
+          "dry_g": 16.88636253202907,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 423.829,
+          "dry_g": 16.88636253202907,
+          "dm": 0.03984242570376467
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 434.706,
+          "dry_g": 17.319734089255988,
+          "dm": 0.03984242570376467
+        }
+      }
+    },
+    {
+      "season": "winter",
+      "team": "monday-lettuce",
+      "scored": true,
+      "coverage_pct": 99.75,
+      "accepted_steps": 12066,
+      "expected_steps": 12096,
+      "invalid_rows": 30,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-16T23:55:00.019000",
+      "harvest_date": "2022-03-17",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 269.311,
+      "observed_paired_dm": 0.0439426906160723,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 122.502,
+          "dry_g": 4.66990440079155,
+          "dm": 0.038121155829932946
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 285.723,
+          "dry_g": 10.892107818308563,
+          "dm": 0.038121155829932946
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 295.335,
+          "dry_g": 11.566074146946782,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 290.742,
+          "dry_g": 11.566074146946782,
+          "dm": 0.03978125897703898
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 283.981,
+          "dry_g": 11.29713029964488,
+          "dm": 0.03978125897703898
+        }
+      }
+    },
+    {
+      "season": "winter",
+      "team": "reference",
+      "scored": false,
+      "coverage_pct": 99.74,
+      "accepted_steps": 11490,
+      "expected_steps": 11520,
+      "invalid_rows": 30,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-14T23:55:00.019000",
+      "harvest_date": "2022-03-15",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 256.676,
+      "observed_paired_dm": 0.03407885787006224,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 116.808,
+          "dry_g": 4.308880022562932,
+          "dm": 0.036888485853756536
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 278.219,
+          "dry_g": 10.263087261260583,
+          "dm": 0.036888485853756536
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 278.25,
+          "dry_g": 10.896976051613102,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 278.233,
+          "dry_g": 10.896976051613102,
+          "dm": 0.03916492398895077
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 286.078,
+          "dry_g": 11.2042417071064,
+          "dm": 0.03916492398895077
+        }
+      }
+    },
+    {
+      "season": "winter",
+      "team": "veggie-might",
+      "scored": true,
+      "coverage_pct": 99.72,
+      "accepted_steps": 13211,
+      "expected_steps": 13248,
+      "invalid_rows": 37,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-02-03T00:00:00",
+      "last": "2022-03-20T23:55:00.019000",
+      "harvest_date": "2022-03-21",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 204.611,
+      "observed_paired_dm": 0.05641319913468276,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 271.181,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 189.678,
+          "dry_g": 7.3517399578923355,
+          "dm": 0.03875910377868781
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 443.118,
+          "dry_g": 17.174869860617683,
+          "dm": 0.03875910377868781
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 465.888,
+          "dry_g": 18.245382138748273,
+          "dm": 0.03916256157635468
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 454.994,
+          "dry_g": 18.245382138748273,
+          "dm": 0.04010023295141641
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 467.868,
+          "dry_g": 18.761634867325547,
+          "dm": 0.04010023295141641
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "cva",
+      "scored": true,
+      "coverage_pct": 100.0,
+      "accepted_steps": 11808,
+      "expected_steps": 11808,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-12T23:55:00.019000",
+      "harvest_date": "2022-06-13",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 342.064,
+      "observed_paired_dm": 0.037688544049101075,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 138.601,
+          "dry_g": 5.366077897113955,
+          "dm": 0.03871603668352943
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 303.193,
+          "dry_g": 11.738434874158152,
+          "dm": 0.03871603668352943
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 318.182,
+          "dry_g": 10.843280717227108,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 309.873,
+          "dry_g": 10.843280717227108,
+          "dm": 0.034992633284948685
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 306.223,
+          "dry_g": 10.715552494526047,
+          "dm": 0.034992633284948685
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "digital-cucumbers",
+      "scored": true,
+      "coverage_pct": 100.0,
+      "accepted_steps": 12384,
+      "expected_steps": 12384,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-14T23:55:00.019000",
+      "harvest_date": "2022-06-15",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 390.847,
+      "observed_paired_dm": 0.03885411232829074,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 143.588,
+          "dry_g": 5.231805497851958,
+          "dm": 0.03643615125120454
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 310.179,
+          "dry_g": 11.301728660948083,
+          "dm": 0.03643615125120454
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 306.319,
+          "dry_g": 10.439000529177866,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 307.029,
+          "dry_g": 10.439000529177866,
+          "dm": 0.034
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 303.814,
+          "dry_g": 10.329678344748881,
+          "dm": 0.034
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "koala",
+      "scored": true,
+      "coverage_pct": 100.0,
+      "accepted_steps": 12960,
+      "expected_steps": 12960,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-16T23:55:00.019000",
+      "harvest_date": "2022-06-17",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 402.815,
+      "observed_paired_dm": 0.038237499999999994,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 152.496,
+          "dry_g": 5.732438148901215,
+          "dm": 0.03759074459669321
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 338.827,
+          "dry_g": 12.736770968156376,
+          "dm": 0.03759074459669321
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 345.185,
+          "dry_g": 11.763497357374904,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 341.664,
+          "dry_g": 11.763497357374904,
+          "dm": 0.03442998724153058
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 338.974,
+          "dry_g": 11.670874845170077,
+          "dm": 0.03442998724153058
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "monday-lettuce",
+      "scored": true,
+      "coverage_pct": 100.0,
+      "accepted_steps": 12096,
+      "expected_steps": 12096,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-13T23:55:00.019000",
+      "harvest_date": "2022-06-14",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 294.956,
+      "observed_paired_dm": 0.038751545117428926,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 91.123,
+          "dry_g": 3.3125842197964293,
+          "dm": 0.03635297435255742
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 202.219,
+          "dry_g": 7.351277587879511,
+          "dm": 0.03635297435255742
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 199.222,
+          "dry_g": 6.789242248401343,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 199.684,
+          "dry_g": 6.789242248401343,
+          "dm": 0.034
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 194.247,
+          "dry_g": 6.604397644853358,
+          "dm": 0.034
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "reference",
+      "scored": false,
+      "coverage_pct": 100.0,
+      "accepted_steps": 10656,
+      "expected_steps": 10656,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-08T23:55:00.019000",
+      "harvest_date": "2022-06-09",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 271.181,
+      "observed_paired_dm": 0.03916256157635468,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 105.411,
+          "dry_g": 3.887939316663852,
+          "dm": 0.036883761028564346
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 250.098,
+          "dry_g": 9.224568946193086,
+          "dm": 0.036883761028564346
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 249.85,
+          "dry_g": 8.514592355544883,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 249.867,
+          "dry_g": 8.514592355544883,
+          "dm": 0.03407649545746615
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 242.865,
+          "dry_g": 8.275979786764374,
+          "dm": 0.03407649545746615
+        }
+      }
+    },
+    {
+      "season": "summer",
+      "team": "veggie-might",
+      "scored": true,
+      "coverage_pct": 100.0,
+      "accepted_steps": 11808,
+      "expected_steps": 11808,
+      "invalid_rows": 0,
+      "density_prior_steps": 0,
+      "alternate_par_steps": 0,
+      "first": "2022-05-03T00:00:00",
+      "last": "2022-06-12T23:55:00.019000",
+      "harvest_date": "2022-06-13",
+      "fresh_n": 72,
+      "dry_pairs": 10,
+      "observed_fresh_g": 389.8,
+      "observed_paired_dm": 0.037711182073746546,
+      "predictions": {
+        "reference_fresh_constant": {
+          "fresh_g": 256.676,
+          "dry_g": null,
+          "dm": null
+        },
+        "stock_unfitted": {
+          "fresh_g": 143.326,
+          "dry_g": 5.607908915492392,
+          "dm": 0.039127047517399205
+        },
+        "stock_fit_ref_fresh": {
+          "fresh_g": 317.265,
+          "dry_g": 12.413637230388042,
+          "dm": 0.039127047517399205
+        },
+        "ref_dry_constant_dm": {
+          "fresh_g": 336.467,
+          "dry_g": 11.466417928400077,
+          "dm": 0.03407885787006224
+        },
+        "ref_dry_bounded_dm": {
+          "fresh_g": 325.768,
+          "dry_g": 11.466417928400077,
+          "dm": 0.035198138701883576
+        },
+        "ref_dry_bounded_dm_vpd": {
+          "fresh_g": 314.178,
+          "dry_g": 11.05847751672028,
+          "dm": 0.035198138701883576
+        }
+      }
+    }
+  ]
+}

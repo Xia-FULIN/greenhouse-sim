@@ -1,0 +1,440 @@
+{
+  "paired_nonref_n": 4,
+  "MAE": {
+    "conditional_observed_drivers_g_head": {
+      "actual_schedule": 236.8788831523222,
+      "fixed_25": 238.4913228877854,
+      "fixed_terminal": 183.56368058371714,
+      "fixed_mean": 299.2144867384871
+    },
+    "coupled_same_rows_g_head": {
+      "actual_schedule": 252.65909722222221,
+      "fixed_25": 255.04159722222224,
+      "reference_schedule": 242.25159722222224
+    },
+    "release_config_held_fixed_g_head": {
+      "full_legacy_bounds": 86.18237822410154,
+      "transplant_through_harvest_day": 87.66674051698878,
+      "preplant_through_day_before_harvest": 95.52335207969172,
+      "transplant_through_day_before_harvest": 97.0389256461888,
+      "strict_fixed_25": 91.87026330322973,
+      "strict_reference_schedule": 67.50380837738517
+    }
+  },
+  "teams": {
+    "cva": {
+      "harvest": "2022-06-13",
+      "n_sample": 72,
+      "fresh_g_head": 342.06388888888887,
+      "initial_prior_steps": 0,
+      "measured_steps": 11808,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-16",
+          60.0
+        ],
+        [
+          "2022-05-19",
+          45.0
+        ],
+        [
+          "2022-05-24",
+          30.0
+        ],
+        [
+          "2022-05-27",
+          22.5
+        ],
+        [
+          "2022-06-03",
+          18.0
+        ],
+        [
+          "2022-06-07",
+          15.0
+        ]
+      ],
+      "physical_density_at_harvest": 15.0,
+      "trace_mean_density": 48.40243902439025,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 5.130958333333333,
+        "actual_schedule": 2.0790136427097625,
+        "fixed_25": 2.0339290784390593,
+        "fixed_terminal": 3.1526303206105304,
+        "fixed_mean": 1.1460834179586137
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 138.6009095139842,
+        "fixed_25": 135.5952718959373,
+        "fixed_terminal": 210.17535470736868,
+        "fixed_mean": 76.4055611972409
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 140.79,
+        "fixed_25": 135.96,
+        "reference_schedule": 147.92
+      },
+      "web_artifact_endpoint_g_head": 332.1,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 335.4385465434664,
+        "transplant_through_harvest_day": 333.74698801685724,
+        "preplant_through_day_before_harvest": 319.3259133201549,
+        "transplant_through_day_before_harvest": 317.598942769244,
+        "strict_fixed_25": 324.56548855080035,
+        "strict_reference_schedule": 344.1528321947611
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 5104,
+      "legacy_full_g_head": 149.17,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-13 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    },
+    "digital-cucumbers": {
+      "harvest": "2022-06-15",
+      "n_sample": 72,
+      "fresh_g_head": 390.84722222222223,
+      "initial_prior_steps": 0,
+      "measured_steps": 12384,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-17",
+          60.0
+        ],
+        [
+          "2022-05-23",
+          30.0
+        ],
+        [
+          "2022-05-30",
+          22.5
+        ],
+        [
+          "2022-06-03",
+          18.0
+        ]
+      ],
+      "physical_density_at_harvest": 18.0,
+      "trace_mean_density": 49.674418604651166,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 7.03525,
+        "actual_schedule": 2.5845896376945685,
+        "fixed_25": 2.7720137728650958,
+        "fixed_terminal": 3.7073088782241683,
+        "fixed_mean": 1.503182091071005
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 143.5883132052538,
+        "fixed_25": 154.00076515917198,
+        "fixed_terminal": 205.96160434578712,
+        "fixed_mean": 83.5101161706114
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 107.98,
+        "fixed_25": 113.32,
+        "reference_schedule": 122.46
+      },
+      "web_artifact_endpoint_g_head": 272.22,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 264.5782180721034,
+        "transplant_through_harvest_day": 263.1863416718835,
+        "preplant_through_day_before_harvest": 254.8589277536512,
+        "transplant_through_day_before_harvest": 253.43262989501463,
+        "strict_fixed_25": 276.19527215033366,
+        "strict_reference_schedule": 295.8463133150941
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 5360,
+      "legacy_full_g_head": 113.79,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-15 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    },
+    "koala": {
+      "harvest": "2022-06-17",
+      "n_sample": 72,
+      "fresh_g_head": 402.8152777777778,
+      "initial_prior_steps": 0,
+      "measured_steps": 12960,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-16",
+          60.0
+        ],
+        [
+          "2022-05-20",
+          45.0
+        ],
+        [
+          "2022-05-24",
+          30.0
+        ],
+        [
+          "2022-05-30",
+          22.5
+        ],
+        [
+          "2022-06-03",
+          18.0
+        ]
+      ],
+      "physical_density_at_harvest": 18.0,
+      "trace_mean_density": 46.93333333333333,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 7.250675,
+        "actual_schedule": 2.744927981269591,
+        "fixed_25": 2.575002112774175,
+        "fixed_terminal": 3.426669763522049,
+        "fixed_mean": 1.4814534261775019
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 152.4959989594217,
+        "fixed_25": 143.05567293189858,
+        "fixed_terminal": 190.3705424178916,
+        "fixed_mean": 82.30296812097232
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 119.3,
+        "fixed_25": 117.26,
+        "reference_schedule": 132.82
+      },
+      "web_artifact_endpoint_g_head": 261.93,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 263.1783010217749,
+        "transplant_through_harvest_day": 261.83793592966043,
+        "preplant_through_day_before_harvest": 258.1327204900821,
+        "transplant_through_day_before_harvest": 256.7714892661455,
+        "strict_fixed_25": 255.91629802198474,
+        "strict_reference_schedule": 294.2002711809949
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 5616,
+      "legacy_full_g_head": 124.4,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-17 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    },
+    "monday-lettuce": {
+      "harvest": "2022-06-14",
+      "n_sample": 72,
+      "fresh_g_head": 294.9555555555556,
+      "initial_prior_steps": 0,
+      "measured_steps": 12096,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-13",
+          60.0
+        ],
+        [
+          "2022-05-20",
+          45.0
+        ],
+        [
+          "2022-05-25",
+          30.0
+        ],
+        [
+          "2022-06-03",
+          22.5
+        ],
+        [
+          "2022-06-14",
+          23.0
+        ]
+      ],
+      "physical_density_at_harvest": 23.0,
+      "trace_mean_density": 49.107142857142854,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 6.783977777777778,
+        "actual_schedule": 2.095824025743246,
+        "fixed_25": 2.567421973578439,
+        "fixed_terminal": 2.751653985001589,
+        "fixed_mean": 1.459396786368198
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 91.12278372796723,
+        "fixed_25": 111.62704232949736,
+        "fixed_terminal": 119.63712978267777,
+        "fixed_mean": 63.452034189921655
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 89.5,
+        "fixed_25": 108.17,
+        "reference_schedule": 115.81
+      },
+      "web_artifact_endpoint_g_head": 202.02,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 201.92610502997863,
+        "transplant_through_harvest_day": 200.74459701907688,
+        "preplant_through_day_before_harvest": 195.86063213493875,
+        "transplant_through_day_before_harvest": 194.65605251059338,
+        "strict_fixed_25": 249.0314552620967,
+        "strict_reference_schedule": 265.85938700379603
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 5232,
+      "legacy_full_g_head": 94.18,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-14 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    },
+    "reference": {
+      "harvest": "2022-06-09",
+      "n_sample": 72,
+      "fresh_g_head": 271.18055555555554,
+      "initial_prior_steps": 0,
+      "measured_steps": 10656,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-13",
+          60.0
+        ],
+        [
+          "2022-05-17",
+          45.0
+        ],
+        [
+          "2022-05-19",
+          30.0
+        ],
+        [
+          "2022-05-23",
+          22.5
+        ],
+        [
+          "2022-05-27",
+          18.0
+        ]
+      ],
+      "physical_density_at_harvest": 18.0,
+      "trace_mean_density": 45.24324324324324,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 4.88125,
+        "actual_schedule": 1.8973907689552487,
+        "fixed_25": 1.8637200163988803,
+        "fixed_terminal": 2.4281095772651673,
+        "fixed_mean": 1.1451159673065032
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 105.41059827529159,
+        "fixed_25": 103.5400009110489,
+        "fixed_terminal": 134.89497651473152,
+        "fixed_mean": 63.617553739250184
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 105.31,
+        "fixed_25": 104.42,
+        "reference_schedule": 105.31
+      },
+      "web_artifact_endpoint_g_head": 270.82,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 271.555216345734,
+        "transplant_through_harvest_day": 270.5170069558827,
+        "preplant_through_day_before_harvest": 264.402516608422,
+        "transplant_through_day_before_harvest": 263.3387206938497,
+        "strict_fixed_25": 260.03947065047873,
+        "strict_reference_schedule": 263.3387206938497
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 4592,
+      "legacy_full_g_head": 110.73,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-09 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    },
+    "veggie-might": {
+      "harvest": "2022-06-13",
+      "n_sample": 72,
+      "fresh_g_head": 389.8,
+      "initial_prior_steps": 0,
+      "measured_steps": 11808,
+      "recorded_density": [
+        [
+          "2022-05-03",
+          90.0
+        ],
+        [
+          "2022-05-13",
+          60.0
+        ],
+        [
+          "2022-05-16",
+          45.0
+        ],
+        [
+          "2022-05-19",
+          30.0
+        ],
+        [
+          "2022-05-23",
+          22.5
+        ],
+        [
+          "2022-06-03",
+          18.0
+        ]
+      ],
+      "physical_density_at_harvest": 18.0,
+      "trace_mean_density": 42.98780487804878,
+      "conditional_fresh_kg_m2_cropped_at_actual_terminal_density": {
+        "actual": 7.016400000000001,
+        "actual_schedule": 2.5798614228169283,
+        "fixed_25": 2.5003689723133102,
+        "fixed_terminal": 3.3257549714935117,
+        "fixed_mean": 1.556096336030086
+      },
+      "conditional_observed_drivers_g_head": {
+        "actual_schedule": 143.32563460094045,
+        "fixed_25": 138.90938735073945,
+        "fixed_terminal": 184.76416508297288,
+        "fixed_mean": 86.44979644611588
+      },
+      "coupled_same_rows_g_head": {
+        "actual_schedule": 146.82,
+        "fixed_25": 138.82,
+        "reference_schedule": 153.32
+      },
+      "web_artifact_endpoint_g_head": 306.29,
+      "release_config_held_fixed_g_head": {
+        "full_legacy_bounds": 317.601810355138,
+        "transplant_through_harvest_day": 316.0881612025326,
+        "preplant_through_day_before_harvest": 311.1154190062339,
+        "transplant_through_day_before_harvest": 309.56762437372953,
+        "strict_fixed_25": 301.3682769528512,
+        "strict_reference_schedule": 325.4896253002426
+      },
+      "preplant_rows": 288,
+      "unmatched_weather_rows": 5104,
+      "legacy_full_g_head": 150.49,
+      "legacy_first": "2022-05-02 00:00",
+      "legacy_last": "2022-06-13 23:55",
+      "legacy_density_mismatch_observed_schedule": 0,
+      "legacy_density_mismatch_after_first_record": 0
+    }
+  }
+}

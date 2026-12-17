@@ -1,0 +1,52 @@
+{
+  "schema": "agc-greenhouse-v1-acceptance-thresholds",
+  "status": "preregistered_provisional",
+  "purpose": "Pre-register V1 acceptance thresholds before final calibrated validation.",
+  "scope": {
+    "dt_s": 300,
+    "external_validation": "AGC measured-output replay and controller-generated physical-action replay",
+    "not_in_scope": [
+      "reconstruction of team-private algorithms",
+      "causal validation of counterfactuals",
+      "full yield or maturity prediction"
+    ]
+  },
+  "thresholds": {
+    "conservation": {
+      "energy_balance_residual_w_m2_max_abs": 1e-8,
+      "water_balance_residual_kg_m2_s_max_abs": 1e-12,
+      "root_zone_water_balance_residual_kg_m2_s_max_abs": 1e-12,
+      "co2_balance_residual_ppm_s_max_abs": 1e-9
+    },
+    "state_bounds": {
+      "relative_humidity_pct_max": 100.0,
+      "co2_ppm_min": 0.0,
+      "humidity_ratio_min": 0.0,
+      "root_zone_water_fraction_min": 0.0
+    },
+    "observed_output_replay": {
+      "temperature_rmse_c_max": 1.5,
+      "relative_humidity_mae_pct_max": 10.0,
+      "vpd_mae_pa_max": 300.0,
+      "co2_rmse_ppm_max": 150.0,
+      "par_rmse_umol_m2_s_max": 75.0,
+      "long_horizon_drift_c_max": 3.0
+    },
+    "command_closed_loop": {
+      "temperature_rmse_c_max": 2.0,
+      "relative_humidity_mae_pct_max": 15.0,
+      "vpd_mae_pa_max": 500.0,
+      "co2_rmse_ppm_max": 200.0,
+      "par_rmse_umol_m2_s_max": 100.0,
+      "long_horizon_drift_c_max": 3.0,
+      "constraint_violation_rate_max": 0.01
+    },
+    "actuator_and_resources": {
+      "constraint_violation_rate_max": 0.01,
+      "negative_resource_total_allowed": false,
+      "long_horizon_drift_c_max": 3.0
+    }
+  },
+  "decision_rule": "All applicable thresholds must pass on calibration holdout and the designated cross-compartment holdout; any boundary-hit parameter or unmodeled process must be reported even if metrics pass.",
+  "status_note": "These thresholds are provisional and must be reviewed before declaring Goal completion; current reports do not pass all of them."
+}

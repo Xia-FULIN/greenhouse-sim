@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agc-greenhouse-digital-twin"
+version = "0.1.0"
+description = "Independent, auditable AGC greenhouse mechanistic simulator V1"
+requires-python = ">=3.10"
+dependencies = ["tzdata"]
+
+[project.optional-dependencies]
+test = ["pytest", "openpyxl", "pypdf"]
+
+[tool.setuptools.packages.find]
+include = ["greenhouse_digital_twin*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
