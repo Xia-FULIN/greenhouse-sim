@@ -12,16 +12,32 @@ const EXACT_MAP = {
   "四届自主温室挑战赛 · 全周期对比": "4 AGC Editions · Full-Cycle Benchmark",
   "导入 .glb": "Import .glb",
 
-  // Transport
+  // Transport & Calendar
   "⏸ 暂停": "⏸ Pause",
   "▶ 运行": "▶ Run",
+  "▶ 播放": "▶ Play",
   "单步": "Step",
   "一键跑完": "Run All",
   "重置": "Reset",
+  "第": "Day",
+  "天": "",
+  "一": "Mo", "二": "Tu", "三": "We", "四": "Th", "五": "Fr", "六": "Sa", "日": "Su",
   "1× 慢速": "1× Slow",
   "4× 常规": "4× Normal",
   "12× 快速": "12× Fast",
   "40× 极速": "40× Fast+",
+  "正在重算…": "Recalculating…",
+  "正在计算全周期预计值…": "Computing full cycle…",
+  "正在后台计算各策略…": "Comparing strategies…",
+  "条件已变化，请重新运行策略对比。": "Settings changed — click above to re-run comparison.",
+  "全周期天气（更改后重算）": "Cycle Weather (recomputes)",
+  "产值减能源与 CO₂": "Rev − Energy/CO₂",
+  "毛收益": "Gross Margin",
+  "产量": "Yield",
+  "供热": "Heat",
+  "电耗": "Elec",
+  "总电耗": "Total Elec",
+  "仅扣除供热、用电及 CO₂ 成本；不含人工、设备和其他成本": "Revenue minus heating, electricity & CO₂ costs only (excludes labor/CapEx).",
 
   // Left panel sections & labels
   "1. 地区与时间": "1. Location & Schedule",
@@ -260,8 +276,16 @@ const EXACT_MAP = {
   "LED电耗 参照/模": "LED Elec Ref/Sim",
   "单盆红果 模/实": "Fruit Weight Sim/Act",
   "单株鲜重 模/实": "Head Weight Sim/Act",
+  "累计鲜果 模/实": "Cumul. Yield Sim/Act",
   "单位面积产量 模/实": "Yield Density Sim/Act",
   "比赛净利润": "Official Net Profit",
+  "温度 / 湿度误差": "Temp / RH RMSE",
+  "温度 实/模": "Temp Act/Sim",
+  "湿度 实/模": "RH Act/Sim",
+  "光照 实/模": "PAR Act/Sim",
+  "预估产量": "Est. Yield",
+  "此时无记录": "No data at timestamp",
+  "加载中...": "Loading...",
   "室内温度": "Indoor Temp",
   "相对湿度": "Rel. Humidity",
   "室内光照": "Indoor PAR",
@@ -276,6 +300,9 @@ const EXACT_MAP = {
   "生育期与扩距密度轨迹": "Cycle & Planting Density",
   "生育期与扩距密度轨迹 (盆/m²)": "Cycle & Density Schedule (pots/m²)",
   "实测 / 模拟": "Actual / Sim",
+  "解耦校验": "Decoupled Physics",
+  "条件闭环回放": "Conditional Closed-Loop Replay",
+  "条件闭环模拟": "Conditional Closed-Loop",
 };
 
 export function getLang() {
@@ -316,6 +343,21 @@ export function tr(text) {
   let out = s;
   out = out.replace(/第\s*(\d+)\s*\/\s*(\d+)\s*天/g, "Day $1/$2");
   out = out.replace(/第\s*(\d+)\s*天/g, "Day $1");
+  out = out.replace(/(\d+)\s*天/g, "$1d");
+  out = out.replace(/全生育周期（([^）]+)）/g, "Full Cycle ($1)");
+  out = out.replace(/按队采收\s*/g, "by team ");
+  out = out.replace(/有效种植\s*([\d.]+)%/g, "Growing Area $1%");
+  out = out.replace(/底层轨管/g, "Rail Pipes").replace(/轨管\+生长管/g, "Rail + Grow Pipes");
+  out = out.replace(/(\d+)盏\s*Fluence LED/g, "$1× Fluence LED");
+  out = out.replace(/Van Henten 生菜模型/g, "Van Henten Lettuce Model");
+  out = out.replace(/冬季/g, "Winter").replace(/夏季/g, "Summer");
+  out = out.replace(/矮生番茄/g, "Dwarf Tomato").replace(/樱桃番茄/g, "Cherry Tomato").replace(/水培生菜/g, "Lettuce").replace(/黄瓜/g, "Cucumber");
+  out = out.replace(/全周期参照值与模拟汇总（([^）]+)）/g, "Full-Cycle Summary ($1)");
+  out = out.replace(/生育期与种植密度\s*\(([^)]+)\)/g, "Cycle & Density ($1)");
+  out = out.replace(/条件闭环回放/g, "Conditional Replay").replace(/解耦校验/g, "Decoupled Physics");
+  out = out.replace(/闭环RMSE/g, "CL RMSE").replace(/天窗/g, "Vent").replace(/管温/g, "Pipe").replace(/保温幕/g, "E-Scr").replace(/遮光幕/g, "B-Scr");
+  out = out.replace(/g\/盆/g, "g/pot").replace(/g\/颗/g, "g/head").replace(/盆\/m²/g, "pots/m²").replace(/株\/m²/g, "pl/m²");
+  out = out.replace(/€\/m²\/天/g, "€/m²/day");
   out = out.replace(/株高\s*([\d.]+)m/g, "Height $1m");
   out = out.replace(/折天然气\s*([\d.]+)\s*m³\/m²/g, "Gas eq. $1 m³/m²");
   out = out.replace(/当前 VPD\s*([\d.]+)\s*kPa/g, "Current VPD $1 kPa");
@@ -329,6 +371,11 @@ export function tr(text) {
   out = out.replace(/(\d+)排\((\d+)盏\)/g, "$1 rows ($2 pcs)");
   out = out.replace(/(\d+)根管/g, "$1 pipes");
   out = out.replace(/未安装/g, "None");
+  out = out.replace(/基准 A：/g, "Base A: ").replace(/当前 B：/g, "Current B: ");
+  out = out.replace(/同一步输入/g, "same step input");
+  out = out.replace(/平衡稳健/g, "Balanced").replace(/高产强化/g, "High-Yield").replace(/节能低碳/g, "Eco-Saving").replace(/IDEAS 冠军/g, "IDEAS Champ").replace(/自定义/g, "Custom");
+  out = out.replace(/单玻/g, "1-Glass").replace(/双玻/g, "2-Glass").replace(/农膜/g, "Film").replace(/PC板/g, "PC");
+  out = out.replace(/刷白(\d+)%/g, "Whitewash $1%").replace(/风机(\d+)/g, "Fan $1").replace(/株间(\d+)/g, "InterLED $1");
   out = out.replace(/(\d+)年(\d+)月/g, (_, y, m) => `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m,10)-1] || m} ${y}`);
   out = out.replace(/━ 室内/g, "━ Indoor").replace(/━ 室外/g, "━ Outdoor").replace(/┅ 室外420/g, "┅ Out 420");
   out = out.replace(/室内温度/g, "Indoor T").replace(/室外温度/g, "Outdoor T");

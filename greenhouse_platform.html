@@ -753,7 +753,7 @@ import {
 } from "./js/climate_crop_engine.js?v=16";
 import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=33";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=5";
-import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=1";
+import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=2";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
 window.addEventListener("resize", () => scene3D.resize());
@@ -878,7 +878,7 @@ function currentHwOpts() {
 
 function renderCalendar() {
   const y = app.calYear, m = app.calMonth;
-  document.getElementById("calTitle").textContent = `${y}年${m}月`;
+  document.getElementById("calTitle").textContent = tr(`${y}年${m}月`);
   const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const prevMonthDays = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
@@ -1286,11 +1286,11 @@ async function runComparison() {
   const body = document.getElementById("cmpBody");
   const args = list.map(item => simulationArgs(item.obj, currentHwOpts()));
   const key = comparisonKey = comparisonContext();
-  body.innerHTML = '<tr><td colspan="6">正在后台计算各策略…</td></tr>';
+  body.innerHTML = `<tr><td colspan="6">${tr("正在后台计算各策略…")}</td></tr>`;
   const result = await submitSimJob("comparison", args, true);
   if (!result) return;
   if (result.error) {
-    body.innerHTML = '<tr><td colspan="6">计算失败，请重试。</td></tr>';
+    body.innerHTML = `<tr><td colspan="6">${isEn() ? "Calculation failed, please retry." : "计算失败，请重试。"}</td></tr>`;
     return;
   }
   if (key !== comparisonContext()) return;
@@ -1298,7 +1298,7 @@ async function runComparison() {
   const maxNet = Math.max(...results.map(r => r.netReturnEurM2));
   document.getElementById("cmpBody").innerHTML = results.map(r => `
     <tr class="${r.netReturnEurM2 === maxNet ? "best" : ""}">
-      <td>${r.name}</td>
+      <td>${tr(r.name)}</td>
       <td>${r.yieldKgM2.toFixed(2)}</td>
       <td>${r.heatMjM2.toFixed(1)}</td>
       <td>${(r.totalElecKwhM2 ?? r.ledKwhM2).toFixed(1)}</td>
@@ -1575,7 +1575,7 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
   document.getElementById("lblGeomTag").textContent = `${lay.widthM.toFixed(1)}×${lay.lengthM.toFixed(0)}m ▸`;
   const noteHtml = lay.constraintNote ? `<div style="color:#4f46e5; margin-top:2px;">↳ ${lay.constraintNote}</div>` : "";
   document.getElementById("lblGeomSummary").innerHTML =
-    `面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管${noteHtml}`;
+    tr(`面积 ${lay.floorAreaM2.toFixed(0)}m² · 苗床 ${lay.benchAreaM2.toFixed(1)}m² (${ratioPct}%) · 过道 ${lay.aisleM.toFixed(2)}m · LED ${lay.ledCount > 0 ? `${lay.ledRows}排(${lay.ledCount}盏)` : "未安装"} · ${lay.pipeCount}根管`) + noteHtml;
 
   document.getElementById("lblHwTag").textContent = "▸";
   if (resetCam) scene3D.setCameraPreset("iso");
@@ -1676,7 +1676,7 @@ function invalidateComparison() {
   if (!comparisonKey || comparisonKey === comparisonContext()) return;
   cancelSimJob("comparison");
   comparisonKey = "";
-  document.getElementById("cmpBody").innerHTML = '<tr><td colspan="6">条件已变化，请重新运行策略对比。</td></tr>';
+  document.getElementById("cmpBody").innerHTML = `<tr><td colspan="6">${tr("条件已变化，请重新运行策略对比。")}</td></tr>`;
 }
 
 function comparisonContext() {
@@ -1737,7 +1737,7 @@ function updateInstantPair() {
   app.baseline = { st: stA, wth: input.weather, fluxes: stA.fluxes };
   app.instantB = stB;
   document.getElementById("diffBanner").innerHTML =
-    `基准 A：<b>${app.diffBaseLabel}</b> · 当前 B：<b>${describeSetupShort()}</b> · 同一步输入`;
+    tr(`基准 A：`) + `<b>${tr(app.diffBaseLabel)}</b> · ` + tr(`当前 B：`) + `<b>${tr(describeSetupShort())}</b> · ` + tr(`同一步输入`);
 }
 
 function recomputeInstantDiff() {
@@ -1782,6 +1782,8 @@ function applyPageLanguage(lang) {
   document.getElementById("btnPlay").textContent = tr(app.playing ? "⏸ 暂停" : "▶ 运行");
   document.getElementById("btnDiffToggle").textContent = tr(app.diffMode ? "Δ 对比中（点击退出）" : "对比差异");
   if (app.st && app.wth) {
+    renderCalendar();
+    applyGeometryFromUI(false, "");
     refreshUI();
     refreshFluxOverlay();
   }
