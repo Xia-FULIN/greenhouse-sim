@@ -514,6 +514,7 @@ export class Greenhouse3DScene {
       fanBlades: [],
       fanFlowLines: [],
       hafRotors: [],
+      sideVents: [],
       interLightMat: null,
       roofGlassMat: null,
       padMat: null,
@@ -836,6 +837,7 @@ export class Greenhouse3DScene {
     next.padFanSpec = next.padFanSpec || "none";
     next.dehumSpec = next.dehumSpec || "none";
     next.extShadePct = Math.max(0, Math.min(75, Number(next.extShadePct) || 0));
+    next.sideVentSpec = next.sideVentSpec || "none";
     this.geomConfig = next;
 
     // Clear existing greenhouse meshes while preserving plantsGroup container
@@ -850,6 +852,7 @@ export class Greenhouse3DScene {
     this.refs.fanBlades = [];
     this.refs.fanFlowLines = [];
     this.refs.hafRotors = [];
+    this.refs.sideVents = [];
     this.refs.interLightMat = null;
     this.refs.roofGlassMat = null;
     this.refs.padMat = null;
@@ -1487,7 +1490,7 @@ export class Greenhouse3DScene {
       this.ghRoot.add(cab, grille, ledDot);
     }
 
-    // 12. Exterior Roof Shade Screen System (外遮阳网系统 raised above roof ridge)
+    // 12. Exterior Roof Shade Screen System (外遮阳网系统: folded mesh bundle always visible on left rail, unfolds across roof when active!)
     if ((cfg.extShadePct || 0) > 0) {
       const extY = ridgeH + 0.58;
       const postGeo = new THREE.CylinderGeometry(0.032, 0.032, extY - H + 0.2, 8);
@@ -1506,17 +1509,56 @@ export class Greenhouse3DScene {
         beam.position.set(0, extY, sz);
         this.ghRoot.add(beam);
       }
+      // Subtle woven shade-net striped canvas texture so mesh is unmistakable
+      const sc = document.createElement("canvas");
+      sc.width = 64; sc.height = 64;
+      const sctx = sc.getContext("2d");
+      sctx.fillStyle = "#1e293b"; sctx.fillRect(0, 0, 64, 64);
+      sctx.strokeStyle = "#475569"; sctx.lineWidth = 2;
+      for (let i = 0; i < 64; i += 8) {
+        sctx.beginPath(); sctx.moveTo(i, 0); sctx.lineTo(i, 64); sctx.stroke();
+        sctx.beginPath(); sctx.moveTo(0, i); sctx.lineTo(64, i); sctx.stroke();
+      }
+      const shadeTex = new THREE.CanvasTexture(sc);
+      shadeTex.wrapS = shadeTex.wrapT = THREE.RepeatWrapping;
+      shadeTex.repeat.set(W * 2, L * 2);
+
       const shadeMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b, transparent: true, opacity: Math.min(0.82, 0.35 + (cfg.extShadePct / 100) * 0.65),
-        roughness: 0.9, side: THREE.DoubleSide,
+        map: shadeTex, color: 0x334155, transparent: true,
+        opacity: Math.min(0.86, 0.48 + (cfg.extShadePct / 100) * 0.45),
+        roughness: 0.88, side: THREE.DoubleSide,
       });
+      const extGroup = new THREE.Group();
+      extGroup.position.set(-halfW, extY - 0.02, 0);
       const curtain = new THREE.Mesh(new THREE.PlaneGeometry(W, L), shadeMat);
       curtain.rotation.x = -Math.PI / 2;
-      curtain.position.set(0, extY - 0.02, 0);
-      curtain.scale.x = 0.02;
-      curtain.visible = false;
-      this.ghRoot.add(curtain);
-      this.refs.extShadeCurtain = curtain;
+      curtain.position.x = W / 2; // pivot at left rail (-halfW) so scaling X unfolds smoothly left -> right!
+      extGroup.add(curtain);
+      extGroup.scale.x = 0.16; // neatly folded bundle visible even when retracted!
+      this.ghRoot.add(extGroup);
+      this.refs.extShadeCurtain = extGroup;
+      this.refs.extShadeWidth = W;
+    }
+
+    // 13. Side-Wall Ventilation Panels (侧边通风窗 on both -X and +X walls)
+    if (cfg.sideVentSpec && cfg.sideVentSpec !== "none") {
+      const svH = cfg.sideVentSpec === "large" ? 1.55 : 1.05;
+      const svY = Math.min(H - 0.35, 2.75);
+      const svLen = L - 1.2;
+      const svFrameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.30 });
+      for (const side of [-1, 1]) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * (halfW + 0.03), svY, 0);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, svH, svLen), matVentGlass);
+        panel.position.y = -svH / 2;
+        const barTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, svLen + 0.08), svFrameMat);
+        const barBot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, svLen + 0.08), svFrameMat);
+        barBot.position.y = -svH;
+        pivot.add(panel, barTop, barBot);
+        pivot.userData = { side };
+        this.ghRoot.add(pivot);
+        this.refs.sideVents.push(pivot);
+      }
     }
   }
 
@@ -2241,9 +2283,17 @@ export class Greenhouse3DScene {
       this.refs.dehumLedMat.emissiveIntensity = simState.fluxes?.dehumActive ? 3.5 : 0.15;
     }
     if (this.refs.extShadeCurtain) {
-      const targetScale = (simState.fluxes?.extShadeNow || 0) > 0 ? 1.0 : 0.005;
+      // 0.16 = neatly folded bundle parked on left rail; 1.0 = fully deployed over roof
+      const targetScale = (simState.fluxes?.extShadeNow || 0) > 0 ? 1.0 : 0.16;
       this.refs.extShadeCurtain.scale.x += (targetScale - this.refs.extShadeCurtain.scale.x) * 0.12;
-      this.refs.extShadeCurtain.visible = this.refs.extShadeCurtain.scale.x > 0.02;
+      this.refs.extShadeCurtain.visible = true;
+    }
+    if (this.refs.sideVents && this.refs.sideVents.length > 0) {
+      const svRad = ((simState.fluxes?.sideVentPct || 0) / 100.0) * 0.62;
+      for (const sv of this.refs.sideVents) {
+        const targetZ = sv.userData.side * svRad;
+        sv.rotation.z += (targetZ - sv.rotation.z) * 0.14;
+      }
     }
     if (this.refs.roofGlassMat && this.refs.baseRoofRoughness != null) {
       const wetBoost = simState.fluxes?.roofWet ? 0.14 : 0.0;

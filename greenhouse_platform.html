@@ -541,11 +541,18 @@
             <option value="35">Ø35 mm (+44%)</option>
           </select>
         </div>
-        <div class="num-field" style="grid-column: span 2;"><label>屋顶天窗规格</label>
+        <div class="num-field"><label>屋顶天窗</label>
           <select class="retrofit-select" id="selVentSpec" style="margin:0; padding:0.26rem 0.35rem;">
             <option value="1.0" selected>标准 1.0×</option>
             <option value="1.35">加大 1.35×</option>
             <option value="0.75">密网 0.75×</option>
+          </select>
+        </div>
+        <div class="num-field"><label>侧边通风</label>
+          <select class="retrofit-select" id="selSideVent" style="margin:0; padding:0.26rem 0.35rem;">
+            <option value="none" selected>未安装</option>
+            <option value="std">双侧侧窗 (+35%)</option>
+            <option value="large">大口侧窗 (+60%)</option>
           </select>
         </div>
       </div>
@@ -740,8 +747,8 @@ import {
   runFullSimulation,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=13";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=26";
+} from "./js/climate_crop_engine.js?v=14";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=27";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));
@@ -853,6 +860,7 @@ function currentHwOpts() {
     padFanSpec: document.getElementById("selPadFan")?.value || "none",
     dehumSpec: document.getElementById("selDehum")?.value || "none",
     extShadePct: parseFloat(document.getElementById("selExtShade")?.value) || 0,
+    sideVentSpec: document.getElementById("selSideVent")?.value || "none",
   };
 }
 
@@ -1441,7 +1449,7 @@ const AGC4_GEOM_DEFAULT = {
   esTransmittancePct: 68, bsOpacityPct: 98, co2MaxRate: 7.5, fogMaxRate: 220,
   coverMaterial: "single_glass", arCoating: "none", whitewashPct: 0,
   leakageM3M2H: 1.8, forcedVentM3M2H: 0, interLightPar: 0,
-  growPipeSpec: "none", hafFanSpec: "none", padFanSpec: "none", dehumSpec: "none", extShadePct: 0,
+  growPipeSpec: "none", hafFanSpec: "none", padFanSpec: "none", dehumSpec: "none", extShadePct: 0, sideVentSpec: "none",
 };
 
 const PER_LAMP_PPF = { none: 0, agc: 2400, high: 3600, eco: 1440 }; // 8 Fluence VYPR 4i over 96m2 = 200 umol/m2/s
@@ -1508,7 +1516,7 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
     whitewashPct: hw.whitewashPct, forcedVentM3M2H: hw.forcedVentM3M2H,
     interLightPar: hw.interLightPar, growPipeSpec: hw.growPipeSpec,
     hafFanSpec: hw.hafFanSpec, padFanSpec: hw.padFanSpec,
-    dehumSpec: hw.dehumSpec, extShadePct: hw.extShadePct,
+    dehumSpec: hw.dehumSpec, extShadePct: hw.extShadePct, sideVentSpec: hw.sideVentSpec,
   });
 
   const ratioPct = Math.round(lay.benchAreaRatio * 100);
@@ -1519,11 +1527,17 @@ function applyGeometryFromUI(resetCam = false, changedField = "") {
 
   document.getElementById("lblHwTag").textContent = "▸";
   if (resetCam) scene3D.setCameraPreset("iso");
-  recomputeInstantDiff();
+  // In normal mode, modifying greenhouse hardware/dimensions cleanly restarts from Day 1 so history & totals stay 100% pure;
+  // in A/B Diff mode, stay at the current moment to compare instant + full-cycle deltas immediately!
+  if (changedField && !app.diffMode && app.st) {
+    resetSimulation();
+  } else {
+    recomputeInstantDiff();
+  }
 }
 
 ["inGw", "inGl", "inGh", "inSpans", "inBenches", "inBw", "inBl", "inLedCnt",
- "selPipeSpec", "inMaxPipe", "selVentSpec", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax",
+ "selPipeSpec", "inMaxPipe", "selVentSpec", "selSideVent", "inEsTrans", "inBsOp", "inCo2Max", "inFogMax",
  "selCoverMat", "selArCoat", "inWhitewash", "inLeakage", "inForcedVent", "inInterLight",
  "selGrowPipe", "selHafFan", "selPadFan", "selDehum", "selExtShade"].forEach((id) => {
   document.getElementById(id).addEventListener("change", () => applyGeometryFromUI(false, id));
@@ -1579,7 +1593,8 @@ document.getElementById("btnResetGeom").addEventListener("click", () => {
   document.getElementById("selPadFan").value = AGC4_GEOM_DEFAULT.padFanSpec;
   document.getElementById("selDehum").value = AGC4_GEOM_DEFAULT.dehumSpec;
   document.getElementById("selExtShade").value = String(AGC4_GEOM_DEFAULT.extShadePct);
-  applyGeometryFromUI(true);
+  document.getElementById("selSideVent").value = AGC4_GEOM_DEFAULT.sideVentSpec;
+  applyGeometryFromUI(true, "btnResetGeom");
 });
 
 // 3D Energy Flux Overlay & Instant A/B Diff Mode (Instantaneous + Full-Cycle Cumulative Totals!)

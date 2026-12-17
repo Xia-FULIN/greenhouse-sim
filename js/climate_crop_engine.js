@@ -924,6 +924,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const padFanSpec = hwOpts.padFanSpec || "none";           // "none" | "std" | "high"
   const dehumSpec = hwOpts.dehumSpec || "none";             // "none" | "std" | "high"
   const extShadePct = Math.max(0, Math.min(75, Number(hwOpts.extShadePct) || 0));
+  const sideVentSpec = hwOpts.sideVentSpec || "none";       // "none" | "std" (+35%) | "large" (+60%)
 
   // Unified Venlo 2-node microclimate core (aligned with Python universal_microclimate.py)
   const absHum = (tc, rhp) => (satPa(tc) * 2.16679 / (tc + 273.15)) * (Math.max(0, Math.min(100, rhp)) / 100.0);
@@ -952,7 +953,10 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const uCov = (standalone ? 5.45 : 3.875) * coverRatioScale * coverSpec.uMult;
   const uCovScale = (standalone ? 1.80 : 1.28) * coverRatioScale * coverSpec.uMult;
   const uAdj = standalone ? 0.0 : 2.85;
-  const kVent = 0.0060 * ventAreaMult;
+  const sideVentMult = sideVentSpec === "large" ? 1.60 : sideVentSpec === "std" ? 1.35 : 1.0;
+  const sideVentOpen = sideVentSpec !== "none" && st.t > 21.5 && (wth.rainIntensity || 0) < 0.2;
+  const sideVentPct = sideVentOpen ? Math.min(100, Math.max(act.ventLee, act.ventWind, (st.t - 21.5) * 18.0)) : 0.0;
+  const kVent = 0.0060 * ventAreaMult * (sideVentOpen ? sideVentMult : 1.0);
   const optCoverMult = coverSpec.tauMult * arSpec.tauBonus * whitewashMult;
   const tauSol = 0.466 * optCoverMult;
   const kCo2V = 0.835;
@@ -1308,6 +1312,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     interLightActive,
     interParNow: +interParNow.toFixed(0),
     extShadeNow: extShadeActive ? extShadePct : 0,
+    sideVentPct: +sideVentPct.toFixed(0),
     padFanActive,
     dehumActive,
     hafActive,
