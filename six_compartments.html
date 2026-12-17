@@ -917,7 +917,7 @@ document.querySelectorAll("#agc3SeasonBtns .btn").forEach(btn => {
 loadEdition("agc4");
 </script>
 <script type="module">
-import { getLang, setLang, isEn, applyDomI18n } from "./js/i18n.js?v=2";
+import { getLang, setLang, isEn, applyDomI18n } from "./js/i18n.js?v=3";
 let _i18nBusy = false;
 function syncSixLang(lang) {
   if (_i18nBusy) return;
@@ -944,7 +944,7 @@ setTimeout(() => syncSixLang(getLang()), 450);
 const observer = new MutationObserver(() => {
   if (isEn() && !_i18nBusy) requestAnimationFrame(() => syncSixLang("en"));
 });
-observer.observe(document.querySelector(".wrap"), { childList: true, subtree: true });
+observer.observe(document.querySelector(".wrap"), { childList: true, subtree: true, characterData: true });
 </script>
 </body>
 </html>

@@ -341,6 +341,7 @@ export function tr(text) {
   if (EXACT_MAP[trimmed]) return s.replace(trimmed, EXACT_MAP[trimmed]);
   // Dynamic patterns
   let out = s;
+  out = out.replace(/第\s*(\d+)\s*届/g, "AGC #$1");
   out = out.replace(/第\s*(\d+)\s*\/\s*(\d+)\s*天/g, "Day $1/$2");
   out = out.replace(/第\s*(\d+)\s*天/g, "Day $1");
   out = out.replace(/(\d+)\s*天/g, "$1d");
@@ -415,7 +416,7 @@ export function applyDomI18n(lang) {
   let cur;
   while ((cur = walker.nextNode())) nodes.push(cur);
   for (const n of nodes) {
-    if (n._origZh === undefined) n._origZh = n.nodeValue;
+    if (n._origZh === undefined || /[\u4e00-\u9fff]/.test(n.nodeValue)) n._origZh = n.nodeValue;
     n.nodeValue = en ? tr(n._origZh) : n._origZh;
   }
 
