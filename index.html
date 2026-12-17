@@ -261,7 +261,7 @@
 
   /* 3D Energy Flux Overlay, A/B Diff Mode & Hover Tooltips */
   .view-mode-bar {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25;
+    position: absolute; top: 12px; left: 42%; transform: translateX(-50%); z-index: 25;
     display: flex; align-items: center; gap: 6px;
     background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
     border: 1px solid var(--border); border-radius: 999px; padding: 4px 7px;
@@ -741,7 +741,7 @@ import {
   resolveGreenhouseLayout,
   vpdKpa,
 } from "./js/climate_crop_engine.js?v=13";
-import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=25";
+import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=26";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=3";
 
 const scene3D = new Greenhouse3DScene(document.getElementById("canvas3d"));

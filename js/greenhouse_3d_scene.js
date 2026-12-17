@@ -511,6 +511,14 @@ export class Greenhouse3DScene {
       ledStripMat: null,
       ledBeamMat: null,
       ledLights: [],
+      fanBlades: [],
+      fanFlowLines: [],
+      hafRotors: [],
+      interLightMat: null,
+      roofGlassMat: null,
+      padMat: null,
+      dehumLedMat: null,
+      extShadeCurtain: null,
       plants: [],
       fruitMats: [],
       flowerMat: null,
@@ -1365,7 +1373,7 @@ export class Greenhouse3DScene {
     }
 
     // 7. Forced Ventilation / Exhaust Axial Fans on rear gable wall (-Z) — also auto-shown when Pad & Fan is installed!
-    if ((cfg.forcedVentM3M2H || 0) > 0.1 || cfg.padFanSpec !== "none") {
+    if ((cfg.forcedVentM3M2H || 0) > 0.1 || (cfg.padFanSpec && cfg.padFanSpec !== "none")) {
       const nFans = Math.max(2, Math.min(4, spans));
       const fanY = Math.min(H - 0.95, 2.35);
       const fanR = 0.44;
