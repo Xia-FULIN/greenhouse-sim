@@ -1072,6 +1072,8 @@ export class Greenhouse3DScene {
     this._shadowSun = new THREE.Vector3();
     this._shadowTick = this._lampTick = this._lastScreen = 0;
     this._modelRevision = 0;
+    this._modelVentClosedZ = new WeakMap();
+    this._modelEmitterMaterials = null;
     this.envTextures = new Map();
     this.hdrEnvMap = null;
     this.activeRegionKey = "wageningen";
@@ -1512,6 +1514,8 @@ export class Greenhouse3DScene {
   }
 
   _clearGreenhouse() {
+    this._modelEmitterMaterials = null;
+    this._modelVentClosedZ = new WeakMap();
     this.plantsGroup.removeFromParent();
     this._disposeCrops();
     this._releaseGroup(this.ghRoot);
@@ -2792,8 +2796,8 @@ export class Greenhouse3DScene {
     const ease = 1 - Math.exp(-10 * dt);
     const pct = n => Math.max(0, Math.min(1, (n || 0) / 100));
     const follow = (x, target) => Math.abs(x - target) < 1e-5 ? target : x + (target - x) * ease;
-    for (const v of r.leeVents) v.rotation.z = follow(v.rotation.z, -0.72 * pct(simState.ventLee));
-    for (const v of r.windVents) v.rotation.z = follow(v.rotation.z, 0.72 * pct(simState.ventWind));
+    for (const v of r.leeVents) v.rotation.z = follow(v.rotation.z, (this._modelVentClosedZ.get(v) ?? 0) - 0.72 * pct(simState.ventLee));
+    for (const v of r.windVents) v.rotation.z = follow(v.rotation.z, (this._modelVentClosedZ.get(v) ?? 0) + 0.72 * pct(simState.ventWind));
     for (const v of r.sideVents) v.rotation.z = follow(v.rotation.z, v.userData.side * 0.68 * pct(flux.sideVentPct));
     for (const link of r.rackLinks) this._positionRack(link);
     for (const {rail,gear,isRoof,mid} of r.ventDrives) {
@@ -2817,8 +2821,10 @@ export class Greenhouse3DScene {
     const ledFrac = pct(simState.led);
     // Custom GLBs may animate emissive indicators explicitly. Keep installed
     // procedural hydronic steel non-emissive: heat telemetry lives in the overlay.
-    if (this.plantsGroup.parent !== this.ghRoot && r.pipeMat && "emissiveIntensity" in r.pipeMat) {
-      r.pipeMat.emissiveIntensity = (simState.hReq || 0) * 1.25;
+    if (this._modelEmitterMaterials) {
+      const { heating, lighting } = this._modelEmitterMaterials;
+      for (const material of heating) material.emissiveIntensity = (simState.hReq || 0) * 1.25;
+      for (const material of lighting) material.emissiveIntensity = ledFrac * 3.2;
     }
     if (r.ledStripMat && "emissiveIntensity" in r.ledStripMat) r.ledStripMat.emissiveIntensity = ledFrac * 3.2;
     for (const lamp of r.ledLights) lamp.intensity = ledFrac * 5;
@@ -3067,11 +3073,23 @@ export class Greenhouse3DScene {
       this._clearGreenhouse();
       this._resetHardwareRefs();
       const root = gltf.scene;
+      const heating = new Set(), lighting = new Set();
+      this._modelEmitterMaterials = { heating, lighting };
       root.traverse((obj) => {
-        if (obj.name.startsWith("RoofVent_Lee_Pivot")) this.refs.leeVents.push(obj);
-        if (obj.name.startsWith("RoofVent_Wind_Pivot")) this.refs.windVents.push(obj);
-        if (obj.isMesh && obj.name.startsWith("HeatingPipe") && obj.material) this.refs.pipeMat = obj.material;
-        if (obj.isMesh && obj.name.startsWith("LEDBar") && obj.material) this.refs.ledStripMat = obj.material;
+        if (obj.name.startsWith("RoofVent_Lee_Pivot")) {
+          this.refs.leeVents.push(obj);
+          this._modelVentClosedZ.set(obj, obj.rotation.z);
+        }
+        if (obj.name.startsWith("RoofVent_Wind_Pivot")) {
+          this.refs.windVents.push(obj);
+          this._modelVentClosedZ.set(obj, obj.rotation.z);
+        }
+        const emitters = obj.name.startsWith("HeatingPipe") ? heating : obj.name.startsWith("LEDBar") ? lighting : null;
+        if (obj.isMesh && obj.material && emitters) {
+          for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
+            if (material && "emissiveIntensity" in material) emitters.add(material);
+          }
+        }
       });
       this.ghRoot.add(root);
       this._trackIBL(root);

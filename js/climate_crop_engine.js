@@ -494,7 +494,7 @@ export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, c
     elapsedHours: 0,
     daylightSumMol: 0.0,
     prevDaylightSumMol: 9.0,
-    lastDliResetDay: -1,
+    lastDliResetDay: 0,
     t: initT,
     tMass: initT,
     w: wFromRh(initT, initRh),
@@ -799,16 +799,19 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
   const BASE_BENCH_RATIO = (3 * 1.62 * 6.12) / (9.6 * 10.0); // 0.309825 (AGC #4 Bleiswijk)
   const BASE_COVER_RATIO = 1.0 + (2 * (9.6 + 10.0) * 4.5) / (9.6 * 10.0); // 2.8375
 
-  let W = Math.max(6.0, Math.min(24.0, Number(raw.widthM) || 9.6));
-  let L = Math.max(8.0, Math.min(30.0, Number(raw.lengthM) || 10.0));
-  let H = Math.max(3.2, Math.min(6.5, Number(raw.gutterHeightM) || 4.5));
+  // Normalize to the UI/scene precision before fitting geometry or calculating areas.
+  const quantize = (x, digits) => +x.toFixed(digits);
+  const roundDownCm = x => Math.floor((x + 1e-9) * 100) / 100;
+  let W = quantize(Math.max(6.0, Math.min(24.0, Number(raw.widthM) || 9.6)), 1);
+  let L = quantize(Math.max(8.0, Math.min(30.0, Number(raw.lengthM) || 10.0)), 1);
+  let H = quantize(Math.max(3.2, Math.min(6.5, Number(raw.gutterHeightM) || 4.5)), 1);
   let nBenches = Math.max(1, Math.min(14, Math.round(Number(raw.benchCount) || 3)));
-  let bw = Math.max(MIN_BW, Math.min(MAX_BW, Number(raw.benchWidthM) || 1.62));
-  let bl = Math.max(3.5, Number(raw.benchLengthM) || 6.12);
+  let bw = quantize(Math.max(MIN_BW, Math.min(MAX_BW, Number(raw.benchWidthM) || 1.62)), 2);
+  let bl = quantize(Math.max(3.5, Math.min(30.0, Number(raw.benchLengthM) || 6.12)), 2);
 
   // 1. Bench length <-> Greenhouse length constraint
   if (changedField === "inBl" && bl > L - MIN_CORRIDOR) {
-    L = Math.min(30.0, +(bl + MIN_CORRIDOR).toFixed(1));
+    L = Math.min(30.0, Math.ceil((bl + MIN_CORRIDOR - 1e-9) * 10) / 10);
   }
   const maxBl = Math.max(3.5, +(L - MIN_CORRIDOR).toFixed(2));
   bl = Math.min(bl, maxBl);
@@ -816,7 +819,7 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
   // 2. Bench count & width <-> Greenhouse width bidirectional constraint
   const reqW = (n, w) => n * w + Math.max(0, n - 1) * MIN_AISLE + 2 * MIN_SIDE;
   const maxNAt = (width, bWidth) => Math.max(1, Math.floor((width - 2 * MIN_SIDE + MIN_AISLE + 1e-6) / (bWidth + MIN_AISLE)));
-  const maxBwFor = (width, n) => +Math.max(MIN_BW, Math.min(MAX_BW, (width - 2 * MIN_SIDE - Math.max(0, n - 1) * MIN_AISLE) / n)).toFixed(2);
+  const maxBwFor = (width, n) => roundDownCm(Math.max(MIN_BW, Math.min(MAX_BW, (width - 2 * MIN_SIDE - Math.max(0, n - 1) * MIN_AISLE) / n)));
 
   let constraintNote = "";
   if (reqW(nBenches, bw) > W + 1e-4) {
@@ -853,7 +856,7 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
       // Greenhouse width shrunk: first narrow bench down to 1.20m, then reduce count if still tight
       const fitBw = (W - 2 * MIN_SIDE - Math.max(0, nBenches - 1) * MIN_AISLE) / nBenches;
       if (fitBw >= 1.20) {
-        bw = +Math.min(MAX_BW, fitBw).toFixed(2);
+        bw = roundDownCm(Math.min(MAX_BW, fitBw));
         constraintNote = `已随温室宽度调整单床宽至 ${bw.toFixed(2)}m`;
       } else {
         nBenches = maxNAt(W, Math.max(1.20, Math.min(bw, MAX_BW)));
@@ -941,6 +944,7 @@ export function resolveGreenhouseLayout(raw = {}, changedField = "") {
 }
 
 export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts = {}) {
+  if (!Number.isFinite(dt_s) || dt_s <= 0) throw new RangeError("Invalid simulation step");
   const cropKey = cropOpts.cropKey || st.cropKey || "dwarf_tomato";
   const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
   const curDayEst = st.elapsedHours / 24.0;
@@ -1143,7 +1147,12 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const gAirTot = gVent + gPad;
   const lastAch = (gAirTot / hMean) * 3600.0;
   const ahInlet = gAirTot > 1e-6 ? (gVent * ahOut + gPad * ahPadAir) / gAirTot : ahOut;
-  ah = Math.max(1.0, ah + (1.0 - Math.exp(-gAirTot * dt_s / hMean)) * (ahInlet + (mTrTotal + mFog - mCondLewis - mDehum) / Math.max(1e-4, gAirTot) - ah));
+  // The same exchange rate controls both dilution and the source integral.
+  // A different denominator discarded vapor (and sinks) in low-leakage houses.
+  const waterSource = mTrTotal + mFog - mCondLewis - mDehum;
+  const mixFraction = -Math.expm1(-gAirTot * dt_s / hMean);
+  const sourceSecondsPerMetre = gAirTot > 0 ? mixFraction / gAirTot : dt_s / hMean;
+  ah = Math.max(1.0, ah + mixFraction * (ahInlet - ah) + sourceSecondsPerMetre * waterSource);
 
   const co2In = (act.co2DoseRate || 0) * 1000.0 * 545.0; // kg/m2/s -> ppm*m/s
   const co2Upt = isClearedOnce ? 0.0 : ((0.00010 * laiEff * growRatioEff * par / (par + 260.0)) * 545.0);
@@ -1284,15 +1293,16 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
 
   // Track daily natural indoor solar DLI (mol/m2/day, rolled over at 07:00) for IDEAS off-peak LED logic
   const dayResetIdx = Math.floor((nextElapsedHours + 17.0) / 24.0);
-  let daylightSumMol = st.daylightSumMol ?? 0.0;
+  // Forcing is sampled at the start of the step. Credit [06:55,07:00)
+  // to the day ending at 07:00, and never replace the seed with a partial first day.
+  let daylightSumMol = (st.daylightSumMol ?? 0.0) + natParIn * dt_s * 1e-6;
   let prevDaylightSumMol = st.prevDaylightSumMol ?? 9.0;
-  let lastDliResetDay = st.lastDliResetDay ?? dayResetIdx;
+  let lastDliResetDay = Math.max(0, st.lastDliResetDay ?? Math.floor((st.elapsedHours + 17.0) / 24.0));
   if (dayResetIdx > lastDliResetDay) {
-    prevDaylightSumMol = daylightSumMol;
+    if (lastDliResetDay > 0) prevDaylightSumMol = daylightSumMol;
     daylightSumMol = 0.0;
     lastDliResetDay = dayResetIdx;
   }
-  daylightSumMol += natParIn * dt_s * 1e-6;
 
   // Reuse coupled Cover Node telemetry (T_cover, T_sky, mCondLewis, hOutCov, hRadCov) for real-time flux view
   const tDewC = dewPointC(t, rh);
@@ -1338,7 +1348,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
       latentWm2: +lLat.toFixed(1),
       vpdKpa: +lVpd.toFixed(3),
       grossPhotGm2h: +lPhot.toFixed(2),
-      wet: lTleaf < tDewC + 0.4,
+      wet: !isClearedOnce && lTleaf < tDewC + 0.4 - hafDewMargin,
     };
   });
 
@@ -1453,11 +1463,21 @@ export function simulationInputAt(state, regionKey, startMs, weatherMode = "auto
 export function harvestCurrentCrop(state, harvestMode) {
   if (state.cropCleared || !(state.onPlantFruitKgM2 > 0.001)) return state;
   const harvestedYieldKgM2 = state.harvestedYieldKgM2 + state.onPlantFruitKgM2;
-  return {
+  const updated = {
     ...state, onPlantFruitKgM2: 0, harvestedYieldKgM2, yieldFreshKgM2: harvestedYieldKgM2,
     harvestCount: state.harvestCount + 1,
-    ...(harvestMode === "once" ? { cropCleared: true, stage: "已清园采收", lai: 0, plantHeightM: 0, dryBiomassKgM2: 0 } : {}),
   };
+  if (harvestMode !== "once") return updated;
+  const fluxes = state.fluxes && {
+    ...state.fluxes, leafWet: false, cropSwrAbsWm2: 0, trGm2h: 0,
+    qLatCropWm2: (state.fluxes.hydroEvapGm2h ?? 0) * 2450 / 3600,
+    co2UptakeGm2h: 0, grossPhotGm2h: 0,
+    canopyLayers: state.fluxes.canopyLayers?.map(layer => ({
+      ...layer, wet: false, trGm2h: 0, latentWm2: 0, grossPhotGm2h: 0,
+    })),
+  };
+  return { ...updated, cropCleared: true, stage: "已清园采收", lai: 0,
+    plantHeightM: 0, dryBiomassKgM2: 0, ...(fluxes ? {fluxes} : {}) };
 }
 
 export function simulateTransition(input, stratObj, cropOpts = {}, hwOpts = {}) {
@@ -1470,19 +1490,36 @@ export function simulateTransition(input, stratObj, cropOpts = {}, hwOpts = {}) 
   return { state: next, action: act };
 }
 
+function parseScenarioDate(date) {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new RangeError("Invalid simulation start date");
+  }
+  const parsed = new Date(date + "T00:00:00Z");
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new RangeError("Invalid simulation start date");
+  }
+  return parsed;
+}
+
 export function initializeScenario(regionKey, startDateStr, cropOpts = {}) {
-  const startDate = new Date(startDateStr + "T00:00:00Z");
+  const startDate = parseScenarioDate(startDateStr);
   const cropKey = cropOpts.cropKey || "dwarf_tomato";
   return createInitialState(startDate, regionKey, resolveDensityAtDay(0, { ...cropOpts, cropKey }), cropKey);
 }
 
 export function runFullSimulation(regionKey, startDateStr, durationDays, stratObj, cropOpts = {}, hwOpts = {}, stopAtHours = null, weatherMode = "auto", dtS = SIM_STEP_S) {
   if (!Number.isInteger(dtS) || dtS <= 0 || 86400 % dtS !== 0) throw new RangeError("Invalid simulation step");
-  const startMs = Date.parse(startDateStr + "T00:00:00Z");
+  if (!Number.isFinite(durationDays) || durationDays < 0 ||
+      (stopAtHours != null && (!Number.isFinite(stopAtHours) || stopAtHours < 0))) {
+    throw new RangeError("Invalid simulation duration");
+  }
+  const startMs = parseScenarioDate(startDateStr).getTime();
   const cropSpec = CROPS[cropOpts.cropKey] || CROPS.dwarf_tomato;
   let st = initializeScenario(regionKey, startDateStr, cropOpts);
   const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;
-  const totalSteps = Math.round((maxHours * 3600) / dtS);
+  // Only complete steps; never advance beyond the requested duration.
+  const totalSteps = Math.floor((maxHours * 3600 + 1e-7) / dtS);
+  if (!Number.isSafeInteger(totalSteps)) throw new RangeError("Simulation step count is out of range");
   const stride = Math.max(1, Math.floor(Math.max(1, totalSteps) / 240));
   const initialWth = simulationInputAt(st, regionKey, startMs, weatherMode, dtS).weather;
   const history = { hours: [0], tIn: [st.t], tOut: [initialWth.tOut], rh: [st.rh], rhOut: [initialWth.rhOut],

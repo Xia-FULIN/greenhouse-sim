@@ -1,7 +1,11 @@
-import { runFullSimulation } from "./climate_crop_engine.js?v=16";
+import { runFullSimulation } from "./climate_crop_engine.js?v=18";
 
-self.onmessage = ({ data: { runs, summaries } }) => {
+self.onmessage = ({ data }) => {
   try {
+    const { runs, summaries } = data ?? {};
+    if (!Array.isArray(runs) || runs.some(args => !Array.isArray(args))) {
+      throw new TypeError("Invalid simulation worker request");
+    }
     const results = new Map();
     const response = runs.map(args => {
       const key = JSON.stringify(args);
@@ -13,6 +17,6 @@ self.onmessage = ({ data: { runs, summaries } }) => {
     });
     self.postMessage({ response });
   } catch (err) {
-    self.postMessage({ error: String(err.message || err) });
+    self.postMessage({ error: String(err?.message ?? err) });
   }
 };
