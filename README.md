@@ -76,19 +76,21 @@ This repository includes the full Python **GreenhouseBench** suite (`greenhouse_
 - **Dual Action Spaces**: Switch seamlessly between `control_mode="setpoint"` and `control_mode="actuator"`.
 - **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), Economic MPC, and RL training scripts (`tools/train_benchmark_rl.py`).
 
-### Representative Baseline Results (Net Margin EUR/m² | Yield kg/m²)
+### Representative Baseline Results
 
-| Task | RBC-Standard | Grower-Ref | IDEAS-Champion | Economic-MPC | PPO | SAC |
+Each cell shows **Net Margin (€/m²)** on top and **Yield (kg/m²)** below.
+
+| Task | RBC | Grower | IDEAS | MPC | PPO | SAC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `L1-agc1-cucumber` | +39.84 € (44.9 kg) | +33.17 € (35.3 kg) | +44.50 € (42.1 kg) | **+50.30 €** (55.0 kg) | +31.24 € (38.6 kg) | +28.91 € (34.2 kg) |
-| `L1-agc2-cherry` | -2.79 € (7.7 kg) | -3.08 € (5.5 kg) | **+1.72 €** (7.0 kg) | +0.65 € (10.4 kg) | -6.31 € (0.0 kg) | -3.28 € (5.5 kg) |
-| `L1-agc4-dwarf` | -0.89 € (2.4 kg) | -1.36 € (1.2 kg) | **+3.86 €** (3.5 kg) | -0.64 € (5.6 kg) | -0.45 € (0.01 kg) | +0.12 € (3.1 kg) |
-| `L2-beijing-winter-base` | -12.66 € (0.2 kg) | -10.66 € (0.04 kg) | -7.94 € (0.9 kg) | **-1.85 €** (5.4 kg) | -8.07 € (0.0 kg) | -12.96 € (0.5 kg) |
-| `L2-beijing-winter-retrofit` | -4.58 € (1.5 kg) | -5.97 € (0.5 kg) | +0.53 € (2.4 kg) | **+3.08 €** (5.2 kg) | -5.84 € (0.0 kg) | -7.08 € (1.3 kg) |
-| `L2-riyadh-hot-retrofit` | +16.77 € (5.0 kg) | +17.01 € (4.9 kg) | **+19.36 €** (4.5 kg) | +16.11 € (4.9 kg) | +9.36 € (2.2 kg) | +9.02 € (3.0 kg) |
-| `L3-dynamic-tariff-safety` | -14.26 € (2.3 kg) | -9.86 € (1.0 kg) | **+0.16 €** (3.2 kg) | -10.83 € (5.1 kg) | -2.03 € (0.0 kg) | -6.34 € (2.8 kg) |
+| **L1** · Cucumber | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | **+50.30 €**<br/><sub>55.0 kg</sub> | +31.24 €<br/><sub>38.6 kg</sub> | +28.91 €<br/><sub>34.2 kg</sub> |
+| **L1** · Cherry Tomato | -2.79 €<br/><sub>7.7 kg</sub> | -3.08 €<br/><sub>5.5 kg</sub> | **+1.72 €**<br/><sub>7.0 kg</sub> | +0.65 €<br/><sub>10.4 kg</sub> | -6.31 €<br/><sub>0.0 kg</sub> | -3.28 €<br/><sub>5.5 kg</sub> |
+| **L1** · Dwarf Tomato | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | -0.64 €<br/><sub>5.6 kg</sub> | -0.45 €<br/><sub>0.01 kg</sub> | +0.12 €<br/><sub>3.1 kg</sub> |
+| **L2** · Beijing Winter (Base) | -12.66 €<br/><sub>0.2 kg</sub> | -10.66 €<br/><sub>0.04 kg</sub> | -7.94 €<br/><sub>0.9 kg</sub> | **-1.85 €**<br/><sub>5.4 kg</sub> | -8.07 €<br/><sub>0.0 kg</sub> | -12.96 €<br/><sub>0.5 kg</sub> |
+| **L2** · Beijing Winter (Retrofit) | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | +0.53 €<br/><sub>2.4 kg</sub> | **+3.08 €**<br/><sub>5.2 kg</sub> | -5.84 €<br/><sub>0.0 kg</sub> | -7.08 €<br/><sub>1.3 kg</sub> |
+| **L2** · Riyadh Hot (Retrofit) | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | **+19.36 €**<br/><sub>4.5 kg</sub> | +16.11 €<br/><sub>4.9 kg</sub> | +9.36 €<br/><sub>2.2 kg</sub> | +9.02 €<br/><sub>3.0 kg</sub> |
+| **L3** · Dynamic Tariff | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | **+0.16 €**<br/><sub>3.2 kg</sub> | -10.83 €<br/><sub>5.1 kg</sub> | -2.03 €<br/><sub>0.0 kg</sub> | -6.34 €<br/><sub>2.8 kg</sub> |
 
-*PPO and SAC are trained in-distribution on L1 tasks and evaluated zero-shot on L2/L3 tasks.*
+*PPO and SAC are trained on L1 tasks and evaluated zero-shot on L2/L3 tasks.*
 
 ---
 
