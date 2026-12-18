@@ -1,8 +1,8 @@
 <div align="center">
 
-# 文洛型温室 3D 数字孪生仿真平台
+# 文洛型温室 3D 数字孪生与自主控制基准（GreenhouseBench）
 
-**交互式 3D 文洛型温室数字孪生 · 四届国际自主温室挑战赛模拟验证**
+**交互式 3D 文洛型温室数字孪生 · 四届国际自主温室挑战赛模拟验证 · 自主控制算法基准**
 
 [![在线 3D 演示](https://img.shields.io/badge/在线_3D_演示-立即体验-14805a?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/?lang=zh)
 [![四届 AGC 验证看板](https://img.shields.io/badge/四届_AGC_验证看板-交互查看-0284c7?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=zh)
@@ -43,7 +43,6 @@
 - **6 城市真实历史气象**：内置荷兰瓦赫宁根、北京、上海、昆明、西班牙阿尔梅里亚、加拿大利明顿 6 个典型气候区的真实历史气象数据，同时支持自定义天气场景。
 - **模块化温室硬件选配**：支持自由组合玻璃材质、屋面刷白、外遮阳网、侧窗通风、湿帘风机降温、除湿机、环流风机、顶部与株间 LED 补光及加热管道，直观对比改造收益。
 - **4 种作物与冠军策略对比**：覆盖矮生番茄、樱桃番茄、黄瓜、水培生菜四种作物，内置第四届冠军（Team IDEAS）策略，支持一键 A/B 差值对比产量、能耗与收益。
-- **自主控制算法评测接口**：提供标准 Python Gymnasium 环境，可直接接入规则控制（RBC）、模型预测控制（MPC）与强化学习（PPO / SAC）算法进行训练与评测。
 
 ---
 
@@ -66,17 +65,59 @@
 
 ---
 
-## 快速体验
+## GreenhouseBench 自主控制算法基准
 
+仓库同步开源了完整的 Python 自主控制评测基准 **GreenhouseBench**（位于 `greenhouse_digital_twin/benchmark/`），标准兼容 Gymnasium，可直接用于评测规则控制（RBC）、模型预测控制（MPC）、强化学习（PPO / SAC）与智能体控制算法：
+
+- **三层 12 项标准任务**：
+  - **L1（荷兰 AGC 标准场景，4 项）**：基于真实 AGC 气象的黄瓜、樱桃番茄、水培生菜、矮生番茄种植控制。
+  - **L2（极端气候与硬件改造，6 项）**：北京严寒冬季、上海湿热夏季、利雅得高温干热场景下的基础温室与改造温室对比。
+  - **L3（分时电价与鲁棒性，2 项）**：峰谷动态电价调度与传感器故障容错测试。
+- **双模式控制接口**：支持高层设定点模式（`control_mode="setpoint"`）与底层执行器直控模式（`control_mode="actuator"`）一键切换。
+- **内置多阶基线**：包含标准规则控制器、荷兰种植者对照、第四届冠军（**IDEAS**）、经济型 MPC 以及强化学习训练脚本（`tools/train_benchmark_rl.py`）。
+
+### 代表性任务基线对比（净收益 EUR/m² | 产量 kg/m²）
+
+| 基准任务 | 标准规则 (RBC) | 种植者对照 | IDEAS 冠军策略 | 经济型 MPC |
+| :--- | :---: | :---: | :---: | :---: |
+| `L1-agc1-cucumber`（黄瓜） | +39.84 € (44.9 kg) | +33.17 € (35.3 kg) | +44.50 € (42.1 kg) | **+50.30 €** (55.0 kg) |
+| `L1-agc2-cherry`（樱桃番茄） | -2.79 € (7.7 kg) | -3.08 € (5.5 kg) | **+1.72 €** (7.0 kg) | +0.65 € (10.4 kg) |
+| `L1-agc4-dwarf`（矮生番茄） | -0.89 € (2.4 kg) | -1.36 € (1.2 kg) | **+3.86 €** (3.5 kg) | -0.64 € (5.6 kg) |
+| `L2-beijing-winter-base`（北京冬季基础） | -12.66 € (0.2 kg) | -10.66 € (0.04 kg) | -7.94 € (0.9 kg) | **-1.85 €** (5.4 kg) |
+| `L2-beijing-winter-retrofit`（北京冬季改造） | -4.58 € (1.5 kg) | -5.97 € (0.5 kg) | +0.53 € (2.4 kg) | **+3.08 €** (5.2 kg) |
+| `L2-riyadh-hot-retrofit`（利雅得高温改造） | +16.77 € (5.0 kg) | +17.01 € (4.9 kg) | **+19.36 €** (4.5 kg) | +16.11 € (4.9 kg) |
+
+---
+
+## 快速开始
+
+### 1. 浏览器 3D 平台（零安装）
 - **单温室 3D 数字孪生平台**：[https://fulin-xia.xyz/greenhouse-sim/?lang=zh](https://fulin-xia.xyz/greenhouse-sim/?lang=zh)
 - **四届 AGC 模拟验证看板**：[https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=zh](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=zh)
 
-本地运行：
+### 2. 本地运行 GreenhouseBench
 ```bash
 git clone https://github.com/Xia-FULIN/greenhouse-sim.git
 cd greenhouse-sim
-python -m http.server 8000
-# 浏览器访问 http://localhost:8000/greenhouse_platform.html?lang=zh
+pip install -r requirements.txt
+
+# 运行全部 12 项基准任务的基线对比
+python tools/run_greenhouse_bench_leaderboard.py
+
+# 运行基准环境测试
+pytest tests/test_greenhouse_bench.py
+```
+
+Python 调用示例：
+```python
+from greenhouse_digital_twin.benchmark import make_env, list_tasks
+
+print(list_tasks())  # 查看全部 12 项 L1/L2/L3 基准任务
+
+env = make_env("L1-agc4-dwarf", control_mode="setpoint")  # 或 control_mode="actuator"
+obs, info = env.reset(seed=0)
+action = env.action_space.sample()
+obs, reward, terminated, truncated, info = env.step(action)
 ```
 
 ---

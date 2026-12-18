@@ -1,8 +1,8 @@
 <div align="center">
 
-# Venlo Greenhouse Digital Twin
+# Venlo Greenhouse Digital Twin & GreenhouseBench
 
-**Interactive 3D Venlo Greenhouse Digital Twin & 4-Edition Autonomous Greenhouse Challenge Validation**
+**Interactive 3D Venlo Greenhouse Digital Twin · 4-Edition AGC Validation · Gymnasium Control Benchmark**
 
 [![Live 3D Demo](https://img.shields.io/badge/Live_3D_Demo-Launch_Now-14805a?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
 [![4-Edition AGC Validation](https://img.shields.io/badge/AGC_1--4_Validation-Open_Dashboard-0284c7?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
@@ -18,7 +18,7 @@
 
 ## 3D Greenhouse Simulation Showcase
 
-Run a full physics-based Venlo glasshouse directly in your browser — watch real-time day/night sunlight, roof and side vents, thermal and blackout screens, LED grow lights, crop growth, and 3D energy and moisture flows respond to climate and control strategies.
+Run a physics-based Venlo glasshouse directly in your browser — watch real-time day/night sunlight, roof and side vents, thermal and blackout screens, LED grow lights, crop growth, and 3D energy and moisture flows respond to weather and control strategies.
 
 <div align="center">
   <img src="assets/readme/demo_3d_simulation.gif" alt="Interactive 3D Venlo Greenhouse Simulation" width="96%" />
@@ -43,7 +43,6 @@ Run a full physics-based Venlo glasshouse directly in your browser — watch rea
 - **6-City Real Historical Weather**: Built-in real historical weather for **Wageningen (NL)**, **Beijing (CN)**, **Shanghai (CN)**, **Kunming (CN)**, **Almeria (ES)**, and **Leamington (CA)**, plus customizable weather presets.
 - **Modular Greenhouse Hardware Retrofits**: Flexibly configure glass type, roof whitewash, exterior shade screens, side vents, evaporative Pad & Fan cooling, dehumidifiers, circulation fans, top & inter-canopy LEDs, and heating pipes.
 - **4 Crops & Champion Strategy Comparison**: Supports **Dwarf Tomato**, **Cherry Tomato**, **Cucumber**, and **Hydroponic Lettuce**, with the **AGC 4th Edition Champion (Team IDEAS)** strategy built in and one-click A/B difference comparison.
-- **Autonomous Control Benchmark**: Ready-to-use Python Gymnasium environment supporting Rule-Based Control (RBC), Model Predictive Control (MPC), and Reinforcement Learning (PPO / SAC).
 
 ---
 
@@ -66,17 +65,59 @@ Validated across all four editions of the Wageningen University & Research **Aut
 
 ---
 
+## GreenhouseBench (Gymnasium RL / MPC Benchmark)
+
+This repository includes the full Python **GreenhouseBench** suite (`greenhouse_digital_twin/benchmark/`) for evaluating autonomous greenhouse control algorithms (RBC, MPC, PPO, SAC, or LLM agents):
+
+- **12 Standardized Tasks across 3 Tiers**:
+  - **L1 (Dutch AGC Standard, 4 tasks)**: Cucumber, Cherry Tomato, Hydroponic Lettuce, and Dwarf Tomato under real WUR AGC weather.
+  - **L2 (Extreme Climates & Hardware Retrofits, 6 tasks)**: Beijing cold winter, Shanghai humid summer, and Riyadh dry heat — comparing unretrofitted vs. retrofitted commercial greenhouses.
+  - **L3 (Tariff & Robustness, 2 tasks)**: Time-of-use dynamic electricity tariffs and sensor-fault robustness.
+- **Dual Action Spaces**: Switch seamlessly between `control_mode="setpoint"` and `control_mode="actuator"`.
+- **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), Economic MPC, and RL training scripts (`tools/train_benchmark_rl.py`).
+
+### Representative Baseline Results (Net Margin EUR/m² | Yield kg/m²)
+
+| Task | RBC-Standard | Grower-Reference | IDEAS-Champion | Economic-MPC |
+| :--- | :---: | :---: | :---: | :---: |
+| `L1-agc1-cucumber` | +39.84 € (44.9 kg) | +33.17 € (35.3 kg) | +44.50 € (42.1 kg) | **+50.30 €** (55.0 kg) |
+| `L1-agc2-cherry` | -2.79 € (7.7 kg) | -3.08 € (5.5 kg) | **+1.72 €** (7.0 kg) | +0.65 € (10.4 kg) |
+| `L1-agc4-dwarf` | -0.89 € (2.4 kg) | -1.36 € (1.2 kg) | **+3.86 €** (3.5 kg) | -0.64 € (5.6 kg) |
+| `L2-beijing-winter-base` | -12.66 € (0.2 kg) | -10.66 € (0.04 kg) | -7.94 € (0.9 kg) | **-1.85 €** (5.4 kg) |
+| `L2-beijing-winter-retrofit` | -4.58 € (1.5 kg) | -5.97 € (0.5 kg) | +0.53 € (2.4 kg) | **+3.08 €** (5.2 kg) |
+| `L2-riyadh-hot-retrofit` | +16.77 € (5.0 kg) | +17.01 € (4.9 kg) | **+19.36 €** (4.5 kg) | +16.11 € (4.9 kg) |
+
+---
+
 ## Quick Start
 
-- **3D Digital Twin Platform**: [https://fulin-xia.xyz/greenhouse-sim/?lang=en](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
-- **4-Edition AGC Validation Dashboard**: [https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
+### 1. Browser 3D Platform (No Install)
+- **3D Digital Twin**: [https://fulin-xia.xyz/greenhouse-sim/?lang=en](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
+- **4-Edition AGC Dashboard**: [https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
 
-To run locally:
+### 2. Python GreenhouseBench
 ```bash
 git clone https://github.com/Xia-FULIN/greenhouse-sim.git
 cd greenhouse-sim
-python -m http.server 8000
-# Open http://localhost:8000/greenhouse_platform.html?lang=en
+pip install -r requirements.txt
+
+# Run all 12 benchmark tasks across built-in baselines
+python tools/run_greenhouse_bench_leaderboard.py
+
+# Run benchmark test suite
+pytest tests/test_greenhouse_bench.py
+```
+
+Minimal Python API example:
+```python
+from greenhouse_digital_twin.benchmark import make_env, list_tasks
+
+print(list_tasks())  # 12 standardized L1/L2/L3 tasks
+
+env = make_env("L1-agc4-dwarf", control_mode="setpoint")  # or control_mode="actuator"
+obs, info = env.reset(seed=0)
+action = env.action_space.sample()
+obs, reward, terminated, truncated, info = env.step(action)
 ```
 
 ---
