@@ -226,6 +226,108 @@ class EconomicMPCController(BaseController):
         return best_act
 
 
+def apply_physical_safety_shield(
+    action: np.ndarray,
+    env: GreenhouseBenchEnv,
+) -> tuple[np.ndarray, bool]:
+    """White-box horticultural safety filter (CBF-style climate guard) for any RL/MPC policy.
+
+    Works in both `setpoint` (6-D) and `actuator` (7-D) control modes.
+    Returns `(safe_action, intervened)` where `intervened` indicates whether the
+    safety filter modified the raw action.
+    """
+    raw = np.asarray(action, dtype=np.float32)
+    safe = raw.copy()
+    w = env.weather[env.step_idx]
+    t_in = float(env.T)
+    rh_in = float(env.rh)
+    is_lettuce = env.task_spec.crop_name == "lettuce"
+
+    t_min_safe = 13.5 if is_lettuce else 16.0
+    t_max_safe = 24.0 if is_lettuce else 28.5
+
+    if env.control_mode == "setpoint":
+        t_heat = 12.0 + float(safe[0]) * 14.0
+        vent_band = 1.0 + float(safe[1]) * 7.0
+        co2_sp = 420.0 + float(safe[2]) * 780.0
+        led = float(safe[3])
+        es = float(safe[4])
+        bs = float(safe[5])
+
+        # 1. Cold / frost protection + night thermal screen retention
+        if t_heat < t_min_safe:
+            t_heat = t_min_safe
+        if t_in < t_min_safe + 0.5:
+            t_heat = max(t_heat, t_min_safe + 1.5)
+            vent_band = max(vent_band, 4.0)
+            if w.rad < 25.0 and w.t_out < 12.0:
+                es = max(es, 0.90)
+
+        # 2. Extreme heat & blossom-drop guard
+        if t_in > t_max_safe:
+            t_heat = min(t_heat, t_min_safe)
+            vent_band = 1.0
+            led = 0.0
+            es = 0.0
+            bs = 0.0
+
+        # 3. Condensation / Botrytis humidity purge guard
+        if rh_in > 89.0:
+            vent_band = min(vent_band, 2.0)
+            if w.t_out < t_in - 2.0:
+                t_heat = max(t_heat, t_min_safe + 1.5)
+
+        # 4. Zero-wasted-CO2 interlock in darkness
+        if w.rad < 10.0 and led < 0.05:
+            co2_sp = 420.0
+
+        safe = _pack_setpoint(t_heat, vent_band, co2_sp, led, es, bs)
+    else:
+        # 6-D direct actuator mode: [heat_pipe, vent, co2_valve, led, es, bs]
+        if t_in < t_min_safe:
+            safe[0] = max(float(safe[0]), 0.85)
+            safe[1] = 0.0
+            if w.rad < 25.0 and w.t_out < 12.0:
+                safe[4] = max(float(safe[4]), 0.90)
+        elif t_in > t_max_safe:
+            safe[0] = 0.0
+            safe[1] = 1.0
+            safe[3] = 0.0
+            safe[4] = 0.0
+            safe[5] = 0.0
+        if rh_in > 89.0:
+            safe[1] = max(float(safe[1]), 0.35)
+            if t_in < t_min_safe + 2.0:
+                safe[0] = max(float(safe[0]), 0.40)
+        if w.rad < 10.0 and float(safe[3]) < 0.05:
+            safe[2] = 0.0
+        safe = np.clip(safe, 0.0, 1.0)
+
+    intervened = bool(np.max(np.abs(safe - raw)) > 1e-3)
+    return safe, intervened
+
+
+class SafetyShieldedController(BaseController):
+    """Wraps any BaseController with the white-box physical safety filter."""
+
+    def __init__(self, inner: BaseController) -> None:
+        self.inner = inner
+        self.name = f"{inner.name}+Shield"
+        self.interventions = 0
+
+    def reset(self, spec: TaskSpec) -> None:
+        super().reset(spec)
+        self.inner.reset(spec)
+        self.interventions = 0
+
+    def act(self, obs: np.ndarray, env: GreenhouseBenchEnv) -> np.ndarray:
+        raw = self.inner.act(obs, env)
+        safe, hit = apply_physical_safety_shield(raw, env)
+        if hit:
+            self.interventions += 1
+        return safe
+
+
 ALL_BASELINES: list[type[BaseController]] = [
     RuleBasedController,
     ReferenceGrowerController,

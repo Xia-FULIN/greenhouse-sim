@@ -6,7 +6,12 @@ import pytest
 from gymnasium.utils.env_checker import check_env
 
 from greenhouse_digital_twin.benchmark import TASKS, list_tasks, make_env
-from greenhouse_digital_twin.benchmark.baselines import IDEASChampionController, RuleBasedController
+from greenhouse_digital_twin.benchmark.baselines import (
+    IDEASChampionController,
+    RuleBasedController,
+    SafetyShieldedController,
+    apply_physical_safety_shield,
+)
 
 
 @pytest.mark.parametrize("control_mode", ["setpoint", "actuator"])
@@ -68,3 +73,31 @@ def test_riyadh_hot_pad_fan_retrofit_cuts_heat_stress():
     stress_base = run_stress("L2-riyadh-hot-base")
     stress_ret = run_stress("L2-riyadh-hot-retrofit")
     assert stress_ret < stress_base * 0.70, f"Pad&Fan+ExtShade should cut Riyadh heat stress: {stress_base} vs {stress_ret}"
+
+
+@pytest.mark.parametrize("control_mode", ["setpoint", "actuator"])
+def test_safety_shield_protects_against_extreme_cold_and_heat(control_mode):
+    env = make_env("L2-beijing-winter-base", control_mode=control_mode, episode_days=2)
+    env.reset(seed=0)
+    # Simulate an unsafe zero-heating RL action during cold conditions
+    env.T = 11.0
+    unsafe = np.zeros(env.action_space.shape, dtype=np.float32)
+    safe, hit = apply_physical_safety_shield(unsafe, env)
+    assert hit is True
+    assert float(safe[0]) > 0.25
+
+    # Simulate an unsafe full-heating + closed-vent action during extreme heat
+    env.T = 33.0
+    unsafe_hot = np.zeros(env.action_space.shape, dtype=np.float32)
+    unsafe_hot[0] = 1.0
+    safe_hot, hit_hot = apply_physical_safety_shield(unsafe_hot, env)
+    assert hit_hot is True
+    assert float(safe_hot[0]) < 0.35
+
+    # Wrapped controller runs cleanly end-to-end
+    if control_mode == "setpoint":
+        shielded = SafetyShieldedController(RuleBasedController())
+        shielded.reset(env.task_spec)
+        obs, _ = env.reset(seed=0)
+        obs, r, _, _, _ = env.step(shielded.act(obs, env))
+        assert np.all(np.isfinite(obs)) and np.isfinite(r)
