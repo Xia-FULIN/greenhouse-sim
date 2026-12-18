@@ -499,9 +499,9 @@ export function evaporativePadSupply(tOut, rhOut, effectiveness) {
   return { t, w, rh: rhFromW(t, w) };
 }
 
-export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, cropKey = "dwarf_tomato") {
+export function createInitialState(startDate, regionKey, densityPlantsM2 = 24, cropKey = "dwarf_tomato", initialWeather = null) {
   const cropSpec = CROPS[cropKey] || CROPS.dwarf_tomato;
-  const w0 = outdoorWeatherAt(regionKey, startDate, 0);
+  const w0 = initialWeather ?? outdoorWeatherAt(regionKey, startDate, 0);
   const initT = Math.max(15.5, Math.min(22.0, cropKey === "lettuce" ? 17.5 : w0.tOut + 6.0));
   const initRh = 76.0;
   const dens = Math.max(cropSpec.minDens, Math.min(cropSpec.maxDens, densityPlantsM2));
@@ -1025,8 +1025,6 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const uCov = (standalone ? 5.45 : SHARED_PHYSICS_PARAMS.uCov) * coverRatioScale * coverSpec.uMult;
   const uCovScale = (standalone ? 1.80 : SHARED_PHYSICS_PARAMS.uCovScale) * coverRatioScale * coverSpec.uMult;
   const uAdj = standalone ? 0.0 : SHARED_PHYSICS_PARAMS.uAdj;
-  const sideVentOpen = sideVentSpec !== "none" && st.t > 21.5 && (wth.rainIntensity || 0) < 0.2;
-  const sideVentPct = sideVentOpen ? Math.min(100, Math.max(act.ventLee, act.ventWind, (st.t - 21.5) * 18.0)) : 0.0;
   const kVent = SHARED_PHYSICS_PARAMS.kVent * ventAreaMult;
   const kVentSide = sideVentSpec === "large" ? 0.0042 : sideVentSpec === "std" ? 0.0026 : 0.0;
   const optCoverMult = coverSpec.tauMult * arSpec.tauBonus * whitewashMult;
@@ -1045,8 +1043,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const se = es / 100.0;
   const sb = bs / 100.0;
   const ledFrac = ledMaxPar > 0 ? Math.max(0, Math.min(100, act.led)) / 100.0 : 0.0;
-  // Exterior shade screen deploys OUTSIDE glass on hot sunny hours (blocks solar heat before entering!)
-  const extShadeActive = extShadePct > 0 && wth.rad > 440.0 && st.t > 24.5;
+  // Exterior shade screen deploys OUTSIDE glass on hot sunny hours (blocks solar heat before entering; raised threshold avoids cool-day light loss)
+  const extShadeActive = extShadePct > 0 && wth.rad > 500.0 && st.t >= 27.0;
   const extShadeMult = extShadeActive ? (1.0 - extShadePct / 100.0) : 1.0;
   // Inter-lighting activates alongside top LED or on low-light daytime when installed (high-wire & bench crops)
   const interLightActive = interLightMaxPar > 0 && (ledFrac >= 0.1 || (wth.rad > 10 && wth.rad < 260));
@@ -1061,20 +1059,6 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const natParIn = 0.48 * optCoverMult * extShadeMult * Math.max(0, wth.parOut ?? wth.rad * 2.05) * trans;
   const par = natParIn + ledMaxPar * ledFrac + interParNow;
 
-  const wind = Math.max(0.1, wth.wind);
-  const vl = Math.max(0, Math.min(1, act.ventLee / 100.0));
-  const vw = Math.max(0, Math.min(1, act.ventWind / 100.0));
-  const vEff = 0.65 * vl + 0.35 * vw;
-  const scrVentBlock = cropKey === "lettuce"
-    ? (1.0 - 0.80 * Math.pow(se, 1.6)) * (1.0 - 0.82 * Math.pow(sb, 1.6))
-    : (1.0 - 0.72 * Math.pow(se, 3)) * (1.0 - 0.78 * Math.pow(sb, 3));
-  const gLeak = leakageM3M2H / 3600.0;
-  const gForced = forcedVentM3M2H / 3600.0;
-  // Independent side-wall vent conductance (works even when roof vents are closed!)
-  const gSide = kVentSide * (sideVentPct / 100.0) * (0.45 + 0.35 * wind);
-  const gVent = gLeak + gForced + gSide + kVent * vEff * (0.45 + 0.35 * wind) * scrVentBlock;
-  const uEff = uCov * (1.0 - 0.47 * se) * (1.0 - 0.50 * sb);
-
   let t = st.t;
   let tMass = (st.elapsedHours === 0 || st.tMass == null) ? st.t : st.tMass;
   let ah = absHum(t, st.rh ?? rhFromW(t, st.w));
@@ -1087,7 +1071,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const qHeat = HEAT_MAX * 0.55 * pipeScale * growPipeMult * hReq;
   const heatJ = qHeat * dt_s;
 
-  // Enable the cooling module only if evaporating water can supply meaningfully cooler air.
+  // Enable evaporative Pad & Fan cooling only if evaporating water can supply meaningfully cooler air.
+  // Commercial physical interlock: when Pad & Fan runs, roof & side vents interlock closed so hot outdoor air doesn't backflow.
   let padFanActive = false;
   let gPad = 0, tPadAir = wth.tOut, ahPadAir = absHum(wth.tOut, wth.rhOut), padElecW = 0;
   if (padFanSpec !== "none" && t > 24.5 && wth.tOut > 19.0) {
@@ -1101,6 +1086,24 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
       ahPadAir = absHum(pad.t, pad.rh);
     }
   }
+
+  const wind = Math.max(0.1, wth.wind);
+  const effVentLee = padFanActive ? 0.0 : act.ventLee;
+  const effVentWind = padFanActive ? 0.0 : act.ventWind;
+  const sideVentOpen = !padFanActive && sideVentSpec !== "none" && t > 21.5 && (wth.rainIntensity || 0) < 0.2;
+  const sideVentPct = sideVentOpen ? Math.min(100, Math.max(effVentLee, effVentWind, (t - 21.5) * 18.0)) : 0.0;
+  const vl = Math.max(0, Math.min(1, effVentLee / 100.0));
+  const vw = Math.max(0, Math.min(1, effVentWind / 100.0));
+  const vEff = 0.65 * vl + 0.35 * vw;
+  const scrVentBlock = cropKey === "lettuce"
+    ? (1.0 - 0.80 * Math.pow(se, 1.6)) * (1.0 - 0.82 * Math.pow(sb, 1.6))
+    : (1.0 - 0.72 * Math.pow(se, 3)) * (1.0 - 0.78 * Math.pow(sb, 3));
+  const gLeak = leakageM3M2H / 3600.0;
+  const gForced = forcedVentM3M2H / 3600.0;
+  // Independent side-wall vent conductance (works even when roof vents are closed, interlocked closed during Pad & Fan)
+  const gSide = kVentSide * (sideVentPct / 100.0) * (0.45 + 0.35 * wind);
+  const gVent = gLeak + gForced + gSide + kVent * vEff * (0.45 + 0.35 * wind) * scrVentBlock;
+  const uEff = uCov * (1.0 - 0.47 * se) * (1.0 - 0.50 * sb);
 
   // Modular Active Heat-Recovery Dehumidifier (removes moisture without opening vents & recovers latent heat!)
   const rhCurPre = rhFromAh(t, ah);
@@ -1203,19 +1206,24 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   const fCo2 = (co2 / (co2 + 340.0)) / (600.0 / 940.0);
   const fVpd = (vpd >= 0.35 && vpd <= 1.6) ? 1.0 : Math.max(0.55, 1.0 - 0.35 * Math.min(Math.abs(vpd - 0.35), Math.abs(vpd - 1.6)));
 
-  // Irreversible heat-stress (pollen sterility / blossom drop >32.5 C for fruiting crops; bolting/tipburn >26.5 C for lettuce)
-  // and sustained high-humidity disease risk (Botrytis / late blight at RH > 88%)
+  // Irreversible heat-stress (pollen sterility / blossom drop >32.5 C, severe >34 C for fruiting crops; bolting/tipburn >26.5 C for lettuce)
+  // and sustained high-humidity condensation disease decay (Botrytis / late blight at RH > 92% with active condensation)
   let heatStressFactor = st.heatStressFactor ?? 1.0;
   let highTempHours = st.highTempHours ?? 0.0;
   let highRhHours = st.highRhHours ?? 0.0;
   const tHeatCrit = cropKey === "lettuce" ? 26.5 : 32.5;
+  const tHeatSevere = cropKey === "lettuce" ? 28.5 : 34.0;
   if (t > tHeatCrit) {
     highTempHours += dtHours;
     const excessC = t - tHeatCrit;
-    heatStressFactor = Math.max(0.35, heatStressFactor * Math.exp(-0.0028 * excessC * dtHours));
+    const decayRate = t > tHeatSevere ? 0.0060 : 0.0028;
+    heatStressFactor = Math.max(0.15, heatStressFactor * Math.exp(-decayRate * excessC * dtHours));
   }
   if (rh > 88.0) {
     highRhHours += dtHours;
+    if (rh > 92.0 && mCondLewis > 0.002) {
+      heatStressFactor = Math.max(0.15, heatStressFactor * Math.exp(-0.0040 * dtHours));
+    }
   }
 
   if (isClearedOnce) {
@@ -1262,16 +1270,17 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - 0.011 * st.dryBiomassKgM2 * dtDays));
     if (newGdd > gddFruitStart) {
       const fruitFrac = isCuc ? 0.68 : 0.58;
-      onPlant += (Math.max(0, dDry) * fruitFrac * heatStressFactor) / dmFrac;
+      const thermalSink = isCuc ? 1.0 : Math.max(0.55, 1.0 - 0.06 * Math.max(0.0, t - 26.5));
+      onPlant += (Math.max(0, dDry) * fruitFrac * thermalSink * heatStressFactor) / dmFrac;
     }
     newHeight = cropSpec.minHeightM + (cropSpec.maxHeightM - cropSpec.minHeightM) * Math.pow(progress, 0.72);
   } else {
-    // Potted Dwarf Tomato F1 1284 (AGC #4)
+    // Potted Dwarf Tomato F1 1284 (AGC #4) — aligned spacing crowding & mild light saturation
     const densityNorm = density / 24.0;
-    const crowdingPenalty = 1.0 / (1.0 + 0.14 * Math.max(0, densityNorm - 1.0));
+    const crowdingPenalty = 1.0 / (1.0 + 0.18 * Math.max(0, densityNorm - 1.0));
     const fTemp = Math.exp(-Math.pow((t - 22.0) / 8.5, 2));
-    const absorbedPar = par * (1.0 - Math.exp(-0.72 * st.lai));
-    const dDry = 2.45e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * benchRatioScale * dt_s;
+    const absorbedPar = (par / (1.0 + par / 1350.0)) * (1.0 - Math.exp(-0.72 * st.lai));
+    const dDry = 2.55e-9 * absorbedPar * fTemp * fCo2 * fVpd * crowdingPenalty * benchRatioScale * dt_s;
     const maint = 0.012 * st.dryBiomassKgM2 * dtDays;
     newDry = Math.max(0.02, st.dryBiomassKgM2 + Math.max(0, dDry - maint));
     const fruitFrac = progress < 0.26 ? 0.0 : Math.min(0.66, (progress - 0.26) * 1.5);
@@ -1436,8 +1445,8 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
     pipeTempC: t + hReq * 48.0,
     es,
     bs,
-    ventLee: act.ventLee,
-    ventWind: act.ventWind,
+    ventLee: effVentLee,
+    ventWind: effVentWind,
     led: act.led,
     co2DoseRate: act.co2DoseRate,
     ach: lastAch,
@@ -1469,8 +1478,47 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
   };
 }
 
+// Sample an ERA5 / WUR AGC hourly real-weather pack at arbitrary elapsedHours (linear interpolation to 5-min steps).
+export function sampleRealWeatherPack(pack, elapsedHours) {
+  const rows = pack?.rows;
+  if (!rows || !rows.length) {
+    throw new RangeError("Invalid real weather pack");
+  }
+  const n = rows.length;
+  const hRaw = Number.isFinite(elapsedHours) ? elapsedHours : 0;
+  const hWrap = ((hRaw % n) + n) % n;
+  const i0 = Math.floor(hWrap) % n;
+  const i1 = (i0 + 1) % n;
+  const frac = hWrap - Math.floor(hWrap);
+  const r0 = rows[i0];
+  const r1 = rows[i1];
+  const lerp = (a, b) => a + frac * (b - a);
+  const tOut = lerp(Number(r0[1]), Number(r1[1]));
+  const rhOut = Math.max(5.0, Math.min(100.0, lerp(Number(r0[2]), Number(r1[2]))));
+  const rad = Math.max(0.0, lerp(Number(r0[3]), Number(r1[3])));
+  const parOut = Math.max(0.0, lerp(Number(r0[4]), Number(r1[4])));
+  const wind = Math.max(0.1, lerp(Number(r0[5]), Number(r1[5])));
+  const rainVal = Math.max(0.0, lerp(Number(r0[6] || 0), Number(r1[6] || 0)));
+  const rainIntensity = rainVal > 0.01 ? Math.max(0.25, Math.min(1.0, rainVal / 4.0)) : 0.0;
+  const cloud = rainIntensity > 0.1 ? 0.92 : Math.max(0.1, Math.min(0.95, (rhOut - 35.0) / 60.0));
+  let baseHour = ((hRaw % 24) + 24) % 24;
+  if (typeof r0[0] === "string") {
+    const m = r0[0].match(/(\d{2}):(\d{2})/);
+    if (m) baseHour = (parseInt(m[1], 10) + parseInt(m[2], 10) / 60 + frac) % 24;
+  }
+  return {
+    localHour: baseHour,
+    weather: { tOut, rhOut, rad, parOut, wind, rainIntensity, cloud, isRealWeather: true },
+  };
+}
+
 // Live stepping, replay and instant A/B use the same clock and input boundary.
 export function simulationInputAt(state, regionKey, startMs, weatherMode = "auto", dtS = SIM_STEP_S) {
+  if (typeof weatherMode === "function") return weatherMode(state, dtS);
+  if (weatherMode && typeof weatherMode === "object" && weatherMode.type === "real" && weatherMode.pack?.rows?.length) {
+    const sampled = sampleRealWeatherPack(weatherMode.pack, state.elapsedHours);
+    return { state, weather: sampled.weather, localHour: sampled.localHour, dtS };
+  }
   const date = new Date(startMs + Math.round(state.elapsedHours * 3600) * 1000);
   const localHour = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
   const weather = applyWeatherMode(outdoorWeatherAt(regionKey, date, localHour), weatherMode);
@@ -1518,10 +1566,10 @@ function parseScenarioDate(date) {
   return parsed;
 }
 
-export function initializeScenario(regionKey, startDateStr, cropOpts = {}) {
+export function initializeScenario(regionKey, startDateStr, cropOpts = {}, initialWeather = null) {
   const startDate = parseScenarioDate(startDateStr);
   const cropKey = cropOpts.cropKey || "dwarf_tomato";
-  return createInitialState(startDate, regionKey, resolveDensityAtDay(0, { ...cropOpts, cropKey }), cropKey);
+  return createInitialState(startDate, regionKey, resolveDensityAtDay(0, { ...cropOpts, cropKey }), cropKey, initialWeather);
 }
 
 export function runFullSimulation(regionKey, startDateStr, durationDays, stratObj, cropOpts = {}, hwOpts = {}, stopAtHours = null, weatherMode = "auto", dtS = SIM_STEP_S) {
@@ -1532,7 +1580,12 @@ export function runFullSimulation(regionKey, startDateStr, durationDays, stratOb
   }
   const startMs = parseScenarioDate(startDateStr).getTime();
   const cropSpec = CROPS[cropOpts.cropKey] || CROPS.dwarf_tomato;
-  let st = initializeScenario(regionKey, startDateStr, cropOpts);
+  const firstWeather = typeof weatherMode === "function"
+    ? weatherMode({ elapsedHours: 0 }, dtS).weather
+    : (weatherMode && typeof weatherMode === "object" && weatherMode.type === "real" && weatherMode.pack?.rows?.length)
+      ? sampleRealWeatherPack(weatherMode.pack, 0).weather
+      : null;
+  let st = initializeScenario(regionKey, startDateStr, cropOpts, firstWeather);
   const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;
   // Only complete steps; never advance beyond the requested duration.
   const totalSteps = Math.floor((maxHours * 3600 + 1e-7) / dtS);
