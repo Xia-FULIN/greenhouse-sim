@@ -16,7 +16,7 @@
 
 ---
 
-## 3D Greenhouse Simulation Showcase
+## 3D Greenhouse Simulation
 
 Run a physics-based Venlo glasshouse directly in your browser — watch real-time day/night sunlight, roof and side vents, thermal and blackout screens, LED grow lights, crop growth, and 3D energy and moisture flows respond to weather and control strategies.
 
@@ -76,7 +76,7 @@ This repository includes the full Python **GreenhouseBench** suite (`greenhouse_
 - **Dual Action Spaces**: Switch seamlessly between `control_mode="setpoint"` and `control_mode="actuator"`.
 - **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), Economic MPC, and RL training scripts (`tools/train_benchmark_rl.py`).
 
-### Representative Baseline Results
+### Baseline Results
 
 Each cell shows **Net Margin (€/m²)** on top and **Yield (kg/m²)** below.
 
