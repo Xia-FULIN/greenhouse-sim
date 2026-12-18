@@ -158,10 +158,12 @@ class IDEASChampionController(BaseController):
 
 
 class EconomicMPCController(BaseController):
-    """Receding-horizon Economic MPC baseline (evaluates candidate setpoint regimes over a 2-hour lookahead).
+    """24-hour Tariff- & DLI-Aware Receding-Horizon Economic MPC baseline.
 
-    Re-plans every 1 hour (12 steps) using a fast analytic surrogate of the next 2 hours
-    of weather, electricity tariff, heating cost, CO2 cost and marginal photosynthesis value.
+    Uses a 24-hour weather & electricity tariff preview to schedule supplemental
+    LED lighting into off-peak valley windows (harvesting LED waste heat inside
+    closed screens), while optimizing 2-hour temperature, CO2, and screen setpoints
+    against marginal photosynthesis value and energy costs.
     """
 
     name = "Economic-MPC"
@@ -169,54 +171,77 @@ class EconomicMPCController(BaseController):
     def reset(self, spec: TaskSpec) -> None:
         super().reset(spec)
         self._cached_act: np.ndarray | None = None
-        self._replan_interval = 12  # every 1 hour
+        self._replan_interval = 12  # re-plan every 1 hour
 
     def act(self, obs: np.ndarray, env: GreenhouseBenchEnv) -> np.ndarray:
         if self._cached_act is not None and (env.step_idx % self._replan_interval != 0):
             return self._cached_act
 
-        # Look ahead 24 steps (2 hours) of weather
+        # 1. 24-hour lookahead for natural DLI & electricity tariff arbitrage
+        h24 = min(288, env.total_steps - env.step_idx)
+        ws24 = [env.weather[env.step_idx + k] for k in range(h24)]
+        prices24 = [env._elec_price(w.hour_of_day) for w in ws24]
+        min_eprice_24h = min(prices24) if prices24 else 0.20
+        mean_eprice_24h = sum(prices24) / max(1, len(prices24))
+        nat_dli_24h = sum(w.par_out * env.hw.par_sol_trans * env._opt_mult * env.dt_s for w in ws24) / 1e6
+
+        # 2. 2-hour control horizon
         horizon = min(24, env.total_steps - env.step_idx)
-        ws = [env.weather[env.step_idx + k] for k in range(horizon)]
+        ws = ws24[:horizon]
         mean_rad = sum(w.rad for w in ws) / max(1, horizon)
         mean_tout = sum(w.t_out for w in ws) / max(1, horizon)
-        mean_eprice = sum(env._elec_price(w.hour_of_day) for w in ws) / max(1, horizon)
+        mean_eprice = sum(prices24[:horizon]) / max(1, horizon)
         tf = env.task_spec.tariff
         is_lettuce = self.spec.crop_name == "lettuce"
+        dli_target = 14.0 if is_lettuce else 17.5
+        dli_deficit = max(0.0, dli_target - nat_dli_24h)
 
-        # Candidate discrete regimes (heat_sp, vent_band, co2_sp, led)
-        t_candidates = (14.5, 17.5, 20.0) if is_lettuce else (16.0, 19.0, 21.5)
-        led_candidates = (0.0,) if env.retrofit.top_led_max_par <= 0 else (0.0, 0.5, 1.0)
-        co2_candidates = (420.0, 650.0, 900.0)
+        # Valley-tariff & peak-avoidance LED eligibility
+        is_valley_window = mean_eprice <= min_eprice_24h * 1.15
+        is_peak_window = mean_eprice >= mean_eprice_24h * 1.20
+        if env.retrofit.top_led_max_par <= 0 or is_peak_window or (dli_deficit < 1.0):
+            led_candidates = (0.0,)
+        elif is_valley_window:
+            led_candidates = (0.0, 0.5, 1.0)
+        elif mean_rad < 90.0 and dli_deficit > 4.0:
+            led_candidates = (0.0, 0.5)
+        else:
+            led_candidates = (0.0,)
+
+        # Candidate discrete regimes (heat_sp, co2_sp, led)
+        is_day_h = mean_rad > 20.0
+        t_candidates = (14.5, 17.5, 19.5) if is_lettuce else ((17.5, 19.5, 21.0) if is_day_h else (15.5, 17.0, 19.0))
+        co2_candidates = (420.0, 650.0, 850.0)
 
         best_score = -1e18
         best_act = None
-        es = 0.95 if (mean_rad < 35.0 and mean_tout < 14.0) else 0.0
+        es = 0.95 if (mean_rad < 30.0 and mean_tout < 14.5) else (0.35 if (mean_rad > 650.0 and mean_tout > 32.0) else 0.0)
         u_eff = 2.8 * env._u_cov_mult * (1.0 - 0.47 * es)
         led_kw = (env._led_max_elec_w + env._inter_led_elec_w) / 1000.0
-        # Approximate EUR/h marginal revenue scaled by actual crop growing_area_ratio
-        rev_per_unit = self.spec.crop_price_eur_unit * env.hw.growing_area_ratio * (0.0020 if is_lettuce else 0.0042)
+        # Calibrated marginal photosynthetic revenue scaled by crop price & growing-area ratio
+        rev_per_unit = self.spec.crop_price_eur_unit * env.hw.growing_area_ratio * (0.0022 if is_lettuce else 0.0040)
 
         for t_h in t_candidates:
             vent_b = 4.0 if mean_tout < 18.0 else 1.5
             for led in led_candidates:
                 bs = 0.95 if (led > 0.1 and mean_rad < 5.0 and mean_tout < 16.0) else 0.0
+                u_step = u_eff * (1.0 - 0.50 * bs)
                 par_est = mean_rad * 2.05 * env.hw.par_sol_trans * env._opt_mult * (1.0 - 0.14 * es) + led * env.retrofit.top_led_max_par
-                if par_est < 15.0:
-                    co2_opts = (420.0,)
-                else:
-                    co2_opts = co2_candidates
+                co2_opts = (420.0,) if (par_est < 20.0 or mean_tout > 26.0) else co2_candidates
                 for co2_sp in co2_opts:
-                    # Estimate 2-hour net economic score
                     t_est = max(t_h, mean_tout + 0.012 * mean_rad)
-                    q_loss_w = max(0.0, u_eff * (t_est - mean_tout) - 0.45 * mean_rad - led * env._led_max_elec_w * 0.45)
+                    # LED waste heat offsets pipe heating when screens are closed!
+                    led_heat_credit = led * env._led_max_elec_w * (0.65 if (es > 0.5 or bs > 0.5) else 0.35)
+                    q_loss_w = max(0.0, u_step * (t_est - mean_tout) - 0.45 * mean_rad - led_heat_credit)
                     heat_cost_h = (q_loss_w / 1000.0) * tf.heat_eur_kwh
                     elec_cost_h = led * led_kw * mean_eprice
-                    co2_cost_h = max(0.0, (co2_sp - 420.0) / 500.0) * 0.0025 * tf.co2_eur_kg
+                    co2_cost_h = max(0.0, (co2_sp - 420.0) / 500.0) * 0.0022 * tf.co2_eur_kg
                     f_light = par_est / (par_est + (220.0 if is_lettuce else 180.0))
                     f_co2 = co2_sp / (co2_sp + 220.0)
                     f_temp = max(0.15, 1.0 - ((t_est - (20.0 if is_lettuce else 21.5)) / 11.5) ** 2)
-                    rev_h = rev_per_unit * 36.0 * f_light * f_co2 * f_temp
+                    # Bonus weight for valley LED when daily natural DLI is deficient
+                    dli_weight = 1.25 if (led > 0.0 and is_valley_window and dli_deficit > 3.0) else 1.0
+                    rev_h = rev_per_unit * 36.0 * dli_weight * f_light * f_co2 * f_temp
                     score = rev_h - heat_cost_h - elec_cost_h - co2_cost_h
                     if score > best_score:
                         best_score = score

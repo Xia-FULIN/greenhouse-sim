@@ -69,15 +69,19 @@ class GreenhouseBenchEnv(gym.Env):
         episode_days: int | None = None,
         safety_weight: float | None = None,
         retrofit: HardwareRetrofitConfig | None = None,
+        reward_mode: str = "dense_phys",
     ):
         super().__init__()
         if control_mode not in ("setpoint", "actuator"):
             raise ValueError(f"Unsupported control_mode: {control_mode!r}")
+        if reward_mode not in ("dense_phys", "sparse_margin"):
+            raise ValueError(f"Unsupported reward_mode: {reward_mode!r}")
         if dt_s <= 0:
             raise ValueError("dt_s must be positive")
 
         self.task_spec: TaskSpec = TASKS[task] if isinstance(task, str) else task
         self.control_mode = control_mode
+        self.reward_mode = reward_mode
         self.dt_s = int(dt_s)
         self.episode_days = int(episode_days if episode_days is not None else self.task_spec.episode_days)
         self.total_steps = int(round(self.episode_days * 86400 / self.dt_s))
@@ -466,7 +470,18 @@ class GreenhouseBenchEnv(gym.Env):
         self.cum_co2_emiss_kg += step_co2_emiss
 
         safety_pen = self.safety_weight * dt_h * (0.15 * heat_viol + 0.15 * cold_viol + 0.08 * cond_viol) + 0.0005 * self.safety_weight * wear
-        reward = float(step_rev - step_cost - safety_pen)
+        phys_shaping = 0.0
+        if self.reward_mode == "dense_phys":
+            # Physically grounded dense physiological credit prevents RL from reward-hacking
+            # zero-heating collapse during the 25-40 day pre-fruiting vegetative phase.
+            # Evaluation KPI `net_margin_eur_m2` remains 100% unshaped real economic margin.
+            co2_upt_kg = max(0.0, crop_out.co2_uptake_g_m2_s) * dt_s / 1000.0
+            phys_shaping += 0.25 * co2_upt_kg * 5.0 * self.crop_health * self.task_spec.crop_price_eur_unit
+            if delta_yield_kg < 1e-7:
+                t_opt_lo = 13.0 if self.task_spec.crop_name == "lettuce" else 15.0
+                t_dev = max(0.0, min(1.0, (self.T - t_opt_lo) / 6.5)) * max(0.0, 1.0 - max(0.0, self.T - 26.5) / 8.0)
+                phys_shaping += 0.0028 * dt_h * t_dev * self.crop_health * self.task_spec.crop_price_eur_unit
+        reward = float(step_rev + phys_shaping - step_cost - safety_pen)
 
         self.step_idx += 1
         terminated = self.step_idx >= self.total_steps

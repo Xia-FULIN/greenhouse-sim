@@ -44,12 +44,13 @@ def _run_single_seed(cfg: dict) -> dict:
     seed = cfg["seed"]
     train_task = cfg["train_task"]
     control_mode = cfg["control_mode"]
+    reward_mode = cfg.get("reward_mode", "dense_phys")
     timesteps = cfg["timesteps"]
     eval_tasks = cfg["eval_tasks"]
     eval_shield = bool(cfg.get("eval_shield", False))
 
     t0 = time.perf_counter()
-    raw_train = DummyVecEnv([lambda: make_env(train_task, control_mode=control_mode)])
+    raw_train = DummyVecEnv([lambda: make_env(train_task, control_mode=control_mode, reward_mode=reward_mode)])
     vec_train = VecNormalize(raw_train, norm_obs=True, norm_reward=True, clip_obs=10.0)
 
     if algo == "ppo":
@@ -148,6 +149,7 @@ def main() -> None:
     parser.add_argument("--algo", choices=("ppo", "sac", "td3"), default="ppo")
     parser.add_argument("--train-task", default="L1-agc4-dwarf")
     parser.add_argument("--control-mode", choices=("setpoint", "actuator"), default="setpoint")
+    parser.add_argument("--reward-mode", choices=("dense_phys", "sparse_margin"), default="dense_phys")
     parser.add_argument("--eval-shield", action="store_true")
     parser.add_argument("--timesteps", type=int, default=200_000)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
@@ -171,6 +173,7 @@ def main() -> None:
             "seed": s,
             "train_task": args.train_task,
             "control_mode": args.control_mode,
+            "reward_mode": args.reward_mode,
             "timesteps": args.timesteps,
             "eval_tasks": args.eval_tasks,
             "eval_shield": args.eval_shield,
