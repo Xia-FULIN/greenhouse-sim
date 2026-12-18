@@ -1,91 +1,77 @@
 <div align="center">
 
-# 🌱 Venlo Greenhouse Digital Twin & GreenhouseBench
+# Venlo Greenhouse Digital Twin
 
-**Interactive 3D White-Box Venlo Greenhouse Simulator · 4-Edition AGC Benchmark (30 Compartments) · High-Speed RL/MPC Control Suite**
+**Interactive 3D Venlo Greenhouse Digital Twin & 4-Edition Autonomous Greenhouse Challenge Validation**
 
-[![Live 3D Demo](https://img.shields.io/badge/🌐_Live_3D_Demo-Launch_Now-14805a?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
-[![4-Edition AGC Dashboard](https://img.shields.io/badge/📊_AGC_1--4_Benchmark-Interactive_View-0284c7?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
+[![Live 3D Demo](https://img.shields.io/badge/Live_3D_Demo-Launch_Now-14805a?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
+[![4-Edition AGC Validation](https://img.shields.io/badge/AGC_1--4_Validation-Open_Dashboard-0284c7?style=for-the-badge)](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#license)
 
-**[🇬🇧 English](README.md) · [🇨🇳 简体中文](README.zh-CN.md)**
+**[English](README.md) | [简体中文](README.zh-CN.md)**
 
-*Developed by **Team IDEAS** (Prof. Tao Lin's Group, Zhejiang University) — Winner of the 4th Autonomous Greenhouse Challenge (AGC #4, 2024)*
+*Developed by **Team IDEAS** (Prof. Tao Lin's Group, Zhejiang University) — Winner of the 4th Autonomous Greenhouse Challenge (2024)*
 
 </div>
 
 ---
 
-## 🎥 Live 3D Digital Twin Animation
+## 3D Greenhouse Simulation Showcase
 
-> **Zero-install browser 3D simulation** driven by a pure analytical white-box physics kernel (`5-min` step, exact energy & moisture conservation) — featuring real-time day/night solar sky domes, roof & side vents, dual thermal/blackout screens, top & inter-canopy LED grow lights, evaporative Pad & Fan cooling, 4 crop species, and live **3D Energy & Vapor Flux Overlay**.
+Run a full physics-based Venlo glasshouse directly in your browser — watch real-time day/night sunlight, roof and side vents, thermal and blackout screens, LED grow lights, crop growth, and 3D energy and moisture flows respond to climate and control strategies.
 
 <div align="center">
-  <img src="assets/readme/demo_3d_simulation.gif" alt="Interactive 3D Venlo Greenhouse Digital Twin Animation" width="96%" />
+  <img src="assets/readme/demo_3d_simulation.gif" alt="Interactive 3D Venlo Greenhouse Simulation" width="96%" />
   <br/>
-  <sub><i>Real-time 3D Venlo greenhouse simulation cycling through real historical weather (WUR AGC #4 / ERA5), dynamic roof vents, dual screens, LED grow lights, live telemetry, and 3D Energy Flux overlay.</i></sub>
+  <sub><i>Real-time 3D Venlo greenhouse simulation with dynamic lighting, vents, screens, LEDs, telemetry curves, and 3D energy flow overlay.</i></sub>
 </div>
 
 <br/>
 
 <div align="center">
-  <img src="assets/readme/screenshot_platform_en.png" alt="3D Venlo Greenhouse Digital Twin with 3D Energy Flux Overlay" width="96%" />
+  <img src="assets/readme/screenshot_platform_en.png" alt="3D Greenhouse Digital Twin Interface" width="96%" />
   <br/>
-  <sub><i>Single-Greenhouse 3D Platform (<a href="https://fulin-xia.xyz/greenhouse-sim/?lang=en">Try Live Demo ↗</a>): Real ERA5/AGC weather, modular hardware retrofits, one-click A/B Diff comparison, and instant 3D energy/moisture flux diagnostics.</i></sub>
+  <sub><i>Single-Greenhouse 3D Platform (<a href="https://fulin-xia.xyz/greenhouse-sim/?lang=en">Launch Live Demo ↗</a>) with real-time 3D Energy Flow diagnostics and A/B strategy comparison.</i></sub>
 </div>
 
 ---
 
-## ✨ Key Highlights
+## Core Features
 
-| Capability | What Makes It Different |
-| :--- | :--- |
-| **🏗️ Pure White-Box Analytical Physics** | Explicit cover node ($T_{\text{cover}}, T_{\text{sky}}$ longwave radiation, wind convection, Lewis roof condensation), thermal mass, natural/forced ventilation, Pad & Fan psychrometrics, CO₂ mass balance — **zero black-box neural residuals** and **0.000% energy closure error**. |
-| **⚡ Ultra-Fast Dual-Engine Parity** | Python & browser JavaScript share the exact `SHARED_PHYSICS_PARAMS` contract. Runs at **9,524 steps/s** (setpoint mode) and **13,450 steps/s** (actuator mode) on single-core CPU — ideal for RL / MPC / LLM-Agent benchmarking. |
-| **🌍 6-City Real Historical Weather** | Built-in hourly **ERA5 & WUR AGC** real weather packs for **Wageningen (NL)**, **Beijing (CN)**, **Shanghai (CN)**, **Kunming (CN)**, **Almeria (ES)**, and **Leamington (CA)**, linearly interpolated to 5-min steps, alongside synthetic presets. |
-| **🏆 Real Competition Champion Baseline** | Includes the actual **AGC #4 Champion (Team IDEAS)** climate & off-peak LED strategy alongside Balanced, High-Yield, Eco-Saving, and fully customizable rule/MPC/RL controllers. |
-| **🔧 Modular Commercial Hardware Retrofits** | Configure glass type (single / double / AR-coated), whitewash, exterior shade screens (`> 500 W/m² & ≥ 27°C`), side vents, Pad & Fan cooling (with automatic roof/side vent physical interlock), heat-recovery dehumidifier, HAF circulation fans, top & inter-canopy LEDs, and rail/grow pipes. |
-| **🍅 4 Crop Physiology Plugins** | Potted **Dwarf Tomato** (AGC #4), **Hydroponic Lettuce** (Van Henten 2-state, AGC #3), High-Wire **Cherry Tomato** (AGC #2), and **Cucumber** (AGC #1) — complete with dynamic spacing schedules, batch/once-over harvesting, and irreversible heat/Botrytis condensation stress. |
-| **🔄 One-Click A/B Diff & Bilingual UI** | Lock any baseline configuration (`Compare (Diff)`) to inspect instantaneous & cumulative `+Δ / -Δ` changes across strategies, climates, or hardware retrofits in real time. Full **English / Chinese** UI switching (`?lang=en` / `?lang=zh`). |
+- **Dual Control Modes (Direct Actuator & Setpoint Control)**: Control the greenhouse either through high-level climate setpoints (temperature, humidity, CO2, lighting) or by directly driving low-level actuators (heating pipes, roof/side vents, thermal & blackout screens, LED dimming, CO2 dosing, and fogging).
+- **Interactive 3D Digital Twin & Live Energy Flow**: Real-time 3D visualization of greenhouse structure, actuator movements, crop canopy growth, and floating energy/moisture flow diagnostics.
+- **6-City Real Historical Weather**: Built-in real historical weather for **Wageningen (NL)**, **Beijing (CN)**, **Shanghai (CN)**, **Kunming (CN)**, **Almeria (ES)**, and **Leamington (CA)**, plus customizable weather presets.
+- **Modular Greenhouse Hardware Retrofits**: Flexibly configure glass type, roof whitewash, exterior shade screens, side vents, evaporative Pad & Fan cooling, dehumidifiers, circulation fans, top & inter-canopy LEDs, and heating pipes.
+- **4 Crops & Champion Strategy Comparison**: Supports **Dwarf Tomato**, **Cherry Tomato**, **Cucumber**, and **Hydroponic Lettuce**, with the **AGC 4th Edition Champion (Team IDEAS)** strategy built in and one-click A/B difference comparison.
+- **Autonomous Control Benchmark**: Ready-to-use Python Gymnasium environment supporting Rule-Based Control (RBC), Model Predictive Control (MPC), and Reinforcement Learning (PPO / SAC).
 
 ---
 
-## 📊 4-Edition AGC Benchmark (30 Real Greenhouse Compartments)
+## 4-Edition Autonomous Greenhouse Challenge Validation
 
-Validated using **Reference-only calibration** (zero data leakage) across all four editions of the Wageningen University & Research **Autonomous Greenhouse Challenge (2018–2024)** — spanning 4 crops, 5 seasons, and 30 real commercial-grade Venlo compartments:
+Validated across all four editions of the Wageningen University & Research **Autonomous Greenhouse Challenge (2018–2024)** covering **4 crops and 30 real greenhouse compartments** under a single unified physics model:
 
 <div align="center">
-  <img src="assets/readme/screenshot_agc4_benchmark.png" alt="4-Edition Autonomous Greenhouse Challenge 6-Compartment Benchmark Dashboard" width="96%" />
+  <img src="assets/readme/screenshot_agc4_benchmark.png" alt="4-Edition AGC 6-Compartment Validation Dashboard" width="96%" />
   <br/>
-  <sub><i>Interactive 4-Edition AGC 6-Compartment Replay & Error Audit Dashboard (<a href="https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en">Open Dashboard ↗</a>).</i></sub>
+  <sub><i>Interactive 4-Edition AGC 6-Compartment Validation Dashboard (<a href="https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en">Open Dashboard ↗</a>).</i></sub>
 </div>
 
-| Edition | Crop & Season | Compartments | Validation Highlights |
-| :--- | :--- | :---: | :--- |
-| **AGC #4 (2024)** | Potted Dwarf Tomato (Autumn) | 6 | Reference-only calibrated white-box physics; cross-compartment yield ranking Spearman **ρ = +0.90**; includes real **Team IDEAS** champion strategy. |
-| **AGC #3 (2022)** | Hydroponic Lettuce (Winter + Summer) | 12 | Discovered & audited 24-hour summer weather timestamp shift (`t − 24h`, reducing decoupled T RMSE `3.41 → 2.30°C`); proportional CO₂ valve reduces CO₂ RMSE to `114.6–128.5 ppm`. |
-| **AGC #2 (2019–20)** | High-Wire Cherry Tomato (Winter–Spring) | 6 | Full-cycle microclimate, heating, CO₂ dosing unit audit (`kg/ha/h` vs `mg/m²/s`), and yield ranking Spearman **ρ = +0.50**. |
-| **AGC #1 (2018)** | High-Wire Cucumber (Autumn) | 6 | Unified Venlo microclimate kernel validated across all 5 AI teams + Dutch grower Reference. |
+| Edition | Crop & Season | Compartments | Avg. Temp RMSE | Avg. RH RMSE |
+| :--- | :--- | :---: | :---: | :---: |
+| **AGC 4th (2024)** | Dwarf Tomato (Autumn) | 6 | 1.51 °C | 8.5% |
+| **AGC 3rd (2022)** | Hydroponic Lettuce (Winter / Summer) | 12 | 1.79 °C / 2.17 °C | 8.1% / 11.5% |
+| **AGC 2nd (2019–20)** | Cherry Tomato (Winter–Spring) | 6 | 1.68 °C | 8.7% |
+| **AGC 1st (2018)** | Cucumber (Autumn) | 6 | 1.75 °C | 7.7% |
 
 ---
 
-## 🤖 GreenhouseBench v1.0 (Gymnasium RL / MPC Benchmark)
+## Quick Start
 
-Beyond the browser 3D Digital Twin, the repository includes **GreenhouseBench v1.0** — a Gymnasium-compatible control benchmark featuring:
+- **3D Digital Twin Platform**: [https://fulin-xia.xyz/greenhouse-sim/?lang=en](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
+- **4-Edition AGC Validation Dashboard**: [https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
 
-- **12 Benchmark Tasks across 3 Tiers**: `L1` (In-Distribution Dutch AGC), `L2` (Cross-Crop & Cross-Season OOD), and `L3` (Extreme Climate & Commercial Hardware Retrofits: Beijing winter, Shanghai humid summer, Almeria dry heat, Leamington winter).
-- **Dual Action Modes**: High-level `setpoint` mode (`9,524 steps/s`) and low-level `actuator` mode (`13,450 steps/s`).
-- **6-Tier Baseline Suite**: Commercial RBC, AGC #4 Champion (`IDEAS`), Receding-Horizon MPC, plus verified 5-seed **PPO** & **SAC** RL baselines.
-
----
-
-## 🚀 Quick Start
-
-### Option 1 — Run Instantly in Your Browser (Recommended)
-- **3D Single-Greenhouse Digital Twin**: [https://fulin-xia.xyz/greenhouse-sim/?lang=en](https://fulin-xia.xyz/greenhouse-sim/?lang=en)
-- **4-Edition AGC 6-Compartment Benchmark**: [https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en](https://fulin-xia.xyz/greenhouse-sim/six_compartments.html?lang=en)
-
-### Option 2 — Local Preview
+To run locally:
 ```bash
 git clone https://github.com/Xia-FULIN/greenhouse-sim.git
 cd greenhouse-sim
@@ -95,12 +81,7 @@ python -m http.server 8000
 
 ---
 
-## 🏛️ Acknowledgements & Contact
+## Team & License
 
-- **Team IDEAS** — Prof. Tao Lin's Group, College of Biosystems Engineering and Food Science, **Zhejiang University**
-- Experimental datasets courtesy of **Wageningen University & Research (WUR)** Autonomous Greenhouse Challenge (AGC Editions 1–4, 4TU.ResearchData) and **Open-Meteo ERA5** Historical Weather Archive.
-- Interested in research collaboration or benchmark evaluation? Feel free to open an Issue or reach out via GitHub!
-
-## License
-
-Released under the [MIT License](LICENSE).
+- **Team IDEAS** — Prof. Tao Lin's Group, Zhejiang University
+- Open-source under the [MIT License](LICENSE).
