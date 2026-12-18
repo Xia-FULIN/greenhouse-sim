@@ -78,14 +78,17 @@ This repository includes the full Python **GreenhouseBench** suite (`greenhouse_
 
 ### Representative Baseline Results (Net Margin EUR/m² | Yield kg/m²)
 
-| Task | RBC-Standard | Grower-Reference | IDEAS-Champion | Economic-MPC |
-| :--- | :---: | :---: | :---: | :---: |
-| `L1-agc1-cucumber` | +39.84 € (44.9 kg) | +33.17 € (35.3 kg) | +44.50 € (42.1 kg) | **+50.30 €** (55.0 kg) |
-| `L1-agc2-cherry` | -2.79 € (7.7 kg) | -3.08 € (5.5 kg) | **+1.72 €** (7.0 kg) | +0.65 € (10.4 kg) |
-| `L1-agc4-dwarf` | -0.89 € (2.4 kg) | -1.36 € (1.2 kg) | **+3.86 €** (3.5 kg) | -0.64 € (5.6 kg) |
-| `L2-beijing-winter-base` | -12.66 € (0.2 kg) | -10.66 € (0.04 kg) | -7.94 € (0.9 kg) | **-1.85 €** (5.4 kg) |
-| `L2-beijing-winter-retrofit` | -4.58 € (1.5 kg) | -5.97 € (0.5 kg) | +0.53 € (2.4 kg) | **+3.08 €** (5.2 kg) |
-| `L2-riyadh-hot-retrofit` | +16.77 € (5.0 kg) | +17.01 € (4.9 kg) | **+19.36 €** (4.5 kg) | +16.11 € (4.9 kg) |
+| Task | RBC-Standard | Grower-Ref | IDEAS-Champion | Economic-MPC | PPO (5-seed) | SAC (5-seed) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `L1-agc1-cucumber` | +39.84 € (44.9 kg) | +33.17 € (35.3 kg) | +44.50 € (42.1 kg) | **+50.30 €** (55.0 kg) | — | — |
+| `L1-agc2-cherry` | -2.79 € (7.7 kg) | -3.08 € (5.5 kg) | **+1.72 €** (7.0 kg) | +0.65 € (10.4 kg) | — | — |
+| `L1-agc4-dwarf` | -0.89 € (2.4 kg) | -1.36 € (1.2 kg) | **+3.86 €** (3.5 kg) | -0.64 € (5.6 kg) | -0.45 ± 0.29 € (0.01 kg) | +0.12 ± 0.49 € (3.1 kg) |
+| `L2-beijing-winter-base` | -12.66 € (0.2 kg) | -10.66 € (0.04 kg) | -7.94 € (0.9 kg) | **-1.85 €** (5.4 kg) | -8.07 ± 1.30 € (0.0 kg) | -12.96 ± 1.88 € (0.5 kg) |
+| `L2-beijing-winter-retrofit` | -4.58 € (1.5 kg) | -5.97 € (0.5 kg) | +0.53 € (2.4 kg) | **+3.08 €** (5.2 kg) | -5.84 ± 0.92 € (0.0 kg) | -7.08 ± 3.02 € (1.3 kg) |
+| `L2-riyadh-hot-retrofit` | +16.77 € (5.0 kg) | +17.01 € (4.9 kg) | **+19.36 €** (4.5 kg) | +16.11 € (4.9 kg) | — | — |
+| `L3-dynamic-tariff-safety` | -14.26 € (2.3 kg) | -9.86 € (1.0 kg) | **+0.16 €** (3.2 kg) | -10.83 € (5.1 kg) | -2.03 ± 0.43 € (0.0 kg) | -6.34 ± 3.62 € (2.8 kg) |
+
+*PPO (200k steps) and SAC (100k steps) are trained on `L1-agc4-dwarf` (5 random seeds) and evaluated zero-shot on L2/L3 tasks.*
 
 ---
 
