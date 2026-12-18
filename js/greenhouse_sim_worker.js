@@ -1,4 +1,4 @@
-import { runFullSimulation } from "./climate_crop_engine.js?v=19";
+import { runFullSimulation } from "./climate_crop_engine.js?v=20";
 
 self.onmessage = ({ data }) => {
   try {

@@ -1479,7 +1479,7 @@ export function stepGreenhouse(st, wth, act, dt_s = 900.0, cropOpts = {}, hwOpts
 }
 
 // Sample an ERA5 / WUR AGC hourly real-weather pack at arbitrary elapsedHours (linear interpolation to 5-min steps).
-export function sampleRealWeatherPack(pack, elapsedHours) {
+export function sampleRealWeatherPack(pack, elapsedHours, regionKey = "wageningen") {
   const rows = pack?.rows;
   if (!rows || !rows.length) {
     throw new RangeError("Invalid real weather pack");
@@ -1502,13 +1502,44 @@ export function sampleRealWeatherPack(pack, elapsedHours) {
   const rainIntensity = rainVal > 0.01 ? Math.max(0.25, Math.min(1.0, rainVal / 4.0)) : 0.0;
   const cloud = rainIntensity > 0.1 ? 0.92 : Math.max(0.1, Math.min(0.95, (rhOut - 35.0) / 60.0));
   let baseHour = ((hRaw % 24) + 24) % 24;
+  let doy = 180;
   if (typeof r0[0] === "string") {
-    const m = r0[0].match(/(\d{2}):(\d{2})/);
-    if (m) baseHour = (parseInt(m[1], 10) + parseInt(m[2], 10) / 60 + frac) % 24;
+    const m = r0[0].match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    if (m) {
+      const dtObj = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)));
+      doy = dayOfYear(dtObj);
+      baseHour = (parseInt(m[4], 10) + parseInt(m[5], 10) / 60 + frac) % 24;
+    } else {
+      const hm = r0[0].match(/(\d{2}):(\d{2})/);
+      if (hm) baseHour = (parseInt(hm[1], 10) + parseInt(hm[2], 10) / 60 + frac) % 24;
+    }
+  }
+  const reg = REGIONS[regionKey] || REGIONS.wageningen;
+  const lat = Number.isFinite(pack?.meta?.lat) ? pack.meta.lat : reg.lat;
+  const sun = solarPosition(lat, doy, baseHour);
+  let weatherType = "sunny";
+  let weatherLabel = "☀️ 晴天";
+  if (rainIntensity > 0.1) {
+    if (tOut <= 0.5) {
+      weatherType = "snowy";
+      weatherLabel = "❄️ 下雪";
+    } else {
+      weatherType = "rainy";
+      weatherLabel = "🌧️ 雨天";
+    }
+  } else if (wind > 8.5) {
+    weatherType = "windy";
+    weatherLabel = "💨 大风";
+  } else if (cloud > 0.65) {
+    weatherType = "overcast";
+    weatherLabel = "☁️ 阴天";
+  } else if (cloud > 0.35) {
+    weatherType = "partly_cloudy";
+    weatherLabel = "⛅ 多云";
   }
   return {
     localHour: baseHour,
-    weather: { tOut, rhOut, rad, parOut, wind, rainIntensity, cloud, isRealWeather: true },
+    weather: { tOut, rhOut, rad, parOut, wind, rainIntensity, cloud, sun, weatherType, weatherLabel, isRealWeather: true },
   };
 }
 
@@ -1516,7 +1547,7 @@ export function sampleRealWeatherPack(pack, elapsedHours) {
 export function simulationInputAt(state, regionKey, startMs, weatherMode = "auto", dtS = SIM_STEP_S) {
   if (typeof weatherMode === "function") return weatherMode(state, dtS);
   if (weatherMode && typeof weatherMode === "object" && weatherMode.type === "real" && weatherMode.pack?.rows?.length) {
-    const sampled = sampleRealWeatherPack(weatherMode.pack, state.elapsedHours);
+    const sampled = sampleRealWeatherPack(weatherMode.pack, state.elapsedHours, regionKey);
     return { state, weather: sampled.weather, localHour: sampled.localHour, dtS };
   }
   const date = new Date(startMs + Math.round(state.elapsedHours * 3600) * 1000);
@@ -1583,7 +1614,7 @@ export function runFullSimulation(regionKey, startDateStr, durationDays, stratOb
   const firstWeather = typeof weatherMode === "function"
     ? weatherMode({ elapsedHours: 0 }, dtS).weather
     : (weatherMode && typeof weatherMode === "object" && weatherMode.type === "real" && weatherMode.pack?.rows?.length)
-      ? sampleRealWeatherPack(weatherMode.pack, 0).weather
+      ? sampleRealWeatherPack(weatherMode.pack, 0, regionKey).weather
       : null;
   let st = initializeScenario(regionKey, startDateStr, cropOpts, firstWeather);
   const maxHours = stopAtHours != null ? Math.max(0, Math.min(durationDays * 24, stopAtHours)) : durationDays * 24;

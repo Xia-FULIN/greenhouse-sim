@@ -751,7 +751,7 @@ import {
   harvestCurrentCrop,
   resolveGreenhouseLayout,
   vpdKpa,
-} from "./js/climate_crop_engine.js?v=19";
+} from "./js/climate_crop_engine.js?v=20";
 import { Greenhouse3DScene } from "./js/greenhouse_3d_scene.js?v=35";
 import { render3DFluxOverlay } from "./js/kassim_flux_view.js?v=5";
 import { getLang, setLang, isEn, tr, applyDomI18n } from "./js/i18n.js?v=7";
@@ -1081,7 +1081,7 @@ function submitSimJob(channel, runs, summaries, delay = 0) {
     simJobs.set(channel, job);
     timer = setTimeout(() => {
       try {
-        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=4", import.meta.url), { type: "module" });
+        worker = new Worker(new URL("./js/greenhouse_sim_worker.js?v=5", import.meta.url), { type: "module" });
         worker.onmessage = ({ data }) => job.finish(data);
         worker.onerror = e => job.finish({ error: e.message || "后台计算不可用" });
         worker.onmessageerror = () => job.finish({ error: "后台计算结果无法读取" });
