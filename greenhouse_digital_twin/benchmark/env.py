@@ -59,6 +59,10 @@ class GreenhouseBenchEnv(gym.Env):
         [60.0, 100.0, 2000.0, 2500.0, 60.0, 60.0, 55.0, 100.0, 1300.0, 30.0, 1.0, 1.0, 1.0, 1.0, 8.0, 1.0],
         dtype=np.float32,
     )
+    # Optional 4-D 24-hour weather & tariff preview:
+    # [16] mean_t_out_24h [C]  [17] nat_dli_24h [mol/m2/d]  [18] min_eprice_24h [EUR/kWh]  [19] rel_eprice_24h
+    FC_LOW = np.array([-35.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    FC_HIGH = np.array([55.0, 60.0, 1.0, 5.0], dtype=np.float32)
 
     def __init__(
         self,
@@ -70,6 +74,8 @@ class GreenhouseBenchEnv(gym.Env):
         safety_weight: float | None = None,
         retrofit: HardwareRetrofitConfig | None = None,
         reward_mode: str = "dense_phys",
+        decision_interval_steps: int = 1,
+        include_forecast: bool = False,
     ):
         super().__init__()
         if control_mode not in ("setpoint", "actuator"):
@@ -78,10 +84,14 @@ class GreenhouseBenchEnv(gym.Env):
             raise ValueError(f"Unsupported reward_mode: {reward_mode!r}")
         if dt_s <= 0:
             raise ValueError("dt_s must be positive")
+        if decision_interval_steps <= 0:
+            raise ValueError("decision_interval_steps must be positive")
 
         self.task_spec: TaskSpec = TASKS[task] if isinstance(task, str) else task
         self.control_mode = control_mode
         self.reward_mode = reward_mode
+        self.decision_interval_steps = int(decision_interval_steps)
+        self.include_forecast = bool(include_forecast)
         self.dt_s = int(dt_s)
         self.episode_days = int(episode_days if episode_days is not None else self.task_spec.episode_days)
         self.total_steps = int(round(self.episode_days * 86400 / self.dt_s))
@@ -110,7 +120,29 @@ class GreenhouseBenchEnv(gym.Env):
         self._led_max_elec_w = (self.retrofit.top_led_max_par / max(0.5, self.retrofit.top_led_efficacy)) if self.retrofit.top_led_max_par > 0 else 0.0
         self._inter_led_elec_w = (self.retrofit.inter_led_par / 3.4) if self.retrofit.inter_led_par > 0 else 0.0
 
-        self.observation_space = spaces.Box(low=self.OBS_LOW, high=self.OBS_HIGH, dtype=np.float32)
+        self._obs_low = np.concatenate([self.OBS_LOW, self.FC_LOW]) if self.include_forecast else self.OBS_LOW
+        self._obs_high = np.concatenate([self.OBS_HIGH, self.FC_HIGH]) if self.include_forecast else self.OBS_HIGH
+        self.observation_space = spaces.Box(low=self._obs_low, high=self._obs_high, dtype=np.float32)
+
+        # Precompute O(1) 24-hour forecast arrays when enabled (matches 24h MPC information set)
+        if self.include_forecast:
+            h24 = max(1, int(round(86400 / self.dt_s)))
+            n_tot = self.total_steps + h24 + 2
+            t_arr = np.array([self.weather[k].t_out for k in range(n_tot)], dtype=np.float64)
+            dli_arr = np.array(
+                [self.weather[k].par_out * self.hw.par_sol_trans * self._opt_mult * self.dt_s / 1e6 for k in range(n_tot)],
+                dtype=np.float64,
+            )
+            ep_arr = np.array([self._elec_price(self.weather[k].hour_of_day) for k in range(n_tot)], dtype=np.float64)
+            t_cs = np.concatenate([[0.0], np.cumsum(t_arr)])
+            dli_cs = np.concatenate([[0.0], np.cumsum(dli_arr)])
+            ep_cs = np.concatenate([[0.0], np.cumsum(ep_arr)])
+            idx = np.arange(self.total_steps + 1)
+            self._fc_t_out = ((t_cs[idx + h24] - t_cs[idx]) / h24).astype(np.float32)
+            self._fc_dli = (dli_cs[idx + h24] - dli_cs[idx]).astype(np.float32)
+            mean_ep = (ep_cs[idx + h24] - ep_cs[idx]) / h24
+            self._fc_min_ep = np.array([float(ep_arr[i : i + h24].min()) for i in idx], dtype=np.float32)
+            self._fc_rel_ep = (ep_arr[idx] / np.maximum(1e-4, mean_ep)).astype(np.float32)
         # Normalized continuous action space in [0, 1]^6 for clean RL compatibility:
         # In "setpoint" mode:
         #   a[0]: heating setpoint [12..26 C]
@@ -195,28 +227,34 @@ class GreenhouseBenchEnv(gym.Env):
                 t_obs = self.T + self.task_spec.sensor_drift_c
                 rh_obs = min(100.0, max(5.0, self.rh + 6.0))
         ang = 2.0 * math.pi * (w.hour_of_day / 24.0)
-        obs = np.array(
-            [
-                t_obs,
-                rh_obs,
-                co2_obs,
-                self.par_in,
-                self.T_mass,
-                self.T_cover,
-                w.t_out,
-                w.rh_out,
-                w.rad,
-                w.wind,
-                w.rain,
-                math.sin(ang),
-                math.cos(ang),
-                self._elec_price(w.hour_of_day),
-                self.lai,
-                min(1.0, self.step_idx / max(1, self.total_steps)),
-            ],
-            dtype=np.float32,
-        )
-        return np.clip(obs, self.OBS_LOW, self.OBS_HIGH)
+        obs_list = [
+            t_obs,
+            rh_obs,
+            co2_obs,
+            self.par_in,
+            self.T_mass,
+            self.T_cover,
+            w.t_out,
+            w.rh_out,
+            w.rad,
+            w.wind,
+            w.rain,
+            math.sin(ang),
+            math.cos(ang),
+            self._elec_price(w.hour_of_day),
+            self.lai,
+            min(1.0, self.step_idx / max(1, self.total_steps)),
+        ]
+        if self.include_forecast:
+            fi = min(self.step_idx, self.total_steps)
+            obs_list.extend([
+                float(self._fc_t_out[fi]),
+                float(self._fc_dli[fi]),
+                float(self._fc_min_ep[fi]),
+                float(self._fc_rel_ep[fi]),
+            ])
+        obs = np.array(obs_list, dtype=np.float32)
+        return np.clip(obs, self._obs_low, self._obs_high)
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None) -> tuple[np.ndarray, dict[str, Any]]:
         super().reset(seed=seed)
@@ -238,6 +276,19 @@ class GreenhouseBenchEnv(gym.Env):
 
     def step(self, action: np.ndarray) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
         a = np.clip(np.asarray(action, dtype=np.float64), 0.0, 1.0)
+        tot_reward = 0.0
+        terminated = False
+        for _ in range(self.decision_interval_steps):
+            r_sub, terminated = self._step_single(a)
+            tot_reward += r_sub
+            if terminated:
+                break
+        info: dict[str, Any] = {}
+        if terminated:
+            info["kpis"] = self.episode_kpis()
+        return self._make_obs(), float(tot_reward), terminated, False, info
+
+    def _step_single(self, a: np.ndarray) -> tuple[float, bool]:
         w = self.weather[self.step_idx]
         dt_s = float(self.dt_s)
         p = self.params
@@ -485,11 +536,7 @@ class GreenhouseBenchEnv(gym.Env):
 
         self.step_idx += 1
         terminated = self.step_idx >= self.total_steps
-        truncated = False
-        info: dict[str, Any] = {}
-        if terminated:
-            info["kpis"] = self.episode_kpis()
-        return self._make_obs(), reward, terminated, truncated, info
+        return reward, terminated
 
     def episode_kpis(self) -> dict[str, float]:
         """Standardized multi-objective & conservation KPI dictionary."""
