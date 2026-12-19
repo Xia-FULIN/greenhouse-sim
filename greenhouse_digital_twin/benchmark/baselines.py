@@ -353,6 +353,129 @@ class SafetyShieldedController(BaseController):
         return safe
 
 
+class ResidualControlWrapper:
+    """Gymnasium-compatible Residual RL / Hybrid RL-MPC wrapper.
+
+    Learns a bounded residual policy `delta in [-1, 1]^6` on top of any domain
+    or optimization base controller (`EconomicMPCController` -> Hybrid RL-MPC,
+    or `IDEASChampionController` -> Residual-IDEAS):
+
+        a_exec = clip(a_base(obs) + residual_scale * delta, 0, 1)
+
+    Optionally applies `apply_physical_safety_shield` before stepping the physics.
+    """
+
+    def __init__(
+        self,
+        env: GreenhouseBenchEnv,
+        base_controller: BaseController,
+        *,
+        residual_scale: float = 0.25,
+        use_safety_shield: bool = True,
+    ) -> None:
+        import gymnasium as gym
+        from gymnasium import spaces
+
+        self.env = env
+        self.base_controller = base_controller
+        self.residual_scale = float(residual_scale)
+        self.use_safety_shield = bool(use_safety_shield)
+        self.observation_space = env.observation_space
+        self.action_space = spaces.Box(
+            low=-np.ones(env.action_space.shape, dtype=np.float32),
+            high=np.ones(env.action_space.shape, dtype=np.float32),
+            dtype=np.float32,
+        )
+        self.metadata = getattr(env, "metadata", {})
+        self.render_mode = None
+        self._last_obs: np.ndarray | None = None
+        self.spec = None
+
+    def reset(self, *, seed: int | None = None, options: dict | None = None):
+        obs, info = self.env.reset(seed=seed, options=options)
+        self.base_controller.reset(self.env.task_spec)
+        self._last_obs = obs
+        return obs, info
+
+    def step(self, residual_action: np.ndarray):
+        delta = np.clip(np.asarray(residual_action, dtype=np.float32), -1.0, 1.0)
+        base_act = self.base_controller.act(self._last_obs, self.env)
+        combined = np.clip(base_act + self.residual_scale * delta, 0.0, 1.0).astype(np.float32)
+        if self.use_safety_shield:
+            combined, _ = apply_physical_safety_shield(combined, self.env)
+        obs, reward, terminated, truncated, info = self.env.step(combined)
+        self._last_obs = obs
+        return obs, reward, terminated, truncated, info
+
+    def close(self) -> None:
+        self.env.close()
+
+
+def make_residual_env(
+    task_id: str = "L1-agc4-dwarf",
+    *,
+    base: str = "mpc",
+    residual_scale: float = 0.25,
+    use_safety_shield: bool = True,
+    decision_interval_steps: int = 12,
+    include_forecast: bool = True,
+    reward_mode: str = "sparse_margin",
+    **env_kwargs,
+) -> "gym.Env":
+    """Create a Gymnasium Env wrapping `GreenhouseBenchEnv` with a Residual RL layer."""
+    import gymnasium as gym
+    from gymnasium import spaces
+    from greenhouse_digital_twin.benchmark.env import make_env
+
+    base_map = {
+        "mpc": EconomicMPCController,
+        "ideas": IDEASChampionController,
+        "rbc": RuleBasedController,
+    }
+    if base not in base_map:
+        raise ValueError(f"Unsupported residual base: {base!r}")
+
+    inner_env = make_env(
+        task_id,
+        control_mode="setpoint",
+        decision_interval_steps=decision_interval_steps,
+        include_forecast=include_forecast,
+        reward_mode=reward_mode,
+        **env_kwargs,
+    )
+    ctrl = base_map[base]()
+
+    class _GymResidualEnv(gym.Env):
+        metadata = {"render_modes": []}
+
+        def __init__(self) -> None:
+            super().__init__()
+            self._wrapper = ResidualControlWrapper(
+                inner_env,
+                ctrl,
+                residual_scale=residual_scale,
+                use_safety_shield=use_safety_shield,
+            )
+            self.observation_space = self._wrapper.observation_space
+            self.action_space = spaces.Box(
+                low=-np.ones(inner_env.action_space.shape, dtype=np.float32),
+                high=np.ones(inner_env.action_space.shape, dtype=np.float32),
+                dtype=np.float32,
+            )
+
+        def reset(self, *, seed: int | None = None, options: dict | None = None):
+            super().reset(seed=seed)
+            return self._wrapper.reset(seed=seed, options=options)
+
+        def step(self, action):
+            return self._wrapper.step(action)
+
+        def close(self) -> None:
+            self._wrapper.close()
+
+    return _GymResidualEnv()
+
+
 ALL_BASELINES: list[type[BaseController]] = [
     RuleBasedController,
     ReferenceGrowerController,

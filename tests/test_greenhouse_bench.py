@@ -11,6 +11,7 @@ from greenhouse_digital_twin.benchmark.baselines import (
     RuleBasedController,
     SafetyShieldedController,
     apply_physical_safety_shield,
+    make_residual_env,
 )
 
 
@@ -101,3 +102,13 @@ def test_safety_shield_protects_against_extreme_cold_and_heat(control_mode):
         obs, _ = env.reset(seed=0)
         obs, r, _, _, _ = env.step(shielded.act(obs, env))
         assert np.all(np.isfinite(obs)) and np.isfinite(r)
+
+
+@pytest.mark.parametrize("base", ["mpc", "ideas"])
+def test_residual_rl_env_passes_gymnasium_checker(base):
+    env = make_residual_env("L1-agc4-dwarf", base=base, episode_days=2)
+    check_env(env, skip_render_check=True)
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (20,)
+    obs, r, term, trunc, info = env.step(np.zeros(6, dtype=np.float32))
+    assert np.all(np.isfinite(obs)) and np.isfinite(r)

@@ -73,24 +73,23 @@ This repository includes the full Python **GreenhouseBench** suite (`greenhouse_
   - **L1 (Dutch AGC Standard, 4 tasks)**: Cucumber, Cherry Tomato, Hydroponic Lettuce, and Dwarf Tomato under real WUR AGC weather.
   - **L2 (Extreme Climates & Hardware Retrofits, 6 tasks)**: Beijing cold winter, Shanghai humid summer, and Riyadh dry heat — comparing unretrofitted vs. retrofitted commercial greenhouses.
   - **L3 (Tariff & Robustness, 2 tasks)**: Time-of-use dynamic electricity tariffs and sensor-fault robustness.
-- **Dual Action Spaces**: Switch seamlessly between `control_mode="setpoint"` and `control_mode="actuator"`.
-- **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), Economic MPC, and RL training scripts (`tools/train_benchmark_rl.py`).
+- **Dual Action Spaces & Hybrid RL-MPC**: Switch seamlessly between `control_mode="setpoint"`, `control_mode="actuator"`, and **Hybrid RL-MPC / Residual RL** (`make_residual_env`) with a white-box physical safety shield.
+- **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), 24h Tariff-Aware **MPC**, **PPO / TD3 / SAC**, and **Hybrid RL-MPC** (`tools/run_residual_rl_suite.py`).
 
 ### Baseline Results
 
 Each cell shows **Net Margin (€/m²)** on top and **Yield (kg/m²)** below.
 
-| Task | RBC | Grower | IDEAS | MPC | PPO | SAC |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **L1** · Cucumber | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | **+50.30 €**<br/><sub>55.0 kg</sub> | +31.24 €<br/><sub>38.6 kg</sub> | +28.91 €<br/><sub>34.2 kg</sub> |
-| **L1** · Cherry Tomato | -2.79 €<br/><sub>7.7 kg</sub> | -3.08 €<br/><sub>5.5 kg</sub> | **+1.72 €**<br/><sub>7.0 kg</sub> | +0.65 €<br/><sub>10.4 kg</sub> | -6.31 €<br/><sub>0.0 kg</sub> | -3.28 €<br/><sub>5.5 kg</sub> |
-| **L1** · Dwarf Tomato | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | -0.64 €<br/><sub>5.6 kg</sub> | -0.45 €<br/><sub>0.01 kg</sub> | +0.12 €<br/><sub>3.1 kg</sub> |
-| **L2** · Beijing Winter (Base) | -12.66 €<br/><sub>0.2 kg</sub> | -10.66 €<br/><sub>0.04 kg</sub> | -7.94 €<br/><sub>0.9 kg</sub> | **-1.85 €**<br/><sub>5.4 kg</sub> | -8.07 €<br/><sub>0.0 kg</sub> | -12.96 €<br/><sub>0.5 kg</sub> |
-| **L2** · Beijing Winter (Retrofit) | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | +0.53 €<br/><sub>2.4 kg</sub> | **+3.08 €**<br/><sub>5.2 kg</sub> | -5.84 €<br/><sub>0.0 kg</sub> | -7.08 €<br/><sub>1.3 kg</sub> |
-| **L2** · Riyadh Hot (Retrofit) | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | **+19.36 €**<br/><sub>4.5 kg</sub> | +16.11 €<br/><sub>4.9 kg</sub> | +9.36 €<br/><sub>2.2 kg</sub> | +9.02 €<br/><sub>3.0 kg</sub> |
-| **L3** · Dynamic Tariff | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | **+0.16 €**<br/><sub>3.2 kg</sub> | -10.83 €<br/><sub>5.1 kg</sub> | -2.03 €<br/><sub>0.0 kg</sub> | -6.34 €<br/><sub>2.8 kg</sub> |
+| Task | RBC | Grower | IDEAS | MPC | PPO | SAC | RL-MPC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **L1** · Cucumber | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+55.09 €**<br/><sub>54.6 kg</sub> | +46.00 €<br/><sub>49.6 kg</sub> | +46.81 €<br/><sub>53.0 kg</sub> |
+| **L1** · Dwarf Tomato | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.45 €<br/><sub>0.05 kg</sub> | -0.27 €<br/><sub>3.4 kg</sub> | +3.67 €<br/><sub>3.2 kg</sub> |
+| **L2** · Beijing Winter (Retrofit) | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | **+0.53 €**<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -7.05 €<br/><sub>0.0 kg</sub> | -8.53 €<br/><sub>0.6 kg</sub> | +0.07 €<br/><sub>2.2 kg</sub> |
+| **L2** · Shanghai Humid (Retrofit) | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +3.44 €<br/><sub>5.3 kg</sub> | -0.96 €<br/><sub>5.3 kg</sub> | **+3.50 €**<br/><sub>5.7 kg</sub> |
+| **L2** · Riyadh Hot (Retrofit) | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | +19.36 €<br/><sub>4.5 kg</sub> | +19.30 €<br/><sub>4.5 kg</sub> | +19.09 €<br/><sub>4.4 kg</sub> | +9.02 €<br/><sub>3.0 kg</sub> | **+19.39 €**<br/><sub>4.5 kg</sub> |
+| **L3** · Dynamic Tariff | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | +0.16 €<br/><sub>3.2 kg</sub> | +0.71 €<br/><sub>3.2 kg</sub> | -2.80 €<br/><sub>0.0 kg</sub> | -11.03 €<br/><sub>3.6 kg</sub> | **+1.05 €**<br/><sub>3.2 kg</sub> |
 
-*PPO and SAC are trained on L1 tasks and evaluated zero-shot on L2/L3 tasks.*
+*RL-MPC learns a bounded residual policy (PPO) on top of 24h Economic-MPC with white-box safety shielding; L2 Shanghai, L2 Riyadh, and L3 Dynamic Tariff are evaluated zero-shot from `L1-agc4-dwarf`.*
 
 ---
 
@@ -116,13 +115,17 @@ pytest tests/test_greenhouse_bench.py
 Minimal Python API example:
 ```python
 from greenhouse_digital_twin.benchmark import make_env, list_tasks
+from greenhouse_digital_twin.benchmark.baselines import make_residual_env
 
 print(list_tasks())  # 12 standardized L1/L2/L3 tasks
 
-env = make_env("L1-agc4-dwarf", control_mode="setpoint")  # or control_mode="actuator"
+# Standard Gymnasium env (setpoint or direct actuator mode)
+env = make_env("L1-agc4-dwarf", control_mode="setpoint", decision_interval_steps=12, include_forecast=True)
 obs, info = env.reset(seed=0)
-action = env.action_space.sample()
-obs, reward, terminated, truncated, info = env.step(action)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+
+# Hybrid RL-MPC / Residual-IDEAS env with white-box safety shield
+res_env = make_residual_env("L1-agc4-dwarf", base="mpc", use_safety_shield=True)
 ```
 
 ---
