@@ -112,3 +112,41 @@ def test_residual_rl_env_passes_gymnasium_checker(base):
     assert obs.shape == (20,)
     obs, r, term, trunc, info = env.step(np.zeros(6, dtype=np.float32))
     assert np.all(np.isfinite(obs)) and np.isfinite(r)
+
+
+def test_llm_agent_controller_reflection_and_safeloop():
+    import json as _json
+    from greenhouse_digital_twin.benchmark.llm_agent import LLMAgentController
+
+    prompts_seen = []
+
+    def mock_llm(sys_p: str, usr_p: str):
+        prompts_seen.append(_json.loads(usr_p))
+        if len(prompts_seen) == 2:
+            return "not valid json", {"prompt_tokens": 100, "completion_tokens": 10}
+        return _json.dumps({
+            "day_heat_c": 20.5,
+            "night_heat_c": 16.0,
+            "vent_band_c": 3.5,
+            "co2_ppm": 800.0,
+            "valley_led": 0.8,
+            "day_led": 0.0,
+            "night_es": 0.95,
+            "night_bs": 0.95,
+            "reasoning": "Use off-peak LED with closed screens.",
+        }), {"prompt_tokens": 250, "completion_tokens": 60}
+
+    env = make_env("L1-agc4-dwarf", control_mode="setpoint", decision_interval_steps=12, episode_days=3)
+    ctrl = LLMAgentController(mock_llm, model_name="mock-llm", use_reflection=True, use_safety_shield=True)
+    obs, _ = env.reset(seed=0)
+    ctrl.reset(env.task_spec)
+    done = False
+    info = {}
+    while not done:
+        obs, _, term, trunc, info = env.step(ctrl.act(obs, env))
+        done = term or trunc
+    am = ctrl.agent_metrics()
+    assert am["api_calls"] == 3
+    assert am["schema_valid_pct"] == pytest.approx(66.7, abs=0.2)
+    assert "recent_daily_feedback" in prompts_seen[-1]
+    assert "kpis" in info
