@@ -17,6 +17,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
@@ -82,15 +83,15 @@ def main() -> None:
     parser.add_argument("--no-shield", action="store_true")
     parser.add_argument("--replan-hours", type=int, default=24)
     parser.add_argument("--episode-days", type=int, default=None)
+    parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
 
     out_path = args.output or Path(f"docs/reports/GREENHOUSEBENCH_LLM_{args.model.replace(':', '_').replace('/', '_')}.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    results = {}
-    for tid in args.tasks:
-        res = evaluate_llm_on_task(
+    def _run_one(tid: str) -> dict:
+        return evaluate_llm_on_task(
             tid,
             model=args.model,
             api_key=args.api_key,
@@ -100,15 +101,20 @@ def main() -> None:
             replan_hours=args.replan_hours,
             episode_days=args.episode_days,
         )
-        results[tid] = res
-        k = res["kpis"]
-        am = res["agent_metrics"]
-        print(
-            f"{tid:28s} | Margin={k['net_margin_eur_m2']:+6.2f} EUR ({k['yield_kg_m2']:5.2f} kg) "
-            f"| Valid={am['schema_valid_pct']:5.1f}% | Shield={am['safety_override_pct']:4.1f}% "
-            f"| Calls={am['api_calls']} | Tokens={am['prompt_tokens']+am['completion_tokens']}",
-            flush=True,
-        )
+
+    results = {}
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, len(args.tasks)))) as pool:
+        for res in pool.map(_run_one, args.tasks):
+            tid = res["task_id"]
+            results[tid] = res
+            k = res["kpis"]
+            am = res["agent_metrics"]
+            print(
+                f"{tid:28s} | Margin={k['net_margin_eur_m2']:+6.2f} EUR ({k['yield_kg_m2']:5.2f} kg) "
+                f"| Valid={am['schema_valid_pct']:5.1f}% | Shield={am['safety_override_pct']:4.1f}% "
+                f"| Calls={am['api_calls']} | Latency={am['avg_latency_ms']:.0f}ms | Tokens={am['prompt_tokens']+am['completion_tokens']}",
+                flush=True,
+            )
 
     out_path.write_text(json.dumps({"model": args.model, "results": results}, indent=2), encoding="utf-8")
     print(f"Saved -> {out_path}")

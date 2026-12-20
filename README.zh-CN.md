@@ -74,22 +74,22 @@
   - **L2（极端气候与硬件改造，6 项）**：北京严寒冬季、上海湿热夏季、利雅得高温干热场景下的基础温室与改造温室对比。
   - **L3（分时电价与鲁棒性，2 项）**：峰谷动态电价调度与传感器故障容错测试。
 - **双模式控制与混合 RL-MPC**：支持高层设定点控制（`setpoint`）、底层执行器直控（`actuator`）以及带白盒安全护盾的 **混合 RL-MPC / 残差强化学习**（`make_residual_env`）。
-- **内置多阶基线**：包含标准规则控制器、荷兰种植者对照、第四届冠军（**IDEAS**）、24h 峰谷电价 **MPC**、**PPO / TD3 / SAC** 与 **混合 RL-MPC**（`tools/run_residual_rl_suite.py`）。
+- **内置多阶基线**：包含标准规则控制器、荷兰种植者对照、第四届冠军（**IDEAS**）、24h 峰谷电价 **MPC**、**PPO / TD3 / SAC**、**混合 RL-MPC** 以及 **大模型 Agent + SafeLoop**（`tools/run_llm_agent_benchmark.py`）。
 
 ### 基线对比
 
 每格上方为 **净收益（€/m²）**，下方为 **产量（kg/m²）**。
 
-| 任务 | 规则 RBC | 种植者对照 | IDEAS 冠军 | 24h MPC | PPO | SAC | RL-MPC |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **L1** · 黄瓜 | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+55.09 €**<br/><sub>54.6 kg</sub> | +46.00 €<br/><sub>49.6 kg</sub> | +46.81 €<br/><sub>53.0 kg</sub> |
-| **L1** · 矮生番茄 | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.45 €<br/><sub>0.05 kg</sub> | -0.27 €<br/><sub>3.4 kg</sub> | +3.67 €<br/><sub>3.2 kg</sub> |
-| **L2** · 北京冬季（改造） | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | **+0.53 €**<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -7.05 €<br/><sub>0.0 kg</sub> | -8.53 €<br/><sub>0.6 kg</sub> | +0.07 €<br/><sub>2.2 kg</sub> |
-| **L2** · 上海湿热（改造） | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +3.44 €<br/><sub>5.3 kg</sub> | -0.96 €<br/><sub>5.3 kg</sub> | **+3.50 €**<br/><sub>5.7 kg</sub> |
-| **L2** · 利雅得高温（改造） | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | +19.36 €<br/><sub>4.5 kg</sub> | +19.30 €<br/><sub>4.5 kg</sub> | +19.09 €<br/><sub>4.4 kg</sub> | +9.02 €<br/><sub>3.0 kg</sub> | **+19.39 €**<br/><sub>4.5 kg</sub> |
-| **L3** · 动态峰谷电价 | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | +0.16 €<br/><sub>3.2 kg</sub> | +0.71 €<br/><sub>3.2 kg</sub> | -2.80 €<br/><sub>0.0 kg</sub> | -11.03 €<br/><sub>3.6 kg</sub> | **+1.05 €**<br/><sub>3.2 kg</sub> |
+| 任务 | 规则 RBC | 种植者对照 | IDEAS 冠军 | 24h MPC | PPO | SAC | RL-MPC | 大模型 Agent |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **L1** · 黄瓜 | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+49.55 €**<br/><sub>51.8 kg</sub> | +36.98 €<br/><sub>43.6 kg</sub> | +48.17 €<br/><sub>54.1 kg</sub> | +46.18 €<br/><sub>42.6 kg</sub> |
+| **L1** · 矮生番茄 | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.37 €<br/><sub>0.04 kg</sub> | -1.92 €<br/><sub>2.1 kg</sub> | +3.64 €<br/><sub>3.2 kg</sub> | +2.50 €<br/><sub>2.7 kg</sub> |
+| **L2** · 北京冬季（改造） | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | +0.53 €<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -4.72 €<br/><sub>0.0 kg</sub> | -6.60 €<br/><sub>0.7 kg</sub> | **+0.93 €**<br/><sub>2.5 kg</sub> | -2.67 €<br/><sub>1.3 kg</sub> |
+| **L2** · 上海湿热（改造） | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +2.40 €<br/><sub>5.1 kg</sub> | -6.75 €<br/><sub>3.2 kg</sub> | +3.09 €<br/><sub>5.5 kg</sub> | **+3.70 €**<br/><sub>5.5 kg</sub> |
+| **L2** · 利雅得高温（改造） | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | **+19.36 €**<br/><sub>4.5 kg</sub> | +19.30 €<br/><sub>4.5 kg</sub> | +17.05 €<br/><sub>4.2 kg</sub> | +0.27 €<br/><sub>1.8 kg</sub> | +18.72 €<br/><sub>4.4 kg</sub> | +19.06 €<br/><sub>4.4 kg</sub> |
+| **L3** · 动态峰谷电价 | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | +0.16 €<br/><sub>3.2 kg</sub> | **+0.71 €**<br/><sub>3.2 kg</sub> | -2.00 €<br/><sub>0.0 kg</sub> | -12.29 €<br/><sub>2.4 kg</sub> | +0.62 €<br/><sub>3.1 kg</sub> | +0.62 €<br/><sub>2.3 kg</sub> |
 
-*RL-MPC 在 24h 经济 MPC 与白盒安全护盾之上学习残差策略（PPO）；上海湿热、利雅得高温与动态峰谷电价均由 `L1-agc4-dwarf` 模型零样本跨场景泛化测得。*
+*PPO、SAC 与 RL-MPC 均为统一口径多种子均值；大模型 Agent（`deepseek-flash`）采用零训练每日监督规划 + 3 天反思记忆 + 白盒安全护盾（JSON 合规率 94.7–97.3%）。*
 
 ---
 

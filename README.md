@@ -74,22 +74,22 @@ This repository includes the full Python **GreenhouseBench** suite (`greenhouse_
   - **L2 (Extreme Climates & Hardware Retrofits, 6 tasks)**: Beijing cold winter, Shanghai humid summer, and Riyadh dry heat — comparing unretrofitted vs. retrofitted commercial greenhouses.
   - **L3 (Tariff & Robustness, 2 tasks)**: Time-of-use dynamic electricity tariffs and sensor-fault robustness.
 - **Dual Action Spaces & Hybrid RL-MPC**: Switch seamlessly between `control_mode="setpoint"`, `control_mode="actuator"`, and **Hybrid RL-MPC / Residual RL** (`make_residual_env`) with a white-box physical safety shield.
-- **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), 24h Tariff-Aware **MPC**, **PPO / TD3 / SAC**, and **Hybrid RL-MPC** (`tools/run_residual_rl_suite.py`).
+- **Built-in Baselines**: Standard RBC, Dutch Grower Reference, AGC 4th Champion (**IDEAS**), 24h Tariff-Aware **MPC**, **PPO / TD3 / SAC**, **Hybrid RL-MPC**, and **Supervisory LLM Agent + SafeLoop** (`tools/run_llm_agent_benchmark.py`).
 
 ### Baseline Results
 
 Each cell shows **Net Margin (€/m²)** on top and **Yield (kg/m²)** below.
 
-| Task | RBC | Grower | IDEAS | MPC | PPO | SAC | RL-MPC |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **L1** · Cucumber | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+55.09 €**<br/><sub>54.6 kg</sub> | +46.00 €<br/><sub>49.6 kg</sub> | +46.81 €<br/><sub>53.0 kg</sub> |
-| **L1** · Dwarf Tomato | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.45 €<br/><sub>0.05 kg</sub> | -0.27 €<br/><sub>3.4 kg</sub> | +3.67 €<br/><sub>3.2 kg</sub> |
-| **L2** · Beijing Winter (Retrofit) | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | **+0.53 €**<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -7.05 €<br/><sub>0.0 kg</sub> | -8.53 €<br/><sub>0.6 kg</sub> | +0.07 €<br/><sub>2.2 kg</sub> |
-| **L2** · Shanghai Humid (Retrofit) | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +3.44 €<br/><sub>5.3 kg</sub> | -0.96 €<br/><sub>5.3 kg</sub> | **+3.50 €**<br/><sub>5.7 kg</sub> |
-| **L2** · Riyadh Hot (Retrofit) | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | +19.36 €<br/><sub>4.5 kg</sub> | +19.30 €<br/><sub>4.5 kg</sub> | +19.09 €<br/><sub>4.4 kg</sub> | +9.02 €<br/><sub>3.0 kg</sub> | **+19.39 €**<br/><sub>4.5 kg</sub> |
-| **L3** · Dynamic Tariff | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | +0.16 €<br/><sub>3.2 kg</sub> | +0.71 €<br/><sub>3.2 kg</sub> | -2.80 €<br/><sub>0.0 kg</sub> | -11.03 €<br/><sub>3.6 kg</sub> | **+1.05 €**<br/><sub>3.2 kg</sub> |
+| Task | RBC | Grower | IDEAS | MPC | PPO | SAC | RL-MPC | LLM Agent |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **L1** · Cucumber | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+49.55 €**<br/><sub>51.8 kg</sub> | +36.98 €<br/><sub>43.6 kg</sub> | +48.17 €<br/><sub>54.1 kg</sub> | +46.18 €<br/><sub>42.6 kg</sub> |
+| **L1** · Dwarf Tomato | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.37 €<br/><sub>0.04 kg</sub> | -1.92 €<br/><sub>2.1 kg</sub> | +3.64 €<br/><sub>3.2 kg</sub> | +2.50 €<br/><sub>2.7 kg</sub> |
+| **L2** · Beijing Winter (Retrofit) | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | +0.53 €<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -4.72 €<br/><sub>0.0 kg</sub> | -6.60 €<br/><sub>0.7 kg</sub> | **+0.93 €**<br/><sub>2.5 kg</sub> | -2.67 €<br/><sub>1.3 kg</sub> |
+| **L2** · Shanghai Humid (Retrofit) | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +2.40 €<br/><sub>5.1 kg</sub> | -6.75 €<br/><sub>3.2 kg</sub> | +3.09 €<br/><sub>5.5 kg</sub> | **+3.70 €**<br/><sub>5.5 kg</sub> |
+| **L2** · Riyadh Hot (Retrofit) | +16.77 €<br/><sub>5.0 kg</sub> | +17.01 €<br/><sub>4.9 kg</sub> | **+19.36 €**<br/><sub>4.5 kg</sub> | +19.30 €<br/><sub>4.5 kg</sub> | +17.05 €<br/><sub>4.2 kg</sub> | +0.27 €<br/><sub>1.8 kg</sub> | +18.72 €<br/><sub>4.4 kg</sub> | +19.06 €<br/><sub>4.4 kg</sub> |
+| **L3** · Dynamic Tariff | -14.26 €<br/><sub>2.3 kg</sub> | -9.86 €<br/><sub>1.0 kg</sub> | +0.16 €<br/><sub>3.2 kg</sub> | **+0.71 €**<br/><sub>3.2 kg</sub> | -2.00 €<br/><sub>0.0 kg</sub> | -12.29 €<br/><sub>2.4 kg</sub> | +0.62 €<br/><sub>3.1 kg</sub> | +0.62 €<br/><sub>2.3 kg</sub> |
 
-*RL-MPC learns a bounded residual policy (PPO) on top of 24h Economic-MPC with white-box safety shielding; L2 Shanghai, L2 Riyadh, and L3 Dynamic Tariff are evaluated zero-shot from `L1-agc4-dwarf`.*
+*PPO, SAC, and RL-MPC show unified 5-seed means (1h decision + 24h forecast). LLM Agent uses zero-shot daily supervisory planning (`deepseek-flash`) with 3-day reflection and white-box safety shielding (94.7–97.3% JSON validity).*
 
 ---
 
