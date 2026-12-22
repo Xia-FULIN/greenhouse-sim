@@ -452,6 +452,98 @@ export const IDEAS_CLIMATE_PROFILES = {
   },
 };
 
+/**
+ * Crop-specific 4-stage x 4-moment agronomic schedules for the IDEAS Champion controller.
+ * Stages: 0=seeding/establishment, 1=vegetative/flowering, 2=fruiting/bulking, 3=maturing/harvest.
+ * Moments: 0=DROP(07:00-09:00), 1=daytime(09:00-17:00), 2=night(17:00-22:30), 3=fill_light(22:30-07:00).
+ */
+export const IDEAS_CROP_PROFILES = {
+  dwarf_tomato: {
+    // Authentic AGC #4 winning schedule (2024)
+    tempTable: [
+      [19.0, 22.0, 17.5, 19.5],
+      [19.0, 21.5, 18.0, 19.5],
+      [19.0, 21.5, 17.5, 19.5],
+      [21.0, 22.5, 19.0, 21.0],
+    ],
+    hdTable: [
+      [4.5, 3.8, 4.2, 4.0],
+      [4.5, 4.0, 4.2, 4.0],
+      [4.5, 4.2, 4.5, 4.0],
+      [4.0, 4.0, 4.5, 4.0],
+    ],
+    ventTable: [24.0, 24.0, 24.0, 25.0],
+    dliTargets: [16.5, 20.0, 19.5, 18.5],
+    co2Mult: 1.0,
+    bumblebee: true,
+    maxHeatC: 25.0,
+    overheatVentStages: 1, // active overheat guard for stageIdx <= 1
+  },
+  cherry_tomato: {
+    // AGC #2 high-wire cherry tomato: generative truss balance, drier HD for high Brix & Botrytis guard, high fruiting DLI
+    tempTable: [
+      [19.5, 22.0, 17.0, 19.0],
+      [18.5, 21.5, 16.5, 18.5],
+      [19.0, 22.0, 17.0, 19.5],
+      [19.5, 22.0, 17.5, 19.5],
+    ],
+    hdTable: [
+      [4.5, 4.2, 4.4, 4.2],
+      [4.6, 4.4, 4.6, 4.4],
+      [4.8, 4.5, 4.8, 4.5],
+      [4.8, 4.6, 4.8, 4.5],
+    ],
+    ventTable: [23.5, 23.5, 23.8, 24.0],
+    dliTargets: [18.0, 21.5, 23.0, 22.0],
+    co2Mult: 1.05,
+    bumblebee: true,
+    maxHeatC: 25.0,
+    overheatVentStages: 2, // protect multi-truss flowering & fruit set
+  },
+  cucumber: {
+    // AGC #1 parthenocarpic high-wire cucumber: warm-day / energy-smart night DIF, humid-loving (low HD), high fruiting DLI, no bumblebee blackout
+    tempTable: [
+      [19.5, 23.0, 17.5, 19.5],
+      [20.0, 23.5, 17.5, 20.0],
+      [20.0, 23.5, 17.5, 20.0],
+      [19.5, 23.0, 17.0, 19.5],
+    ],
+    hdTable: [
+      [3.6, 3.2, 3.6, 3.4],
+      [3.8, 3.4, 3.8, 3.5],
+      [3.8, 3.5, 3.8, 3.5],
+      [3.8, 3.5, 3.8, 3.5],
+    ],
+    ventTable: [24.0, 24.5, 24.5, 24.5],
+    dliTargets: [18.0, 21.5, 22.5, 21.0],
+    co2Mult: 1.05,
+    bumblebee: false,
+    maxHeatC: 25.0,
+    overheatVentStages: 2,
+  },
+  lettuce: {
+    // AGC #3 hydroponic butterhead lettuce: cool-loving (tOpt=19.5C), cooler head closure to prevent tipburn & cut heating
+    tempTable: [
+      [17.5, 19.5, 14.5, 16.5],
+      [17.0, 19.5, 14.0, 16.0],
+      [16.5, 19.0, 13.5, 15.5],
+      [15.5, 18.0, 12.5, 14.5],
+    ],
+    hdTable: [
+      [3.5, 3.2, 3.5, 3.3],
+      [3.6, 3.4, 3.6, 3.4],
+      [3.8, 3.6, 3.8, 3.6],
+      [4.0, 3.8, 4.0, 3.8],
+    ],
+    ventTable: [21.5, 21.5, 21.0, 20.5],
+    dliTargets: [13.5, 16.5, 17.5, 15.5],
+    co2Mult: 0.90,
+    bumblebee: false,
+    maxHeatC: 19.5,
+    overheatVentStages: -1, // no fruiting overheat branch
+  },
+};
+
 export function applyWeatherMode(wth, weatherMode = "auto") {
   if (!wth || !weatherMode || weatherMode === "auto") return wth;
   if (weatherMode === "sunny") {
@@ -578,14 +670,15 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
   const compT = 1.0 / (1.0 + 0.0938 * Math.max(0.0, dTOut - 6.0) + 0.065 * Math.max(0.0, wth.wind));
   const compHd = 1.0 / (1.0 + 0.15 * Math.max(0.0, wth.wind));
 
-  // Real IDEAS Champion Strategy (from AGC #4 winning main.py) + 6 Climate-Zone Adaptations
+  // Real IDEAS Champion Strategy (from AGC #4 winning main.py) + 4 Crop x 6 Climate-Zone Adaptations
   if (strat && strat.isIdeasChampion) {
     const regKey = strat.regionKey || st.regionKey || "wageningen";
     const prof = IDEAS_CLIMATE_PROFILES[regKey] || IDEAS_CLIMATE_PROFILES.wageningen;
-    const isLettuce = (st.cropKey || "dwarf_tomato") === "lettuce";
-    const cropShift = isLettuce ? -2.5 : 0.0;
+    const cropKeyNow = st.cropKey || "dwarf_tomato";
+    const cropProf = IDEAS_CROP_PROFILES[cropKeyNow] || IDEAS_CROP_PROFILES.dwarf_tomato;
+    const isLettuce = cropKeyNow === "lettuce";
 
-    // 4 stages: 0=seeding, 1=flowering, 2=fruiting, 3=maturing
+    // 4 stages: 0=seeding, 1=flowering/vegetative, 2=fruiting/bulking, 3=maturing/harvest
     const prog = st.growthProgress ?? 0.02;
     const stageIdx = prog < 0.16 ? 0 : prog < 0.42 ? 1 : prog < 0.72 ? 2 : 3;
 
@@ -595,28 +688,18 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
     else if (localHour >= 9.0 && localHour < 17.0) momentIdx = 1;
     else if (localHour >= 17.0 && localHour < 22.5) momentIdx = 2;
 
-    // Authentic IDEAS stage x moment schedule (with climate-zone thermal & solar adaptation)
-    const tempTable = [
-      [19.0, 22.0, 17.5, 19.5], // seeding (authentic IDEAS fill_light warmth to accelerate early GDD)
-      [19.0, 21.5, 18.0, 19.5], // flowering
-      [19.0, 21.5, 17.5, 19.5], // fruiting
-      [21.0, 22.5, 19.0, 21.0], // maturing (ripening boost)
-    ];
-    const hdTable = [
-      [4.5, 3.8, 4.2, 4.0],
-      [4.5, 4.0, 4.2, 4.0],
-      [4.5, 4.2, 4.5, 4.0],
-      [4.0, 4.0, 4.5, 4.0],
-    ];
-    const ventTable = [24.0, 24.0, 24.0, 25.0];
-    const dliTargets = [16.5, 20.0, 19.5, 18.5];
+    // Crop-specific 4-stage x 4-moment schedule + climate-zone adaptation
+    const tempTable = cropProf.tempTable;
+    const hdTable = cropProf.hdTable;
+    const ventTable = cropProf.ventTable;
+    const dliTargets = cropProf.dliTargets;
 
-    let heatTarget = tempTable[stageIdx][momentIdx] + cropShift;
+    let heatTarget = tempTable[stageIdx][momentIdx];
     if (momentIdx === 2) heatTarget += prof.nightHeatOffsetC;
     else if (momentIdx === 3) heatTarget += prof.nightHeatOffsetC * 0.4;
-    if (isLettuce) heatTarget = Math.min(heatTarget, 18.5);
+    heatTarget = Math.min(heatTarget, cropProf.maxHeatC);
 
-    let ventTarget = ventTable[stageIdx] + cropShift + prof.ventOffsetC;
+    let ventTarget = ventTable[stageIdx] + prof.ventOffsetC;
     // In sunny/cold climates during daytime, store free solar heat in tMass before venting
     if (momentIdx === 1 && wth.rad > 180 && wth.tOut < 16.0 && prof.ventOffsetC > 0) {
       ventTarget += 0.8;
@@ -636,10 +719,10 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
 
     // 2. Vents: IDEAS active overheating protection + energy-aware dehumidification (don't vent while heating!)
     let minLee = 0.0;
-    if (!isLettuce && stageIdx <= 1 && wth.tOut > 8.0) {
+    if (cropProf.overheatVentStages >= 0 && stageIdx <= cropProf.overheatVentStages && wth.tOut > 8.0) {
       if (st.t >= ventTarget + 2.5) minLee = 75.0;
       else if (st.t >= ventTarget + 0.8) minLee = 45.0;
-    } else if (stageIdx >= 2 && localHour >= 18.0 && localHour < 19.5 && wth.tOut > 8.0 && st.rh > 82.0) {
+    } else if (!isLettuce && stageIdx >= 2 && localHour >= 18.0 && localHour < 19.5 && wth.tOut > 8.0 && st.rh > 82.0) {
       minLee = 4.0; // IDEAS dusk humidity purge only when actually humid & mild outside
     }
 
@@ -678,12 +761,12 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
       es = 0.0;
     }
 
-    // 4. LEDs: IDEAS off-peak (23:00-07:00) DLI-deficit top-up + bumblebee pollination window (09:30-13:30)
+    // 4. LEDs: IDEAS off-peak (23:00-07:00) DLI-deficit top-up + bumblebee pollination window (tomatoes only)
     const ledMaxPar = Math.max(0, Math.min(500, hwOpts.ledMaxPar ?? 200));
-    const isBumblebee = !isLettuce && localHour >= 9.5 && localHour <= 13.5;
+    const isBumblebee = cropProf.bumblebee && localHour >= 9.5 && localHour <= 13.5;
     const isOffPeak = localHour >= 23.0 || localHour < 7.0;
     const isNightDark = wth.rad < 5.0;
-    const dliTarget = dliTargets[stageIdx] * prof.dliTargetMult * (isLettuce ? 0.85 : 1.0);
+    const dliTarget = dliTargets[stageIdx] * prof.dliTargetMult;
     const prevDli = st.prevDaylightSumMol ?? 9.0;
     const curDayDli = st.daylightSumMol ?? 0.0;
 
@@ -705,10 +788,10 @@ export function computeStrategyAction(st, wth, localHour, strat, hwOpts = {}) {
     // 5. Fogging with official 2.5 g/m3 deadzone
     const fogRate = hd > hdSp + 2.5 ? Math.min(fogMaxKgM2S, (hd - (hdSp + 2.5)) * (fogMaxKgM2S / 5.5)) : 0.0;
 
-    // 6. CO2: IDEAS active high-efficiency dosing during light (950-1000 ppm), shut off during 17:00-22:30 dark rest
+    // 6. CO2: IDEAS active high-efficiency dosing during light, scaled by crop demand
     let co2DoseRate = 0.0;
     const lightingActive = wth.rad > 30.0 || led >= 10.0;
-    const co2Target = momentIdx === 2 ? 300.0 : prof.co2DayTarget;
+    const co2Target = momentIdx === 2 ? 300.0 : Math.min(1150.0, prof.co2DayTarget * cropProf.co2Mult);
     if (lightingActive && momentIdx !== 2 && st.co2 < co2Target && ventLee < 55.0) {
       const gap = Math.min(1.0, (co2Target - st.co2) / 160.0);
       co2DoseRate = co2MaxKgM2S * gap;
