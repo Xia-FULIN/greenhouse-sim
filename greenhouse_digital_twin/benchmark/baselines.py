@@ -115,9 +115,20 @@ class IDEASChampionController(BaseController):
             self.last_day = day_idx
         self.day_nat_dli += (w.par_out * env.hw.par_sol_trans * env.dt_s) / 1e6
 
-        is_lettuce = self.spec.crop_name == "lettuce"
+        crop = self.spec.crop_name
         profile = self.spec.region_profile
-        dli_target = 14.0 if is_lettuce else (16.5 if profile == "beijing" else 17.5)
+        prog = min(1.0, max(0.0, day_idx / max(1, self.spec.episode_days)))
+        stage_idx = 0 if prog < 0.16 else (1 if prog < 0.42 else (2 if prog < 0.72 else 3))
+
+        # Crop-specific 4-stage DLI, thermal & CO2 targets (dwarf_tomato preserves AGC #4 exact baseline)
+        if crop == "cucumber":
+            dli_target = (19.0, 22.5, 23.5, 22.0)[stage_idx]
+        elif crop == "cherry_tomato":
+            dli_target = (18.5, 21.5, 22.5, 21.0)[stage_idx]
+        elif crop == "lettuce":
+            dli_target = (12.5, 15.5, 16.0, 14.0)[stage_idx]
+        else:
+            dli_target = 16.5 if profile == "beijing" else 17.5
         dli_deficit = max(0.0, dli_target - self.prev_nat_dli)
 
         # Valley tariff window (23:00-07:00) vs peak window
@@ -129,9 +140,17 @@ class IDEASChampionController(BaseController):
         if env.retrofit.top_led_max_par <= 0:
             led = 0.0
         elif is_valley and dli_deficit > 1.5 and w.t_out < 18.0:
-            led = min(1.0, dli_deficit / 7.0)
-        elif (7.0 <= hour < 16.0) and (not is_peak_surge) and w.rad < 100.0 and dli_deficit > 3.5:
-            led = min(0.75, dli_deficit / 9.0)
+            led = min(1.0, dli_deficit / (6.0 if crop in ("cucumber", "cherry_tomato") else 7.0))
+        elif (
+            (7.0 <= hour < 16.0)
+            and (not is_peak_surge)
+            and w.rad < (110.0 if crop in ("cucumber", "cherry_tomato") else 100.0)
+            and dli_deficit > (3.0 if crop in ("cucumber", "cherry_tomato") else 3.5)
+        ):
+            led = min(
+                0.85 if crop in ("cucumber", "cherry_tomato") else 0.75,
+                dli_deficit / (8.5 if crop in ("cucumber", "cherry_tomato") else 9.0),
+            )
         else:
             led = 0.0
 
@@ -139,18 +158,35 @@ class IDEASChampionController(BaseController):
         es = 0.95 if (w.rad < 30.0 and w.t_out < 15.0) else (0.40 if (w.rad > 650.0 and w.t_out > 32.0) else 0.0)
         bs = 0.95 if (led > 0.1 and w.rad < 5.0 and w.t_out < 16.0) else 0.0
 
-        # Temperature setpoint: exploit solar thermal inertia in daytime, conserve at night
-        if is_lettuce:
-            t_heat = 19.0 if (is_day or led > 0.2) else 14.5
+        # Temperature setpoint: crop-specific 4-stage thermal schedules
+        if crop == "lettuce":
+            day_t = (19.0, 19.0, 18.5, 17.5)[stage_idx]
+            night_t = (14.5, 13.5, 13.0, 12.5)[stage_idx]
+            t_heat = day_t if (is_day or led > 0.2) else night_t
             vent_band = 3.5 if w.t_out < 20.0 else 1.5
+        elif crop == "cucumber":
+            day_t = (21.5, 22.5, 22.5, 22.0)[stage_idx]
+            night_t = (17.5, 18.0, 18.0, 17.0)[stage_idx]
+            t_heat = day_t if (is_day or led > 0.2) else night_t
+            vent_band = 3.5 if w.t_out < 18.0 else 1.8
+        elif crop == "cherry_tomato":
+            day_t = (20.5, 20.5, 21.0, 20.5)[stage_idx]
+            night_t = (16.0, 15.5, 16.0, 15.5)[stage_idx]
+            t_heat = day_t if (is_day or led > 0.2) else night_t
+            vent_band = 3.5 if w.t_out < 18.0 else 1.5
         else:
             t_heat = 20.0 if (is_day or led > 0.2) else 16.0
             vent_band = 4.0 if w.t_out < 18.0 else 1.5
 
-        # CO2 enrichment: strong when lit & vents likely closed, taper when hot/venting
+        # CO2 enrichment: strong when lit & vents likely closed, scaled by crop demand
         lit = (w.rad > 35.0) or (led > 0.15)
         if lit and w.t_out < 26.0:
-            co2_sp = 850.0 if w.t_out < 18.0 else 650.0
+            if crop in ("cucumber", "cherry_tomato"):
+                co2_sp = 1000.0 if w.t_out < 18.0 else 750.0
+            elif crop == "lettuce":
+                co2_sp = 780.0 if w.t_out < 18.0 else 600.0
+            else:
+                co2_sp = 850.0 if w.t_out < 18.0 else 650.0
         else:
             co2_sp = 420.0
 
@@ -196,10 +232,12 @@ class EconomicMPCController(BaseController):
         dli_target = 14.0 if is_lettuce else 17.5
         dli_deficit = max(0.0, dli_target - nat_dli_24h)
 
-        # Valley-tariff & peak-avoidance LED eligibility
+        # Valley-tariff & peak-avoidance LED eligibility (also suppress LED if semi-closed chiller is cooling)
+        has_chiller = env.retrofit.chiller_cap_w_m2 > 0.0
+        is_cooling_regime = has_chiller and (mean_tout > 22.0 or (mean_rad > 350.0 and mean_tout > 16.0))
         is_valley_window = mean_eprice <= min_eprice_24h * 1.15
         is_peak_window = mean_eprice >= mean_eprice_24h * 1.20
-        if env.retrofit.top_led_max_par <= 0 or is_peak_window or (dli_deficit < 1.0):
+        if env.retrofit.top_led_max_par <= 0 or is_peak_window or (dli_deficit < 1.0) or is_cooling_regime:
             led_candidates = (0.0,)
         elif is_valley_window:
             led_candidates = (0.0, 0.5, 1.0)
@@ -215,26 +253,45 @@ class EconomicMPCController(BaseController):
 
         best_score = -1e18
         best_act = None
-        es = 0.95 if (mean_rad < 30.0 and mean_tout < 14.5) else (0.35 if (mean_rad > 650.0 and mean_tout > 32.0) else 0.0)
+        if has_chiller:
+            # Semi-closed HVAC coordination: close shade screen under intense sun to shave chiller peak load
+            es = 0.95 if (mean_rad < 30.0 and mean_tout < 14.5) else (0.55 if (mean_rad > 480.0 and mean_tout > 24.0) else 0.0)
+        else:
+            es = 0.95 if (mean_rad < 30.0 and mean_tout < 14.5) else (0.35 if (mean_rad > 650.0 and mean_tout > 32.0) else 0.0)
         u_eff = 2.8 * env._u_cov_mult * (1.0 - 0.47 * es)
         led_kw = (env._led_max_elec_w + env._inter_led_elec_w) / 1000.0
         # Calibrated marginal photosynthetic revenue scaled by crop price & growing-area ratio
         rev_per_unit = self.spec.crop_price_eur_unit * env.hw.growing_area_ratio * (0.0022 if is_lettuce else 0.0040)
 
         for t_h in t_candidates:
-            vent_b = 4.0 if mean_tout < 18.0 else 1.5
+            if has_chiller:
+                # Allow safe daytime thermal drift up to 28.0C during peak/hot hours to shave chiller electricity
+                target_cool_sp = 28.0 if (is_peak_window or mean_tout > 26.0) else 26.2
+                vent_b = max(1.5, min(8.0, target_cool_sp - t_h))
+            else:
+                vent_b = 4.0 if mean_tout < 18.0 else 1.5
             for led in led_candidates:
                 bs = 0.95 if (led > 0.1 and mean_rad < 5.0 and mean_tout < 16.0) else 0.0
                 u_step = u_eff * (1.0 - 0.50 * bs)
                 par_est = mean_rad * 2.05 * env.hw.par_sol_trans * env._opt_mult * (1.0 - 0.14 * es) + led * env.retrofit.top_led_max_par
-                co2_opts = (420.0,) if (par_est < 20.0 or mean_tout > 26.0) else co2_candidates
+                # Semi-closed greenhouses retain CO2 while chiller keeps vents sealed!
+                co2_opts = (420.0,) if (par_est < 20.0 or (mean_tout > 26.0 and not has_chiller)) else co2_candidates
                 for co2_sp in co2_opts:
                     t_est = max(t_h, mean_tout + 0.012 * mean_rad)
+                    if has_chiller:
+                        t_est = min(t_est, t_h + vent_b)
                     # LED waste heat offsets pipe heating when screens are closed!
                     led_heat_credit = led * env._led_max_elec_w * (0.65 if (es > 0.5 or bs > 0.5) else 0.35)
                     q_loss_w = max(0.0, u_step * (t_est - mean_tout) - 0.45 * mean_rad - led_heat_credit)
-                    heat_cost_h = (q_loss_w / 1000.0) * tf.heat_eur_kwh
-                    elec_cost_h = led * led_kw * mean_eprice
+                    if env.retrofit.heat_pump_heating:
+                        hp_cop = max(2.0, min(4.8, 3.8 + 0.05 * (mean_tout - 5.0)))
+                        heat_cost_h = (q_loss_w / (1000.0 * hp_cop)) * mean_eprice
+                    else:
+                        heat_cost_h = (q_loss_w / 1000.0) * tf.heat_eur_kwh
+                    q_cool_est = max(0.0, 0.45 * mean_rad * (1.0 - 0.19 * es) + u_step * max(0.0, mean_tout - t_est)) if has_chiller else 0.0
+                    cool_cop = max(2.0, min(5.5, 4.8 - 0.07 * max(0.0, mean_tout - 20.0)))
+                    cool_cost_h = (q_cool_est / (1000.0 * cool_cop)) * mean_eprice if has_chiller else 0.0
+                    elec_cost_h = led * led_kw * mean_eprice + cool_cost_h
                     co2_cost_h = max(0.0, (co2_sp - 420.0) / 500.0) * 0.0022 * tf.co2_eur_kg
                     f_light = par_est / (par_est + (220.0 if is_lettuce else 180.0))
                     f_co2 = co2_sp / (co2_sp + 220.0)

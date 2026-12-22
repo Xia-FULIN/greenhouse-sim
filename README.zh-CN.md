@@ -82,7 +82,7 @@
 
 | 任务 | 规则 RBC | 种植者对照 | IDEAS 冠军 | 24h MPC | PPO | SAC | RL-MPC | 大模型 Agent |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **L1** · 黄瓜 | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | +44.50 €<br/><sub>42.1 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | **+49.55 €**<br/><sub>51.8 kg</sub> | +36.98 €<br/><sub>43.6 kg</sub> | +48.17 €<br/><sub>54.1 kg</sub> | +46.18 €<br/><sub>42.6 kg</sub> |
+| **L1** · 黄瓜 | +39.84 €<br/><sub>44.9 kg</sub> | +33.17 €<br/><sub>35.3 kg</sub> | **+53.54 €**<br/><sub>53.0 kg</sub> | +44.12 €<br/><sub>47.2 kg</sub> | +49.55 €<br/><sub>51.8 kg</sub> | +36.98 €<br/><sub>43.6 kg</sub> | +48.17 €<br/><sub>54.1 kg</sub> | +46.18 €<br/><sub>42.6 kg</sub> |
 | **L1** · 矮生番茄 | -0.89 €<br/><sub>2.4 kg</sub> | -1.36 €<br/><sub>1.2 kg</sub> | **+3.86 €**<br/><sub>3.5 kg</sub> | +3.82 €<br/><sub>3.3 kg</sub> | -0.37 €<br/><sub>0.04 kg</sub> | -1.92 €<br/><sub>2.1 kg</sub> | +3.64 €<br/><sub>3.2 kg</sub> | +2.50 €<br/><sub>2.7 kg</sub> |
 | **L2** · 北京冬季（改造） | -4.58 €<br/><sub>1.5 kg</sub> | -5.97 €<br/><sub>0.5 kg</sub> | +0.53 €<br/><sub>2.4 kg</sub> | -0.85 €<br/><sub>2.0 kg</sub> | -4.72 €<br/><sub>0.0 kg</sub> | -6.60 €<br/><sub>0.7 kg</sub> | **+0.93 €**<br/><sub>2.5 kg</sub> | -2.67 €<br/><sub>1.3 kg</sub> |
 | **L2** · 上海湿热（改造） | +1.97 €<br/><sub>6.1 kg</sub> | +2.26 €<br/><sub>5.9 kg</sub> | +3.46 €<br/><sub>5.6 kg</sub> | +3.39 €<br/><sub>5.6 kg</sub> | +2.40 €<br/><sub>5.1 kg</sub> | -6.75 €<br/><sub>3.2 kg</sub> | +3.09 €<br/><sub>5.5 kg</sub> | **+3.70 €**<br/><sub>5.5 kg</sub> |
