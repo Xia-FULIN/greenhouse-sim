@@ -130,7 +130,19 @@ res_env = make_residual_env("L1-agc4-dwarf", base="mpc", use_safety_shield=True)
 
 ---
 
+## 数据来源与致谢
+
+本平台与基准仅用于**学术研究与科研论文发表**（非商业用途）。诚挚感谢**荷兰瓦赫宁根大学及研究中心（Wageningen University & Research, WUR）**温室技术与自主栽培团队主办全部四届**国际自主温室挑战赛（AGC 1–4）**并在 **4TU.ResearchData** 公开全部实测基准数据集，为本项目的跨届验证奠定了坚实基础：
+
+- **第 1 届 AGC #1（2018 · 黄瓜）** — Hemming et al., *Sensors* 19(8):1807 (2019) · 数据集：`10.4121/uuid:e4987a7b-04dd-4c89-9b18-883aad30ba9a`
+- **第 2 届 AGC #2（2019–2020 · 樱桃番茄）** — Hemming et al., *Sensors* 20(22):6430 (2020) · 数据集：`10.4121/uuid:88d22c60-21b3-4ea8-90db-20249a5be2a7`
+- **第 3 届 AGC #3（2022 · 水培生菜）** — Petropoulou et al., *Sensors* 23(6):2929 (2023) · 数据集：`10.4121/21960932.v1`
+- **第 4 届 AGC #4（2024 · 矮生番茄）** — Maree et al., *Sensors* 25(14):4321 (2025) · 数据集：`10.4121/fa102772-32db-4b30-bace-12f2016722ce.v1`
+- **全球历史气象包** — 来源于 Copernicus **ERA5** 历史再分析数据集（Open-Meteo）。
+
+---
+
 ## 研发团队与开源协议
 
-- **研发团队**：浙江大学林涛教授团队（Team IDEAS）
+- **研发团队**：浙江大学生物系统工程与食品科学学院 林涛教授团队（Team IDEAS）
 - **开源协议**：本项目基于 [MIT License](LICENSE) 开源。

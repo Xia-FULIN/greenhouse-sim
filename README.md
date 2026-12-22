@@ -130,7 +130,19 @@ res_env = make_residual_env("L1-agc4-dwarf", base="mpc", use_safety_shield=True)
 
 ---
 
+## Data Attribution & Acknowledgements
+
+This platform and benchmark are developed strictly for **academic research and scientific publication** (non-commercial). We gratefully acknowledge **Wageningen University & Research (WUR)** (Greenhouse Technology & Autonomous Cultivation) for organizing the **Autonomous Greenhouse Challenge (AGC 1–4)** and openly publishing the four benchmark datasets via **4TU.ResearchData**, which made cross-edition validation possible:
+
+- **AGC #1 (2018, Cucumber)** — Hemming et al., *Sensors* 19(8):1807 (2019) · Dataset: `10.4121/uuid:e4987a7b-04dd-4c89-9b18-883aad30ba9a`
+- **AGC #2 (2019–2020, Cherry Tomato)** — Hemming et al., *Sensors* 20(22):6430 (2020) · Dataset: `10.4121/uuid:88d22c60-21b3-4ea8-90db-20249a5be2a7`
+- **AGC #3 (2022, Hydroponic Lettuce)** — Petropoulou et al., *Sensors* 23(6):2929 (2023) · Dataset: `10.4121/21960932.v1`
+- **AGC #4 (2024, Dwarf Tomato)** — Maree et al., *Sensors* 25(14):4321 (2025) · Dataset: `10.4121/fa102772-32db-4b30-bace-12f2016722ce.v1`
+- **Global Historical Weather Packs** — Sourced from the Copernicus **ERA5** archive via Open-Meteo.
+
+---
+
 ## Team & License
 
-- **Team IDEAS** — Prof. Tao Lin's Group, Zhejiang University
+- **Team IDEAS** — Prof. Tao Lin's Group, College of Biosystems Engineering and Food Science, Zhejiang University
 - Open-source under the [MIT License](LICENSE).
