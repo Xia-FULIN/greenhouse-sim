@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北京翠湖 12 号温室 · 实况监控与未来 7 天策略预测平台</title>
+  <script src="./js/cuihu_beijing_data.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel2: #f8fafc;
+      --border: #dbe3ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; color: #0f172a; }
+    .brand .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+    }
+    .badge.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .badge.warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    nav.tabs button {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+    }
+    nav.tabs button:hover { color: var(--text); background: #f8fafc; }
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #eff6ff;
+    }
+    main { max-width: 1480px; margin: 0 auto; padding: 18px 24px 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+    .kpi .note { font-size: 11.5px; color: var(--muted); }
+    .layout-2col {
+      display: grid;
+      grid-template-columns: 355px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .layout-2col { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #0f172a;
+    }
+    .card .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.55; }
+    .ctrl-row { margin-bottom: 10px; }
+    .ctrl-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #334155; }
+    .ctrl-head span.v { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .btn {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--accent); }
+    .btn.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .chart-wrap { position: relative; }
+    canvas.chart {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      cursor: crosshair;
+      user-select: none;
+    }
+    .chart-tip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: #334155;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .legend i {
+      display: inline-block;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .zoom-hint { margin-left: auto; font-size: 11.5px; color: #64748b; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.tbl th, table.tbl td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    table.tbl th { color: #334155; font-weight: 600; background: #f8fafc; }
+    table.tbl tbody tr:hover { background: #f8fafc; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .pill.ok { background: #d1fae5; color: #065f46; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.cold { background: #fee2e2; color: #991b1b; }
+    .sim-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; }
+    .sim-mini { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+    .sim-mini .k { font-size: 11px; color: var(--muted); }
+    .sim-mini .n { font-size: 15.5px; font-weight: 700; margin-top: 2px; color: #0f172a; }
+    .gh-svg-wrap {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+    .feishu-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+    .scope-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 5px 0 6px;
+    }
+    .scope-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .scope-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .scope-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .cal-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+    .cal-hint {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      position: relative;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 3px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .cal-day:hover { border-color: #60a5fa; }
+    .cal-day.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+    .cal-day.dragging {
+      background: #bfdbfe;
+      border-color: #1d4ed8;
+    }
+    .cal-day .cd-top { font-size: 10px; color: #64748b; display: flex; justify-content: space-between; padding: 0 2px; }
+    .cal-day.selected .cd-top { color: #1e40af; }
+    .cal-day .cd-date { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .cal-day .cd-meta { font-size: 10px; color: #475569; margin-top: 1px; }
+    .cal-day.selected .cd-meta { color: #1d4ed8; }
+    .cal-day .cd-dot {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .period-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 6px 0 8px;
+    }
+    .period-row {
+      display: grid;
+      grid-template-columns: 62px 12px 62px 1fr 56px 24px;
+      gap: 4px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 11.5px;
+    }
+    .period-row select, .period-row input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 4px;
+      font-size: 11.5px;
+      background: #ffffff;
+      color: #0f172a;
+      text-align: center;
+    }
+    .period-row input.p-temp { font-weight: 700; color: #1d4ed8; }
+    .period-row .p-del {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0;
+      line-height: 1;
+    }
+    .period-row .p-del:hover { color: #dc2626; }
+    .mini-curve-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 6px 2px;
+      margin-bottom: 6px;
+    }
+    details.cfg-grp {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    details.cfg-grp summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .cfg-item label {
+      display: block;
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+    .cfg-item input, .cfg-item select {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .delta-bar {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      font-size: 11.5px;
+      color: #166534;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>北京翠湖 12 号温室 · 实况监控与未来 7 天飞书策略预测平台</h1>
+      <div class="sub" id="syncInfo">正在加载翠湖实时数据、未来 7 天预报与飞书周策略...</div>
+    </div>
+    <div class="badges">
+      <span class="badge ok" id="feishuBadge">飞书策略：加载中</span>
+      <span class="badge" id="fcBatchBadge">天气预报：--</span>
+      <span class="badge warn" id="dapBadge">DAP --</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="live">① 实况与未来 7 天预测推演</button>
+    <button data-tab="history">② 历史实测回放与精度验证</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LIVE + 7-DAY FORECAST SIMULATION -->
+    <section id="tab-live" class="tab-pane active">
+      <div class="kpi-grid" id="liveKpis"></div>
+
+      <div class="layout-2col">
+        <!-- Left Panel: Greenhouse State + Strategy Selector -->
+        <div>
+          <div class="card">
+            <h2>12 号棚实时断面（双玻 AR 97% · 85/60 °C）</h2>
+            <div class="gh-svg-wrap">
+              <svg id="ghSvg" viewBox="0 0 320 180" width="100%" height="170">
+                <rect x="0" y="0" width="320" height="180" rx="8" fill="#e0f2fe"/>
+                <circle id="svgSun" cx="282" cy="28" r="14" fill="#f59e0b" opacity="0.9"/>
+                <polygon points="24,70 95,36 160,70 225,36 296,70 296,158 24,158" fill="rgba(255,255,255,0.65)" stroke="#2563eb" stroke-width="2"/>
+                <line id="svgVent1" x1="95" y1="36" x2="128" y2="52" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                <line id="svgVent2" x1="225" y1="36" x2="258" y2="52" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                <rect id="svgScrUp" x="26" y="72" width="268" height="5" fill="#475569" opacity="0.75"/>
+                <rect id="svgScrLo" x="26" y="81" width="268" height="5" fill="#94a3b8" opacity="0.85"/>
+                <g fill="#16a34a" opacity="0.78">
+                  <rect x="46" y="108" width="22" height="44" rx="8"/><rect x="96" y="108" width="22" height="44" rx="8"/>
+                  <rect x="148" y="108" width="22" height="44" rx="8"/><rect x="200" y="108" width="22" height="44" rx="8"/>
+                  <rect x="250" y="108" width="22" height="44" rx="8"/>
+                </g>
+                <line id="svgGrowPipe" x1="34" y1="128" x2="286" y2="128" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="10,8"/>
+                <line id="svgRailPipe" x1="30" y1="154" x2="290" y2="154" stroke="#dc2626" stroke-width="5"/>
+                <text id="svgTLabel" x="160" y="102" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">当前实测 -- °C</text>
+                <text id="svgPipeLabel" x="160" y="172" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="600">预测地轨管 -- °C | 株间管 -- °C</text>
+              </svg>
+            </div>
+
+            <div class="feishu-box" id="feishuNoteBox"></div>
+
+            <div class="btn-row">
+              <button class="btn active" id="srcFeishu">📋 飞书晴冷</button>
+              <button class="btn" id="srcCold">❄️ 飞书寒潮</button>
+              <button class="btn" id="srcWeak">☁️ 飞书弱光</button>
+              <button class="btn" id="srcAlgo">🤖 平台推荐</button>
+            </div>
+
+            <!-- Grower-Friendly Drag-to-Select Calendar + Flexible Time-Period Setpoint Editor -->
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#1e293b;margin-top:4px;">
+              <span>① 选择适用日期（单击选 1 天 · 按住滑动选多天）</span>
+              <button class="btn" id="btnResetScope" style="padding:2px 7px;font-size:11px;display:none;">恢复默认</button>
+            </div>
+            <div class="scope-quick" id="scopeQuick"></div>
+            <div class="cal-box">
+              <div class="cal-hint">
+                <span id="calSelSummary">已选：全部未来 7 天</span>
+                <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-right:3px;"></span>已单独定制</span>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#1e293b;margin-top:4px;">
+              <span id="periodTitle">② 分时段温度设定（自由起止）</span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn" id="btnShiftMinus" style="padding:2px 6px;">-1°</button>
+                <button class="btn" id="btnShiftPlus" style="padding:2px 6px;">+1°</button>
+                <button class="btn" id="btnAddPeriod" style="padding:2px 7px;color:#1d4ed8;border-color:#93c5fd;">+ 新增时段</button>
+              </div>
+            </div>
+            <div class="mini-curve-wrap">
+              <svg id="miniSchedSvg" viewBox="0 0 300 54" width="100%" height="54"></svg>
+            </div>
+            <div class="period-list" id="periodList"></div>
+
+            <!-- All Tunable Strategy Rules from Feishu McgsPro Docs -->
+            <details class="cfg-grp" open>
+              <summary>🔥 供暖与混水阀规则（85/60 °C）</summary>
+              <div class="cfg-grid">
+                <div class="cfg-item"><label>加温下偏差 (°C)</label><input type="number" id="cfgDead" value="2.0" step="0.5" min="0" max="5"/></div>
+                <div class="cfg-item"><label>满开温差 (°C)</label><input type="number" id="cfgHeatBand" value="1.5" step="0.5" min="0.5" max="4"/></div>
+                <div class="cfg-item"><label>高温禁开上限 (°C)</label><input type="number" id="cfgHeatMaxT" value="22" step="1" min="15" max="28"/></div>
+                <div class="cfg-item"><label>株间管温上限 (°C)</label><input type="number" id="cfgGroCap" value="40" step="1" min="28" max="55"/></div>
+              </div>
+            </details>
+
+            <details class="cfg-grp">
+              <summary>🎭 双层幕布（早晚错峰保温 + 遮阳）</summary>
+              <div class="cfg-grid">
+                <div class="cfg-item"><label>上幕早晨放行收拢 (h)</label><input type="number" id="cfgUpOpen" value="8.5" step="0.5" min="6" max="11"/></div>
+                <div class="cfg-item"><label>下幕早晨放行收拢 (h)</label><input type="number" id="cfgLoOpen" value="9.5" step="0.5" min="6" max="12"/></div>
+                <div class="cfg-item"><label>上幕傍晚放行覆盖 (h)</label><input type="number" id="cfgUpClose" value="17.0" step="0.5" min="14" max="20"/></div>
+                <div class="cfg-item"><label>下幕傍晚放行覆盖 (h)</label><input type="number" id="cfgLoClose" value="16.0" step="0.5" min="14" max="20"/></div>
+                <div class="cfg-item"><label>保温闭幕辐射 (W/m²)</label><input type="number" id="cfgScrCloseRad" value="20" step="5" min="0" max="100"/></div>
+                <div class="cfg-item"><label>遮阳启动辐射 (W/m²)</label><input type="number" id="cfgShadeRad" value="550" step="50" min="250" max="900"/></div>
+                <div class="cfg-item" style="grid-column:span 2"><label>遮阳上/下幕开度 (%)</label><select id="cfgShadePct"><option value="60,30" selected>上60% / 下30%</option><option value="80,50">上80% / 下50%</option><option value="100,100">双层全遮 100%</option><option value="0,0">禁用遮阳</option></select></div>
+              </div>
+            </details>
+
+            <details class="cfg-grp">
+              <summary>🪟 天窗通风与 💧 高压喷雾</summary>
+              <div class="cfg-grid">
+                <div class="cfg-item"><label>天窗禁开最低温 (°C)</label><input type="number" id="cfgVentMinT" value="21" step="1" min="14" max="26"/></div>
+                <div class="cfg-item"><label>天窗全开温差 (°C)</label><input type="number" id="cfgVentBand" value="1.5" step="0.5" min="0.5" max="5"/></div>
+                <div class="cfg-item"><label>强制开窗保护 (°C)</label><input type="number" id="cfgVentForceT" value="28" step="1" min="24" max="35"/></div>
+                <div class="cfg-item"><label>喷雾降温温差 (+°C)</label><input type="number" id="cfgFogDeltaT" value="1.0" step="0.5" min="0.5" max="4"/></div>
+                <div class="cfg-item"><label>喷雾高湿停机 (%)</label><input type="number" id="cfgFogMaxRh" value="70" step="5" min="50" max="95"/></div>
+                <div class="cfg-item"><label>防干燥喷雾策略</label><select id="cfgAntiDry"><option value="winter_off" selected>冬季关闭 (&lt;10°C停)</option><option value="55">全年 ≤55% 触发</option><option value="65">全年 ≤65% 触发</option><option value="off">完全关闭喷雾</option></select></div>
+              </div>
+            </details>
+
+            <div class="sim-summary">
+              <div class="sim-mini"><div class="k">未来 7 天预测均温</div><div class="n" id="fcMeanT">--</div></div>
+              <div class="sim-mini"><div class="k">7 天预计供暖耗能</div><div class="n" id="fcHeat">--</div></div>
+              <div class="sim-mini"><div class="k">7 天预计转色可采</div><div class="n" id="fcRipe" style="color:var(--red)">--</div></div>
+              <div class="sim-mini"><div class="k">7 天新合成光合果库</div><div class="n" id="fcYield" style="color:var(--green)">--</div></div>
+            </div>
+            <div class="delta-bar" id="deltaBar">当前为飞书基线方案；修改上方任意设定点或规则将实时对比效果变化。</div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Seamless Past 48h + Future 7d Forecast Charts with Zoom -->
+        <div>
+          <div class="card">
+            <h2>
+              <span>过去实测（最长 14 天）｜ 未来 7 天策略预测（°C）</span>
+              <div class="btn-row" style="margin:0">
+                <button class="btn" id="zP24">过去 24h</button>
+                <button class="btn" id="zP48">过去 48h</button>
+                <button class="btn" id="zP7d">过去 7 天</button>
+                <button class="btn" id="zP14d">过去 14 天</button>
+                <button class="btn active" id="zMix">近 48h + 未来 7 天</button>
+                <button class="btn" id="z3d">未来 3 天</button>
+                <button class="btn" id="z7d">未来 7 天</button>
+                <button class="btn" id="zAll">全部</button>
+              </div>
+            </h2>
+            <div class="chart-wrap">
+              <canvas id="fcTempChart" class="chart"></canvas>
+              <div id="fcTempChart_tip" class="chart-tip"></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:#059669"></i>12 号棚实测棚温</span>
+              <span><i style="background:#2563eb"></i>McgsPro 闭环预测棚温</span>
+              <span><i style="background:#d97706"></i>设定点 T_set</span>
+              <span><i style="background:#64748b"></i>室外气温</span>
+              <span class="zoom-hint">💡 鼠标拖拽框选即可局部放大 · 滚轮缩放 · 双击还原</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>💧 过去实测与未来 7 天相对湿度 RH（%）</h2>
+            <div class="chart-wrap">
+              <canvas id="fcRhChart" class="chart" style="height:210px"></canvas>
+              <div id="fcRhChart_tip" class="chart-tip"></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:#7c3aed"></i>12 号棚实测 RH (%)</span>
+              <span><i style="background:#2563eb"></i>闭环预测 RH (%)</span>
+              <span class="zoom-hint">💡 与温/执行器/产量图同步缩放</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>⚙️ 执行器启停动作与管道温度预测（单独拆解：开度 0–100% / 管温 °C）</h2>
+            <div class="chart-wrap">
+              <canvas id="fcActChart" class="chart" style="height:230px"></canvas>
+              <div id="fcActChart_tip" class="chart-tip"></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:#b91c1c"></i>实测地轨管温 (MCGS真值 °C, 至12/28)</span>
+              <span><i style="background:#ef4444"></i>预测地轨管温 (°C)</span>
+              <span><i style="background:#f59e0b"></i>混水阀开度 (%)</span>
+              <span><i style="background:#0f766e"></i>天窗开度 (%)</span>
+              <span><i style="background:#475569"></i>上幕布覆盖 (%)</span>
+              <span><i style="background:#94a3b8"></i>下幕布覆盖 (%)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>🍅 现茬累计可采产量与在株青果库推演（kg / 400m²，随策略实时变化）</h2>
+            <div class="chart-wrap">
+              <canvas id="fcYieldChart" class="chart" style="height:220px"></canvas>
+              <div id="fcYieldChart_tip" class="chart-tip"></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:#dc2626"></i>累计转色可采红果 (kg)</span>
+              <span><i style="background:#059669"></i>在株生长青果库 (kg)</span>
+              <span><i style="background:#2563eb"></i>未来 7 天新增可采红果累计 (kg)</span>
+              <span class="zoom-hint">💡 与上方温湿度图同步缩放</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>未来 7 天逐日控制效果预测表（基于当前所选策略 × 北京未来 7 天气象预报）</h2>
+        <table class="tbl" id="fcDailyTable">
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>天气分型 / 光照档</th>
+              <th>室外预报温区</th>
+              <th>设定点 (夜→峰)</th>
+              <th>预测日均温</th>
+              <th>预测明 / 暗期均温</th>
+              <th>预测最低温</th>
+              <th>预计日供暖耗能</th>
+              <th>预计日产果 (400m²)</th>
+              <th>状态评估</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORICAL REPLAY & VALIDATION -->
+    <section id="tab-history" class="tab-pane">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">12 号棚 12/20–29 纯闭环预测</div><div class="val" style="color:var(--green)">1.09 °C</div><div class="note">AR 97% 玻璃修正后 · r=0.930 · 午间偏差 -0.06 °C</div></div>
+        <div class="kpi"><div class="label">12 号棚供暖热耗对账</div><div class="val" style="color:var(--amber)">0.97 vs 1.01</div><div class="note">模拟 vs 实测冬季中位数 kWh/(m²·d)（误差 &lt;4%）</div></div>
+        <div class="kpi"><div class="label">12 号棚三季对决 vs glmodel</div><div class="val" style="color:var(--accent)">2.27 vs 4.85 °C</div><div class="note">12 月严寒 7 天开环 RMSE · 速度快 30×</div></div>
+        <div class="kpi"><div class="label">21 号棚 10 个月全季验证</div><div class="val" style="color:var(--purple)">3.15 °C / 8.08%</div><div class="note">294 天 84,673 步零重置仅 8.77 秒（RH 持平 Modelica）</div></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>历史实测回放（支持鼠标框选局部放大与滚轮缩放）</span>
+          <div class="btn-row" style="margin:0" id="histBtns"></div>
+        </h2>
+        <div class="hint" id="histDesc"></div>
+        <div class="chart-wrap">
+          <canvas id="histChart" class="chart" style="height:350px"></canvas>
+          <div id="histChart_tip" class="chart-tip"></div>
+        </div>
+        <div class="legend" id="histLegend"></div>
+      </div>
+
+      <div class="card">
+        <h2>历史全季验证明细表</h2>
+        <table class="tbl" id="histTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const D = window.CUIHU_BEIJING_DATA;
+
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "live") runForecastSim();
+        if (btn.dataset.tab === "history") renderHistory(activeHistKey);
+      });
+    });
+
+    function esatPa(t) { return 610.78 * Math.exp((17.2694 * t) / (t + 237.3)); }
+    function absHum(t, rh) { return (esatPa(t) * Math.max(1, Math.min(100, rh)) / 100.0) * 2.16679 / (t + 273.15); }
+    function rhFromAh(t, ah) { return Math.max(5, Math.min(100, (ah * (t + 273.15) / 2.16679) / esatPa(t) * 100.0)); }
+    function vpdKpa(t, rh) { return Math.max(0, (esatPa(t) / 1000.0) * (1.0 - Math.max(0, Math.min(100, rh)) / 100.0)); }
+    function fmtHour(h) { return String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h - Math.floor(h)) * 60)).padStart(2, "0"); }
+
+    // Interactive zoomable & hover-tooltip Canvas Chart manager
+    const CHARTS = {};
+    function createInteractiveChart(canvasId, onZoomSync) {
+      const cv = document.getElementById(canvasId);
+      const tip = document.getElementById(canvasId + "_tip");
+      const st = {
+        cv, tip, labels: [], series: [], yUnit: "", yMinFixed: null, yMaxFixed: null, nowIdx: null,
+        viewStart: 0, viewEnd: 0,
+        dragging: false, dragX0: 0, dragX1: 0, hoverIdx: -1,
+        pad: { l: 50, r: 18, t: 22, b: 30 },
+        onZoomSync,
+      };
+      CHARTS[canvasId] = st;
+
+      function xToIdx(x) {
+        const w = cv.clientWidth || 720;
+        const pw = w - st.pad.l - st.pad.r;
+        const frac = Math.max(0, Math.min(1, (x - st.pad.l) / Math.max(1, pw)));
+        return Math.round(st.viewStart + frac * (st.viewEnd - st.viewStart));
+      }
+
+      cv.addEventListener("mousedown", e => {
+        const rect = cv.getBoundingClientRect();
+        st.dragging = true;
+        st.dragX0 = e.clientX - rect.left;
+        st.dragX1 = st.dragX0;
+      });
+      window.addEventListener("mouseup", () => {
+        if (!st.dragging) return;
+        st.dragging = false;
+        if (Math.abs(st.dragX1 - st.dragX0) > 14) {
+          const i0 = Math.min(xToIdx(st.dragX0), xToIdx(st.dragX1));
+          const i1 = Math.max(xToIdx(st.dragX0), xToIdx(st.dragX1));
+          if (i1 - i0 >= 3) {
+            st.viewStart = i0; st.viewEnd = i1;
+            if (st.onZoomSync) st.onZoomSync(i0, i1);
+          }
+        }
+        renderChart(canvasId);
+      });
+      cv.addEventListener("mousemove", e => {
+        const rect = cv.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        if (st.dragging) { st.dragX1 = x; renderChart(canvasId); return; }
+        st.hoverIdx = xToIdx(x);
+        renderChart(canvasId);
+        if (st.hoverIdx >= 0 && st.hoverIdx < st.labels.length) {
+          const lines = [`<strong>${st.labels[st.hoverIdx]}</strong>`];
+          st.series.forEach(sr => {
+            const v = sr.data[st.hoverIdx];
+            if (v != null && isFinite(v)) {
+              lines.push(`<span style="color:${sr.color}">●</span> ${sr.name}: <b>${v.toFixed(1)}${st.yUnit}</b>`);
+            }
+          });
+          tip.innerHTML = lines.join("<br>");
+          tip.style.display = "block";
+          const left = x + 14 + 170 > rect.width ? Math.max(8, x - 180) : x + 14;
+          tip.style.left = left + "px";
+          tip.style.top = Math.max(8, Math.min(rect.height - 95, y - 10)) + "px";
+        }
+      });
+      cv.addEventListener("mouseleave", () => {
+        st.hoverIdx = -1;
+        tip.style.display = "none";
+        if (!st.dragging) renderChart(canvasId);
+      });
+      cv.addEventListener("dblclick", () => {
+        st.viewStart = 0; st.viewEnd = Math.max(0, st.labels.length - 1);
+        if (st.onZoomSync) st.onZoomSync(st.viewStart, st.viewEnd);
+        renderChart(canvasId);
+      });
+      cv.addEventListener("wheel", e => {
+        if (!st.labels.length) return;
+        e.preventDefault();
+        const rect = cv.getBoundingClientRect();
+        const center = xToIdx(e.clientX - rect.left);
+        const span = Math.max(6, st.viewEnd - st.viewStart);
+        const factor = e.deltaY < 0 ? 0.72 : 1.38;
+        const newSpan = Math.max(6, Math.min(st.labels.length - 1, Math.round(span * factor)));
+        const ratio = (center - st.viewStart) / Math.max(1, span);
+        let ns = Math.round(center - ratio * newSpan);
+        let ne = ns + newSpan;
+        if (ns < 0) { ne -= ns; ns = 0; }
+        if (ne > st.labels.length - 1) { ns = Math.max(0, ns - (ne - (st.labels.length - 1))); ne = st.labels.length - 1; }
+        st.viewStart = ns; st.viewEnd = ne;
+        if (st.onZoomSync) st.onZoomSync(ns, ne);
+        renderChart(canvasId);
+      }, { passive: false });
+      return st;
+    }
+
+    function setChartData(canvasId, labels, series, yUnit, yMinFixed, yMaxFixed, nowIdx, resetZoom = false) {
+      const st = CHARTS[canvasId];
+      const lenChanged = st.labels.length !== labels.length;
+      st.labels = labels; st.series = series; st.yUnit = yUnit;
+      st.yMinFixed = yMinFixed; st.yMaxFixed = yMaxFixed; st.nowIdx = nowIdx;
+      if (resetZoom || lenChanged || st.viewEnd <= st.viewStart) {
+        st.viewStart = 0; st.viewEnd = Math.max(0, labels.length - 1);
+      }
+      renderChart(canvasId);
+    }
+
+    function renderChart(canvasId) {
+      const st = CHARTS[canvasId];
+      if (!st || !st.labels.length) return;
+      const cv = st.cv;
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 720, h = cv.clientHeight || 300;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = st.pad;
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const s0 = Math.max(0, st.viewStart), s1 = Math.min(st.labels.length - 1, st.viewEnd);
+      const spanN = Math.max(1, s1 - s0);
+
+      let ymin = st.yMinFixed != null ? st.yMinFixed : Infinity;
+      let ymax = st.yMaxFixed != null ? st.yMaxFixed : -Infinity;
+      if (st.yMinFixed == null || st.yMaxFixed == null) {
+        st.series.forEach(sr => {
+          for (let i = s0; i <= s1; i++) {
+            const v = sr.data[i];
+            if (v != null && isFinite(v)) {
+              if (st.yMinFixed == null) ymin = Math.min(ymin, v);
+              if (st.yMaxFixed == null) ymax = Math.max(ymax, v);
+            }
+          }
+        });
+        const sp = Math.max(2, ymax - ymin);
+        if (st.yMinFixed == null) ymin -= sp * 0.08;
+        if (st.yMaxFixed == null) ymax += sp * 0.08;
+      }
+
+      // Shaded forecast zone
+      if (st.nowIdx != null && st.nowIdx >= s0 && st.nowIdx <= s1) {
+        const xNow = pad.l + (pw * (st.nowIdx - s0)) / spanN;
+        ctx.fillStyle = "rgba(37, 99, 235, 0.06)";
+        ctx.fillRect(xNow, pad.t, w - pad.r - xNow, ph);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xNow, pad.t); ctx.lineTo(xNow, pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#b45309";
+        ctx.font = "600 11px Segoe UI, sans-serif";
+        ctx.fillText("◀ 实测实况 | 未来预测 ▶", Math.min(w - 155, Math.max(pad.l + 4, xNow - 62)), pad.t - 6);
+      } else if (st.nowIdx != null && s0 > st.nowIdx) {
+        ctx.fillStyle = "rgba(37, 99, 235, 0.05)";
+        ctx.fillRect(pad.l, pad.t, pw, ph);
+      }
+
+      // Grid lines
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (ph * i) / 4;
+        const val = ymax - ((ymax - ymin) * i) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillText(val.toFixed(1) + st.yUnit, 4, y + 4);
+      }
+
+      // X ticks
+      const xStep = Math.max(1, Math.floor(spanN / 7));
+      for (let i = s0; i <= s1; i += xStep) {
+        const x = pad.l + (pw * (i - s0)) / spanN;
+        ctx.fillText(st.labels[i], Math.max(pad.l, Math.min(w - 75, x - 26)), h - 8);
+      }
+
+      // Curves
+      st.series.forEach(sr => {
+        ctx.strokeStyle = sr.color;
+        ctx.lineWidth = sr.width || 2.2;
+        ctx.setLineDash(sr.dash || []);
+        ctx.beginPath();
+        let started = false;
+        for (let i = s0; i <= s1; i++) {
+          const v = sr.data[i];
+          if (v == null || !isFinite(v)) { started = false; continue; }
+          const x = pad.l + (pw * (i - s0)) / spanN;
+          const y = pad.t + ph * (1 - (v - ymin) / Math.max(1e-6, ymax - ymin));
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Hover crosshair
+      if (st.hoverIdx >= s0 && st.hoverIdx <= s1 && !st.dragging) {
+        const hx = pad.l + (pw * (st.hoverIdx - s0)) / spanN;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Drag selection box
+      if (st.dragging && Math.abs(st.dragX1 - st.dragX0) > 4) {
+        const xL = Math.max(pad.l, Math.min(st.dragX0, st.dragX1));
+        const xR = Math.min(w - pad.r, Math.max(st.dragX0, st.dragX1));
+        ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 1;
+        ctx.fillRect(xL, pad.t, xR - xL, ph);
+        ctx.strokeRect(xL, pad.t, xR - xL, ph);
+      }
+    }
+
+    // Initialize interactive charts (fcTemp, fcRh, fcAct, and fcYield stay zoom-synced!)
+    const syncFcCharts = (srcId, i0, i1) => {
+      ["fcTempChart", "fcRhChart", "fcActChart", "fcYieldChart"].forEach(id => {
+        if (id !== srcId && CHARTS[id]) {
+          CHARTS[id].viewStart = i0; CHARTS[id].viewEnd = i1; renderChart(id);
+        }
+      });
+    };
+    createInteractiveChart("fcTempChart", (i0, i1) => syncFcCharts("fcTempChart", i0, i1));
+    createInteractiveChart("fcRhChart", (i0, i1) => syncFcCharts("fcRhChart", i0, i1));
+    createInteractiveChart("fcActChart", (i0, i1) => syncFcCharts("fcActChart", i0, i1));
+    createInteractiveChart("fcYieldChart", (i0, i1) => syncFcCharts("fcYieldChart", i0, i1));
+    createInteractiveChart("histChart", null);
+
+    let strategySource = "feishu"; // feishu | cold | weak | algo | custom
+    let forecastDateList = [];
+    let selectedDates = new Set(); // active dates on calendar (all dates = global mode)
+    let calDragAnchor = -1, calDragging = false;
+    let globalPeriods = [
+      { start: 0, end: 8, temp: 19, mode: "hold" },
+      { start: 8, end: 11, temp: 22, mode: "ramp" },
+      { start: 11, end: 15, temp: 25, mode: "hold" },
+      { start: 15, end: 18, temp: 21, mode: "ramp" },
+      { start: 18, end: 24, temp: 19, mode: "hold" },
+    ];
+    let scopeOverrides = {}; // key: "YYYY-MM-DD" -> periods[]
+    let baselineFcStats = null;
+
+    // Auto-compress a 24h schedule array into 5 faithful greenhouse periods (preserving exact noon peak & ramps!)
+    function compress24hToPeriods(arr24) {
+      if (!arr24 || arr24.length < 24) return globalPeriods.map(p => ({ ...p }));
+      const maxT = Math.max(...arr24);
+      const peakStart = arr24.findIndex(v => v >= maxT - 0.05);
+      let peakEnd = peakStart;
+      while (peakEnd < 24 && arr24[peakEnd] >= maxT - 0.05) peakEnd++;
+      // Find morning rise start & evening settle end
+      const nightBase = arr24[0];
+      let riseStart = 0;
+      while (riseStart < peakStart && Math.abs(arr24[riseStart] - nightBase) <= 0.1) riseStart++;
+      let fallEnd = 24;
+      while (fallEnd > peakEnd && Math.abs(arr24[fallEnd - 1] - arr24[23]) <= 0.1) fallEnd--;
+
+      const periods = [];
+      if (riseStart > 0) periods.push({ start: 0, end: riseStart, temp: nightBase, mode: "hold" });
+      if (peakStart > riseStart) periods.push({ start: riseStart, end: peakStart, temp: arr24[peakStart - 1], mode: "ramp" });
+      periods.push({ start: peakStart, end: peakEnd, temp: maxT, mode: "hold" });
+      if (fallEnd > peakEnd) periods.push({ start: peakEnd, end: fallEnd, temp: arr24[fallEnd - 1], mode: "ramp" });
+      if (fallEnd < 24) periods.push({ start: fallEnd, end: 24, temp: arr24[23], mode: "hold" });
+      return periods;
+    }
+
+    function expandPeriodsTo24h(periods) {
+      const sorted = periods.slice().sort((a, b) => a.start - b.start);
+      const out = new Array(24).fill(sorted.length ? sorted[0].temp : 19);
+      let prevTemp = sorted.length ? sorted[0].temp : 19;
+      for (let idx = 0; idx < sorted.length; idx++) {
+        const p = sorted[idx];
+        const s = Math.max(0, Math.min(23, Math.round(p.start)));
+        const e = Math.max(s + 1, Math.min(24, Math.round(p.end)));
+        const len = e - s;
+        for (let h = s; h < e; h++) {
+          if (p.mode === "ramp" && len > 1) {
+            const frac = (h - s + 1) / len;
+            out[h] = Math.round((prevTemp + (p.temp - prevTemp) * frac) * 10) / 10;
+          } else {
+            out[h] = p.temp;
+          }
+        }
+        prevTemp = p.temp;
+      }
+      // Fill any gaps after last defined period with previous temp
+      for (let h = 1; h < 24; h++) {
+        if (!isFinite(out[h])) out[h] = out[h - 1];
+      }
+      return out;
+    }
+
+    function getDayStageTag(dateStr) {
+      const tl = D.live.timeline;
+      const tOuts = [], rads = [];
+      for (let i = 0; i < tl.dates.length; i++) {
+        if (tl.dates[i] === dateStr) {
+          if (tl.t_out[i] != null) tOuts.push(tl.t_out[i]);
+          if (tl.rad_out[i] != null) rads.push(tl.rad_out[i]);
+        }
+      }
+      const minT = tOuts.length ? Math.min(...tOuts) : 0;
+      const dli = rads.reduce((a, b) => a + b * 2.05 * 0.54 * 3600 / 1e6, 0);
+      if (minT <= -6.0) return "cold";
+      if (dli < 6.0) return "weak";
+      return "sunny";
+    }
+
+    function isAllDaysSelected() {
+      return forecastDateList.length > 0 && forecastDateList.every(d => selectedDates.has(d));
+    }
+
+    function getActivePeriods() {
+      if (isAllDaysSelected() || selectedDates.size === 0) return globalPeriods;
+      const firstSel = forecastDateList.find(d => selectedDates.has(d));
+      if (firstSel && scopeOverrides[firstSel]) return scopeOverrides[firstSel];
+      return globalPeriods;
+    }
+
+    function writePeriodsToSelection(newList) {
+      if (isAllDaysSelected() || selectedDates.size === 0) {
+        globalPeriods = newList.map(x => ({ ...x }));
+      } else {
+        selectedDates.forEach(d => { scopeOverrides[d] = newList.map(x => ({ ...x })); });
+      }
+    }
+
+    function setActivePeriods(newList) {
+      writePeriodsToSelection(newList);
+      strategySource = "custom";
+      ["srcFeishu", "srcCold", "srcWeak", "srcAlgo"].forEach(id => document.getElementById(id).classList.remove("active"));
+      renderScopeBar();
+      renderPeriodEditor();
+      runForecastSim();
+    }
+
+    function getDayWeatherInfo(dateStr) {
+      const tl = D.live.timeline;
+      const tOuts = [], rads = [];
+      for (let i = 0; i < tl.dates.length; i++) {
+        if (tl.dates[i] === dateStr) {
+          if (tl.t_out[i] != null) tOuts.push(tl.t_out[i]);
+          if (tl.rad_out[i] != null) rads.push(tl.rad_out[i]);
+        }
+      }
+      const minT = tOuts.length ? Math.min(...tOuts) : 0;
+      const maxT = tOuts.length ? Math.max(...tOuts) : 5;
+      const stage = getDayStageTag(dateStr);
+      const icon = stage === "cold" ? "❄️" : (stage === "weak" ? "☁️" : "☀️");
+      const wd = ["日", "一", "二", "三", "四", "五", "六"][new Date(dateStr + "T12:00:00").getDay()];
+      return { minT, maxT, stage, icon, wd };
+    }
+
+    function renderScopeBar() {
+      const L = D.live, tl = L.timeline;
+      if (forecastDateList.length === 0) {
+        forecastDateList = [...new Set(tl.dates.slice(L.now_idx))];
+        selectedDates = new Set(forecastDateList);
+      }
+
+      // 1. Quick stage selection pills
+      const quickBox = document.getElementById("scopeQuick");
+      const allSel = isAllDaysSelected();
+      const quickItems = [
+        { k: "all", label: `🌐 全部 ${forecastDateList.length} 天` },
+        { k: "sunny", label: "☀️ 晴冷日" },
+        { k: "cold", label: "❄️ 寒潮日(<-6°C)" },
+        { k: "weak", label: "☁️ 弱光日" },
+      ];
+      quickBox.innerHTML = quickItems.map(it =>
+        `<button class="scope-pill ${it.k === "all" && allSel ? "active" : ""}" data-qk="${it.k}">${it.label}</button>`
+      ).join("");
+      quickBox.querySelectorAll(".scope-pill").forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.qk;
+          if (k === "all") {
+            selectedDates = new Set(forecastDateList);
+          } else {
+            const matched = forecastDateList.filter(d => getDayStageTag(d) === k);
+            if (matched.length > 0) selectedDates = new Set(matched);
+            else {
+              document.getElementById("calSelSummary").textContent = `未来 7 天暂无符合「${btn.textContent}」的日期`;
+              return;
+            }
+          }
+          renderScopeBar();
+          renderPeriodEditor();
+        };
+      });
+
+      // 2. Interactive drag-to-select calendar grid
+      const calGrid = document.getElementById("calGrid");
+      calGrid.innerHTML = forecastDateList.map((d, idx) => {
+        const info = getDayWeatherInfo(d);
+        const sel = selectedDates.has(d);
+        const hasOv = !!scopeOverrides[d];
+        return `<div class="cal-day ${sel ? "selected" : ""}" data-idx="${idx}" data-date="${d}">
+          ${hasOv ? '<span class="cd-dot" title="该日已单独定制"></span>' : ""}
+          <div class="cd-top"><span>周${info.wd}</span><span>${info.icon}</span></div>
+          <div class="cd-date">${d.slice(5)}</div>
+          <div class="cd-meta">${Math.round(info.minT)}~${Math.round(info.maxT)}°</div>
+        </div>`;
+      }).join("");
+
+      const applyRange = (i0, i1) => {
+        const a = Math.min(i0, i1), b = Math.max(i0, i1);
+        selectedDates = new Set(forecastDateList.slice(a, b + 1));
+        calGrid.querySelectorAll(".cal-day").forEach(el => {
+          const i = Number(el.dataset.idx);
+          el.classList.toggle("selected", i >= a && i <= b);
+          el.classList.toggle("dragging", calDragging && i >= a && i <= b);
+        });
+        updateSelectionLabels();
+      };
+
+      calGrid.querySelectorAll(".cal-day").forEach(el => {
+        el.addEventListener("mousedown", e => {
+          e.preventDefault();
+          const idx = Number(el.dataset.idx);
+          const d = el.dataset.date;
+          if (e.ctrlKey || e.metaKey) {
+            if (selectedDates.has(d) && selectedDates.size > 1) selectedDates.delete(d);
+            else selectedDates.add(d);
+            renderScopeBar();
+            renderPeriodEditor();
+            return;
+          }
+          if (e.shiftKey && calDragAnchor >= 0) {
+            applyRange(calDragAnchor, idx);
+            renderScopeBar();
+            renderPeriodEditor();
+            return;
+          }
+          calDragging = true;
+          calDragAnchor = idx;
+          applyRange(idx, idx);
+        });
+        el.addEventListener("mouseenter", () => {
+          if (calDragging && calDragAnchor >= 0) {
+            applyRange(calDragAnchor, Number(el.dataset.idx));
+          }
+        });
+      });
+
+      if (!window._calMouseUpBound) {
+        window._calMouseUpBound = true;
+        window.addEventListener("mouseup", () => {
+          if (calDragging) {
+            calDragging = false;
+            renderScopeBar();
+            renderPeriodEditor();
+          }
+        });
+      }
+
+      updateSelectionLabels();
+    }
+
+    function updateSelectionLabels() {
+      const selList = forecastDateList.filter(d => selectedDates.has(d));
+      const allSel = isAllDaysSelected();
+      let summary = "";
+      if (allSel) summary = `已选：全部 ${forecastDateList.length} 天（全局默认）`;
+      else if (selList.length === 1) summary = `已选：${selList[0].slice(5)}（单日）`;
+      else summary = `已选：${selList[0].slice(5)} ~ ${selList[selList.length - 1].slice(5)}（共 ${selList.length} 天）`;
+      document.getElementById("calSelSummary").textContent = summary;
+
+      const hasAnyOv = selList.some(d => !!scopeOverrides[d]);
+      const resetBtn = document.getElementById("btnResetScope");
+      resetBtn.style.display = hasAnyOv ? "inline-block" : "none";
+      const labelShort = allSel ? "全部天数默认" : (selList.length === 1 ? `${selList[0].slice(5)} 单日` : `${selList[0].slice(5)}~${selList[selList.length - 1].slice(5)} (${selList.length}天)`);
+      document.getElementById("periodTitle").textContent = `② ${labelShort}时段设定`;
+    }
+
+    function renderMiniCurve(periods) {
+      const svg = document.getElementById("miniSchedSvg");
+      const arr = expandPeriodsTo24h(periods);
+      const minV = Math.min(14, ...arr) - 1, maxV = Math.max(26, ...arr) + 1;
+      const xOf = h => 24 + (h / 24) * 268;
+      const yOf = v => 42 - ((v - minV) / Math.max(1, maxV - minV)) * 34;
+      let pts = "";
+      for (let h = 0; h < 24; h++) {
+        pts += `${xOf(h).toFixed(1)},${yOf(arr[h]).toFixed(1)} ${xOf(h + 1).toFixed(1)},${yOf(arr[h]).toFixed(1)} `;
+      }
+      const areaPts = `24,42 ${pts} 292,42`;
+      const ticks = [0, 6, 12, 18, 24].map(h => `<text x="${xOf(h)}" y="52" text-anchor="middle" font-size="8.5" fill="#64748b">${String(h).padStart(2, "0")}:00</text>`).join("");
+      svg.innerHTML = `
+        <line x1="24" y1="${yOf(20).toFixed(1)}" x2="292" y2="${yOf(20).toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,2"/>
+        <text x="20" y="${(yOf(maxV - 1) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#64748b">${Math.round(maxV - 1)}°</text>
+        <text x="20" y="${(yOf(minV + 1) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#64748b">${Math.round(minV + 1)}°</text>
+        <polygon points="${areaPts}" fill="rgba(37,99,235,0.10)"/>
+        <polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/>
+        ${ticks}`;
+    }
+
+    function renderPeriodEditor() {
+      const periods = getActivePeriods();
+      renderMiniCurve(periods);
+      const box = document.getElementById("periodList");
+      const hourOpts = (sel, allow24) => Array.from({ length: allow24 ? 25 : 24 }, (_, h) =>
+        `<option value="${h}" ${h === sel ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`
+      ).join("");
+      box.innerHTML = periods.map((p, idx) => `
+        <div class="period-row" data-idx="${idx}">
+          <select class="p-start">${hourOpts(p.start, false)}</select>
+          <span style="text-align:center;color:#94a3b8;">~</span>
+          <select class="p-end">${hourOpts(p.end, true)}</select>
+          <select class="p-mode">
+            <option value="hold" ${p.mode !== "ramp" ? "selected" : ""}>恒温保持</option>
+            <option value="ramp" ${p.mode === "ramp" ? "selected" : ""}>平滑渐变</option>
+          </select>
+          <input type="number" class="p-temp" value="${p.temp}" step="0.5" min="10" max="32" title="目标温度 °C"/>
+          <button class="p-del" title="删除该时段" ${periods.length <= 1 ? "disabled" : ""}>✕</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".period-row").forEach(row => {
+        const idx = Number(row.dataset.idx);
+        const updateRow = (reRenderList) => {
+          const next = getActivePeriods().map(x => ({ ...x }));
+          const s = Number(row.querySelector(".p-start").value);
+          let e = Number(row.querySelector(".p-end").value);
+          if (e <= s) e = Math.min(24, s + 1);
+          const t = Number(row.querySelector(".p-temp").value);
+          const m = row.querySelector(".p-mode").value;
+          next[idx] = { start: s, end: e, temp: isFinite(t) ? t : next[idx].temp, mode: m };
+          if (reRenderList) {
+            setActivePeriods(next);
+          } else {
+            writePeriodsToSelection(next);
+            strategySource = "custom";
+            ["srcFeishu", "srcCold", "srcWeak", "srcAlgo"].forEach(id => document.getElementById(id).classList.remove("active"));
+            renderMiniCurve(next);
+            updateSelectionLabels();
+            runForecastSim();
+          }
+        };
+        row.querySelector(".p-start").addEventListener("change", () => updateRow(true));
+        row.querySelector(".p-end").addEventListener("change", () => updateRow(true));
+        row.querySelector(".p-mode").addEventListener("change", () => updateRow(true));
+        row.querySelector(".p-temp").addEventListener("input", () => updateRow(false));
+        row.querySelector(".p-temp").addEventListener("change", () => updateRow(true));
+        row.querySelector(".p-del").addEventListener("click", () => {
+          const cur = getActivePeriods();
+          if (cur.length <= 1) return;
+          setActivePeriods(cur.filter((_, i) => i !== idx).map(x => ({ ...x })));
+        });
+      });
+    }
+
+    function readStrategyOpts() {
+      const [shUp, shLo] = (document.getElementById("cfgShadePct").value || "60,30").split(",").map(x => Number(x) / 100);
+      const schedByDate = {};
+      const allDates = [...new Set(D.live.timeline.dates)];
+      const global24 = expandPeriodsTo24h(globalPeriods);
+      allDates.forEach(d => {
+        if (scopeOverrides[d]) schedByDate[d] = expandPeriodsTo24h(scopeOverrides[d]);
+        else schedByDate[d] = global24;
+      });
+      return {
+        sched24: global24,
+        schedByDate,
+        spDead: Number(document.getElementById("cfgDead").value) || 2.0,
+        heatBand: Number(document.getElementById("cfgHeatBand").value) || 1.5,
+        heatMaxT: Number(document.getElementById("cfgHeatMaxT").value) || 22.0,
+        groCap: Number(document.getElementById("cfgGroCap").value) || 40.0,
+        upOpen: Number(document.getElementById("cfgUpOpen").value) || 8.5,
+        spLoOpen: Number(document.getElementById("cfgLoOpen").value) || 9.5,
+        upClose: Number(document.getElementById("cfgUpClose").value) || 17.0,
+        loClose: Number(document.getElementById("cfgLoClose").value) || 16.0,
+        scrCloseRad: Number(document.getElementById("cfgScrCloseRad").value) || 20.0,
+        shadeRad: Number(document.getElementById("cfgShadeRad").value) || 550.0,
+        shadeUp: shUp,
+        shadeLo: shLo,
+        ventMinT: Number(document.getElementById("cfgVentMinT").value) || 21.0,
+        ventBand: Number(document.getElementById("cfgVentBand").value) || 1.5,
+        ventForceT: Number(document.getElementById("cfgVentForceT").value) || 28.0,
+        fogDeltaT: Number(document.getElementById("cfgFogDeltaT").value) || 1.0,
+        fogMaxRh: Number(document.getElementById("cfgFogMaxRh").value) || 70.0,
+        antiDry: document.getElementById("cfgAntiDry").value || "winter_off",
+      };
+    }
+
+    function buildSetpointForStep(idx, hr, dateStr, opts) {
+      const tl = D.live.timeline;
+      if (strategySource === "algo" && tl.alg_setpoint[idx] != null) return tl.alg_setpoint[idx];
+      const dayArr = opts.schedByDate && opts.schedByDate[dateStr];
+      return dayArr ? dayArr[hr] : opts.sched24[hr];
+    }
+
+    function simulateTimeline(opts) {
+      const tl = D.live.timeline, n = tl.labels.length;
+      const dt = 3600.0, subN = 20, subDt = dt / subN; // 3-min substeps matching real 120s PLC valve cycle
+
+      let T = tl.t_in_obs.find(v => v != null && v > 1) ?? 18.0;
+      let Tmass = T;
+      let Ttop = Math.max(0, T - 6.0); // upper attic air above closed thermal screens
+      let rh0 = tl.rh_in_obs.find(v => v != null && v > 5) ?? 68.0;
+      let ah = absHum(T, rh0);
+      let Trail = Math.max(T, 32.0), Tgro = Math.max(T, 28.0);
+      let scrUp = 1.0, scrLo = 1.0, vrState = 0.0, vgState = 0.0, ventState = 0.0;
+
+      const A_rail = Math.PI * 0.051 * 1.06, A_gro = Math.PI * 0.038 * 1.05;
+      const C_rail = 8940.0 * (1.06 / 1.25), C_gro = 4905.0 * (1.05 / 0.625);
+      const hMean = 7.68, hCanopy = 5.2, T_mean_cap = 72.5;
+      const capThBase = 36000.0; // canopy-zone thermal capacity (~5.2 m effective under screens)
+
+      const T_arr = [], RH_arr = [], Trail_arr = [], Tgro_arr = [], Qheat_arr = [], Tset_arr = [], HeatKwh_arr = [], YieldKg_arr = [], RipeKg_arr = [], CumRipe_arr = [], OnVine_arr = [], FcAddRipe_arr = [];
+      const ValvePct_arr = [], VentPct_arr = [], ScrUpPct_arr = [], ScrLoPct_arr = [];
+      const cs26 = D.crop_2026_state || {};
+      const curLai = cs26.current_lai || 3.35;
+      const fLightInt = 1.0 - Math.exp(-0.72 * curLai); // Beer-Lambert canopy light interception from real integrated LAI
+      let onVinePoolKg = cs26.on_vine_fruit_pool_kg || 496.4;
+      const sinkScale = Math.min(1.0, Math.max(0.45, (D.tomato_yield && D.tomato_yield.cultivar_scale_vs_dutch_axiany) || 0.70));
+      const ripenTauGdd = cs26.ripening_tau_gdd_c_d || 420.0;
+      const baseCumToday = cs26.model_cum_yield_today_kg || 875.5;
+      let cumRipeRun = 0.0, fcAddRipeRun = 0.0;
+      let lastTout = 0, lastRhOut = 45, lastRad = 0, lastWind = 1.5;
+      let nowVent = 0, nowScr = 1;
+
+      for (let k = 0; k < n; k++) {
+        if (k === D.live.now_idx && tl.t_in_obs[k] != null) {
+          T = tl.t_in_obs[k]; Tmass = T;
+          if (tl.rh_in_obs[k] != null) ah = absHum(T, tl.rh_in_obs[k]);
+        }
+        const tout = tl.t_out[k] != null ? (lastTout = tl.t_out[k]) : lastTout;
+        const rhout = tl.rh_out[k] != null ? (lastRhOut = tl.rh_out[k]) : lastRhOut;
+        const rad = tl.rad_out[k] != null ? (lastRad = Math.max(0, tl.rad_out[k])) : lastRad;
+        const wind = tl.wind_out[k] != null ? (lastWind = Math.max(0.2, tl.wind_out[k])) : lastWind;
+        const rain = tl.rain_out[k] || 0;
+        const hr = tl.hours[k];
+        const tSet = buildSetpointForStep(k, hr, tl.dates[k], opts);
+        Tset_arr.push(tSet);
+
+        let hrHeatKwh = 0, hrQair = 0, hrSumT = 0, hrSumRh = 0, hrSumTr = 0, hrSumTg = 0, hrYieldKg = 0, hrRipeKg = 0;
+        let hrSumVal = 0, hrSumVent = 0, hrSumScrUp = 0, hrSumScrLo = 0;
+        for (let s = 0; s < subN; s++) {
+          const hrSub = hr + (s + 0.5) / subN;
+          const prevScrEff = 0.5 * (scrUp + scrLo);
+          let tgtUp = scrUp, tgtLo = scrLo;
+          const openRad = Math.max(40, opts.scrCloseRad + 20);
+          if (hrSub >= 19.0 || hrSub < 8.0) {
+            tgtUp = 1.0; tgtLo = 1.0;
+          } else {
+            // Staggered Feishu 1211/1225 rule: upper (08:30 open / 17:00 allow-close), lower (09:30 open / 16:00 allow-close)
+            if (hrSub < opts.upOpen) tgtUp = 1.0;
+            else if (hrSub >= opts.upClose && rad <= opts.scrCloseRad) tgtUp = 1.0;
+            else if (rad >= openRad) tgtUp = 0.0;
+
+            if (hrSub < opts.spLoOpen) tgtLo = 1.0;
+            else if (hrSub >= opts.loClose && rad <= opts.scrCloseRad) tgtLo = 1.0;
+            else if (rad >= openRad) tgtLo = 0.0;
+          }
+          if (rad >= opts.shadeRad && (opts.shadeUp > 0 || opts.shadeLo > 0)) { tgtUp = opts.shadeUp; tgtLo = opts.shadeLo; }
+          // Realistic 12-min screen travel rate (25% per 3-min substep)
+          scrUp += Math.max(-0.25, Math.min(0.25, tgtUp - scrUp));
+          scrLo += Math.max(-0.25, Math.min(0.25, tgtLo - scrLo));
+          const curScrEff = 0.5 * (scrUp + scrLo);
+
+          // 1. Attic cold-air pool & morning screen-opening Cold Drop mixing (energy-conserving)
+          const tTopEq = curScrEff > 0.3 ? (0.58 * tout + 0.42 * T) : T;
+          Ttop = Ttop + (1 - Math.exp(-subDt / 2400)) * (tTopEq - Ttop);
+          if (prevScrEff - curScrEff > 0.02 && Ttop < T - 1.0) {
+            const mixFrac = 0.28 * (prevScrEff - curScrEff);
+            const tMixed = (1 - mixFrac) * T + mixFrac * Ttop;
+            T = tMixed;
+            Ttop = 0.5 * (Ttop + tMixed);
+          }
+
+          // Roof vents: Feishu anti-cycling deadband (+0.4 C) + mechanical travel rate + RH>90% dehumidification rule
+          const rhNowV = rhFromAh(T, ah);
+          let v1Tgt = 0;
+          if (rain <= 0.5 && wind <= 15.0) {
+            if (T > opts.ventForceT) v1Tgt = 1.0;
+            else if (T >= opts.ventMinT && T > tSet + 0.4) {
+              v1Tgt = Math.min(1.0, (T - tSet - 0.4) / Math.max(0.2, opts.ventBand));
+            } else if (rhNowV > 90.0 && T > 14.0 && rhout < 70.0) {
+              v1Tgt = Math.min(0.25, (rhNowV - 90.0) / 20.0);
+            }
+          }
+          ventState += Math.max(-0.20, Math.min(0.20, v1Tgt - ventState));
+          const v1 = ventState;
+          const v2 = v1 * 0.8;
+
+          // Smooth proportional mixing valve tracking (eliminates bang-bang sawtooth)
+          const tStart = tSet - opts.spDead;
+          let vrTgt = 0, vgTgt = 0;
+          if (T < tStart && T <= opts.heatMaxT) {
+            const uVal = Math.min(1.0, 0.10 + 0.90 * Math.min(1.0, (tStart - T) / Math.max(0.2, opts.heatBand)));
+            vrTgt = uVal; vgTgt = uVal;
+          }
+          vrState += 0.35 * (vrTgt - vrState);
+          vgState += 0.35 * (vgTgt - vgState);
+          const vr = vrState > 0.02 ? vrState : 0.0;
+          const vg = vgState > 0.02 ? vgState : 0.0;
+          const pr = vr > 0 ? 1.0 : 0.0;
+          const pg = vg > 0 ? 1.0 : 0.0;
+
+          const rhCur = rhFromAh(T, ah);
+          let fogDuty = 0;
+          if (opts.antiDry !== "off" && hrSub >= 8.0 && hrSub <= 18.0 && rhCur <= opts.fogMaxRh && T >= 13.0) {
+            if (T > tSet + opts.fogDeltaT) fogDuty = Math.min(150 / 180, (T - tSet - opts.fogDeltaT) * (60 / 180));
+            else if (opts.antiDry === "winter_off" && rhCur <= 55.0 && tout >= 10.0) fogDuty = 0.08;
+            else if (opts.antiDry === "55" && rhCur <= 55.0) fogDuty = 0.08;
+            else if (opts.antiDry === "65" && rhCur <= 65.0) fogDuty = 0.10;
+          }
+
+          // Real 3-way mixing valve physics: valve opening vr sets equilibrium mixed water temp T + vr*(T_cap - T), preventing full-blast overshoot on small errors
+          const tRailTgt = T + vr * (T_mean_cap - T);
+          const tGroTgt = T + vg * (opts.groCap - T);
+          const qReqR = (pr > 0 && vr > 0 && tRailTgt > Trail) ? Math.min(115, 6.5 * (tRailTgt - Trail), C_rail * (tRailTgt - Trail) / subDt) : 0;
+          const qReqG = (pg > 0 && vg > 0 && tGroTgt > Tgro) ? Math.min(30, 3.8 * (tGroTgt - Tgro), C_gro * (tGroTgt - Tgro) / subDt) : 0;
+          const dem = qReqR + qReqG;
+          const sc = dem > 160 ? 160 / dem : 1.0;
+          const qInR = qReqR * sc, qInG = qReqG * sc;
+
+          const hR = 1.32 * A_rail * Math.pow(Math.max(0.2, Math.abs(Trail - T)) / 0.051, 0.25) + 0.88 * A_rail * 4 * 5.67e-8 * Math.pow(0.5 * (Trail + T) + 273.15, 3);
+          const hG = 1.32 * A_gro * Math.pow(Math.max(0.2, Math.abs(Tgro - T)) / 0.038, 0.25) + 0.88 * A_gro * 4 * 5.67e-8 * Math.pow(0.5 * (Tgro + T) + 273.15, 3);
+          const aR = -Math.expm1(-hR * subDt / C_rail), aG = -Math.expm1(-hG * subDt / C_gro);
+          const TrailN = Trail + aR * (T + qInR / hR - Trail);
+          const TgroN = Tgro + aG * (T + qInG / hG - Tgro);
+          const qPipeAir = (qInR - C_rail * (TrailN - Trail) / subDt) + (qInG - C_gro * (TgroN - Tgro) / subDt);
+          Trail = TrailN; Tgro = TgroN;
+          hrHeatKwh += Math.max(0, qInR + qInG) * subDt / 3.6e6;
+          hrQair += Math.max(0, qPipeAir) / subN;
+
+          // Calibrated AR 97% diffuse glass solar gain with spherical-astronomy solar-elevation Fresnel/frame optics (40°N Beijing)
+          const dtObj = new Date(tl.dates[k] + "T12:00:00");
+          const doy = Math.floor((dtObj - new Date(dtObj.getFullYear(), 0, 0)) / 86400000);
+          const latRad = 40.0 * Math.PI / 180;
+          const declRad = -23.44 * Math.PI / 180 * Math.cos(2 * Math.PI * (doy + 10) / 365);
+          const haRad = (hrSub - 12.24) * 15.0 * Math.PI / 180;
+          const sinElev = Math.max(0.03, Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad));
+          const sinNoon = Math.max(0.25, Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad));
+          // Oblique-angle Fresnel reflection + Venlo truss/gutter projection shading (Bot 1983 / GreenLight)
+          const fSolarAngle = Math.max(0.68, Math.min(1.04, Math.pow(sinElev / sinNoon, 0.30)));
+          const tauTh = (1 - 0.36 * scrUp) * (1 - 0.11 * scrLo);
+          const qSol = 0.72 * fSolarAngle * rad * tauTh;
+          const scrBlock = (1 - 0.55 * scrUp) * (1 - 0.45 * scrLo);
+          // Wind-driven glasshouse crack infiltration (Bot / GreenLight) + roof-vent exchange
+          const gInfil = (0.95 + 0.28 * wind) * (1 - 0.30 * curScrEff) / 3600;
+          const gVent = gInfil + 0.0145 * 0.60 * (v1 + 0.65 * v2) * (0.45 + 0.35 * wind) * scrBlock;
+          const uCov = 4.2 * 0.62 * (1 - 0.38 * scrUp) * (1 - 0.28 * scrLo) * (0.85 + 0.06 * wind);
+          const tSky = tout - 12.0;
+          const uSkyRad = 1.45 * (1 - 0.45 * scrUp) * (1 - 0.35 * scrLo);
+
+          const hd = Math.max(0, absHum(T, 100) - ah);
+          // Winter tomato transpiration + substrate evaporation (matched to real diurnal AH 8.2 -> 15.8 g/m3)
+          const gStom = rad > 15 ? Math.min(1.0, 0.25 + rad / 280) : 0.20;
+          const mTrans = 0.000033 * fSolarAngle * rad * tauTh + 0.00048 * gStom * hd + 0.0018;
+          const mFog = fogDuty * (384 / 3600) * Math.min(1, Math.max(0, (hd - 0.2) / 1.5));
+          const qLat = 2450 * (mTrans + mFog);
+
+          // Lewis cold-glass cover condensation (porous screens still allow ~60% vapor diffusion to cold glass roof)
+          const scrIns = (1 - 0.35 * scrUp) * (1 - 0.25 * scrLo);
+          const tCov = tout + (T - tout) * (0.28 * scrIns + 0.40) + 0.003 * rad;
+          const ahCovSat = absHum(tCov, 100);
+          const gCond = 0.00055 * (0.55 + 0.45 * scrIns) * Math.pow(Math.max(0.2, T - tCov), 0.33);
+          const mCond = ah > ahCovSat ? gCond * (ah - ahCovSat) : 0.0;
+
+          // Canopy-zone effective thermal inertia (smaller when screens closed, white groundcover lower hMass)
+          const capAirEff = capThBase * (1.0 + 0.35 * (1.0 - curScrEff));
+          const hMass = 3.2, gTh = uCov + uSkyRad + 1200 * gVent + hMass;
+          const Teq = (uCov * tout + uSkyRad * tSky + 1200 * gVent * tout + hMass * Tmass + qSol * 0.76 + qPipeAir - qLat) / gTh;
+          T = T + (-Math.expm1(-gTh * subDt / capAirEff)) * (Teq - T);
+          Tmass = Tmass + (qSol * 0.24 + hMass * (T - Tmass)) * subDt / 220000;
+
+          const ahOut = absHum(tout, rhout);
+          // Moisture buffer capacity (~1.45x air height: air + canopy/substrate hygroscopic buffering prevents unphysical RH spikes)
+          const hAirEff = 1.45 * (hCanopy + (hMean - hCanopy) * (1.0 - curScrEff));
+          const mixH = -Math.expm1(-gVent * subDt / hAirEff);
+          const srcScale = gVent > 1e-9 ? mixH / gVent : subDt / hAirEff;
+          // Continuous 2026-09-12 -> future crop state:
+          // (a) Photosynthesis -> new fruit sink mass (with Feishu 09:00-15:30 radiation-tuned CO2 enrichment 450->800 ppm, vent-interlocked)
+          const parCan = rad * 2.05 * 0.54 * tauTh;
+          let co2Ppm = 440.0;
+          if (hrSub >= 9.0 && hrSub <= 15.5 && rad >= 100.0 && v1 < 0.05) {
+            co2Ppm = 450.0 + 350.0 * Math.min(1.0, (rad - 100.0) / 500.0);
+          }
+          const fCo2 = (co2Ppm / (co2Ppm + 205.0)) / (520.0 / (520.0 + 205.0));
+          const fT = Math.max(0.05, Math.min(1.0, 1.0 - Math.pow((T - 22.5) / 13.5, 2)));
+          const fLight = parCan > 1 ? (parCan / (parCan + 320.0)) : 0.0;
+          const dmRateGm2s = 0.00062 * fLightInt * fLight * fT * fCo2;
+          const newSinkKg = Math.max(0, dmRateGm2s * subDt * 0.65 / 0.085 / 1000.0 * 400.0 * sinkScale);
+          // (b) Thermal-time GDD ripening from current on-vine growing fruit pool (calibrated TOMSIM tau = 420 C*d)
+          const dGdd = Math.max(0, T - 10.0) * (subDt / 86400.0);
+          const ripeKg = onVinePoolKg * (1.0 - Math.exp(-dGdd / ripenTauGdd));
+          if (k >= D.live.now_idx) onVinePoolKg = Math.max(50.0, onVinePoolKg + newSinkKg - ripeKg);
+          hrYieldKg += newSinkKg;
+          hrRipeKg += ripeKg;
+
+          ah = Math.max(1.5, ah + mixH * (ahOut - ah) + srcScale * (mTrans + mFog - mCond));
+          hrSumT += T; hrSumRh += rhFromAh(T, ah); hrSumTr += Trail; hrSumTg += Tgro;
+          hrSumVal += vr * 100; hrSumVent += v1 * 100; hrSumScrUp += scrUp * 100; hrSumScrLo += scrLo * 100;
+          if (k === D.live.now_idx) { nowVent = v1; nowScr = Math.max(scrUp, scrLo); }
+        }
+        T_arr.push(hrSumT / subN); RH_arr.push(hrSumRh / subN);
+        Trail_arr.push(hrSumTr / subN); Tgro_arr.push(hrSumTg / subN);
+        ValvePct_arr.push(hrSumVal / subN); VentPct_arr.push(hrSumVent / subN);
+        ScrUpPct_arr.push(hrSumScrUp / subN); ScrLoPct_arr.push(hrSumScrLo / subN);
+        Qheat_arr.push(hrQair); HeatKwh_arr.push(hrHeatKwh); YieldKg_arr.push(hrYieldKg); RipeKg_arr.push(hrRipeKg);
+        cumRipeRun += hrRipeKg;
+        if (k >= D.live.now_idx) fcAddRipeRun += hrRipeKg;
+        CumRipe_arr.push(cumRipeRun);
+        OnVine_arr.push(onVinePoolKg);
+        FcAddRipe_arr.push(k >= D.live.now_idx ? fcAddRipeRun : null);
+      }
+      // Anchor CumRipe_arr so value at now_idx equals calibrated model_cum_yield_today_kg
+      const shiftBase = baseCumToday - (CumRipe_arr[D.live.now_idx] || 0);
+      for (let i = 0; i < CumRipe_arr.length; i++) CumRipe_arr[i] = Math.max(0, CumRipe_arr[i] + shiftBase);
+      return { T_arr, RH_arr, Trail_arr, Tgro_arr, ValvePct_arr, VentPct_arr, ScrUpPct_arr, ScrLoPct_arr, Qheat_arr, Tset_arr, HeatKwh_arr, YieldKg_arr, RipeKg_arr, CumRipe_arr, OnVine_arr, FcAddRipe_arr, nowVent, nowScr };
+    }
+
+    function renderHeaderAndKpis() {
+      const L = D.live, F = D.feishu_strategy;
+      document.getElementById("syncInfo").textContent = `数据源：翠湖实时 + 预报 Batch #${L.forecast_batch_id ?? "--"} + ${F.source} · 同步于 ${L.synced_at.replace("T", " ").slice(0, 16)}`;
+      document.getElementById("feishuBadge").textContent = `飞书周策略：${F.title}`;
+      document.getElementById("fcBatchBadge").textContent = `7 天天气预报 Batch #${L.forecast_batch_id ?? "--"}`;
+      document.getElementById("dapBadge").textContent = `定植第 ${L.dap} 天 · 累计采收 ${L.cum_yield_kg ?? "--"} kg`;
+      document.getElementById("feishuNoteBox").innerHTML =
+        `<strong>最新飞书策略（${F.title}）</strong>：${F.notes}`;
+      document.getElementById("cfgLoOpen").value = F.lower_screen_open_hour || 9.5;
+      globalPeriods = compress24hToPeriods(F.default_schedule_24h);
+      renderScopeBar();
+      renderPeriodEditor();
+
+      const inn = L.latest_indoor || {}, out = L.latest_outdoor || {};
+      const tIn = inn.airTemperature ?? L.timeline.t_in_obs.filter(v => v != null).slice(-1)[0] ?? 18.0;
+      const rhIn = inn.airHumidity ?? L.timeline.rh_in_obs.filter(v => v != null).slice(-1)[0] ?? 65.0;
+      const co2 = inn.concentrationCo2 ?? 450;
+      const tOut = out.environmentTemperature ?? L.timeline.t_out[L.now_idx] ?? 0;
+      const rad = out.gfusz ?? L.timeline.rad_out[L.now_idx] ?? 0;
+      const vpd = vpdKpa(tIn, rhIn);
+
+      const cs = D.crop_2026_state || {};
+      const lp = cs.latest_phenotype || {};
+      const cards = [
+        { l: "12 号棚当前实测气温", v: `${tIn.toFixed(1)} °C`, n: "测点 091112220001", c: "var(--green)" },
+        { l: "当前相对湿度 / VPD", v: `${rhIn.toFixed(0)}% / ${vpd.toFixed(2)}`, n: "VPD 单位 kPa", c: "var(--accent)" },
+        { l: "当前室外气温 / 辐射", v: `${tOut.toFixed(1)} °C`, n: `辐射 ${Math.round(rad)} W/m² · CO₂ ${Math.round(co2)} ppm`, c: "var(--amber)" },
+        { l: "现茬作物状态 (09/12定植)", v: `LAI ${cs.current_lai ?? 3.35} · ${cs.on_vine_fruit_pool_kg ?? 496}kg`, n: `累计GDD ${cs.cum_gdd_c_d ?? 968}°C·d · 实测 ${lp.fruit_count ?? 73}果/株 (${lp.fruiting_truss_count ?? 7}穗)`, c: "var(--red)" },
+        { l: "14 天闭环校验精度", v: "0.75°C / 5.6%", n: "T RMSE 0.75°C (MAE 0.50°C) · RH RMSE 5.55% (MAE 4.54%)", c: "var(--purple)" },
+      ];
+      document.getElementById("liveKpis").innerHTML = cards.map(c =>
+        `<div class="kpi"><div class="label">${c.l}</div><div class="val" style="color:${c.c}">${c.v}</div><div class="note">${c.n}</div></div>`
+      ).join("");
+    }
+
+    function runForecastSim() {
+      const opts = readStrategyOpts();
+      const res = simulateTimeline(opts);
+      const L = D.live, tl = L.timeline, nowI = L.now_idx;
+
+      const fcT = res.T_arr.slice(nowI);
+      const fcHeat = res.HeatKwh_arr.slice(nowI).reduce((a, b) => a + b, 0);
+      const fcYield = res.YieldKg_arr.slice(nowI).reduce((a, b) => a + b, 0);
+      const fcRipe = res.RipeKg_arr.slice(nowI).reduce((a, b) => a + b, 0);
+      const meanFcT = fcT.reduce((a, b) => a + b, 0) / Math.max(1, fcT.length);
+      document.getElementById("fcMeanT").textContent = meanFcT.toFixed(1) + " °C";
+      document.getElementById("fcHeat").textContent = fcHeat.toFixed(2) + " kWh/m²";
+      document.getElementById("fcRipe").textContent = "+" + fcRipe.toFixed(1) + " kg";
+      document.getElementById("fcYield").textContent = "+" + fcYield.toFixed(1) + " kg";
+
+      if (!baselineFcStats) {
+        baselineFcStats = { meanFcT, fcHeat, fcYield, fcRipe };
+      } else {
+        const dT = meanFcT - baselineFcStats.meanFcT;
+        const dH = fcHeat - baselineFcStats.fcHeat;
+        const dR = fcRipe - baselineFcStats.fcRipe;
+        const dY = fcYield - baselineFcStats.fcYield;
+        const bar = document.getElementById("deltaBar");
+        if (Math.abs(dT) < 0.02 && Math.abs(dH) < 0.02 && Math.abs(dR) < 0.1 && Math.abs(dY) < 0.1) {
+          bar.textContent = "当前与飞书基线方案一致；改任意小时设定点或下方设备规则可实时看温/能/可采/光合四项变化。";
+        } else {
+          bar.innerHTML = `<strong>相对飞书基线（未来 7 天）</strong>：均温 <b>${dT >= 0 ? "+" : ""}${dT.toFixed(2)}°C</b> ｜ 供暖 <b>${dH >= 0 ? "+" : ""}${dH.toFixed(2)} kWh/m²</b> ｜ 可采红果 <b>${dR >= 0 ? "+" : ""}${dR.toFixed(1)} kg</b> ｜ 光合新果库 <b>${dY >= 0 ? "+" : ""}${dY.toFixed(1)} kg</b>`;
+        }
+      }
+
+      const tCur = tl.t_in_obs[nowI] ?? res.T_arr[nowI];
+      document.getElementById("svgTLabel").textContent = `当前棚温 ${tCur.toFixed(1)} °C`;
+      document.getElementById("svgPipeLabel").textContent = `预测地轨管 ${res.Trail_arr[nowI].toFixed(1)} °C | 株间管 ${res.Tgro_arr[nowI].toFixed(1)} °C`;
+      document.getElementById("svgVent1").setAttribute("transform", `rotate(${-res.nowVent * 32} 95 36)`);
+      document.getElementById("svgVent2").setAttribute("transform", `rotate(${-res.nowVent * 32} 225 36)`);
+      document.getElementById("svgScrUp").setAttribute("width", String(Math.round(268 * res.nowScr)));
+      document.getElementById("svgScrLo").setAttribute("width", String(Math.round(268 * res.nowScr)));
+      document.getElementById("svgSun").setAttribute("opacity", (tl.rad_out[nowI] || 0) > 20 ? "0.95" : "0.2");
+
+      setChartData("fcTempChart", tl.labels, [
+        { name: "12号棚实测", data: tl.t_in_obs, color: "#059669", width: 2.6 },
+        { name: "闭环预测棚温", data: res.T_arr, color: "#2563eb", width: 2.4 },
+        { name: "温度设定点", data: res.Tset_arr, color: "#d97706", width: 1.7, dash: [6, 3] },
+        { name: "室外气温", data: tl.t_out, color: "#64748b", width: 1.3, dash: [3, 3] },
+      ], "°C", null, null, nowI);
+
+      setChartData("fcRhChart", tl.labels, [
+        { name: "实测 RH", data: tl.rh_in_obs, color: "#7c3aed", width: 2.4 },
+        { name: "预测 RH", data: res.RH_arr, color: "#2563eb", width: 2.2 },
+      ], "%", 35, 100, nowI);
+
+      setChartData("fcActChart", tl.labels, [
+        { name: "实测地轨管温(°C)", data: tl.t_rail_obs || [], color: "#b91c1c", width: 2.4 },
+        { name: "预测地轨管温(°C)", data: res.Trail_arr, color: "#ef4444", width: 1.9, dash: [4, 3] },
+        { name: "混水阀开度(%)", data: res.ValvePct_arr, color: "#f59e0b", width: 1.9 },
+        { name: "天窗开度(%)", data: res.VentPct_arr, color: "#0f766e", width: 2.0 },
+        { name: "上幕布覆盖(%)", data: res.ScrUpPct_arr, color: "#475569", width: 1.6, dash: [6, 3] },
+        { name: "下幕布覆盖(%)", data: res.ScrLoPct_arr, color: "#94a3b8", width: 1.5, dash: [2, 3] },
+      ], "", 0, 105, nowI);
+
+      setChartData("fcYieldChart", tl.labels, [
+        { name: "累计可采红果", data: res.CumRipe_arr, color: "#dc2626", width: 2.5 },
+        { name: "在株青果库", data: res.OnVine_arr, color: "#059669", width: 2.1, dash: [5, 3] },
+        { name: "未来新增可采", data: res.FcAddRipe_arr, color: "#2563eb", width: 2.0 },
+      ], "kg", 0, null, nowI);
+
+      const todayStr = tl.dates[nowI];
+      const byDay = {};
+      for (let i = 0; i < tl.labels.length; i++) {
+        const d = tl.dates[i];
+        if (d < todayStr) continue;
+        if (!byDay[d]) byDay[d] = { idxs: [] };
+        byDay[d].idxs.push(i);
+      }
+      document.querySelector("#fcDailyTable tbody").innerHTML = Object.keys(byDay).sort().map(d => {
+        const idxs = byDay[d].idxs;
+        const dMeta = (L.forecast_days || []).find(x => x.date === d) || {};
+        const tOuts = idxs.map(i => tl.t_out[i]).filter(v => v != null);
+        const tSims = idxs.map(i => res.T_arr[i]);
+        const tSets = idxs.map(i => res.Tset_arr[i]);
+        const li = idxs.filter(i => tl.hours[i] >= 8 && tl.hours[i] < 17);
+        const dk = idxs.filter(i => tl.hours[i] < 8 || tl.hours[i] >= 17);
+        const meanAll = tSims.reduce((a, b) => a + b, 0) / tSims.length;
+        const minAll = Math.min(...tSims);
+        const meanLi = li.length ? li.reduce((a, i) => a + res.T_arr[i], 0) / li.length : meanAll;
+        const meanDk = dk.length ? dk.reduce((a, i) => a + res.T_arr[i], 0) / dk.length : meanAll;
+        const heatDay = idxs.reduce((a, i) => a + res.HeatKwh_arr[i], 0);
+        const yieldDay = idxs.reduce((a, i) => a + res.YieldKg_arr[i], 0);
+        const statusPill = minAll < 15.0 ? `<span class="pill cold">低温风险 (&lt;15°C)</span>` : (heatDay > 1.35 ? `<span class="pill warn">高耗能寒潮</span>` : `<span class="pill ok">运行平稳</span>`);
+        return `<tr>
+          <td><strong>${d}</strong>${d === todayStr ? ' <span class="pill ok">今日</span>' : ""}</td>
+          <td>${dMeta.weather_type || "晴冷"} / ${dMeta.light_tier || "--"}</td>
+          <td>${Math.min(...tOuts).toFixed(1)} ~ ${Math.max(...tOuts).toFixed(1)} °C</td>
+          <td>${Math.min(...tSets).toFixed(0)} → ${Math.max(...tSets).toFixed(0)} °C</td>
+          <td style="color:var(--accent)"><strong>${meanAll.toFixed(1)} °C</strong></td>
+          <td>${meanLi.toFixed(1)} / ${meanDk.toFixed(1)} °C</td>
+          <td>${minAll.toFixed(1)} °C</td>
+          <td style="color:var(--amber)"><strong>${heatDay.toFixed(2)} kWh/m²</strong></td>
+          <td style="color:var(--green)"><strong>+${yieldDay.toFixed(1)} kg</strong></td>
+          <td>${statusPill}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // Quick zoom buttons for past (24h/48h/7d/14d) + future (3d/7d) windows
+    const ZOOM_BTNS = ["zP24", "zP48", "zP7d", "zP14d", "zMix", "z3d", "z7d", "zAll"];
+    function setFcZoom(btnId, i0, i1) {
+      ZOOM_BTNS.forEach(k => document.getElementById(k).classList.remove("active"));
+      if (btnId) document.getElementById(btnId).classList.add("active");
+      const maxI = D.live.timeline.labels.length - 1;
+      const a = Math.max(0, i0), b = Math.min(maxI, i1);
+      ["fcTempChart", "fcRhChart", "fcActChart", "fcYieldChart"].forEach(id => { CHARTS[id].viewStart = a; CHARTS[id].viewEnd = b; renderChart(id); });
+    }
+    document.getElementById("zP24").onclick = () => setFcZoom("zP24", D.live.now_idx - 24, D.live.now_idx);
+    document.getElementById("zP48").onclick = () => setFcZoom("zP48", D.live.now_idx - 48, D.live.now_idx);
+    document.getElementById("zP7d").onclick = () => setFcZoom("zP7d", D.live.now_idx - 168, D.live.now_idx);
+    document.getElementById("zP14d").onclick = () => setFcZoom("zP14d", 0, D.live.now_idx);
+    document.getElementById("zMix").onclick = () => setFcZoom("zMix", D.live.now_idx - 48, D.live.timeline.labels.length - 1);
+    document.getElementById("z3d").onclick = () => setFcZoom("z3d", D.live.now_idx, D.live.now_idx + 72);
+    document.getElementById("z7d").onclick = () => setFcZoom("z7d", D.live.now_idx, D.live.timeline.labels.length - 1);
+    document.getElementById("zAll").onclick = () => setFcZoom("zAll", 0, D.live.timeline.labels.length - 1);
+
+    function setStrategySource(src) {
+      strategySource = src;
+      const mapBtn = { feishu: "srcFeishu", cold: "srcCold", weak: "srcWeak", algo: "srcAlgo" };
+      Object.values(mapBtn).forEach(id => document.getElementById(id).classList.remove("active"));
+      if (mapBtn[src]) document.getElementById(mapBtn[src]).classList.add("active");
+      const F = D.feishu_strategy;
+      const applyArr = arr => {
+        const periods = compress24hToPeriods(arr);
+        writePeriodsToSelection(periods);
+        renderScopeBar();
+        renderPeriodEditor();
+      };
+      if (src === "feishu") applyArr(F.default_schedule_24h);
+      else if (src === "cold") applyArr(F.cold_schedule_24h);
+      else if (src === "weak") applyArr(F.weak_schedule_24h);
+      runForecastSim();
+    }
+    document.getElementById("srcFeishu").onclick = () => setStrategySource("feishu");
+    document.getElementById("srcCold").onclick = () => setStrategySource("cold");
+    document.getElementById("srcWeak").onclick = () => setStrategySource("weak");
+    document.getElementById("srcAlgo").onclick = () => setStrategySource("algo");
+    document.getElementById("btnShiftMinus").onclick = () => {
+      setActivePeriods(getActivePeriods().map(p => ({ ...p, temp: Math.max(10, p.temp - 1) })));
+    };
+    document.getElementById("btnShiftPlus").onclick = () => {
+      setActivePeriods(getActivePeriods().map(p => ({ ...p, temp: Math.min(32, p.temp + 1) })));
+    };
+    document.getElementById("btnAddPeriod").onclick = () => {
+      const cur = getActivePeriods().map(p => ({ ...p })).sort((a, b) => a.start - b.start);
+      const last = cur[cur.length - 1];
+      let ns = 12, ne = 15, nt = 22;
+      if (last && last.end < 24) {
+        ns = last.end; ne = 24; nt = last.temp;
+      } else if (last && (last.end - last.start) >= 2) {
+        const mid = Math.floor((last.start + last.end) / 2);
+        ns = mid; ne = last.end; nt = last.temp;
+        last.end = mid;
+      }
+      cur.push({ start: ns, end: ne, temp: nt, mode: "hold" });
+      setActivePeriods(cur);
+    };
+    document.getElementById("btnResetScope").onclick = () => {
+      selectedDates.forEach(d => { delete scopeOverrides[d]; });
+      renderScopeBar();
+      renderPeriodEditor();
+      runForecastSim();
+    };
+    ["cfgDead","cfgHeatBand","cfgHeatMaxT","cfgGroCap","cfgUpOpen","cfgLoOpen","cfgUpClose","cfgLoClose","cfgScrCloseRad","cfgShadeRad","cfgShadePct","cfgVentMinT","cfgVentBand","cfgVentForceT","cfgFogDeltaT","cfgFogMaxRh","cfgAntiDry"].forEach(id => {
+      document.getElementById(id).addEventListener("input", runForecastSim);
+      document.getElementById(id).addEventListener("change", runForecastSim);
+    });
+
+    // TAB 2: HISTORY
+    let activeHistKey = "gh21";
+    function initHistory() {
+      const box = document.getElementById("histBtns");
+      const items = [
+        { k: "crop2026", label: "🌱 2026 现茬全生育期校准 (09/12至今)" },
+        { k: "yield", label: "🍅 2025 全季 50 采产量校验" },
+        { k: "gh21", label: "21 号棚 10 个月全季 (294天)" },
+        ...D.seasons.map(s => ({ k: s.tag, label: "12 号棚 " + s.title.split(" ")[0] + s.title.split(" ")[1] })),
+      ];
+      items.forEach(it => {
+        const b = document.createElement("button");
+        b.className = "btn" + (it.k === activeHistKey ? " active" : "");
+        b.dataset.k = it.k;
+        b.textContent = it.label;
+        b.onclick = () => renderHistory(it.k);
+        box.appendChild(b);
+      });
+      const rBtn = document.createElement("button");
+      rBtn.className = "btn"; rBtn.textContent = "重置缩放";
+      rBtn.onclick = () => { CHARTS.histChart.viewStart = 0; CHARTS.histChart.viewEnd = CHARTS.histChart.labels.length - 1; renderChart("histChart"); };
+      box.appendChild(rBtn);
+    }
+
+    function renderHistory(key) {
+      activeHistKey = key;
+      document.querySelectorAll("#histBtns button[data-k]").forEach(b => b.classList.toggle("active", b.dataset.k === key));
+      const thead = document.querySelector("#histTable thead"), tbody = document.querySelector("#histTable tbody");
+
+      if (key === "crop2026" && D.crop_2026_state) {
+        const c = D.crop_2026_state, t = c.trajectory;
+        document.getElementById("histDesc").textContent =
+          `2026-09-12 定植至今（DAP ${c.current_dap}，含 11/25 降密 3.75→2.5 枝/m²）：累计有效积温 ${c.cum_gdd_c_d} °C·d、累计冠层 DLI ${c.cum_dli_mol_m2} mol/m²、当前模型 LAI ${c.current_lai}、在枝青果库 ${c.on_vine_fruit_pool_kg} kg（微调系数 ${c.cal_scale_2026}，对标前 3 采 MAE ${c.cal_mae_kg_vs_3_harvests} kg）。`;
+        const obs26 = t.daps.map(d => {
+          const hit = c.harvests_2026.find(h => h.dap === d);
+          return hit ? hit.cum_kg : null;
+        });
+        setChartData("histChart", t.dates, [
+          { name: "模型校准累计产果 (kg)", data: t.cal_yield_kg, color: "#2563eb", width: 2.5 },
+          { name: "2026 现茬实测采收 (kg)", data: obs26, color: "#dc2626", width: 4.0 },
+        ], "kg", 0, null, null, true);
+        document.getElementById("histLegend").innerHTML = `
+          <span><i style="background:#2563eb"></i>从 09/12 定植连续积分的番茄模型校准产果曲线 (kg)</span>
+          <span><i style="background:#dc2626"></i>2026 现茬实测采收点（12/05: 142kg · 12/14: 362kg · 12/17: 512kg）</span>
+          <span class="zoom-hint">💡 鼠标拖拽框选局部放大 · 双击还原</span>`;
+        thead.innerHTML = `<tr><th>关键节点</th><th>DAP</th><th>日期</th><th>累计 GDD (°C·d)</th><th>模型 LAI</th><th>模型累计产果 (kg)</th><th>实测采收 / 表型</th></tr>`;
+        const lp = c.latest_phenotype || {};
+        tbody.innerHTML = [
+          `<tr><td><strong>定植起点</strong></td><td>DAP 0</td><td>2026-09-12</td><td>0.0</td><td>0.35</td><td>0.0</td><td>密度 3.75 枝/m²</td></tr>`,
+          ...c.harvests_2026.map(h => `<tr><td><span class="pill ok">实测采收</span></td><td>DAP ${h.dap}</td><td>${h.date}</td><td>${t.gdd[Math.min(h.dap, t.gdd.length-1)]}</td><td>${t.lai[Math.min(h.dap, t.lai.length-1)]}</td><td>${t.cal_yield_kg[Math.min(h.dap, t.cal_yield_kg.length-1)]} kg</td><td style="color:var(--green)"><strong>累计 ${h.cum_kg} kg（单次 ${h.single_kg} kg）</strong></td></tr>`),
+          `<tr><td><span class="pill warn">最新表型</span></td><td>DAP ${lp.dap ?? 107}</td><td>${lp.obs_date ?? "2026-12-28"}</td><td>${c.cum_gdd_c_d}</td><td><strong>${c.current_lai}</strong></td><td><strong>${c.model_cum_yield_today_kg} kg</strong></td><td>株高 ${lp.height_cm ?? 388.5}cm · ${lp.leaf_count ?? 12.2}叶 · ${lp.fruiting_truss_count ?? 7}穗 ${lp.fruit_count ?? 73}果/株</td></tr>`,
+        ].join("");
+      } else if (key === "yield" && D.tomato_yield) {
+        const y = D.tomato_yield, m = y.metrics_2025_50_harvests, sc = y.sim_curve_2025;
+        document.getElementById("histDesc").textContent =
+          `北京 12 号棚串收樱桃番茄全季 50 次真实采收（0 → ${m.final_obs_kg} kg）vs 番茄作物模型预测：Pearson r = ${m.pearson_r}，R² = ${m.r2}，MAE = ${m.cal_mae_kg} kg（8.6% MAPE）；2026 现茬前 3 采累计已达 512.0 kg（DAP 96）。`;
+        // Align 2025 & 2026 real harvest points onto DAP grid
+        const labels = sc.daps.map(d => "DAP " + d);
+        const obs25 = sc.daps.map(d => {
+          const hit = y.harvests_2025.find(h => Math.abs(h.dap - d) <= 2);
+          return hit ? hit.cum_kg : null;
+        });
+        const obs26 = sc.daps.map(d => {
+          const hit = y.harvests_2026.find(h => Math.abs(h.dap - d) <= 2);
+          return hit ? hit.cum_kg : null;
+        });
+        setChartData("histChart", labels, [
+          { name: "2025实测累计采收", data: obs25, color: "#059669", width: 2.8 },
+          { name: "番茄模型校准预测", data: sc.cal_kg, color: "#2563eb", width: 2.4 },
+          { name: "2026现茬实测采收", data: obs26, color: "#dc2626", width: 3.2 },
+        ], "kg", 0, null, null, true);
+        document.getElementById("histLegend").innerHTML = `
+          <span><i style="background:#059669"></i>2025-2026 12号棚 50 次实测累计采收 (kg)</span>
+          <span><i style="background:#2563eb"></i>我方番茄作物模型预测曲线 (r=${m.pearson_r}, R²=${m.r2})</span>
+          <span><i style="background:#dc2626"></i>2026-2027 12号棚现茬前 3 次实测 (512 kg)</span>
+          <span class="zoom-hint">💡 鼠标拖拽框选局部放大 · 双击还原</span>`;
+        thead.innerHTML = `<tr><th>茬口</th><th>定植后天数 (DAP)</th><th>采收日期</th><th>单次采收 (kg)</th><th>累计采收 (kg)</th><th>折合单位产 (320m²)</th></tr>`;
+        const rows26 = y.harvests_2026.map(h => `<tr><td><span class="pill ok">2026 现茬</span></td><td>DAP ${h.dap}</td><td>${h.date}</td><td>${h.single_kg.toFixed(1)}</td><td style="color:var(--green)"><strong>${h.cum_kg.toFixed(1)} kg</strong></td><td>${(h.cum_kg/320).toFixed(2)} kg/m²</td></tr>`);
+        const rows25 = y.harvests_2025.filter((_, idx) => idx === 0 || idx === 2 || idx % 8 === 0 || idx === y.harvests_2025.length - 1).map(h => `<tr><td>2025 全季</td><td>DAP ${h.dap}</td><td>${h.date}</td><td>${h.single_kg.toFixed(1)}</td><td><strong>${h.cum_kg.toFixed(1)} kg</strong></td><td>${(h.cum_kg/320).toFixed(2)} kg/m²</td></tr>`);
+        tbody.innerHTML = [...rows26, ...rows25].join("");
+      } else if (key === "gh21" && D.gh21_full_season) {
+        const g = D.gh21_full_season, c = g.daily_curve;
+        document.getElementById("histDesc").textContent =
+          `北京 21 号对照温室 10 个月（${g.date_range[0]} ~ ${g.date_range[1]}，84,673 步）零重置开环实测：气温 RMSE ${g.overall.T_C.rmse} °C (r=${g.overall.T_C.r})、RH RMSE ${g.overall.RH_pct.rmse}%、全季耗时仅 ${g.sim_wall_time_s} 秒。`;
+        setChartData("histChart", c.dates, [
+          { name: "21号棚实测", data: c.t_obs, color: "#059669", width: 2.4 },
+          { name: "模型预测", data: c.t_sim, color: "#2563eb", width: 2.2 },
+          { name: "室外气温", data: c.t_out, color: "#64748b", width: 1.3, dash: [3, 3] },
+        ], "°C", null, null, null, true);
+        document.getElementById("histLegend").innerHTML = `
+          <span><i style="background:#059669"></i>21 号棚实测日均温</span>
+          <span><i style="background:#2563eb"></i>我方统一模型（零标定）预测日均温</span>
+          <span><i style="background:#64748b"></i>北京室外实测日均气温</span>
+          <span class="zoom-hint">💡 鼠标拖拽框选即可局部放大 · 双击还原</span>`;
+        thead.innerHTML = `<tr><th>月份</th><th>有效点数</th><th>室外均温</th><th>气温 RMSE</th><th>气温 MAE</th><th>相关系数 r</th><th>RH RMSE</th><th>VPD RMSE</th></tr>`;
+        tbody.innerHTML = g.monthly.map(m => `<tr>
+          <td><strong>${m.month}</strong></td><td>${m.n_steps}</td><td>${m.t_out_mean_C} °C</td>
+          <td style="color:var(--accent)"><strong>${m.T_rmse_C} °C</strong></td><td>${m.T_mae_C} °C</td>
+          <td>${m.T_r}</td><td>${m.RH_rmse_pct}%</td><td>${m.VPD_rmse_kPa} kPa</td>
+        </tr>`).join("");
+      } else {
+        const s = D.seasons.find(x => x.tag === key) || D.seasons[0];
+        document.getElementById("histDesc").textContent =
+          `12 号棚 ${s.title}（室外 ${s.tout_range}）：我方连栋中跨 RMSE ${s.metrics.zju_multispan_rmse} °C（零标定 ${s.metrics.zju_default_rmse} °C）vs 北京 glmodel ${s.metrics.glmodel_rmse} °C，速度快 ${s.metrics.speedup}×。`;
+        setChartData("histChart", s.labels, [
+          { name: "12号棚实测", data: s.t_obs, color: "#059669", width: 2.5 },
+          { name: "模型预测", data: s.t_zju, color: "#2563eb", width: 2.3 },
+          { name: "MCGS地轨管温", data: s.t_rail, color: "#dc2626", width: 1.4, dash: [4, 3] },
+          { name: "室外气温", data: s.t_out, color: "#64748b", width: 1.3, dash: [3, 3] },
+        ], "°C", null, null, null, true);
+        document.getElementById("histLegend").innerHTML = `
+          <span><i style="background:#059669"></i>12 号棚实测棚温</span>
+          <span><i style="background:#2563eb"></i>我方统一模型预测棚温</span>
+          <span><i style="background:#dc2626"></i>MCGS 实测地轨管温</span>
+          <span><i style="background:#64748b"></i>北京室外实测气温</span>
+          <span class="zoom-hint">💡 鼠标拖拽框选即可局部放大 · 双击还原</span>`;
+        thead.innerHTML = `<tr><th>12 号棚实测窗口</th><th>室外温区</th><th>北京 glmodel RMSE</th><th>我方零标定 RMSE</th><th>我方连栋中跨 RMSE</th><th>相对速度</th></tr>`;
+        tbody.innerHTML = D.seasons.map(x => `<tr>
+          <td><strong>${x.title}</strong></td><td>${x.tout_range}</td><td>${x.metrics.glmodel_rmse.toFixed(2)} °C</td>
+          <td style="color:var(--green)"><strong>${x.metrics.zju_default_rmse.toFixed(2)} °C</strong></td>
+          <td style="color:var(--accent)"><strong>${x.metrics.zju_multispan_rmse.toFixed(2)} °C</strong></td>
+          <td style="color:var(--amber)"><strong>${x.metrics.speedup.toFixed(1)}× 快</strong></td>
+        </tr>`).join("");
+      }
+    }
+
+    if (D) {
+      renderHeaderAndKpis();
+      initHistory();
+      runForecastSim();
+      // Default view: past 48h + next 7d (user can click 过去7天 / 过去14天 / 全部 anytime)
+      setFcZoom("zMix", D.live.now_idx - 48, D.live.timeline.labels.length - 1);
+      window.addEventListener("resize", () => {
+        renderChart("fcTempChart"); renderChart("fcRhChart"); renderChart("fcActChart"); renderChart("fcYieldChart"); renderChart("histChart");
+      });
+    }
+  </script>
+</body>
+</html>
