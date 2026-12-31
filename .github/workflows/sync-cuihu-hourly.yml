@@ -1,0 +1,44 @@
+name: Sync Beijing Cuihu GH12 Live Data
+
+on:
+  schedule:
+    # Run every hour at :10 (UTC) -> every hour at :10 Beijing Time
+    - cron: "10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-cuihu-live
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest Cuihu GH12 sensors & 7-day forecast
+        run: python3 tools/update_cuihu_live_data.py
+
+      - name: Validate generated JS syntax
+        run: node --check js/cuihu_beijing_data.js
+
+      - name: Commit and push updated live data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet js/cuihu_beijing_data.js; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git add js/cuihu_beijing_data.js
+          git commit -m "chore(beijing): hourly Cuihu GH12 live sensor & forecast sync"
+          git push origin main
